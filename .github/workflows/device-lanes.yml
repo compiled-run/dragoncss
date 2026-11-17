@@ -2,7 +2,7 @@
 # matrix device's run on its own booted device (device-ci.ts one --parts: cases, anim, vectors), so no job runs a whole device:
 # Android, whose runners are plentiful, runs every part in its own job; iOS, limited to 5 macOS jobs across the account, runs the
 # iPhone's vectors lane apart and the rest of each device together. iOS simulators run on xcode-27 (Xcode 27.2, scripts/select-xcode27.sh)
-# with the pinned iOS 26.5 (23F77) runtime; Android emulators run on ubuntu-latest with KVM and the x86_64 android-36 image
+# with the pinned iOS 26.5 (23F77) runtime; Android emulators run on ubuntu-24.04 with KVM and the x86_64 android-36 image
 # (device-run.ts androidImage). Each job writes its part outcome with the evidence stamp and host it ran on; the merge job makes
 # each device's outcome from its parts (device-ci.ts combine), uploaded together as device-outcomes. Every lane runs here, android
 # layout-vectors-device too (a NaN matches any NaN in the corpus comparison, #147). The merge job writes the lane records
@@ -214,7 +214,8 @@ jobs:
         # A plant dispatch runs on the plant device's runner only (device-run.ts PLANT_DEVICES). Every part of every device in its
         # own job: cases and anim of each device, and the vectors lane of dragon-smoke.
         include: ${{ fromJSON(inputs.plant && '[{"device":"dragon-smoke","parts":"plant"}]' || '[{"device":"dragon-320","parts":"cases"},{"device":"dragon-320","parts":"anim"},{"device":"dragon-smoke","parts":"cases"},{"device":"dragon-smoke","parts":"anim"},{"device":"dragon-smoke","parts":"vectors"},{"device":"dragon-480","parts":"cases"},{"device":"dragon-480","parts":"anim"}]') }}
-    runs-on: ubuntu-latest
+    # Pinned: ubuntu-latest is Ubuntu 26.04, which Playwright 1.58.2 has no Chromium for, so the band oracle's install fails.
+    runs-on: ubuntu-24.04
     # As the iOS jobs': above setup, build and boot plus the longest launch limit.
     timeout-minutes: 80
     env:
