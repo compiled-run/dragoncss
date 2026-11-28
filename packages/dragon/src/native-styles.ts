@@ -6,7 +6,7 @@ import { NO_FAULTS } from './faults.ts';
 import type { StateEmit } from './emit/runtime/state.ts';
 import { emitStatePrograms, StateEmitError } from './emit/runtime/state.ts';
 import { animProgramOf, BAND_STATE, compiledCases, ENV_INSTANCE, forcedOnlyStatesIn, interactionLevelInputIn, interactionPartitionIn, nativeBandProgramFor, nativeBands, stateGroupsIn, usedSchemeOf } from './internal.ts';
-import type { InteractionLevel, InteractionProgram } from './lower/interaction-program.ts';
+import type { InteractionLevel, InteractionLevelInput, InteractionProgram } from './lower/interaction-program.ts';
 import type { InteractionValue } from './analysis/interaction.ts';
 import { deriveInteractionProgram, interactionProgramAt } from './lower/interaction-program.ts';
 import type { AnimProgram } from './lower/anim-program.ts';
@@ -215,7 +215,8 @@ export function compileNativeStylesWith(config: NativeStylesConfig, input: Front
 }
 
 /** The interaction program over a target's state program: one level per program assignment, from its case in its band. */
-function interactionProgramOf(compiled: Compiled<NativeStyleTarget>, program: StateProgram, backend: NativeBackend, bandless = 0): { readonly program: InteractionProgram; readonly values: readonly (readonly InteractionValue[])[] } | string {
+type InteractionInputs = { readonly inputs: readonly InteractionLevelInput[]; readonly values: readonly (readonly InteractionValue[])[] };
+function interactionInputsOf(compiled: Compiled<NativeStyleTarget>, program: StateProgram, backend: NativeBackend, bandless = 0): InteractionInputs | string {
   const isBand = (x: StateProgram['assignments'][number]['assignment'][number]): boolean => x.state.instance === ENV_INSTANCE && x.state.state === BAND_STATE;
   const inputs = [];
   const values: InteractionValue[][] = [];
@@ -228,7 +229,41 @@ function interactionProgramOf(compiled: Compiled<NativeStyleTarget>, program: St
     // A skipped state keeps its matches but is the assignment's own styles, so it forces nothing.
     values.push(input.partition.states.map((v, k) => (skipped[k] === true ? { ...v, force: [] } : v)));
   }
-  return { program: deriveInteractionProgram(program, inputs), values };
+  return { inputs, values };
+}
+
+function interactionProgramOf(program: StateProgram, given: InteractionInputs, unstable: UnstablePaint | null): { readonly program: InteractionProgram; readonly values: readonly (readonly InteractionValue[])[] } {
+  const inputs = unstable === null ? given.inputs : given.inputs.map((x) => ({ ...x, programs: x.programs.map((q) => withUnstable(q, unstable)) }));
+  return { program: deriveInteractionProgram(program, inputs), values: given.values };
+}
+
+/** Each opacity or filter group's unstable earlier paint over every program of an export, by the group's node id and write kind. */
+type UnstablePaint = ReadonlyMap<string, readonly string[]>;
+const groupWrite = (w: NativeProgram['nodes'][number]['writes'][number]): w is Extract<NativeProgram['nodes'][number]['writes'][number], { readonly kind: 'opacity-group' | 'filter-group' }> => w.kind === 'opacity-group' || w.kind === 'filter-group';
+
+/**
+ * A group's unstable paint is the earlier paint whose platform capture may differ from the screen; a host checks the painters it
+ * shows. Another state decides whether such a box is shown (on a factored page, another group's), so the list is every state's.
+ */
+function unstablePaintOf(programs: Iterable<NativeProgram>): UnstablePaint {
+  const out = new Map<string, string[]>();
+  for (const p of programs) {
+    for (const n of p.nodes) {
+      for (const w of n.writes) {
+        if (!groupWrite(w) || w.unstable === undefined) continue;
+        const ids = out.get(`${n.id}\u0000${w.kind}`) ?? [];
+        for (const id of w.unstable) if (!ids.includes(id)) ids.push(id);
+        out.set(`${n.id}\u0000${w.kind}`, ids);
+      }
+    }
+  }
+  return out;
+}
+
+function withUnstable(p: NativeProgram, unstable: UnstablePaint): NativeProgram {
+  const listed = (id: string, w: NativeProgram['nodes'][number]['writes'][number]): readonly string[] | undefined => (groupWrite(w) ? unstable.get(`${id}\u0000${w.kind}`) : undefined);
+  if (!p.nodes.some((n) => n.writes.some((w) => listed(n.id, w) !== undefined))) return p;
+  return { ...p, nodes: p.nodes.map((n) => (n.writes.some((w) => listed(n.id, w) !== undefined) ? { ...n, writes: n.writes.map((w) => { const ids = listed(n.id, w); return ids === undefined ? w : { ...w, unstable: ids }; }) } : n)) };
 }
 
 function targetOutput(compiled: Compiled<NativeStyleTarget>, t: NativeStyleTarget, name: string, viewport: NativeStylesConfig['viewport'], sources: boolean, hostAnimates: boolean): NativeStyleOutput | NativeStyleBlocked {
@@ -288,25 +323,41 @@ function targetOutput(compiled: Compiled<NativeStyleTarget>, t: NativeStyleTarge
   const groupRefused = groupCases.find((c): c is string => typeof c === 'string');
   if (groupRefused !== undefined) return { kind: 'blocked', reason: groupRefused };
   try {
-    const { program, schemes } = tableOf(pageCases);
+    const bandless = bands === null ? 0 : bands.initial;
+    // An export's group writes list the unstable paint of every state it holds (unstablePaintOf); the generated sources keep each
+    // state's own, as their runtime builds every painter it names.
+    let unstable: UnstablePaint | null = null;
+    const firstTables = (groups ?? []).map((g, k) => {
+      const table = tableOf(groupCases[k] as TableCase[], g.bandClasses);
+      return { table, inputs: interactive ? interactionInputsOf(compiled, table.program, backend, bandless) : null };
+    });
+    const inputsRefused = firstTables.find((x) => typeof x.inputs === 'string');
+    if (inputsRefused !== undefined) return { kind: 'blocked', reason: inputsRefused.inputs as string };
+    const pageInputsFirst = !sources && interactive ? interactionInputsOf(compiled, tableOf(pageCases).program, backend) : null;
+    if (typeof pageInputsFirst === 'string') return { kind: 'blocked', reason: pageInputsFirst };
+    if (!sources) {
+      const levelPrograms = (x: InteractionInputs | null): NativeProgram[] => (x === null ? [] : x.inputs.flatMap((i) => i.programs));
+      unstable = unstablePaintOf([...pageCases, ...groupCases.flatMap((c) => c as TableCase[])].map((c) => c.program).concat(firstTables.flatMap((x) => levelPrograms(x.inputs as InteractionInputs | null)), levelPrograms(pageInputsFirst)));
+    }
+    const settled = (cases: readonly TableCase[]): TableCase[] => (unstable === null ? [...cases] : cases.map((c) => ({ ...c, program: withUnstable(c.program, unstable as UnstablePaint) })));
+    const { program, schemes } = tableOf(settled(pageCases));
     let factored: NativeStateGroup[] | null = null;
     if (groups !== null) {
       const tables = groups.map((g, k) => {
-        const table = tableOf(groupCases[k] as TableCase[], g.bandClasses);
-        const interaction = interactive ? interactionProgramOf(compiled, table.program, backend, bands === null ? 0 : bands.initial) : null;
-        return { table, interaction };
+        const table = tableOf(settled(groupCases[k] as TableCase[]), g.bandClasses);
+        const inputs = firstTables[k]?.inputs as InteractionInputs | null;
+        return { table, interaction: inputs === null ? null : interactionProgramOf(table.program, inputs, unstable) };
       });
-      const refused = tables.find((x) => typeof x.interaction === 'string');
-      if (refused !== undefined) return { kind: 'blocked', reason: refused.interaction as string };
-      const built = groupTables(tables.map(({ table, interaction }, k) => ({ ...table, interaction: interaction as Exclude<typeof interaction, string>, bandClasses: (groups[k] as { readonly bandClasses: readonly number[] | null }).bandClasses })), program);
+      const built = groupTables(tables.map(({ table, interaction }, k) => ({ ...table, interaction, bandClasses: (groups[k] as { readonly bandClasses: readonly number[] | null }).bandClasses })), program);
       if (typeof built === 'string') return { kind: 'blocked', reason: built };
       factored = built;
     }
     const anim = animated ? animProgramOf(compiled, program.assignments.map((a) => a.assignment)) : null;
     // The animator's tables cover the program's assignments only, so a state would run with no tables for it.
     if (interactive && animated) return { kind: 'blocked', reason: `the ${t} output has transitions or animations and interaction states together, which a host does not run yet` };
-    const interaction = interactive ? interactionProgramOf(compiled, program, backend) : null;
-    if (typeof interaction === 'string') return { kind: 'blocked', reason: interaction };
+    const pageInputs = !interactive ? null : (pageInputsFirst ?? interactionInputsOf(compiled, program, backend));
+    if (typeof pageInputs === 'string') return { kind: 'blocked', reason: pageInputs };
+    const interaction = pageInputs === null ? null : interactionProgramOf(program, pageInputs, unstable);
     const fallbacks = record.fontFallbacks.size === 0 ? {} : { fontFallbacks: Object.fromEntries(record.fontFallbacks) };
     if (!sources) return { kind: 'emitted', backend, program, files: [], readiness: compiled.outputs[t], bands, schemes, ...fallbacks, ...(anim === null ? {} : { anim }), ...(interaction === null ? {} : { interaction: interaction.program, interactionValues: interaction.values }), ...(factored === null ? {} : { groups: factored }) };
     if (factored !== null) return { kind: 'blocked', reason: `the ${t} output has states in groups, which the generated sources do not run yet` };

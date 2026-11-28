@@ -253,6 +253,36 @@ describe('factored states', { timeout: 600_000 }, () => {
     expect(expectCombines(text, true)).toBeGreaterThan(200);
   });
 
+  it("lists, in a group's opacity group, the unstable paint another group shows before it", () => {
+    // h1's :active opacity is a group over what paints before it; h8 before it, a rounded overflow clip whose capture may differ
+    // from the screen, exists only while branch-site:1 shows it, so h1's write names h8 in every state and a host checks it where it is shown.
+    const text = variant((v) => {
+      v.branches.push({ id: 'branch-site:1', domain: ['0', '1'], initial: '1' });
+      v.nodes.splice(1, 0,
+        { kind: 'element', id: 'h8', element: 'div', parent: 'h0', attributes: { class: 'clip mk-g' }, arm: { branch: 'branch-site:1', index: 0 } },
+        { kind: 'text', id: 'h8:text0', parent: 'h8', text: 'Clipped', arm: { branch: 'branch-site:1', index: 0 } },
+      );
+      v.css += '\n.clip.mk-g { height: 20px; overflow: hidden; border-radius: 6px; }\n.t.mk-g:active { opacity: 0.85; }\n';
+    });
+    expect(expectCombines(text, true)).toBeGreaterThan(200);
+    for (const grouped of [false, true]) {
+      // Its :active opacity is in interaction states: every h1 record in the target, static or interaction state.
+      const records: { readonly writes: readonly Record<string, unknown>[] }[] = [];
+      const collect = (v: unknown): void => {
+        if (Array.isArray(v)) v.forEach(collect);
+        else if (v !== null && typeof v === 'object') {
+          const o = v as Record<string, unknown>;
+          if (o['id'] === 'h1' && Array.isArray(o['writes'])) records.push(o as unknown as (typeof records)[number]);
+          else Object.values(o).forEach(collect);
+        }
+      };
+      collect(exportOf(text, grouped, false).targets.ios);
+      const groupsOf = records.flatMap((r) => r.writes.filter((w) => w['kind'] === 'opacity-group'));
+      expect(groupsOf.length, `${grouped}`).toBeGreaterThan(0);
+      for (const w of groupsOf) expect(w['unstable'], `${grouped}`).toEqual(['h8']);
+    }
+  });
+
   it("gives a select's shown option the states of every option", () => {
     const text = variant((v) => {
       v.nodes.push(
