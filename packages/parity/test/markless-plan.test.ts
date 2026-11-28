@@ -189,11 +189,40 @@ describe('the layout plan of a Markless export', () => {
     expect(proof('.bar { min-height: 100vh; padding-top: 2vh; }')).toEqual({ ios: null, android: null });
     expect(proof('.page { font-size: 4vh; }').ios).toMatch(/has a font size or line height in vh, vmin or vmax$/);
     expect(proof('.page { width: 50vmin; }').ios).toMatch(/has an inline-axis length in vh, vmin or vmax$/);
-    expect(proof('.bar { height: 40vh; aspect-ratio: 2; }').ios).toMatch(/has an aspect-ratio$/);
+    expect(proof('.bar { height: 40vh; aspect-ratio: 2; }').ios).toBe('h7 has an aspect-ratio, and its block size can follow the viewport height');
     expect(proof('.bar { display: flex; flex-direction: column; flex-wrap: wrap; height: 50vh; }').ios).toMatch(/is a multi-line column flex container$/);
     expect(proof('@media (orientation: landscape) { .bar { color: red; } }').ios).toBe('a media query on orientation');
     // A font size only a pressed state sets is in a variant the plan records, so the proof reads it too.
     expect(proof('.cell:active { font-size: 4vh; }').ios).toMatch(/has a font size or line height in vh, vmin or vmax$/);
+  });
+
+  it('proves a ratio box independent of the viewport height only where nothing can hand the height to its block size', () => {
+    const proof = (css: string) => marklessTextHeightProof(withCss(css), FLUID, undefined, 'system').ios;
+    const kept = 'h7 has an aspect-ratio, and its block size can follow the viewport height';
+    // An auto block size in flow is its content's, whatever its container's: the ratio gives the height from the width.
+    expect(proof('.bar { aspect-ratio: 2; }')).toBeNull();
+    expect(proof('.page { min-height: 100vh; } .bar { aspect-ratio: 2; }')).toBeNull();
+    expect(proof('.page { display: flex; flex-wrap: wrap; } .bar { aspect-ratio: 2; }')).toBeNull();
+    // Each way the viewport height reaches the block size keeps the check.
+    expect(proof('.bar { min-height: 20vh; aspect-ratio: 2; }')).toBe(kept);
+    expect(proof('.page { display: flex; flex-wrap: wrap; min-height: 100vh; } .bar { aspect-ratio: 2; }')).toBe(kept);
+    expect(proof('.bar { position: absolute; top: 0; bottom: 0; aspect-ratio: 2; }')).toBe(kept);
+    expect(proof('.page { display: grid; grid-template-rows: repeat(5, 20vh); } .bar { aspect-ratio: 2; }')).toBe(kept);
+  });
+
+  it('exports a page with a proven ratio box byte for byte as it does with the height check', () => {
+    const text = withCss('.page { min-height: 100vh; } .bar { aspect-ratio: 2; }');
+    const before = process.env['DRAGON_PLAN_HEIGHT_CHECK'];
+    try {
+      process.env['DRAGON_PLAN_HEIGHT_CHECK'] = 'always';
+      const checked = marklessStyleExport(text, FLUID, undefined, 'system', undefined, true).exported;
+      delete process.env['DRAGON_PLAN_HEIGHT_CHECK'];
+      const proven = marklessStyleExport(text, FLUID, undefined, 'system', undefined, true).exported;
+      expect(JSON.stringify(proven)).toBe(JSON.stringify(checked));
+    } finally {
+      if (before === undefined) delete process.env['DRAGON_PLAN_HEIGHT_CHECK'];
+      else process.env['DRAGON_PLAN_HEIGHT_CHECK'] = before;
+    }
   });
 
   it("names a select whose option text is spaced in vh, though the option is not among the select's children", () => {

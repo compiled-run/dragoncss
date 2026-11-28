@@ -20,7 +20,8 @@ import { repoPath } from './paths.ts';
 import { systemMeasurer } from './system-fonts/measurer.ts';
 import type { MarklessPlan, PlanDensity } from './markless-plan.ts';
 import type { GroupProduct } from './state-groups.ts';
-import { heightDependence, marklessPlan, mergedPlan, PLAN_DENSITIES, planInteractionAssignments, planStateProgram, recordDensity } from './markless-plan.ts';
+import { heightDependence, marklessPlan, mergedPlan, PLAN_DENSITIES, planInteractionAssignments, planStateProgram, planWidths, recordDensity } from './markless-plan.ts';
+import { byteBudget, exportByteBound, traceStage } from './export-trace.ts';
 import type { DensityJob, DensityResult } from './markless-plan-workers.ts';
 import { planWorkers, recordDensitiesInWorkers } from './markless-plan-workers.ts';
 import type { SystemFaceDescriptor, SystemFonts } from './system-fonts/provider.ts';
@@ -347,7 +348,7 @@ export function nativeStyleExport(styles: NativeStyles, component: string, sourc
   // or its error thrown, where the target's plan is made.
   const recorded = new Map<NativeStyleTarget, readonly DensityResult[]>();
   const workers = planWorkers();
-  // Factored states: one recording per ratio lays out every table's distinct variants once (most are shared), a job per variant.
+  // Factored states: one recording per ratio lays out every table's distinct variants once (most are shared).
   type Emitted = Extract<NativeStyles['targets'][NativeStyleTarget], { readonly kind: 'emitted' }>;
   const recordedProgram = (o: Emitted): StateProgram => {
     const own = planStateProgram(o.program, o.interaction);
@@ -357,10 +358,8 @@ export function nativeStyleExport(styles: NativeStyles, component: string, sourc
     return { ...own, variants: [...variants.values()] };
   };
   const recordedHeights = (o: Emitted): boolean => (o.groups === undefined ? checksHeights(o) : process.env['DRAGON_PLAN_HEIGHT_CHECK'] === 'always' || heightDependence(recordedProgram(o), (o.bands?.table.atoms ?? []).map((a) => a.feature)) !== null);
-  const chunksOf = (o: Emitted, sp: StateProgram): StateProgram[] => {
-    if (o.groups === undefined) return [sp];
-    return sp.variants.map((v) => ({ ...sp, variants: [v] }));
-  };
+  // A job per variant: a page's recordings take every worker, not one per ratio.
+  const chunksOf = (sp: StateProgram): StateProgram[] => sp.variants.map((v) => ({ ...sp, variants: [v] }));
   const joined = (parts: readonly DensityResult[], dpr: number): DensityResult => {
     if (parts.length === 1) return parts[0] as DensityResult;
     const failed = parts.find((r) => 'error' in r);
@@ -375,9 +374,19 @@ export function nativeStyleExport(styles: NativeStyles, component: string, sourc
       const o = styles.targets[t];
       if (o?.kind !== 'emitted') return [];
       const sp = recordedProgram(o);
-      return PLAN_DENSITIES[t].flatMap((dpr) => chunksOf(o, sp).map((chunk): DensityJob => ({ t, sp: chunk, bundled: [...inputFaces.keys()], authorFiles, dpr, height: devices[t].viewport.height, checkHeights: recordedHeights(o), fallbacks: o.fontFallbacks ?? {} })));
+      return PLAN_DENSITIES[t].flatMap((dpr) => chunksOf(sp).map((chunk): DensityJob => ({ t, sp: chunk, bundled: [...inputFaces.keys()], authorFiles, dpr, height: devices[t].viewport.height, checkHeights: recordedHeights(o), fallbacks: o.fontFallbacks ?? {} })));
     });
+    for (const t of ['ios', 'android'] as const) {
+      const o = styles.targets[t];
+      if (o?.kind !== 'emitted') continue;
+      const sp = recordedProgram(o);
+      const states = o.interaction?.levels.reduce((n, l) => n + l.deltas.length, 0) ?? 0;
+      const why = process.env['DRAGON_PLAN_HEIGHT_CHECK'] === 'always' ? 'always' : heightDependence(sp, (o.bands?.table.atoms ?? []).map((a) => a.feature));
+      const widths = PLAN_DENSITIES[t].reduce((n, dpr) => n + planWidths(dpr).length, 0);
+      traceStage('record', { target: t, assignments: o.program.assignments.length, interactionStates: states, variants: sp.variants.length, densities: PLAN_DENSITIES[t].length, widths, layouts: sp.variants.length * widths * (recordedHeights(o) ? 3 : 1), heightCheck: why === null ? 'none' : JSON.stringify(why), jobs: jobs.filter((j) => j.t === t).length });
+    }
     const results = recordDensitiesInWorkers(jobs, workers);
+    traceStage('recorded', { jobs: jobs.length, workers });
     for (const t of ['ios', 'android'] as const) recorded.set(t, PLAN_DENSITIES[t].map((dpr) => joined(results.filter((_, i) => jobs[i]?.t === t && jobs[i]?.dpr === dpr), dpr)));
   }
   for (const t of ['ios', 'android'] as const) {
@@ -466,6 +475,7 @@ export function nativeStyleExport(styles: NativeStyles, component: string, sourc
       return { states: sp.states.map((s) => ({ key: s.key, domain: s.domain })), initial: sp.initial, assignments, next: sp.next, ...interaction };
     };
     const page = tableOf(sp, o.interaction, o.interactionValues);
+    traceStage('laid out', { target: t, assignments: page.assignments.length, interactionStates: page.interaction?.levels.reduce((n, l) => n + l.states.length, 0) ?? 0 });
     const r = o.readiness;
     if (r.kind === 'blocked') throw new Error(`${component}: ${t} is emitted but its output state is blocked`);
     const readiness = r.kind === 'ready' ? { kind: 'ready' as const } : { kind: 'analysis-only' as const, reason: r.reason };
@@ -538,12 +548,57 @@ export function nativeStyleExport(styles: NativeStyles, component: string, sourc
 const isRecord = (v: unknown): v is Record<string, unknown> => typeof v === 'object' && v !== null && !Array.isArray(v);
 const isNumber = (v: unknown): v is number => typeof v === 'number' && Number.isFinite(v);
 
+/**
+ * An export as its file holds it. A target without groups writes each distinct node of its interaction states once, in
+ * `interactionNodes`, and each state's `nodes` as indices into it: a state repeats most of its assignment's nodes, and a page with
+ * many states and elements written whole passes any string a reader can hold. A target with groups is already slim. Throws, with
+ * the stack, when the JSON passes exportByteBound.
+ */
+export function serializeNativeStyleExport(e: NativeStyleExport, space?: number): string {
+  const budget = byteBudget(e.component);
+  const targets = Object.fromEntries(Object.entries(e.targets).map(([t, x]) => {
+    if (x === undefined || x.groups !== undefined || x.interaction === undefined) return [t, x];
+    const pool: ExportNode[] = [];
+    const at = new Map<string, number>();
+    const indexOf = (n: ExportNode, label: string): number => {
+      const key = JSON.stringify(n);
+      let k = at.get(key);
+      if (k === undefined) {
+        k = pool.push(n) - 1;
+        at.set(key, k);
+        budget.add(n, `${t}'s ${label}`);
+      }
+      return k;
+    };
+    const levels = x.interaction.levels.map((l, i) => ({ ...l, states: l.states.map((st, k) => ({ ...st, nodes: st.nodes.map((n) => indexOf(n, `assignment ${i} interaction state ${k}`)) })) }));
+    traceStage('interned', { target: t, states: levels.reduce((n, l) => n + l.states.length, 0), distinctNodes: pool.length });
+    return [t, { ...x, interactionNodes: pool, interaction: { ...x.interaction, levels } }];
+  }));
+  const text = JSON.stringify({ ...e, targets }, null, space);
+  if (text.length > exportByteBound()) throw new Error(`${e.component}: the export is ${(text.length / 1e6).toFixed(1)} MB of JSON, past the ${(exportByteBound() / 1e6).toFixed(0)} MB bound (DRAGON_EXPORT_MAX_MB)`);
+  traceStage('serialized', { bytes: text.length });
+  return text;
+}
+
+/** A target as serializeNativeStyleExport wrote it, with each interaction state's nodes again its own. */
+function expandedTarget(x: Record<string, unknown>, fail: (what: string) => never): Record<string, unknown> {
+  const pool = x['interactionNodes'];
+  if (pool === undefined) return x;
+  if (!Array.isArray(pool)) fail('interactionNodes is not a list');
+  const { interactionNodes: _pool, ...rest } = x;
+  const interaction = rest['interaction'] as { levels: { states: { nodes: unknown[] }[] }[] } | undefined;
+  if (interaction === undefined) fail('interactionNodes without interaction states');
+  const node = (k: unknown): unknown => (typeof k === 'number' && k in (pool as unknown[]) ? (pool as unknown[])[k] : fail(`an interaction state names node ${String(k)}, which interactionNodes has not`));
+  return { ...rest, interaction: { ...interaction, levels: (interaction as { levels: { states: { nodes: unknown[] }[] }[] }).levels.map((l) => ({ ...l, states: l.states.map((st) => ({ ...st, nodes: st.nodes.map(node) })) })) } };
+}
+
 /** An export read from a file, with every field a comparison reads checked; anything malformed is refused, naming where. */
 export function parseNativeStyleExport(text: string): NativeStyleExport {
   const fail = (what: string): never => {
     throw new Error(`native style export: ${what}`);
   };
-  const v: unknown = JSON.parse(text);
+  const read: unknown = JSON.parse(text);
+  const v: unknown = isRecord(read) && isRecord(read['targets']) ? { ...read, targets: Object.fromEntries(Object.entries(read['targets']).map(([t, x]) => [t, isRecord(x) ? expandedTarget(x, fail) : x])) } : read;
   if (!isRecord(v) || (v['schema'] !== NATIVE_STYLE_EXPORT_SCHEMA && v['schema'] !== NATIVE_STYLE_EXPORT_SCHEMA_GROUPS)) fail(`not ${NATIVE_STYLE_EXPORT_SCHEMA} or ${NATIVE_STYLE_EXPORT_SCHEMA_GROUPS}`);
   const grouped = (v as Record<string, unknown>)['schema'] === NATIVE_STYLE_EXPORT_SCHEMA_GROUPS;
   const o = v as Record<string, unknown>;
