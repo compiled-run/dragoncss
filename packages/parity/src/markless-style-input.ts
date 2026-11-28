@@ -922,16 +922,23 @@ function exportMarkless(parsed: MarklessStyleInput, inputText: string, inputPath
   const rowOfNode = new Map(parsed.nodes.flatMap((n) => (n.row === undefined ? [] : [[n.id, n.row] as const])));
   const renameIn = (a: ExportAssignment): ((id: string) => string) => marklessNodeId(parsed, (id) => dragonIds.get(id) as string, cellValues(a));
   // A write that names a node (a paint-order host, an outline's layer) names it as the nodes are named, or the export refuses it.
+  // A group's unstable painters are earlier paint of every state (native-styles.ts unstablePaintOf), named here only where shown.
+  const inputIds = new Set(dragonIds.values());
   const renamedNodes = (nodes: readonly ExportNode[], rename: (id: string) => string): ExportNode[] => {
     const have = new Set(nodes.map((n) => rename(n.id)));
     return nodes.map((n) => ({
       ...n,
       id: rename(n.id),
       parent: n.parent === null ? null : rename(n.parent),
-      writes: n.writes.map((w) => renameWriteNodes(w as unknown as WriteKind, (id) => {
-        const named = rename(id);
-        return have.has(named) ? named : fail(`${rename(n.id)}'s ${String(w['kind'])} write names ${id}, which the export has no node for`);
-      }) as unknown as ExportNode['writes'][number]),
+      writes: n.writes.map((w) => {
+        const { unstable, ...rest } = w as { readonly unstable?: readonly string[] };
+        const named = renameWriteNodes(rest as unknown as WriteKind, (id) => {
+          const to = rename(id);
+          return have.has(to) ? to : fail(`${rename(n.id)}'s ${String(w['kind'])} write names ${id}, which the export has no node for`);
+        }) as unknown as ExportNode['writes'][number];
+        if (unstable === undefined) return named;
+        return { ...named, unstable: unstable.map((id) => (have.has(rename(id)) || inputIds.has(id) ? rename(id) : fail(`${rename(n.id)}'s ${String(w['kind'])} write names ${id} as unstable paint, which is no node of the input`))) };
+      }),
     }));
   };
   const renamed = (a: ExportAssignment): ExportAssignment => ({ ...a, nodes: renamedNodes(a.nodes, renameIn(a)) });
