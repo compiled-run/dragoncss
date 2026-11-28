@@ -733,59 +733,58 @@ enum HS {
   static let s726 = JsString(": inline content without a strut (validateLayoutInput rejects it)")
   static let s727 = JsString(": its scrollable overflow is not decided here (FLT)")
   static let s728 = JsString(": its scrollable overflow is not decided here (R16, INL1a)")
-  static let s729 = JsString(": its scrollable overflow is not decided here (R16, INL2)")
-  static let s730 = JsString(": line ")
-  static let s731 = JsString(": missing item ")
-  static let s732 = JsString(": missing key ")
-  static let s733 = JsString(": no atomic inline ")
-  static let s734 = JsString(": no child ")
-  static let s735 = JsString(": no element ")
-  static let s736 = JsString(": no leaf ")
-  static let s737 = JsString(": no line ")
-  static let s738 = JsString(": no piece ")
-  static let s739 = JsString(": no text leaves")
-  static let s740 = JsString(": no zoomed leaf ")
-  static let s741 = JsString(": not an img of the plan that follows its image")
-  static let s742 = JsString(": pointer-events ")
-  static let s743 = JsString(": radius ")
-  static let s744 = JsString(": slot ")
-  static let s745 = JsString(": step ")
-  static let s746 = JsString(": text leaves of two font sizes; one inline formatting context holds one font")
-  static let s747 = JsString(": text-box-trim trims the start, the end or both; none is null")
-  static let s748 = JsString(": the engine's breaks give ")
-  static let s749 = JsString(": the engine's breaks give more lines than its layout (")
-  static let s750 = JsString(": the first line's ascent is below its marker's, which shares the strut's font and line height")
-  static let s751 = JsString(": the leaf is white-space-collapse: preserve-breaks (white-space: pre-line), whose white space a phone does not process as the build does")
-  static let s752 = JsString(": the line gives ")
-  static let s753 = JsString(": the line gives no value for slot ")
-  static let s754 = JsString(": the shaped measurer refused its text: ")
-  static let s755 = JsString(": the tables order ")
-  static let s756 = JsString(": the template has no such part")
-  static let s757 = JsString(": the template holds no number there")
-  static let s758 = JsString(": the text marker is not placed")
-  static let s759 = JsString(": unexpected ")
-  static let s760 = JsString(": unknown band feature ")
-  static let s761 = JsString(": unknown band operator ")
-  static let s762 = JsString(": unknown calculation kind ")
-  static let s763 = JsString(": unknown inline-level node kind ")
-  static let s764 = JsString(": unknown kind ")
-  static let s765 = JsString(": unknown step ")
-  static let s766 = JsString(":hitline")
-  static let s767 = JsString(":line")
-  static let s768 = JsString(":line0")
-  static let s769 = JsString(":text0")
-  static let s770 = JsString(";")
-  static let s771 = JsString("; its font metric rounding is unmeasured")
-  static let s772 = JsString("; only a stacking context box has one, and none is negative")
-  static let s773 = JsString("; real-font text is Latin only (TXT1c, TXT2)")
-  static let s774 = JsString("; real-font text needs the shaped measurer")
-  static let s775 = JsString("; tab stops are TXT2-c3")
-  static let s776 = JsString("; the host passes every face the input names")
-  static let s777 = JsString("; the root comes first and parents precede children")
-  static let s778 = JsString("; the selection model measures carets in Ahem only (a real face needs grapheme clusters and ligature carets)")
-  static let s779 = JsString("; validateLayoutInput rejects this input")
-  static let s780 = JsString("@")
-  static let s781 = JsString("@keyframes ")
+  static let s729 = JsString(": line ")
+  static let s730 = JsString(": missing item ")
+  static let s731 = JsString(": missing key ")
+  static let s732 = JsString(": no atomic inline ")
+  static let s733 = JsString(": no child ")
+  static let s734 = JsString(": no element ")
+  static let s735 = JsString(": no leaf ")
+  static let s736 = JsString(": no line ")
+  static let s737 = JsString(": no piece ")
+  static let s738 = JsString(": no text leaves")
+  static let s739 = JsString(": no zoomed leaf ")
+  static let s740 = JsString(": not an img of the plan that follows its image")
+  static let s741 = JsString(": pointer-events ")
+  static let s742 = JsString(": radius ")
+  static let s743 = JsString(": slot ")
+  static let s744 = JsString(": step ")
+  static let s745 = JsString(": text leaves of two font sizes; one inline formatting context holds one font")
+  static let s746 = JsString(": text-box-trim trims the start, the end or both; none is null")
+  static let s747 = JsString(": the engine's breaks give ")
+  static let s748 = JsString(": the engine's breaks give more lines than its layout (")
+  static let s749 = JsString(": the first line's ascent is below its marker's, which shares the strut's font and line height")
+  static let s750 = JsString(": the leaf is white-space-collapse: preserve-breaks (white-space: pre-line), whose white space a phone does not process as the build does")
+  static let s751 = JsString(": the line gives ")
+  static let s752 = JsString(": the line gives no value for slot ")
+  static let s753 = JsString(": the shaped measurer refused its text: ")
+  static let s754 = JsString(": the tables order ")
+  static let s755 = JsString(": the template has no such part")
+  static let s756 = JsString(": the template holds no number there")
+  static let s757 = JsString(": the text marker is not placed")
+  static let s758 = JsString(": unexpected ")
+  static let s759 = JsString(": unknown band feature ")
+  static let s760 = JsString(": unknown band operator ")
+  static let s761 = JsString(": unknown calculation kind ")
+  static let s762 = JsString(": unknown inline-level node kind ")
+  static let s763 = JsString(": unknown kind ")
+  static let s764 = JsString(": unknown step ")
+  static let s765 = JsString(":hitline")
+  static let s766 = JsString(":line")
+  static let s767 = JsString(":line0")
+  static let s768 = JsString(":text0")
+  static let s769 = JsString(";")
+  static let s770 = JsString("; its font metric rounding is unmeasured")
+  static let s771 = JsString("; only a stacking context box has one, and none is negative")
+  static let s772 = JsString("; real-font text is Latin only (TXT1c, TXT2)")
+  static let s773 = JsString("; real-font text needs the shaped measurer")
+  static let s774 = JsString("; tab stops are TXT2-c3")
+  static let s775 = JsString("; the host passes every face the input names")
+  static let s776 = JsString("; the root comes first and parents precede children")
+  static let s777 = JsString("; the selection model measures carets in Ahem only (a real face needs grapheme clusters and ligature carets)")
+  static let s778 = JsString("; validateLayoutInput rejects this input")
+  static let s779 = JsString("@")
+  static let s780 = JsString("@keyframes ")
   static let s_Adlm = JsString("Adlm")
   static let s_Afak = JsString("Afak")
   static let s_Aghb = JsString("Aghb")
@@ -795,7 +794,7 @@ enum HS {
   static let s_Aran = JsString("Aran")
   static let s_Armi = JsString("Armi")
   static let s_Armn = JsString("Armn")
-  static let s791 = JsString("Ascent and descent are Core Text's 16.16 fraction of the em times the size, rounded to the nearest whole px with halves up (units.ts roundCoreTextMetricToWholePx); Ahem's 200/1000 quantises below 0.2, so an exact half px Ahem descent rounds down, as roundFontMetricToWholePx gives up to 662.5 px.")
+  static let s790 = JsString("Ascent and descent are Core Text's 16.16 fraction of the em times the size, rounded to the nearest whole px with halves up (units.ts roundCoreTextMetricToWholePx); Ahem's 200/1000 quantises below 0.2, so an exact half px Ahem descent rounds down, as roundFontMetricToWholePx gives up to 662.5 px.")
   static let s_Avst = JsString("Avst")
   static let s_Bali = JsString("Bali")
   static let s_Bamu = JsString("Bamu")
@@ -809,20 +808,20 @@ enum HS {
   static let s_Brai = JsString("Brai")
   static let s_Bugi = JsString("Bugi")
   static let s_Buhd = JsString("Buhd")
-  static let s805 = JsString("CSS 2.2 \u{a7}10.3.8, \u{a7}10.6.5")
-  static let s806 = JsString("CSS2 \u{a7}10.3.7, \u{a7}10.6.4")
-  static let s807 = JsString("CSS2 \u{a7}10.5")
-  static let s808 = JsString("CSS2 \u{a7}10.8, css-break-3 \u{a7}5.4")
-  static let s809 = JsString("CSS2 \u{a7}10.8.1")
-  static let s810 = JsString("CSS2 \u{a7}10.8.1, css-flexbox-1 \u{a7}8.5")
-  static let s811 = JsString("CSS2 \u{a7}9.2.1.1, \u{a7}10.3.7")
-  static let s812 = JsString("CSS2 \u{a7}9.2.4")
-  static let s813 = JsString("CSS2 \u{a7}9.4.2")
-  static let s814 = JsString("CSS2 \u{a7}9.4.3")
-  static let s815 = JsString("CSS2 \u{a7}9.4.3, \u{a7}10.6.7")
-  static let s816 = JsString("CSS2 \u{a7}9.4.3, \u{a7}9.5")
-  static let s817 = JsString("CSS2 \u{a7}9.5")
-  static let s818 = JsString("CSS2 \u{a7}9.5.1")
+  static let s804 = JsString("CSS 2.2 \u{a7}10.3.8, \u{a7}10.6.5")
+  static let s805 = JsString("CSS2 \u{a7}10.3.7, \u{a7}10.6.4")
+  static let s806 = JsString("CSS2 \u{a7}10.5")
+  static let s807 = JsString("CSS2 \u{a7}10.8, css-break-3 \u{a7}5.4")
+  static let s808 = JsString("CSS2 \u{a7}10.8.1")
+  static let s809 = JsString("CSS2 \u{a7}10.8.1, css-flexbox-1 \u{a7}8.5")
+  static let s810 = JsString("CSS2 \u{a7}9.2.1.1, \u{a7}10.3.7")
+  static let s811 = JsString("CSS2 \u{a7}9.2.4")
+  static let s812 = JsString("CSS2 \u{a7}9.4.2")
+  static let s813 = JsString("CSS2 \u{a7}9.4.3")
+  static let s814 = JsString("CSS2 \u{a7}9.4.3, \u{a7}10.6.7")
+  static let s815 = JsString("CSS2 \u{a7}9.4.3, \u{a7}9.5")
+  static let s816 = JsString("CSS2 \u{a7}9.5")
+  static let s817 = JsString("CSS2 \u{a7}9.5.1")
   static let s_Cakm = JsString("Cakm")
   static let s_Cans = JsString("Cans")
   static let s_Cari = JsString("Cari")
@@ -846,13 +845,13 @@ enum HS {
   static let s_Elba = JsString("Elba")
   static let s_Elym = JsString("Elym")
   static let s_Ethi = JsString("Ethi")
-  static let s842 = JsString("FORM-b: ")
-  static let s843 = JsString("FORM-b: the select ")
+  static let s841 = JsString("FORM-b: ")
+  static let s842 = JsString("FORM-b: the select ")
   static let s_Gara = JsString("Gara")
   static let s_Geok = JsString("Geok")
   static let s_Geor = JsString("Geor")
   static let s_Glag = JsString("Glag")
-  static let s848 = JsString("Glyph advances and metrics use the font size times 100, truncated (units.ts platformFontSize); line-height numbers still multiply the computed size.")
+  static let s847 = JsString("Glyph advances and metrics use the font size times 100, truncated (units.ts platformFontSize); line-height numbers still multiply the computed size.")
   static let s_Gong = JsString("Gong")
   static let s_Gonm = JsString("Gonm")
   static let s_Goth = JsString("Goth")
@@ -861,7 +860,7 @@ enum HS {
   static let s_Gujr = JsString("Gujr")
   static let s_Gukh = JsString("Gukh")
   static let s_Guru = JsString("Guru")
-  static let s857 = JsString("HanKerning extends the line to ")
+  static let s856 = JsString("HanKerning extends the line to ")
   static let s_Hanb = JsString("Hanb")
   static let s_Hang = JsString("Hang")
   static let s_Hani = JsString("Hani")
@@ -899,8 +898,8 @@ enum HS {
   static let s_Latf = JsString("Latf")
   static let s_Latg = JsString("Latg")
   static let s_Latn = JsString("Latn")
-  static let s895 = JsString("LayoutUnit division by zero")
-  static let s896 = JsString("LayoutUnit raw value must be an integer, got ")
+  static let s894 = JsString("LayoutUnit division by zero")
+  static let s895 = JsString("LayoutUnit raw value must be an integer, got ")
   static let s_Lepc = JsString("Lepc")
   static let s_Limb = JsString("Limb")
   static let s_Lina = JsString("Lina")
@@ -928,7 +927,7 @@ enum HS {
   static let s_Mult = JsString("Mult")
   static let s_Mymr = JsString("Mymr")
   static let s_NaN = JsString("NaN")
-  static let s924 = JsString("NaN * 1")
+  static let s923 = JsString("NaN * 1")
   static let s_Nagm = JsString("Nagm")
   static let s_Nand = JsString("Nand")
   static let s_Narb = JsString("Narb")
@@ -959,17 +958,17 @@ enum HS {
   static let s_Rohg = JsString("Rohg")
   static let s_Roro = JsString("Roro")
   static let s_Runr = JsString("Runr")
-  static let s955 = JsString("SKIA-AA: MaskAdditiveBlitter::blitAntiH(array) aborts")
-  static let s956 = JsString("SKIA-AA: a conic needing 32 quads is not modelled")
-  static let s957 = JsString("SKIA-AA: a path scale is not positive")
-  static let s958 = JsString("SKIA-AA: cell ")
-  static let s959 = JsString("SKIA-AA: quick_inverse outside its table")
-  static let s960 = JsString("SKIA-AA: sort index out of range")
-  static let s961 = JsString("SKIA-AA: sqrt of a negative float")
-  static let s962 = JsString("SKIA-AA: sqrt of a negative or NaN double")
-  static let s963 = JsString("SKIA-AA: the mask blitter has no real row blit here")
-  static let s964 = JsString("SKIA-AA: try_blit_fat_anti_rect on a line-only path is not modelled")
-  static let s965 = JsString("SKIA-AA: walked past the edge list")
+  static let s954 = JsString("SKIA-AA: MaskAdditiveBlitter::blitAntiH(array) aborts")
+  static let s955 = JsString("SKIA-AA: a conic needing 32 quads is not modelled")
+  static let s956 = JsString("SKIA-AA: a path scale is not positive")
+  static let s957 = JsString("SKIA-AA: cell ")
+  static let s958 = JsString("SKIA-AA: quick_inverse outside its table")
+  static let s959 = JsString("SKIA-AA: sort index out of range")
+  static let s960 = JsString("SKIA-AA: sqrt of a negative float")
+  static let s961 = JsString("SKIA-AA: sqrt of a negative or NaN double")
+  static let s962 = JsString("SKIA-AA: the mask blitter has no real row blit here")
+  static let s963 = JsString("SKIA-AA: try_blit_fat_anti_rect on a line-only path is not modelled")
+  static let s964 = JsString("SKIA-AA: walked past the edge list")
   static let s_Samr = JsString("Samr")
   static let s_Sara = JsString("Sara")
   static let s_Sarb = JsString("Sarb")
@@ -1009,14 +1008,14 @@ enum HS {
   static let s_Tnsa = JsString("Tnsa")
   static let s_Todr = JsString("Todr")
   static let s_Toto = JsString("Toto")
-  static let s1005 = JsString("Traced (notes/T082-txt1s.md \u{a7}1, docs/research/text-spike/metric-rounding): CTFontGetAscent and CTFontGetDescent through Skia's call sequence return (round(units * 65536 / upem) * upem / 65536) * (size / upem) for Ahem, 5 Inter and 2 Lato faces at every size from 0.01 to 192 px in hundredths (0 mismatches), Skia stores it as a float, and third_party/blink/renderer/platform/fonts/font_metrics.cc at 145.0.7632.6 rounds it with SkScalarRoundToScalar (floorf(x + 0.5f), lines 111-112); Chrome matches on all 129 probed rows at DPR 1, 2, 2.625 and 3. Lines 114-126 move 1 px from ascent to descent on Linux, ChromeOS, Android and Fuchsia, which this rule does not claim.")
+  static let s1004 = JsString("Traced (notes/T082-txt1s.md \u{a7}1, docs/research/text-spike/metric-rounding): CTFontGetAscent and CTFontGetDescent through Skia's call sequence return (round(units * 65536 / upem) * upem / 65536) * (size / upem) for Ahem, 5 Inter and 2 Lato faces at every size from 0.01 to 192 px in hundredths (0 mismatches), Skia stores it as a float, and third_party/blink/renderer/platform/fonts/font_metrics.cc at 145.0.7632.6 rounds it with SkScalarRoundToScalar (floorf(x + 0.5f), lines 111-112); Chrome matches on all 129 probed rows at DPR 1, 2, 2.625 and 3. Lines 114-126 move 1 px from ascent to descent on Linux, ChromeOS, Android and Fuchsia, which this rule does not claim.")
   static let s_Tutg = JsString("Tutg")
-  static let s1007 = JsString("U+")
-  static let s1008 = JsString("U+200B in the whitespace before a <br> in the rtl paragraph of ")
-  static let s1009 = JsString("U+200B in the whitespace that ends the rtl paragraph of ")
-  static let s1010 = JsString("UAX #9 L1")
-  static let s1011 = JsString("UAX #9 N1-N2")
-  static let s1012 = JsString("UAX #9 W1-W7, N1-N2")
+  static let s1006 = JsString("U+")
+  static let s1007 = JsString("U+200B in the whitespace before a <br> in the rtl paragraph of ")
+  static let s1008 = JsString("U+200B in the whitespace that ends the rtl paragraph of ")
+  static let s1009 = JsString("UAX #9 L1")
+  static let s1010 = JsString("UAX #9 N1-N2")
+  static let s1011 = JsString("UAX #9 W1-W7, N1-N2")
   static let s_Ugar = JsString("Ugar")
   static let s_Vaii = JsString("Vaii")
   static let s_Visp = JsString("Visp")
@@ -1037,127 +1036,127 @@ enum HS {
   static let s_Zxxx = JsString("Zxxx")
   static let s_Zyyy = JsString("Zyyy")
   static let s_Zzzz = JsString("Zzzz")
-  static let s1033 = JsString("[")
-  static let s1034 = JsString("[\"close\"]")
-  static let s1035 = JsString("[\"cubic\",")
-  static let s1036 = JsString("[\"harness-error\",")
-  static let s1037 = JsString("[\"line\",")
-  static let s1038 = JsString("[\"move\",")
-  static let s1039 = JsString("[\"ok\",")
-  static let s1040 = JsString("[\"ok\",[")
-  static let s1041 = JsString("[\"quad\",")
-  static let s1042 = JsString("[\"refused\",")
-  static let s1043 = JsString("[\"threw\"]")
-  static let s1044 = JsString("[\"undecided\",")
-  static let s1045 = JsString("[\"unsupported\",")
-  static let s1046 = JsString("[0]")
-  static let s1047 = JsString("[0]: ")
-  static let s1048 = JsString("[1]")
-  static let s1049 = JsString("[1]: ")
-  static let s1050 = JsString("[1]: expected [mode, delay, duration, easing]")
-  static let s1051 = JsString("[1]: unknown keyword ")
-  static let s1052 = JsString("[1][")
-  static let s1053 = JsString("[1][3]")
-  static let s1054 = JsString("[2]")
-  static let s1055 = JsString("[2][")
-  static let s1056 = JsString("[3]")
-  static let s1057 = JsString("[3]: expected 3 pieces")
-  static let s1058 = JsString("[3]: expected [pointer, hover, anyCoarse, anyFine, anyHover, reducedMotion, darkScheme]")
-  static let s1059 = JsString("[3][")
-  static let s1060 = JsString("[3][0]")
-  static let s1061 = JsString("[3][1]")
-  static let s1062 = JsString("[3][2]")
-  static let s1063 = JsString("[3][3]")
-  static let s1064 = JsString("[3][4]")
-  static let s1065 = JsString("[3][5]")
-  static let s1066 = JsString("[3][6]")
-  static let s1067 = JsString("[4]")
-  static let s1068 = JsString("[4]: ")
-  static let s1069 = JsString("[4]: expected 3 pieces")
-  static let s1070 = JsString("[4][")
-  static let s1071 = JsString("[5]")
-  static let s1072 = JsString("[6]")
-  static let s1073 = JsString("[7]")
-  static let s1074 = JsString("[8]")
-  static let s1075 = JsString("[9]")
-  static let s1076 = JsString("[9]: ")
-  static let s1077 = JsString("[[")
-  static let s1078 = JsString("\\")
-  static let s1079 = JsString("\\\"")
-  static let s1080 = JsString("\\\\")
-  static let s1081 = JsString("\\u00")
-  static let s1082 = JsString("\\u000")
-  static let s1083 = JsString("]")
-  static let s1084 = JsString("],")
-  static let s1085 = JsString("],[")
-  static let s1086 = JsString("].geometry")
-  static let s1087 = JsString("].id")
-  static let s1088 = JsString("].image")
-  static let s1089 = JsString("]: ")
-  static let s1090 = JsString("]: a value that is not finite gives a fixed number")
-  static let s1091 = JsString("]: expected [leaf id, text]")
-  static let s1092 = JsString("]: expected [template, leaves]")
-  static let s1093 = JsString("]: expected a key or an index")
-  static let s1094 = JsString("]: iterations ")
-  static let s1095 = JsString("][")
-  static let s1096 = JsString("][0]")
-  static let s1097 = JsString("][1]")
-  static let s1098 = JsString("][1][")
-  static let s1099 = JsString("]]")
+  static let s1032 = JsString("[")
+  static let s1033 = JsString("[\"close\"]")
+  static let s1034 = JsString("[\"cubic\",")
+  static let s1035 = JsString("[\"harness-error\",")
+  static let s1036 = JsString("[\"line\",")
+  static let s1037 = JsString("[\"move\",")
+  static let s1038 = JsString("[\"ok\",")
+  static let s1039 = JsString("[\"ok\",[")
+  static let s1040 = JsString("[\"quad\",")
+  static let s1041 = JsString("[\"refused\",")
+  static let s1042 = JsString("[\"threw\"]")
+  static let s1043 = JsString("[\"undecided\",")
+  static let s1044 = JsString("[\"unsupported\",")
+  static let s1045 = JsString("[0]")
+  static let s1046 = JsString("[0]: ")
+  static let s1047 = JsString("[1]")
+  static let s1048 = JsString("[1]: ")
+  static let s1049 = JsString("[1]: expected [mode, delay, duration, easing]")
+  static let s1050 = JsString("[1]: unknown keyword ")
+  static let s1051 = JsString("[1][")
+  static let s1052 = JsString("[1][3]")
+  static let s1053 = JsString("[2]")
+  static let s1054 = JsString("[2][")
+  static let s1055 = JsString("[3]")
+  static let s1056 = JsString("[3]: expected 3 pieces")
+  static let s1057 = JsString("[3]: expected [pointer, hover, anyCoarse, anyFine, anyHover, reducedMotion, darkScheme]")
+  static let s1058 = JsString("[3][")
+  static let s1059 = JsString("[3][0]")
+  static let s1060 = JsString("[3][1]")
+  static let s1061 = JsString("[3][2]")
+  static let s1062 = JsString("[3][3]")
+  static let s1063 = JsString("[3][4]")
+  static let s1064 = JsString("[3][5]")
+  static let s1065 = JsString("[3][6]")
+  static let s1066 = JsString("[4]")
+  static let s1067 = JsString("[4]: ")
+  static let s1068 = JsString("[4]: expected 3 pieces")
+  static let s1069 = JsString("[4][")
+  static let s1070 = JsString("[5]")
+  static let s1071 = JsString("[6]")
+  static let s1072 = JsString("[7]")
+  static let s1073 = JsString("[8]")
+  static let s1074 = JsString("[9]")
+  static let s1075 = JsString("[9]: ")
+  static let s1076 = JsString("[[")
+  static let s1077 = JsString("\\")
+  static let s1078 = JsString("\\\"")
+  static let s1079 = JsString("\\\\")
+  static let s1080 = JsString("\\u00")
+  static let s1081 = JsString("\\u000")
+  static let s1082 = JsString("]")
+  static let s1083 = JsString("],")
+  static let s1084 = JsString("],[")
+  static let s1085 = JsString("].geometry")
+  static let s1086 = JsString("].id")
+  static let s1087 = JsString("].image")
+  static let s1088 = JsString("]: ")
+  static let s1089 = JsString("]: a value that is not finite gives a fixed number")
+  static let s1090 = JsString("]: expected [leaf id, text]")
+  static let s1091 = JsString("]: expected [template, leaves]")
+  static let s1092 = JsString("]: expected a key or an index")
+  static let s1093 = JsString("]: iterations ")
+  static let s1094 = JsString("][")
+  static let s1095 = JsString("][0]")
+  static let s1096 = JsString("][1]")
+  static let s1097 = JsString("][1][")
+  static let s1098 = JsString("]]")
   static let s_a = JsString("a")
-  static let s1101 = JsString("a ")
-  static let s1102 = JsString("a <br>")
-  static let s1103 = JsString("a <br> in the inline formatting context of ")
-  static let s1104 = JsString("a border width calculation reached layout; the environment pass resolves it")
-  static let s1105 = JsString("a descent of exactly n + 0.5 px rounds to n: 12.5px, 17.5px and 22.5px Ahem have glyph boxes 12, 17 and 22 px tall, not 13, 18 and 23")
-  static let s1106 = JsString("a device pixel ratio must be finite and positive, got ")
-  static let s1107 = JsString("a float in ")
-  static let s1108 = JsString("a floated form control ")
-  static let s1109 = JsString("a form control that is a scroll container: its scrollable overflow is not decided here")
-  static let s1110 = JsString("a grid line to resolve in an axis with no automatic repeater; validateLayoutInput rejects this input")
-  static let s1111 = JsString("a hit outside the table")
-  static let s1112 = JsString("a hit test needs a root")
-  static let s1113 = JsString("a negative margin on float ")
-  static let s1114 = JsString("a percentage ")
-  static let s1115 = JsString("a percentage block size on atomic inline ")
-  static let s1116 = JsString("a percentage or stretch height on a box whose end margins may collapse through it: its basis is not decided here")
-  static let s1117 = JsString("a percentage padding against a grid area: its basis is not decided here")
-  static let s1118 = JsString("a percentage padding on ")
-  static let s1119 = JsString("a preserved tab in ")
-  static let s1120 = JsString("a relative offset with a percentage top or bottom in a margin-collapsing flow: its basis is not decided here")
-  static let s1121 = JsString("a relative offset with a percentage top or bottom inside a scroll container: its basis is not decided here")
-  static let s1122 = JsString("a relative offset with a percentage top or bottom on the root: its basis is not decided here")
-  static let s1123 = JsString("a root size must be whole device px, got ")
-  static let s1124 = JsString("a slot path leaves its template")
-  static let s1125 = JsString("a span of items [")
-  static let s1126 = JsString("a stop without a colour")
-  static let s1127 = JsString("a stretch block size on atomic inline ")
-  static let s1128 = JsString("a table has ")
-  static let s1129 = JsString("a transition between values that do not interpolate reached the runtime")
-  static let s1130 = JsString("a zero-width text result overflows (BreakTextAtPreviousBreakOpportunity)")
+  static let s1100 = JsString("a ")
+  static let s1101 = JsString("a <br>")
+  static let s1102 = JsString("a <br> in the inline formatting context of ")
+  static let s1103 = JsString("a border width calculation reached layout; the environment pass resolves it")
+  static let s1104 = JsString("a descent of exactly n + 0.5 px rounds to n: 12.5px, 17.5px and 22.5px Ahem have glyph boxes 12, 17 and 22 px tall, not 13, 18 and 23")
+  static let s1105 = JsString("a device pixel ratio must be finite and positive, got ")
+  static let s1106 = JsString("a float in ")
+  static let s1107 = JsString("a floated form control ")
+  static let s1108 = JsString("a form control that is a scroll container: its scrollable overflow is not decided here")
+  static let s1109 = JsString("a grid line to resolve in an axis with no automatic repeater; validateLayoutInput rejects this input")
+  static let s1110 = JsString("a hit outside the table")
+  static let s1111 = JsString("a hit test needs a root")
+  static let s1112 = JsString("a negative margin on float ")
+  static let s1113 = JsString("a percentage ")
+  static let s1114 = JsString("a percentage block size on atomic inline ")
+  static let s1115 = JsString("a percentage or stretch height on a box whose end margins may collapse through it: its basis is not decided here")
+  static let s1116 = JsString("a percentage padding against a grid area: its basis is not decided here")
+  static let s1117 = JsString("a percentage padding on ")
+  static let s1118 = JsString("a preserved tab in ")
+  static let s1119 = JsString("a relative offset with a percentage top or bottom in a margin-collapsing flow: its basis is not decided here")
+  static let s1120 = JsString("a relative offset with a percentage top or bottom inside a scroll container: its basis is not decided here")
+  static let s1121 = JsString("a relative offset with a percentage top or bottom on the root: its basis is not decided here")
+  static let s1122 = JsString("a root size must be whole device px, got ")
+  static let s1123 = JsString("a slot path leaves its template")
+  static let s1124 = JsString("a span of items [")
+  static let s1125 = JsString("a stop without a colour")
+  static let s1126 = JsString("a stretch block size on atomic inline ")
+  static let s1127 = JsString("a table has ")
+  static let s1128 = JsString("a transition between values that do not interpolate reached the runtime")
+  static let s1129 = JsString("a zero-width text result overflows (BreakTextAtPreviousBreakOpportunity)")
   static let s_absolute = JsString("absolute")
   static let s_absoluteSize = JsString("absoluteSize")
-  static let s1133 = JsString("absolutely positioned ")
-  static let s1134 = JsString("absolutely positioned form control ")
-  static let s1135 = JsString("absolutely positioned replaced ")
+  static let s1132 = JsString("absolutely positioned ")
+  static let s1133 = JsString("absolutely positioned form control ")
+  static let s1134 = JsString("absolutely positioned replaced ")
   static let s_abspos_grid_lines = JsString("abspos-grid-lines")
   static let s_abspos_in_inline = JsString("abspos-in-inline")
   static let s_abspos_self_alignment = JsString("abspos-self-alignment")
   static let s_absposInFlow = JsString("absposInFlow")
   static let s_active = JsString("active")
   static let s_activeChainOf = JsString("activeChainOf")
-  static let s1142 = JsString("activeChainOf[")
+  static let s1141 = JsString("activeChainOf[")
   static let s_activeValues = JsString("activeValues")
   static let s_advance = JsString("advance")
-  static let s1145 = JsString("advance: a step must be a finite, non-negative number of milliseconds")
-  static let s1146 = JsString("advanceNot16_16")
+  static let s1144 = JsString("advance: a step must be a finite, non-negative number of milliseconds")
+  static let s1145 = JsString("advanceNot16_16")
   static let s_advances = JsString("advances")
   static let s_after = JsString("after")
   static let s_ahem = JsString("ahem")
   static let s_ahem_metric_half_down = JsString("ahem-metric-half-down")
-  static let s1151 = JsString("ahem/darwin-arm64")
-  static let s1152 = JsString("align-content: baseline (not yet supported)")
-  static let s1153 = JsString("align-self: ")
+  static let s1150 = JsString("ahem/darwin-arm64")
+  static let s1151 = JsString("align-content: baseline (not yet supported)")
+  static let s1152 = JsString("align-self: ")
   static let s_alignContent = JsString("alignContent")
   static let s_alignItems = JsString("alignItems")
   static let s_alignSelf = JsString("alignSelf")
@@ -1166,34 +1165,33 @@ enum HS {
   static let s_alphabetic = JsString("alphabetic")
   static let s_alternate = JsString("alternate")
   static let s_alternate_reverse = JsString("alternate-reverse")
-  static let s1162 = JsString("an anchor of ")
-  static let s1163 = JsString("an animation play-state list is never empty")
-  static let s1164 = JsString("an atomic inline in the inline formatting context of ")
-  static let s1165 = JsString("an atomic inline in the rtl paragraph of ")
-  static let s1166 = JsString("an automatic repetition beside an intrinsic track size; validateLayoutInput rejects this input")
-  static let s1167 = JsString("an empty line")
-  static let s1168 = JsString("an image that follows its image changes the inline size or position of ")
-  static let s1169 = JsString("an image that follows its image changes the lines of ")
-  static let s1170 = JsString("an inline box")
-  static let s1171 = JsString("an inline box in the inline formatting context of ")
-  static let s1172 = JsString("an intrinsic size keyword with an aspect-ratio on absolutely positioned ")
-  static let s1173 = JsString("an intrinsic size keyword with an aspect-ratio on the anchored ")
+  static let s1161 = JsString("an anchor of ")
+  static let s1162 = JsString("an animation play-state list is never empty")
+  static let s1163 = JsString("an atomic inline in the rtl paragraph of ")
+  static let s1164 = JsString("an automatic repetition beside an intrinsic track size; validateLayoutInput rejects this input")
+  static let s1165 = JsString("an empty line")
+  static let s1166 = JsString("an image that follows its image changes the inline size or position of ")
+  static let s1167 = JsString("an image that follows its image changes the lines of ")
+  static let s1168 = JsString("an inline box")
+  static let s1169 = JsString("an inline box in the inline formatting context of ")
+  static let s1170 = JsString("an intrinsic size keyword with an aspect-ratio on absolutely positioned ")
+  static let s1171 = JsString("an intrinsic size keyword with an aspect-ratio on the anchored ")
   static let s_anchor = JsString("anchor")
   static let s_anchor_center = JsString("anchor-center")
   static let s_anchor_order = JsString("anchor-order")
   static let s_angle = JsString("angle")
   static let s_angleDeg = JsString("angleDeg")
   static let s_anim = JsString("anim")
-  static let s1180 = JsString("animation entry ")
-  static let s1181 = JsString("animation script state ")
+  static let s1178 = JsString("animation entry ")
+  static let s1179 = JsString("animation script state ")
   static let s_animationcancel = JsString("animationcancel")
   static let s_animationend = JsString("animationend")
   static let s_animationiteration = JsString("animationiteration")
   static let s_animations = JsString("animations")
   static let s_animationstart = JsString("animationstart")
-  static let s1187 = JsString("animator: ")
+  static let s1185 = JsString("animator: ")
   static let s_anonymous = JsString("anonymous")
-  static let s1189 = JsString("anonymous box ")
+  static let s1187 = JsString("anonymous box ")
   static let s_any = JsString("any")
   static let s_any_hover = JsString("any-hover")
   static let s_any_pointer = JsString("any-pointer")
@@ -1204,7 +1202,7 @@ enum HS {
   static let s_arrowWidth = JsString("arrowWidth")
   static let s_ascent = JsString("ascent")
   static let s_aspect_ratio = JsString("aspect-ratio")
-  static let s1200 = JsString("aspect-ratio with an auto width on float ")
+  static let s1198 = JsString("aspect-ratio with an auto width on float ")
   static let s_aspectRatio = JsString("aspectRatio")
   static let s_assignment = JsString("assignment")
   static let s_assignments = JsString("assignments")
@@ -1227,20 +1225,20 @@ enum HS {
   static let s_axis = JsString("axis")
   static let s_b = JsString("b")
   static let s_backwards = JsString("backwards")
-  static let s1223 = JsString("bad escape")
-  static let s1224 = JsString("bad hex digit")
+  static let s1221 = JsString("bad escape")
+  static let s1222 = JsString("bad hex digit")
   static let s_balance = JsString("balance")
-  static let s1226 = JsString("band ")
-  static let s1227 = JsString("band lookup: ")
+  static let s1224 = JsString("band ")
+  static let s1225 = JsString("band lookup: ")
   static let s_baseline = JsString("baseline")
   static let s_baselineFromBorderTop = JsString("baselineFromBorderTop")
   static let s_bases = JsString("bases")
   static let s_before = JsString("before")
   static let s_begin_layer = JsString("begin-layer")
-  static let s1233 = JsString("beside an atomic inline")
-  static let s1234 = JsString("beside anything but one text run")
+  static let s1231 = JsString("beside an atomic inline")
+  static let s1232 = JsString("beside anything but one text run")
   static let s_bidi_neutral = JsString("bidi-neutral")
-  static let s1236 = JsString("blendOp needs at least one operation")
+  static let s1234 = JsString("blendOp needs at least one operation")
   static let s_block = JsString("block")
   static let s_block_in_inline = JsString("block-in-inline")
   static let s_blocks = JsString("blocks")
@@ -1256,7 +1254,7 @@ enum HS {
   static let s_bottom = JsString("bottom")
   static let s_bottomAnchor = JsString("bottomAnchor")
   static let s_box = JsString("box")
-  static let s1252 = JsString("box ")
+  static let s1250 = JsString("box ")
   static let s_boxSizing = JsString("boxSizing")
   static let s_boxType = JsString("boxType")
   static let s_br = JsString("br")
@@ -1271,13 +1269,13 @@ enum HS {
   static let s_breakAtBoxBoundary = JsString("breakAtBoxBoundary")
   static let s_breakOffByOne = JsString("breakOffByOne")
   static let s_breakSpacesHanging = JsString("breakSpacesHanging")
-  static let s1267 = JsString("breakText on an item that is not text")
+  static let s1265 = JsString("breakText on an item that is not text")
   static let s_breakWordShrinksMinContent = JsString("breakWordShrinksMinContent")
   static let s_button_block = JsString("button-block")
-  static let s1270 = JsString("bytes:store")
+  static let s1268 = JsString("bytes:store")
   static let s_cachedRangeWidth = JsString("cachedRangeWidth")
   static let s_calc = JsString("calc")
-  static let s1273 = JsString("calc(")
+  static let s1271 = JsString("calc(")
   static let s_calcDoubleEval = JsString("calcDoubleEval")
   static let s_calcLeafUnzoomed = JsString("calcLeafUnzoomed")
   static let s_calcNoNonNegClamp = JsString("calcNoNonNegClamp")
@@ -1295,7 +1293,7 @@ enum HS {
   static let s_centerY = JsString("centerY")
   static let s_ch = JsString("ch")
   static let s_chainOf = JsString("chainOf")
-  static let s1291 = JsString("chainOf[")
+  static let s1289 = JsString("chainOf[")
   static let s_channel = JsString("channel")
   static let s_char = JsString("char")
   static let s_checkboxes = JsString("checkboxes")
@@ -1307,10 +1305,10 @@ enum HS {
   static let s_clampHeightIncludesHiddenLines = JsString("clampHeightIncludesHiddenLines")
   static let s_clampLengthFloat = JsString("clampLengthFloat")
   static let s_clampMaxWins = JsString("clampMaxWins")
-  static let s1303 = JsString("clampedInput: no box ")
-  static let s1304 = JsString("clamps its lines")
+  static let s1301 = JsString("clampedInput: no box ")
+  static let s1302 = JsString("clamps its lines")
   static let s_clip = JsString("clip")
-  static let s1306 = JsString("clips its overflow")
+  static let s1304 = JsString("clips its overflow")
   static let s_close = JsString("close")
   static let s_closest_corner = JsString("closest-corner")
   static let s_closest_side = JsString("closest-side")
@@ -1329,7 +1327,7 @@ enum HS {
   static let s_columnStart = JsString("columnStart")
   static let s_columns = JsString("columns")
   static let s_combos = JsString("combos")
-  static let s1325 = JsString("combos[")
+  static let s1323 = JsString("combos[")
   static let s_complex = JsString("complex")
   static let s_contain = JsString("contain")
   static let s_containIntrinsicHeight = JsString("containIntrinsicHeight")
@@ -1339,66 +1337,66 @@ enum HS {
   static let s_containSize = JsString("containSize")
   static let s_containedContentSized = JsString("containedContentSized")
   static let s_containerJoinsFlow = JsString("containerJoinsFlow")
-  static let s1335 = JsString("containing block ")
+  static let s1333 = JsString("containing block ")
   static let s_content = JsString("content")
   static let s_content_based_minimums = JsString("content-based-minimums")
   static let s_content_box = JsString("content-box")
   static let s_continue = JsString("continue")
   static let s_control = JsString("control")
-  static let s1341 = JsString("control character in string")
+  static let s1339 = JsString("control character in string")
   static let s_control_out_of_flow = JsString("control-out-of-flow")
   static let s_convex = JsString("convex")
   static let s_count = JsString("count")
   static let s_cover = JsString("cover")
-  static let s1346 = JsString("css-align-3 \u{a7}8.1")
-  static let s1347 = JsString("css-align-3 \u{a7}9.1")
-  static let s1348 = JsString("css-align-3 \u{a7}9.3")
-  static let s1349 = JsString("css-anchor-position-1 \u{a7}2.3")
-  static let s1350 = JsString("css-anchor-position-1 \u{a7}3")
-  static let s1351 = JsString("css-contain-2 \u{a7}3.1")
-  static let s1352 = JsString("css-flexbox-1 \u{a7}4.5")
-  static let s1353 = JsString("css-flexbox-1 \u{a7}7.2.3")
-  static let s1354 = JsString("css-flexbox-1 \u{a7}9.3")
-  static let s1355 = JsString("css-flexbox-1 \u{a7}9.8")
-  static let s1356 = JsString("css-flexbox-1 \u{a7}9.9.2")
-  static let s1357 = JsString("css-fonts-4 \u{a7}5")
-  static let s1358 = JsString("css-fonts-4 \u{a7}6.5")
-  static let s1359 = JsString("css-grid-2 \u{a7}12.1")
-  static let s1360 = JsString("css-grid-2 \u{a7}6")
-  static let s1361 = JsString("css-grid-2 \u{a7}9")
-  static let s1362 = JsString("css-inline-3 \u{a7}3.3")
-  static let s1363 = JsString("css-inline-3 \u{a7}5.1")
-  static let s1364 = JsString("css-multicol-1 \u{a7}3")
-  static let s1365 = JsString("css-multicol-1 \u{a7}3.4")
-  static let s1366 = JsString("css-overflow-4 \u{a7}3.1")
-  static let s1367 = JsString("css-overflow-4 \u{a7}4.2")
-  static let s1368 = JsString("css-position-3 \u{a7}3.4")
-  static let s1369 = JsString("css-position-3 \u{a7}4.4")
-  static let s1370 = JsString("css-sizing-3 \u{a7}3.2")
-  static let s1371 = JsString("css-sizing-3 \u{a7}5.1")
-  static let s1372 = JsString("css-sizing-4 \u{a7}3.1")
-  static let s1373 = JsString("css-sizing-4 \u{a7}5.1")
-  static let s1374 = JsString("css-text-3 \u{a7}4.1.2")
-  static let s1375 = JsString("css-text-3 \u{a7}4.2")
-  static let s1376 = JsString("css-text-3 \u{a7}5")
-  static let s1377 = JsString("css-text-3 \u{a7}5.2")
-  static let s1378 = JsString("css-text-3 \u{a7}5.2, \u{a7}5.5")
-  static let s1379 = JsString("css-text-3 \u{a7}5.5")
-  static let s1380 = JsString("css-text-3 \u{a7}6.1")
-  static let s1381 = JsString("css-text-3 \u{a7}7.3")
-  static let s1382 = JsString("css-text-3 \u{a7}7.3 (boundary shaping)")
-  static let s1383 = JsString("css-text-3 \u{a7}8.1")
-  static let s1384 = JsString("css-text-3 \u{a7}8.2")
-  static let s1385 = JsString("css-text-4 \u{a7}4.1.1")
-  static let s1386 = JsString("css-text-4 \u{a7}5.1")
-  static let s1387 = JsString("css-ui-4 \u{a7}6")
+  static let s1344 = JsString("css-align-3 \u{a7}8.1")
+  static let s1345 = JsString("css-align-3 \u{a7}9.1")
+  static let s1346 = JsString("css-align-3 \u{a7}9.3")
+  static let s1347 = JsString("css-anchor-position-1 \u{a7}2.3")
+  static let s1348 = JsString("css-anchor-position-1 \u{a7}3")
+  static let s1349 = JsString("css-contain-2 \u{a7}3.1")
+  static let s1350 = JsString("css-flexbox-1 \u{a7}4.5")
+  static let s1351 = JsString("css-flexbox-1 \u{a7}7.2.3")
+  static let s1352 = JsString("css-flexbox-1 \u{a7}9.3")
+  static let s1353 = JsString("css-flexbox-1 \u{a7}9.8")
+  static let s1354 = JsString("css-flexbox-1 \u{a7}9.9.2")
+  static let s1355 = JsString("css-fonts-4 \u{a7}5")
+  static let s1356 = JsString("css-fonts-4 \u{a7}6.5")
+  static let s1357 = JsString("css-grid-2 \u{a7}12.1")
+  static let s1358 = JsString("css-grid-2 \u{a7}6")
+  static let s1359 = JsString("css-grid-2 \u{a7}9")
+  static let s1360 = JsString("css-inline-3 \u{a7}3.3")
+  static let s1361 = JsString("css-inline-3 \u{a7}5.1")
+  static let s1362 = JsString("css-multicol-1 \u{a7}3")
+  static let s1363 = JsString("css-multicol-1 \u{a7}3.4")
+  static let s1364 = JsString("css-overflow-4 \u{a7}3.1")
+  static let s1365 = JsString("css-overflow-4 \u{a7}4.2")
+  static let s1366 = JsString("css-position-3 \u{a7}3.4")
+  static let s1367 = JsString("css-position-3 \u{a7}4.4")
+  static let s1368 = JsString("css-sizing-3 \u{a7}3.2")
+  static let s1369 = JsString("css-sizing-3 \u{a7}5.1")
+  static let s1370 = JsString("css-sizing-4 \u{a7}3.1")
+  static let s1371 = JsString("css-sizing-4 \u{a7}5.1")
+  static let s1372 = JsString("css-text-3 \u{a7}4.1.2")
+  static let s1373 = JsString("css-text-3 \u{a7}4.2")
+  static let s1374 = JsString("css-text-3 \u{a7}5")
+  static let s1375 = JsString("css-text-3 \u{a7}5.2")
+  static let s1376 = JsString("css-text-3 \u{a7}5.2, \u{a7}5.5")
+  static let s1377 = JsString("css-text-3 \u{a7}5.5")
+  static let s1378 = JsString("css-text-3 \u{a7}6.1")
+  static let s1379 = JsString("css-text-3 \u{a7}7.3")
+  static let s1380 = JsString("css-text-3 \u{a7}7.3 (boundary shaping)")
+  static let s1381 = JsString("css-text-3 \u{a7}8.1")
+  static let s1382 = JsString("css-text-3 \u{a7}8.2")
+  static let s1383 = JsString("css-text-4 \u{a7}4.1.1")
+  static let s1384 = JsString("css-text-4 \u{a7}5.1")
+  static let s1385 = JsString("css-ui-4 \u{a7}6")
   static let s_cssLengthFixed = JsString("cssLengthFixed")
   static let s_cubic = JsString("cubic")
   static let s_cubic_bezier = JsString("cubic-bezier")
-  static let s1391 = JsString("cubic-bezier easing without a curve")
+  static let s1389 = JsString("cubic-bezier easing without a curve")
   static let s_cumulativeShareRounded = JsString("cumulativeShareRounded")
-  static let s1393 = JsString("cumulativeShareRounded needs a non-negative total and positive parts")
-  static let s1394 = JsString("cumulativeShareTruncated needs a non-negative total and a positive denominator")
+  static let s1391 = JsString("cumulativeShareRounded needs a non-negative total and positive parts")
+  static let s1392 = JsString("cumulativeShareTruncated needs a non-negative total and a positive denominator")
   static let s_dark = JsString("dark")
   static let s_darwin_arm64 = JsString("darwin-arm64")
   static let s_dashed = JsString("dashed")
@@ -1416,7 +1414,7 @@ enum HS {
   static let s_device_px = JsString("device-px")
   static let s_devicePixelRatio = JsString("devicePixelRatio")
   static let s_diagonal_fractions = JsString("diagonal-fractions")
-  static let s1412 = JsString("digit expected")
+  static let s1410 = JsString("digit expected")
   static let s_direction = JsString("direction")
   static let s_disc = JsString("disc")
   static let s_display = JsString("display")
@@ -1432,9 +1430,9 @@ enum HS {
   static let s_doubleMaxStep = JsString("doubleMaxStep")
   static let s_doubleMinStep = JsString("doubleMinStep")
   static let s_dpr = JsString("dpr")
-  static let s1428 = JsString("dragon.markless-plan/1")
+  static let s1426 = JsString("dragon.markless-plan/1")
   static let s_dump = JsString("dump")
-  static let s1430 = JsString("duplicate key ")
+  static let s1428 = JsString("duplicate key ")
   static let s_duration = JsString("duration")
   static let s_dynamic = JsString("dynamic")
   static let s_e = JsString("e")
@@ -1445,7 +1443,7 @@ enum HS {
   static let s_easing = JsString("easing")
   static let s_edges = JsString("edges")
   static let s_element = JsString("element")
-  static let s1441 = JsString("element ")
+  static let s1439 = JsString("element ")
   static let s_ellipsis = JsString("ellipsis")
   static let s_ellipsisAdvance = JsString("ellipsisAdvance")
   static let s_ellipsisInTextFont = JsString("ellipsisInTextFont")
@@ -1453,7 +1451,7 @@ enum HS {
   static let s_emLeafPx = JsString("emLeafPx")
   static let s_emergencyBreakBeforeOpportunity = JsString("emergencyBreakBeforeOpportunity")
   static let s_empty = JsString("empty")
-  static let s1449 = JsString("empty case")
+  static let s1447 = JsString("empty case")
   static let s_en_US = JsString("en-US")
   static let s_end = JsString("end")
   static let s_end_layer = JsString("end-layer")
@@ -1463,15 +1461,15 @@ enum HS {
   static let s_env = JsString("env")
   static let s_eq = JsString("eq")
   static let s_equal = JsString("equal")
-  static let s1459 = JsString("equalShare needs integer counts and a positive divisor, got ")
+  static let s1457 = JsString("equalShare needs integer counts and a positive divisor, got ")
   static let s_even = JsString("even")
   static let s_event = JsString("event")
-  static let s1462 = JsString("every dimension holds at least its none value")
+  static let s1460 = JsString("every dimension holds at least its none value")
   static let s_ex = JsString("ex")
   static let s_exUntruncatedFontSize = JsString("exUntruncatedFontSize")
   static let s_exit = JsString("exit")
   static let s_exit_start = JsString("exit-start")
-  static let s1467 = JsString("expected U+")
+  static let s1465 = JsString("expected U+")
   static let s_explicit = JsString("explicit")
   static let s_explicitColumnCount = JsString("explicitColumnCount")
   static let s_explicitPercent = JsString("explicitPercent")
@@ -1499,7 +1497,7 @@ enum HS {
   static let s_flex = JsString("flex")
   static let s_flex_baseline = JsString("flex-baseline")
   static let s_flex_basis_content = JsString("flex-basis-content")
-  static let s1495 = JsString("flex-basis: content (not yet supported)")
+  static let s1493 = JsString("flex-basis: content (not yet supported)")
   static let s_flex_content = JsString("flex-content")
   static let s_flex_dependent = JsString("flex-dependent")
   static let s_flex_end = JsString("flex-end")
@@ -1531,15 +1529,15 @@ enum HS {
   static let s_force_major = JsString("force-major")
   static let s_force_minor = JsString("force-minor")
   static let s_forcePseudo = JsString("forcePseudo")
-  static let s1527 = JsString("forcePseudo: ")
+  static let s1525 = JsString("forcePseudo: ")
   static let s_forcedActiveOf = JsString("forcedActiveOf")
-  static let s1529 = JsString("forcedActiveOf[")
+  static let s1527 = JsString("forcedActiveOf[")
   static let s_forcedFocusOf = JsString("forcedFocusOf")
-  static let s1531 = JsString("forcedFocusOf[")
+  static let s1529 = JsString("forcedFocusOf[")
   static let s_forcedFocusVisibleOf = JsString("forcedFocusVisibleOf")
-  static let s1533 = JsString("forcedFocusVisibleOf[")
+  static let s1531 = JsString("forcedFocusVisibleOf[")
   static let s_forcedHoverOf = JsString("forcedHoverOf")
-  static let s1535 = JsString("forcedHoverOf[")
+  static let s1533 = JsString("forcedHoverOf[")
   static let s_forwards = JsString("forwards")
   static let s_fr = JsString("fr")
   static let s_fraction = JsString("fraction")
@@ -1547,7 +1545,7 @@ enum HS {
   static let s_fragmentFromLineTop = JsString("fragmentFromLineTop")
   static let s_frame = JsString("frame")
   static let s_free_space = JsString("free-space")
-  static let s1543 = JsString("free-space is not an item contribution")
+  static let s1541 = JsString("free-space is not an item contribution")
   static let s_fromCssPx = JsString("fromCssPx")
   static let s_fromDouble = JsString("fromDouble")
   static let s_fromFloatRound = JsString("fromFloatRound")
@@ -1557,12 +1555,12 @@ enum HS {
   static let s_g = JsString("g")
   static let s_ge = JsString("ge")
   static let s_geometry = JsString("geometry")
-  static let s1553 = JsString("give it a CSS aspect-ratio, or a width and a height")
-  static let s1554 = JsString("give it a min-width (a min-height in a column flex container)")
-  static let s1555 = JsString("give it a width and a height")
+  static let s1551 = JsString("give it a CSS aspect-ratio, or a width and a height")
+  static let s1552 = JsString("give it a min-width (a min-height in a column flex container)")
+  static let s1553 = JsString("give it a width and a height")
   static let s_grid = JsString("grid")
-  static let s1557 = JsString("grid ")
-  static let s1558 = JsString("grid lines are resolved before placement")
+  static let s1555 = JsString("grid ")
+  static let s1556 = JsString("grid lines are resolved before placement")
   static let s_grid_control = JsString("grid-control")
   static let s_grid_last_baseline = JsString("grid-last-baseline")
   static let s_grid_replaced = JsString("grid-replaced")
@@ -1572,34 +1570,34 @@ enum HS {
   static let s_growShare = JsString("growShare")
   static let s_gt = JsString("gt")
   static let s_gutterReserved = JsString("gutterReserved")
-  static let s1568 = JsString("h3b:text0:line0")
+  static let s1566 = JsString("h3b:text0:line0")
   static let s_half_down = JsString("half-down")
-  static let s1570 = JsString("half2:text0:line0")
-  static let s1571 = JsString("half:text0:line0")
+  static let s1568 = JsString("half2:text0:line0")
+  static let s1569 = JsString("half:text0:line0")
   static let s_halfLeadingSpec = JsString("halfLeadingSpec")
   static let s_halfLeadingUnflooredPerBox = JsString("halfLeadingUnflooredPerBox")
   static let s_hanKerning = JsString("hanKerning")
-  static let s1575 = JsString("handleText on an item that is not text")
+  static let s1573 = JsString("handleText on an item that is not text")
   static let s_hard = JsString("hard")
-  static let s1577 = JsString("has a percentage or calculated column gap")
-  static let s1578 = JsString("has a percentage or calculated text-indent")
-  static let s1579 = JsString("has a specified block size")
+  static let s1575 = JsString("has a percentage or calculated column gap")
+  static let s1576 = JsString("has a percentage or calculated text-indent")
+  static let s1577 = JsString("has a specified block size")
   static let s_hasAlternateSpacing = JsString("hasAlternateSpacing")
   static let s_hasContextualSpacing = JsString("hasContextualSpacing")
   static let s_hasEasing = JsString("hasEasing")
   static let s_hasKeyframes = JsString("hasKeyframes")
   static let s_height = JsString("height")
-  static let s1585 = JsString("height: ")
-  static let s1586 = JsString("height: stretch on absolutely positioned ")
-  static let s1587 = JsString("height: stretch on the anchored ")
+  static let s1583 = JsString("height: ")
+  static let s1584 = JsString("height: stretch on absolutely positioned ")
+  static let s1585 = JsString("height: stretch on the anchored ")
   static let s_heightAnchor = JsString("heightAnchor")
   static let s_hex = JsString("hex")
   static let s_hidden = JsString("hidden")
-  static let s1591 = JsString("hit node ")
-  static let s1592 = JsString("hit test: ")
-  static let s1593 = JsString("holds an atomic inline")
-  static let s1594 = JsString("holds an inline box")
-  static let s1595 = JsString("holds block-level boxes")
+  static let s1589 = JsString("hit node ")
+  static let s1590 = JsString("hit test: ")
+  static let s1591 = JsString("holds an atomic inline")
+  static let s1592 = JsString("holds an inline box")
+  static let s1593 = JsString("holds block-level boxes")
   static let s_hover = JsString("hover")
   static let s_hoverExitStarted = JsString("hoverExitStarted")
   static let s_hoverValues = JsString("hoverValues")
@@ -1610,10 +1608,10 @@ enum HS {
   static let s_image = JsString("image")
   static let s_implicit = JsString("implicit")
   static let s_implicitName = JsString("implicitName")
-  static let s1606 = JsString("in a font other than its block container's")
-  static let s1607 = JsString("in a real face")
-  static let s1608 = JsString("in an anonymous block")
-  static let s1609 = JsString("in small caps")
+  static let s1604 = JsString("in a font other than its block container's")
+  static let s1605 = JsString("in a real face")
+  static let s1606 = JsString("in an anonymous block")
+  static let s1607 = JsString("in small caps")
   static let s_indefinite = JsString("indefinite")
   static let s_indentAfterBr = JsString("indentAfterBr")
   static let s_indentEveryLine = JsString("indentEveryLine")
@@ -1622,11 +1620,11 @@ enum HS {
   static let s_index = JsString("index")
   static let s_infinite = JsString("infinite")
   static let s_infinity = JsString("infinity")
-  static let s1618 = JsString("infinity * 1")
+  static let s1616 = JsString("infinity * 1")
   static let s_initial = JsString("initial")
   static let s_initialLineWidthZoomed = JsString("initialLineWidthZoomed")
   static let s_inline = JsString("inline")
-  static let s1622 = JsString("inline box ")
+  static let s1620 = JsString("inline box ")
   static let s_inline_block = JsString("inline-block")
   static let s_inline_box_decoration = JsString("inline-box-decoration")
   static let s_inline_box_position = JsString("inline-box-position")
@@ -1638,31 +1636,31 @@ enum HS {
   static let s_inlineFlexLastBaseline = JsString("inlineFlexLastBaseline")
   static let s_inlineGridLastItemBaseline = JsString("inlineGridLastItemBaseline")
   static let s_input = JsString("input")
-  static let s1634 = JsString("input sources must be whole and non-negative, got ")
+  static let s1632 = JsString("input sources must be whole and non-negative, got ")
   static let s_inset = JsString("inset")
   static let s_integer = JsString("integer")
-  static let s1637 = JsString("integer division needs integers and a non-zero divisor, got ")
-  static let s1638 = JsString("integer multiplier expected, got ")
-  static let s1639 = JsString("interaction: ")
-  static let s1640 = JsString("intrinsic inline size of a multi-line column flex container")
+  static let s1635 = JsString("integer division needs integers and a non-zero divisor, got ")
+  static let s1636 = JsString("integer multiplier expected, got ")
+  static let s1637 = JsString("interaction: ")
+  static let s1638 = JsString("intrinsic inline size of a multi-line column flex container")
   static let s_intrinsic_maximums = JsString("intrinsic-maximums")
   static let s_intrinsic_minimums = JsString("intrinsic-minimums")
   static let s_intrinsic_size_keyword = JsString("intrinsic-size-keyword")
   static let s_invert = JsString("invert")
-  static let s1645 = JsString("is a list item")
+  static let s1643 = JsString("is a list item")
   static let s_isInteger = JsString("isInteger")
   static let s_isQuoteFullwidth = JsString("isQuoteFullwidth")
   static let s_iterations = JsString("iterations")
-  static let s1649 = JsString("its content size as a flex item (its automatic minimum size or flex base size)")
-  static let s1650 = JsString("its max-content contribution (a shrink-to-fit width, an intrinsic grid track or a flex container's intrinsic size measures it)")
-  static let s1651 = JsString("its min-content contribution")
-  static let s1652 = JsString("its used size")
+  static let s1647 = JsString("its content size as a flex item (its automatic minimum size or flex base size)")
+  static let s1648 = JsString("its max-content contribution (a shrink-to-fit width, an intrinsic grid track or a flex container's intrinsic size measures it)")
+  static let s1649 = JsString("its min-content contribution")
+  static let s1650 = JsString("its used size")
   static let s_jump_both = JsString("jump-both")
   static let s_jump_end = JsString("jump-end")
   static let s_jump_none = JsString("jump-none")
   static let s_jump_start = JsString("jump-start")
   static let s_justify = JsString("justify")
-  static let s1658 = JsString("justify-self: ")
+  static let s1656 = JsString("justify-self: ")
   static let s_justifyContent = JsString("justifyContent")
   static let s_justifyItems = JsString("justifyItems")
   static let s_justifySelf = JsString("justifySelf")
@@ -1673,13 +1671,13 @@ enum HS {
   static let s_key_focus = JsString("key-focus")
   static let s_keyPressed = JsString("keyPressed")
   static let s_keyboardFocusOf = JsString("keyboardFocusOf")
-  static let s1669 = JsString("keyboardFocusOf[")
+  static let s1667 = JsString("keyboardFocusOf[")
   static let s_keyboardFocused = JsString("keyboardFocused")
-  static let s1671 = JsString("keyboardFocused: element ")
+  static let s1669 = JsString("keyboardFocused: element ")
   static let s_keyboardInput = JsString("keyboardInput")
-  static let s1673 = JsString("keyframe ")
-  static let s1674 = JsString("keyframe easing ")
-  static let s1675 = JsString("keyframe offsets must be finite")
+  static let s1671 = JsString("keyframe ")
+  static let s1672 = JsString("keyframe easing ")
+  static let s1673 = JsString("keyframe offsets must be finite")
   static let s_keyframes = JsString("keyframes")
   static let s_keyword = JsString("keyword")
   static let s_kind = JsString("kind")
@@ -1687,8 +1685,8 @@ enum HS {
   static let s_language = JsString("language")
   static let s_large = JsString("large")
   static let s_last = JsString("last")
-  static let s1683 = JsString("last baseline")
-  static let s1684 = JsString("last baseline self-alignment in a flex container (not yet supported)")
+  static let s1681 = JsString("last baseline")
+  static let s1682 = JsString("last baseline self-alignment in a flex container (not yet supported)")
   static let s_lastIsBottom = JsString("lastIsBottom")
   static let s_latinCheckSkipped = JsString("latinCheckSkipped")
   static let s_layerOriginIgnored = JsString("layerOriginIgnored")
@@ -1714,7 +1712,7 @@ enum HS {
   static let s_light = JsString("light")
   static let s_limit = JsString("limit")
   static let s_line = JsString("line")
-  static let s1710 = JsString("line ")
+  static let s1708 = JsString("line ")
   static let s_line_break = JsString("line-break")
   static let s_line_clamp = JsString("line-clamp")
   static let s_line_through = JsString("line-through")
@@ -1731,7 +1729,7 @@ enum HS {
   static let s_listed = JsString("listed")
   static let s_listings = JsString("listings")
   static let s_lists = JsString("lists")
-  static let s1727 = JsString("lone surrogate")
+  static let s1725 = JsString("lone surrogate")
   static let s_lt = JsString("lt")
   static let s_ltr = JsString("ltr")
   static let s_map = JsString("map")
@@ -1749,7 +1747,7 @@ enum HS {
   static let s_mask_ = JsString("mask-")
   static let s_mask_convex = JsString("mask-convex")
   static let s_mask_edges = JsString("mask-edges")
-  static let s1745 = JsString("matrix(")
+  static let s1743 = JsString("matrix(")
   static let s_max = JsString("max")
   static let s_max_content = JsString("max-content")
   static let s_max_content_maximums = JsString("max-content-maximums")
@@ -1777,12 +1775,12 @@ enum HS {
   static let s_minWidthAnchor = JsString("minWidthAnchor")
   static let s_minimumFontSizeIgnored = JsString("minimumFontSizeIgnored")
   static let s_minmax = JsString("minmax")
-  static let s1773 = JsString("missing argument ")
-  static let s1774 = JsString("missing items")
-  static let s1775 = JsString("missing keys")
-  static let s1776 = JsString("missing mode")
-  static let s1777 = JsString("missing strings")
-  static let s1778 = JsString("missing text")
+  static let s1771 = JsString("missing argument ")
+  static let s1772 = JsString("missing items")
+  static let s1773 = JsString("missing keys")
+  static let s1774 = JsString("missing mode")
+  static let s1775 = JsString("missing strings")
+  static let s1776 = JsString("missing text")
   static let s_mixed_text_wrap_mode = JsString("mixed-text-wrap-mode")
   static let s_mixed_white_space = JsString("mixed-white-space")
   static let s_mode = JsString("mode")
@@ -1794,8 +1792,8 @@ enum HS {
   static let s_mousePressed = JsString("mousePressed")
   static let s_mouseReleased = JsString("mouseReleased")
   static let s_move = JsString("move")
-  static let s1790 = JsString("mulDiv needs a non-negative integer multiplier and a positive integer divisor")
-  static let s1791 = JsString("multi-line column flex container with an indefinite height (not yet supported)")
+  static let s1788 = JsString("mulDiv needs a non-negative integer multiplier and a positive integer divisor")
+  static let s1789 = JsString("multi-line column flex container with an indefinite height (not yet supported)")
   static let s_multicol = JsString("multicol")
   static let s_n = JsString("n")
   static let s_name = JsString("name")
@@ -1808,35 +1806,35 @@ enum HS {
   static let s_nine_patch_rect = JsString("nine-patch-rect")
   static let s_ninePatch = JsString("ninePatch")
   static let s_nl = JsString("nl")
-  static let s1804 = JsString("no ")
-  static let s1805 = JsString("no absolute rect for ")
-  static let s1806 = JsString("no assignment ")
-  static let s1807 = JsString("no band has the truth vector ")
-  static let s1808 = JsString("no box ")
-  static let s1809 = JsString("no bundled face ")
-  static let s1810 = JsString("no children list for ")
-  static let s1811 = JsString("no container location for transformed node ")
-  static let s1812 = JsString("no end margin strut for ")
-  static let s1813 = JsString("no hit facts for element ")
-  static let s1814 = JsString("no hit facts for replaced element ")
-  static let s1815 = JsString("no hit node ")
-  static let s1816 = JsString("no inflow bounds for grid scroll container ")
-  static let s1817 = JsString("no laid-out box ")
-  static let s1818 = JsString("no leaf ")
-  static let s1819 = JsString("no line holds offset ")
-  static let s1820 = JsString("no location in space ")
-  static let s1821 = JsString("no platform rules are registered for ")
-  static let s1822 = JsString("no quad point ")
-  static let s1823 = JsString("no radius ")
-  static let s1824 = JsString("no resolved engine input for assignment ")
-  static let s1825 = JsString("no scroll range for ")
-  static let s1826 = JsString("no slot ")
-  static let s1827 = JsString("no space for hit node ")
-  static let s1828 = JsString("no table holds ")
-  static let s1829 = JsString("no text list for line ")
-  static let s1830 = JsString("no transformed box for space ")
-  static let s1831 = JsString("no zoomed box ")
-  static let s1832 = JsString("no zoomed replaced element ")
+  static let s1802 = JsString("no ")
+  static let s1803 = JsString("no absolute rect for ")
+  static let s1804 = JsString("no assignment ")
+  static let s1805 = JsString("no band has the truth vector ")
+  static let s1806 = JsString("no box ")
+  static let s1807 = JsString("no bundled face ")
+  static let s1808 = JsString("no children list for ")
+  static let s1809 = JsString("no container location for transformed node ")
+  static let s1810 = JsString("no end margin strut for ")
+  static let s1811 = JsString("no hit facts for element ")
+  static let s1812 = JsString("no hit facts for replaced element ")
+  static let s1813 = JsString("no hit node ")
+  static let s1814 = JsString("no inflow bounds for grid scroll container ")
+  static let s1815 = JsString("no laid-out box ")
+  static let s1816 = JsString("no leaf ")
+  static let s1817 = JsString("no line holds offset ")
+  static let s1818 = JsString("no location in space ")
+  static let s1819 = JsString("no platform rules are registered for ")
+  static let s1820 = JsString("no quad point ")
+  static let s1821 = JsString("no radius ")
+  static let s1822 = JsString("no resolved engine input for assignment ")
+  static let s1823 = JsString("no scroll range for ")
+  static let s1824 = JsString("no slot ")
+  static let s1825 = JsString("no space for hit node ")
+  static let s1826 = JsString("no table holds ")
+  static let s1827 = JsString("no text list for line ")
+  static let s1828 = JsString("no transformed box for space ")
+  static let s1829 = JsString("no zoomed box ")
+  static let s1830 = JsString("no zoomed replaced element ")
   static let s_no_platform_rules = JsString("no-platform-rules")
   static let s_no_preference = JsString("no-preference")
   static let s_no_repeat = JsString("no-repeat")
@@ -1845,13 +1843,13 @@ enum HS {
   static let s_noHyphenDigitBreak = JsString("noHyphenDigitBreak")
   static let s_noReshapeAtBreak = JsString("noReshapeAtBreak")
   static let s_node = JsString("node")
-  static let s1841 = JsString("node 0 must be the root box")
+  static let s1839 = JsString("node 0 must be the root box")
   static let s_nodes = JsString("nodes")
   static let s_non_negative = JsString("non-negative")
-  static let s1844 = JsString("non-zero integer divisor expected, got ")
+  static let s1842 = JsString("non-zero integer divisor expected, got ")
   static let s_none = JsString("none")
   static let s_normal = JsString("normal")
-  static let s1847 = JsString("notes/T056-txt1a-spec.md R4")
+  static let s1845 = JsString("notes/T056-txt1a-spec.md R4")
   static let s_nowrap = JsString("nowrap")
   static let s_null = JsString("null")
   static let s_num = JsString("num")
@@ -1867,7 +1865,7 @@ enum HS {
   static let s_offsets = JsString("offsets")
   static let s_ok = JsString("ok")
   static let s_oldstyle_nums = JsString("oldstyle-nums")
-  static let s1863 = JsString("only auto and span positions resolve against the opposite position")
+  static let s1861 = JsString("only auto and span positions resolve against the opposite position")
   static let s_opacity = JsString("opacity")
   static let s_open = JsString("open")
   static let s_ops = JsString("ops")
@@ -1879,11 +1877,11 @@ enum HS {
   static let s_orientation = JsString("orientation")
   static let s_origin = JsString("origin")
   static let s_origins = JsString("origins")
-  static let s1875 = JsString("outOfFlowSpan resolves engine-resolved lines first")
+  static let s1873 = JsString("outOfFlowSpan resolves engine-resolved lines first")
   static let s_outset = JsString("outset")
   static let s_oval = JsString("oval")
   static let s_overflow = JsString("overflow")
-  static let s1879 = JsString("overflow-wrap: ")
+  static let s1877 = JsString("overflow-wrap: ")
   static let s_overflowBaselineIgnored = JsString("overflowBaselineIgnored")
   static let s_overflowIgnoresPadding = JsString("overflowIgnoresPadding")
   static let s_overflowWrap = JsString("overflowWrap")
@@ -1901,93 +1899,93 @@ enum HS {
   static let s_paddingLeft = JsString("paddingLeft")
   static let s_paddingRight = JsString("paddingRight")
   static let s_paddingTop = JsString("paddingTop")
-  static let s1897 = JsString("paint case ")
-  static let s1898 = JsString("paint-blur: ")
-  static let s1899 = JsString("paint-blur: byte ")
-  static let s1900 = JsString("paint-dash: an outline ")
-  static let s1901 = JsString("paint-dash: border style ")
-  static let s1902 = JsString("paint-dash: no opacity group")
-  static let s1903 = JsString("paint-dash: no side ")
-  static let s1904 = JsString("paint-dash: no style for side ")
-  static let s1905 = JsString("paint-dash: no value at ")
-  static let s1906 = JsString("paint-dash: outline style ")
-  static let s1907 = JsString("paint-group: ")
-  static let s1908 = JsString("paint-group: a filter list of ")
-  static let s1909 = JsString("paint-group: colour alpha ")
-  static let s1910 = JsString("paint-group: draws hold ")
-  static let s1911 = JsString("paint-group: filter ")
-  static let s1912 = JsString("paint-group: filter amount ")
-  static let s1913 = JsString("paint-group: no colour-matrix filter function ")
-  static let s1914 = JsString("paint-group: no value at ")
-  static let s1915 = JsString("paint-radius: ")
-  static let s1916 = JsString("paint-radius: a double border takes 4 widths and 8 radii")
-  static let s1917 = JsString("paint-radius: an outline takes 8 radii, not ")
-  static let s1918 = JsString("paint-radius: index ")
-  static let s1919 = JsString("paint-radius: inner radii take 8 radii and 4 border widths")
-  static let s1920 = JsString("paint-shadow: ")
-  static let s1921 = JsString("paint-shadow: a backdrop fill colour ")
-  static let s1922 = JsString("paint-shadow: a backdrop fill has ")
-  static let s1923 = JsString("paint-shadow: a shadow transform scale is not positive")
-  static let s1924 = JsString("paint-shadow: a shadowed box's transform is not a positive scale and translate")
-  static let s1925 = JsString("paint-shadow: a text colour ")
-  static let s1926 = JsString("paint-shadow: a text shadow is never inset")
-  static let s1927 = JsString("paint-shadow: index ")
-  static let s1928 = JsString("paint-shadow: no layer pixel composites to ")
-  static let s1929 = JsString("paint:dash:borderNeedsSidePainter")
-  static let s1930 = JsString("paint:dash:borderPaintOps")
-  static let s1931 = JsString("paint:dash:outlineNeedsSidePainter")
-  static let s1932 = JsString("paint:dash:outlinePaintOps")
-  static let s1933 = JsString("paint:dash:selectBestDashGap")
-  static let s1934 = JsString("paint:gradient:backgroundRow")
-  static let s1935 = JsString("paint:gradient:fma64")
-  static let s1936 = JsString("paint:gradient:gradientDesc")
-  static let s1937 = JsString("paint:gradient:hypotF32")
-  static let s1938 = JsString("paint:gradient:sqrtF64")
-  static let s1939 = JsString("paint:group:groupComposite")
-  static let s1940 = JsString("paint:group:groupFill")
-  static let s1941 = JsString("paint:group:groupFilterComposite")
-  static let s1942 = JsString("paint:group:groupFilterMatrices")
-  static let s1943 = JsString("paint:group:groupFilterMatrix")
-  static let s1944 = JsString("paint:group:groupFoldAlpha")
-  static let s1945 = JsString("paint:group:groupPack")
-  static let s1946 = JsString("paint:group:groupTileFoldIndex")
-  static let s1947 = JsString("paint:group:groupTileFolds")
-  static let s1948 = JsString("paint:group:groupTileIndex")
-  static let s1949 = JsString("paint:group:groupTileSize")
-  static let s1950 = JsString("paint:group:groupTileSpan")
-  static let s1951 = JsString("paint:marker:symbolCoverage")
-  static let s1952 = JsString("paint:radius:borderDoubleRings")
-  static let s1953 = JsString("paint:radius:constrainCornerRadii")
-  static let s1954 = JsString("paint:radius:doubleStripeWidth")
-  static let s1955 = JsString("paint:radius:hasRoundedCorner")
-  static let s1956 = JsString("paint:radius:innerCornerRadii")
-  static let s1957 = JsString("paint:radius:outlineOffsetPx")
-  static let s1958 = JsString("paint:radius:outlineRings")
-  static let s1959 = JsString("paint:radius:outlineWidthPx")
-  static let s1960 = JsString("paint:radius:radiiRenderable")
-  static let s1961 = JsString("paint:radius:radiusComponent")
-  static let s1962 = JsString("paint:radius:resolveCornerRadii")
-  static let s1963 = JsString("paint:radius:roundedShape")
-  static let s1964 = JsString("paint:shadow:backdropAt")
-  static let s1965 = JsString("paint:shadow:blurredCoverage")
-  static let s1966 = JsString("paint:shadow:encodeOver")
-  static let s1967 = JsString("paint:shadow:insetShadowLayer")
-  static let s1968 = JsString("paint:shadow:insetShadowLayerOver")
-  static let s1969 = JsString("paint:shadow:outerShadowLayer")
-  static let s1970 = JsString("paint:shadow:outerShadowLayerMapped")
-  static let s1971 = JsString("paint:shadow:outerShadowLayerOver")
-  static let s1972 = JsString("paint:shadow:outerShadowLayerOverMapped")
-  static let s1973 = JsString("paint:shadow:platformOver")
-  static let s1974 = JsString("paint:shadow:shadowTransform")
-  static let s1975 = JsString("paint:shadow:shapeCoverage")
-  static let s1976 = JsString("paint:shadow:shapeType")
-  static let s1977 = JsString("paint:shadow:spreadShape")
-  static let s1978 = JsString("paint:shadow:textShadowLayerOver")
-  static let s1979 = JsString("paint:transform:mapPoint")
-  static let s1980 = JsString("paint:transform:paintTransformMatrix")
-  static let s1981 = JsString("paint:transform:resolveTransformOrigin")
-  static let s1982 = JsString("paint:transform:transformAboutPoint")
-  static let s1983 = JsString("paint:transform:transformFunctionsMatrix")
+  static let s1895 = JsString("paint case ")
+  static let s1896 = JsString("paint-blur: ")
+  static let s1897 = JsString("paint-blur: byte ")
+  static let s1898 = JsString("paint-dash: an outline ")
+  static let s1899 = JsString("paint-dash: border style ")
+  static let s1900 = JsString("paint-dash: no opacity group")
+  static let s1901 = JsString("paint-dash: no side ")
+  static let s1902 = JsString("paint-dash: no style for side ")
+  static let s1903 = JsString("paint-dash: no value at ")
+  static let s1904 = JsString("paint-dash: outline style ")
+  static let s1905 = JsString("paint-group: ")
+  static let s1906 = JsString("paint-group: a filter list of ")
+  static let s1907 = JsString("paint-group: colour alpha ")
+  static let s1908 = JsString("paint-group: draws hold ")
+  static let s1909 = JsString("paint-group: filter ")
+  static let s1910 = JsString("paint-group: filter amount ")
+  static let s1911 = JsString("paint-group: no colour-matrix filter function ")
+  static let s1912 = JsString("paint-group: no value at ")
+  static let s1913 = JsString("paint-radius: ")
+  static let s1914 = JsString("paint-radius: a double border takes 4 widths and 8 radii")
+  static let s1915 = JsString("paint-radius: an outline takes 8 radii, not ")
+  static let s1916 = JsString("paint-radius: index ")
+  static let s1917 = JsString("paint-radius: inner radii take 8 radii and 4 border widths")
+  static let s1918 = JsString("paint-shadow: ")
+  static let s1919 = JsString("paint-shadow: a backdrop fill colour ")
+  static let s1920 = JsString("paint-shadow: a backdrop fill has ")
+  static let s1921 = JsString("paint-shadow: a shadow transform scale is not positive")
+  static let s1922 = JsString("paint-shadow: a shadowed box's transform is not a positive scale and translate")
+  static let s1923 = JsString("paint-shadow: a text colour ")
+  static let s1924 = JsString("paint-shadow: a text shadow is never inset")
+  static let s1925 = JsString("paint-shadow: index ")
+  static let s1926 = JsString("paint-shadow: no layer pixel composites to ")
+  static let s1927 = JsString("paint:dash:borderNeedsSidePainter")
+  static let s1928 = JsString("paint:dash:borderPaintOps")
+  static let s1929 = JsString("paint:dash:outlineNeedsSidePainter")
+  static let s1930 = JsString("paint:dash:outlinePaintOps")
+  static let s1931 = JsString("paint:dash:selectBestDashGap")
+  static let s1932 = JsString("paint:gradient:backgroundRow")
+  static let s1933 = JsString("paint:gradient:fma64")
+  static let s1934 = JsString("paint:gradient:gradientDesc")
+  static let s1935 = JsString("paint:gradient:hypotF32")
+  static let s1936 = JsString("paint:gradient:sqrtF64")
+  static let s1937 = JsString("paint:group:groupComposite")
+  static let s1938 = JsString("paint:group:groupFill")
+  static let s1939 = JsString("paint:group:groupFilterComposite")
+  static let s1940 = JsString("paint:group:groupFilterMatrices")
+  static let s1941 = JsString("paint:group:groupFilterMatrix")
+  static let s1942 = JsString("paint:group:groupFoldAlpha")
+  static let s1943 = JsString("paint:group:groupPack")
+  static let s1944 = JsString("paint:group:groupTileFoldIndex")
+  static let s1945 = JsString("paint:group:groupTileFolds")
+  static let s1946 = JsString("paint:group:groupTileIndex")
+  static let s1947 = JsString("paint:group:groupTileSize")
+  static let s1948 = JsString("paint:group:groupTileSpan")
+  static let s1949 = JsString("paint:marker:symbolCoverage")
+  static let s1950 = JsString("paint:radius:borderDoubleRings")
+  static let s1951 = JsString("paint:radius:constrainCornerRadii")
+  static let s1952 = JsString("paint:radius:doubleStripeWidth")
+  static let s1953 = JsString("paint:radius:hasRoundedCorner")
+  static let s1954 = JsString("paint:radius:innerCornerRadii")
+  static let s1955 = JsString("paint:radius:outlineOffsetPx")
+  static let s1956 = JsString("paint:radius:outlineRings")
+  static let s1957 = JsString("paint:radius:outlineWidthPx")
+  static let s1958 = JsString("paint:radius:radiiRenderable")
+  static let s1959 = JsString("paint:radius:radiusComponent")
+  static let s1960 = JsString("paint:radius:resolveCornerRadii")
+  static let s1961 = JsString("paint:radius:roundedShape")
+  static let s1962 = JsString("paint:shadow:backdropAt")
+  static let s1963 = JsString("paint:shadow:blurredCoverage")
+  static let s1964 = JsString("paint:shadow:encodeOver")
+  static let s1965 = JsString("paint:shadow:insetShadowLayer")
+  static let s1966 = JsString("paint:shadow:insetShadowLayerOver")
+  static let s1967 = JsString("paint:shadow:outerShadowLayer")
+  static let s1968 = JsString("paint:shadow:outerShadowLayerMapped")
+  static let s1969 = JsString("paint:shadow:outerShadowLayerOver")
+  static let s1970 = JsString("paint:shadow:outerShadowLayerOverMapped")
+  static let s1971 = JsString("paint:shadow:platformOver")
+  static let s1972 = JsString("paint:shadow:shadowTransform")
+  static let s1973 = JsString("paint:shadow:shapeCoverage")
+  static let s1974 = JsString("paint:shadow:shapeType")
+  static let s1975 = JsString("paint:shadow:spreadShape")
+  static let s1976 = JsString("paint:shadow:textShadowLayerOver")
+  static let s1977 = JsString("paint:transform:mapPoint")
+  static let s1978 = JsString("paint:transform:paintTransformMatrix")
+  static let s1979 = JsString("paint:transform:resolveTransformOrigin")
+  static let s1980 = JsString("paint:transform:transformAboutPoint")
+  static let s1981 = JsString("paint:transform:transformFunctionsMatrix")
   static let s_parent = JsString("parent")
   static let s_path = JsString("path")
   static let s_paused = JsString("paused")
@@ -1995,11 +1993,11 @@ enum HS {
   static let s_percent_gap = JsString("percent-gap")
   static let s_percent_height_flex = JsString("percent-height-flex")
   static let s_percentOf = JsString("percentOf")
-  static let s1991 = JsString("percentage flex-basis against an indefinite main size is treated as content (not yet supported)")
-  static let s1992 = JsString("percentage gap (not yet supported)")
-  static let s1993 = JsString("percentage height against a flexed or stretched size that is not definite")
-  static let s1994 = JsString("percentage or stretch height inside a column flex item whose content size suggestion is measured (not yet supported)")
-  static let s1995 = JsString("percentage top or bottom against a flexed or stretched size that is not definite")
+  static let s1989 = JsString("percentage flex-basis against an indefinite main size is treated as content (not yet supported)")
+  static let s1990 = JsString("percentage gap (not yet supported)")
+  static let s1991 = JsString("percentage height against a flexed or stretched size that is not definite")
+  static let s1992 = JsString("percentage or stretch height inside a column flex item whose content size suggestion is measured (not yet supported)")
+  static let s1993 = JsString("percentage top or bottom against a flexed or stretched size that is not definite")
   static let s_pixels = JsString("pixels")
   static let s_pixels_and_percent = JsString("pixels-and-percent")
   static let s_pixelsAndPercentAt = JsString("pixelsAndPercentAt")
@@ -2009,7 +2007,7 @@ enum HS {
   static let s_pointer = JsString("pointer")
   static let s_pointerExited = JsString("pointerExited")
   static let s_pointerFocusOf = JsString("pointerFocusOf")
-  static let s2005 = JsString("pointerFocusOf[")
+  static let s2003 = JsString("pointerFocusOf[")
   static let s_pointerMoved = JsString("pointerMoved")
   static let s_portrait = JsString("portrait")
   static let s_position = JsString("position")
@@ -2020,22 +2018,22 @@ enum HS {
   static let s_present = JsString("present")
   static let s_preserve = JsString("preserve")
   static let s_preserve_breaks = JsString("preserve-breaks")
-  static let s2016 = JsString("preserved white space in the rtl paragraph of ")
+  static let s2014 = JsString("preserved white space in the rtl paragraph of ")
   static let s_preserved_control = JsString("preserved-control")
   static let s_preservedSpaceCollapsed = JsString("preservedSpaceCollapsed")
-  static let s2019 = JsString("preserves white space")
+  static let s2017 = JsString("preserves white space")
   static let s_pretty = JsString("pretty")
   static let s_product = JsString("product")
   static let s_property = JsString("property")
   static let s_proportional_nums = JsString("proportional-nums")
   static let s_px = JsString("px")
-  static let s2025 = JsString("px is not")
-  static let s2026 = JsString("q2:text0:line0")
-  static let s2027 = JsString("q:text0:line1")
+  static let s2023 = JsString("px is not")
+  static let s2024 = JsString("q2:text0:line0")
+  static let s2025 = JsString("q:text0:line1")
   static let s_quad = JsString("quad")
   static let s_r = JsString("r")
   static let s_radial = JsString("radial")
-  static let s2031 = JsString("radius length flag ")
+  static let s2029 = JsString("radius length flag ")
   static let s_radiusX = JsString("radiusX")
   static let s_radiusY = JsString("radiusY")
   static let s_range = JsString("range")
@@ -2047,7 +2045,7 @@ enum HS {
   static let s_ratioRoundedMulDiv = JsString("ratioRoundedMulDiv")
   static let s_ratioTruncatedParts = JsString("ratioTruncatedParts")
   static let s_rect = JsString("rect")
-  static let s2043 = JsString("rect ")
+  static let s2041 = JsString("rect ")
   static let s_rects = JsString("rects")
   static let s_reduce = JsString("reduce")
   static let s_refused = JsString("refused")
@@ -2056,7 +2054,7 @@ enum HS {
   static let s_rem = JsString("rem")
   static let s_remap = JsString("remap")
   static let s_remapPointer = JsString("remapPointer")
-  static let s2052 = JsString("remapPointer: element ")
+  static let s2050 = JsString("remapPointer: element ")
   static let s_rendered = JsString("rendered")
   static let s_repeat = JsString("repeat")
   static let s_repeatX = JsString("repeatX")
@@ -2067,8 +2065,8 @@ enum HS {
   static let s_resolution = JsString("resolution")
   static let s_restore = JsString("restore")
   static let s_reverse = JsString("reverse")
-  static let s2063 = JsString("rgb(")
-  static let s2064 = JsString("rgba(")
+  static let s2061 = JsString("rgb(")
+  static let s2062 = JsString("rgba(")
   static let s_ridge = JsString("ridge")
   static let s_right = JsString("right")
   static let s_rightAnchor = JsString("rightAnchor")
@@ -2080,55 +2078,55 @@ enum HS {
   static let s_round = JsString("round")
   static let s_roundFontMetricToWholePx = JsString("roundFontMetricToWholePx")
   static let s_row = JsString("row")
-  static let s2076 = JsString("row value ")
+  static let s2074 = JsString("row value ")
   static let s_row_gap = JsString("row-gap")
   static let s_row_reverse = JsString("row-reverse")
   static let s_rowEnd = JsString("rowEnd")
   static let s_rowGap = JsString("rowGap")
   static let s_rowStart = JsString("rowStart")
   static let s_rows = JsString("rows")
-  static let s2083 = JsString("rt trig argument ")
+  static let s2081 = JsString("rt trig argument ")
   static let s_rt_advance = JsString("rt-advance")
-  static let s2085 = JsString("rt-advance: expected [op, deltas]")
+  static let s2083 = JsString("rt-advance: expected [op, deltas]")
   static let s_rt_animations = JsString("rt-animations")
-  static let s2087 = JsString("rt-animations: expected [op, range, rules, states, steps, boxWidth, boxHeight]")
+  static let s2085 = JsString("rt-animations: expected [op, range, rules, states, steps, boxWidth, boxHeight]")
   static let s_rt_animator = JsString("rt-animator")
-  static let s2089 = JsString("rt-animator: expected [op, tables, inputs, initial, steps]")
+  static let s2087 = JsString("rt-animator: expected [op, tables, inputs, initial, steps]")
   static let s_rt_band = JsString("rt-band")
-  static let s2091 = JsString("rt-band: expected [op, table, sizes]")
+  static let s2089 = JsString("rt-band: expected [op, table, sizes]")
   static let s_rt_easing = JsString("rt-easing")
-  static let s2093 = JsString("rt-easing: expected [op, easing, timeMs]")
+  static let s2091 = JsString("rt-easing: expected [op, easing, timeMs]")
   static let s_rt_hit = JsString("rt-hit")
-  static let s2095 = JsString("rt-hit: expected [op, platform, input, facts]")
-  static let s2096 = JsString("rt-hit: no measurer for ")
+  static let s2093 = JsString("rt-hit: expected [op, platform, input, facts]")
+  static let s2094 = JsString("rt-hit: no measurer for ")
   static let s_rt_hold = JsString("rt-hold")
-  static let s2098 = JsString("rt-hold: expected [op, timing, timeMs, elapsedSeconds]")
+  static let s2096 = JsString("rt-hold: expected [op, timing, timeMs, elapsedSeconds]")
   static let s_rt_interaction = JsString("rt-interaction")
-  static let s2100 = JsString("rt-interaction: expected [op, tables, states, steps]")
+  static let s2098 = JsString("rt-interaction: expected [op, tables, states, steps]")
   static let s_rt_interp = JsString("rt-interp")
-  static let s2102 = JsString("rt-interp: a steps keyframe easing is outside the rt vectors (linear or cubic-bezier only)")
-  static let s2103 = JsString("rt-interp: expected [op, from, to, effectEasing, keyframeEasing, timeMs, boxWidth, boxHeight]")
+  static let s2100 = JsString("rt-interp: a steps keyframe easing is outside the rt vectors (linear or cubic-bezier only)")
+  static let s2101 = JsString("rt-interp: expected [op, from, to, effectEasing, keyframeEasing, timeMs, boxWidth, boxHeight]")
   static let s_rt_keyframes = JsString("rt-keyframes")
-  static let s2105 = JsString("rt-keyframes: expected [op, range, underlying, rule, timing, timeMs, boxWidth, boxHeight]")
+  static let s2103 = JsString("rt-keyframes: expected [op, range, underlying, rule, timing, timeMs, boxWidth, boxHeight]")
   static let s_rt_pointer = JsString("rt-pointer")
-  static let s2107 = JsString("rt-pointer: expected [op, devices]")
+  static let s2105 = JsString("rt-pointer: expected [op, devices]")
   static let s_rt_select = JsString("rt-select")
-  static let s2109 = JsString("rt-select: expected [op, platform, input, facts, points, drags]")
-  static let s2110 = JsString("rt-select: no measurer for ")
+  static let s2107 = JsString("rt-select: expected [op, platform, input, facts, points, drags]")
+  static let s2108 = JsString("rt-select: no measurer for ")
   static let s_rt_timing = JsString("rt-timing")
-  static let s2112 = JsString("rt-timing: expected [op, timing, timeMs]")
+  static let s2110 = JsString("rt-timing: expected [op, timing, timeMs]")
   static let s_rt_transitions = JsString("rt-transitions")
-  static let s2114 = JsString("rt-transitions: expected [op, range, states, steps, boxWidth, boxHeight]")
+  static let s2112 = JsString("rt-transitions: expected [op, range, states, steps, boxWidth, boxHeight]")
   static let s_rtl = JsString("rtl")
   static let s_rtlAsLtr = JsString("rtlAsLtr")
-  static let s2117 = JsString("rule keyframe ")
+  static let s2115 = JsString("rule keyframe ")
   static let s_running = JsString("running")
   static let s_runtime = JsString("runtime")
   static let s_runtime_image_size = JsString("runtime-image-size")
   static let s_runtimeFollowsDeviceCheckSkipped = JsString("runtimeFollowsDeviceCheckSkipped")
   static let s_runtimeFollowsReadUnguarded = JsString("runtimeFollowsReadUnguarded")
   static let s_s = JsString("s")
-  static let s2124 = JsString("s1:text0:line1")
+  static let s2122 = JsString("s1:text0:line1")
   static let s_safe_rle_edges = JsString("safe-rle-edges")
   static let s_safeArea = JsString("safeArea")
   static let s_safeAreaIgnored = JsString("safeAreaIgnored")
@@ -2144,20 +2142,20 @@ enum HS {
   static let s_searchCancelIgnored = JsString("searchCancelIgnored")
   static let s_select_inner = JsString("select-inner")
   static let s_select_menulist = JsString("select-menulist")
-  static let s2140 = JsString("selection: ")
+  static let s2138 = JsString("selection: ")
   static let s_self_end = JsString("self-end")
   static let s_self_start = JsString("self-start")
-  static let s2143 = JsString("shaped/")
+  static let s2141 = JsString("shaped/")
   static let s_shaping = JsString("shaping")
   static let s_shrinkShare = JsString("shrinkShare")
   static let s_side = JsString("side")
   static let s_sideX = JsString("sideX")
   static let s_sideY = JsString("sideY")
-  static let s2149 = JsString("sigma ")
+  static let s2147 = JsString("sigma ")
   static let s_simple = JsString("simple")
   static let s_singleTileModelSwapped = JsString("singleTileModelSwapped")
   static let s_size = JsString("size")
-  static let s2153 = JsString("size containment on ")
+  static let s2151 = JsString("size containment on ")
   static let s_size_containment = JsString("size-containment")
   static let s_size_truncation = JsString("size-truncation")
   static let s_sizeKind = JsString("sizeKind")
@@ -2172,11 +2170,11 @@ enum HS {
   static let s_slotWrites = JsString("slotWrites")
   static let s_slots = JsString("slots")
   static let s_small = JsString("small")
-  static let s2168 = JsString("small caps in the face ")
-  static let s2169 = JsString("small caps in the real face of ")
+  static let s2166 = JsString("small caps in the face ")
+  static let s2167 = JsString("small caps in the real face of ")
   static let s_small_blur = JsString("small-blur")
-  static let s2171 = JsString("small-caps text with letter or word spacing is not measured yet")
-  static let s2172 = JsString("small-caps text with letter or word spacing is not shaped yet")
+  static let s2169 = JsString("small-caps text with letter or word spacing is not measured yet")
+  static let s2170 = JsString("small-caps text with letter or word spacing is not shaped yet")
   static let s_smallCaps = JsString("smallCaps")
   static let s_snapBorderWidth = JsString("snapBorderWidth")
   static let s_snapEdge = JsString("snapEdge")
@@ -2193,7 +2191,7 @@ enum HS {
   static let s_spacingPerCodePoint = JsString("spacingPerCodePoint")
   static let s_span = JsString("span")
   static let s_specifiedSize = JsString("specifiedSize")
-  static let s2189 = JsString("spline sample ")
+  static let s2187 = JsString("spline sample ")
   static let s_square = JsString("square")
   static let s_stacked_fractions = JsString("stacked-fractions")
   static let s_start = JsString("start")
@@ -2205,7 +2203,7 @@ enum HS {
   static let s_step_end = JsString("step-end")
   static let s_step_start = JsString("step-start")
   static let s_steps = JsString("steps")
-  static let s2201 = JsString("steps(")
+  static let s2199 = JsString("steps(")
   static let s_sticky = JsString("sticky")
   static let s_stops = JsString("stops")
   static let s_str = JsString("str")
@@ -2227,30 +2225,30 @@ enum HS {
   static let s_term = JsString("term")
   static let s_terms = JsString("terms")
   static let s_text = JsString("text")
-  static let s2223 = JsString("text ")
-  static let s2224 = JsString("text in the rtl paragraph of ")
-  static let s2225 = JsString("text runs with different overflow-wrap or word-break in one formatting context of ")
-  static let s2226 = JsString("text runs with different text-wrap-mode in one formatting context of ")
-  static let s2227 = JsString("text runs with different white-space-collapse in one formatting context of ")
+  static let s2221 = JsString("text ")
+  static let s2222 = JsString("text in the rtl paragraph of ")
+  static let s2223 = JsString("text runs with different overflow-wrap or word-break in one formatting context of ")
+  static let s2224 = JsString("text runs with different text-wrap-mode in one formatting context of ")
+  static let s2225 = JsString("text runs with different white-space-collapse in one formatting context of ")
   static let s_text_align = JsString("text-align")
-  static let s2229 = JsString("text-align: justify needs ")
-  static let s2230 = JsString("text-align: justify on a hyphenated line is not proven against Chrome")
-  static let s2231 = JsString("text-align: justify on a line holding U+")
-  static let s2232 = JsString("text-align: justify on a line holding a preserved tab or line feed is not proven against Chrome")
-  static let s2233 = JsString("text-align: justify on a line that starts or ends with a space Chrome keeps is not proven against Chrome")
-  static let s2234 = JsString("text-align: justify on a line with letter-spacing (")
-  static let s2235 = JsString("text-align: justify on a line with small caps (")
-  static let s2236 = JsString("text-align: justify on a line with word-spacing (")
-  static let s2237 = JsString("text-align: justify on a wrapped line of preserved white space in ")
-  static let s2238 = JsString("text-align: justify on the inline formatting context of ")
+  static let s2227 = JsString("text-align: justify needs ")
+  static let s2228 = JsString("text-align: justify on a hyphenated line is not proven against Chrome")
+  static let s2229 = JsString("text-align: justify on a line holding U+")
+  static let s2230 = JsString("text-align: justify on a line holding a preserved tab or line feed is not proven against Chrome")
+  static let s2231 = JsString("text-align: justify on a line that starts or ends with a space Chrome keeps is not proven against Chrome")
+  static let s2232 = JsString("text-align: justify on a line with letter-spacing (")
+  static let s2233 = JsString("text-align: justify on a line with small caps (")
+  static let s2234 = JsString("text-align: justify on a line with word-spacing (")
+  static let s2235 = JsString("text-align: justify on a wrapped line of preserved white space in ")
+  static let s2236 = JsString("text-align: justify on the inline formatting context of ")
   static let s_text_area = JsString("text-area")
   static let s_text_bottom = JsString("text-bottom")
   static let s_text_box_trim = JsString("text-box-trim")
-  static let s2242 = JsString("text-box-trim on ")
-  static let s2243 = JsString("text-box-trim on the float ")
-  static let s2244 = JsString("text-box-trim on the grid item ")
-  static let s2245 = JsString("text-box-trim on the line-clamp container ")
-  static let s2246 = JsString("text-box-trim on the multi-column container ")
+  static let s2240 = JsString("text-box-trim on ")
+  static let s2241 = JsString("text-box-trim on the float ")
+  static let s2242 = JsString("text-box-trim on the grid item ")
+  static let s2243 = JsString("text-box-trim on the line-clamp container ")
+  static let s2244 = JsString("text-box-trim on the multi-column container ")
   static let s_text_editor = JsString("text-editor")
   static let s_text_field = JsString("text-field")
   static let s_text_field_avg_char = JsString("text-field-avg-char")
@@ -2258,16 +2256,16 @@ enum HS {
   static let s_text_fractional_font_size = JsString("text-fractional-font-size")
   static let s_text_glyph = JsString("text-glyph")
   static let s_text_indent = JsString("text-indent")
-  static let s2254 = JsString("text-indent on ")
+  static let s2252 = JsString("text-indent on ")
   static let s_text_overflow = JsString("text-overflow")
-  static let s2256 = JsString("text-overflow: ellipsis in the rtl block ")
-  static let s2257 = JsString("text-overflow: ellipsis on the inline formatting context of ")
+  static let s2254 = JsString("text-overflow: ellipsis in the rtl block ")
+  static let s2255 = JsString("text-overflow: ellipsis on the inline formatting context of ")
   static let s_text_placeholder = JsString("text-placeholder")
   static let s_text_script = JsString("text-script")
   static let s_text_shaping_run = JsString("text-shaping-run")
   static let s_text_top = JsString("text-top")
   static let s_text_wrap_style = JsString("text-wrap-style")
-  static let s2263 = JsString("text-wrap-style: ")
+  static let s2261 = JsString("text-wrap-style: ")
   static let s_textAdvance = JsString("textAdvance")
   static let s_textAlign = JsString("textAlign")
   static let s_textAreas = JsString("textAreas")
@@ -2278,50 +2276,50 @@ enum HS {
   static let s_textWrapMode = JsString("textWrapMode")
   static let s_textWrapStyle = JsString("textWrapStyle")
   static let s_texts = JsString("texts")
-  static let s2274 = JsString("the ")
-  static let s2275 = JsString("the anchor ")
-  static let s2276 = JsString("the anchored ")
-  static let s2277 = JsString("the assignment binds slots the plan does not have")
-  static let s2278 = JsString("the baseline-aligned replaced grid item ")
-  static let s2279 = JsString("the box has no aspect ratio")
-  static let s2280 = JsString("the checkbox ")
-  static let s2281 = JsString("the combination of three none values is the none state")
-  static let s2282 = JsString("the empty inline box ")
-  static let s2283 = JsString("the engine gives an arrow for ")
-  static let s2284 = JsString("the engine input has no length field for ")
-  static let s2285 = JsString("the engine laid out no ")
-  static let s2286 = JsString("the engine refused the input (")
-  static let s2287 = JsString("the engine refused the plan at ")
-  static let s2288 = JsString("the engine refused the plan while its images load, at ")
-  static let s2289 = JsString("the engine refused the scroll ranges at ")
-  static let s2290 = JsString("the font data measurer does not shape ")
-  static let s2291 = JsString("the font data measurer measures the bundled Ahem, not ")
-  static let s2292 = JsString("the item fits but the break is at ")
-  static let s2293 = JsString("the last baseline of flex container ")
-  static let s2294 = JsString("the last baseline of flex, grid or line-clamp container ")
-  static let s2295 = JsString("the line breaker made no progress at item ")
-  static let s2296 = JsString("the multi-column container ")
-  static let s2297 = JsString("the origin table of ")
-  static let s2298 = JsString("the plan has slots and the assignment binds none")
-  static let s2299 = JsString("the plan holds no lengths of ")
-  static let s2300 = JsString("the plan holds no metrics of ")
-  static let s2301 = JsString("the plan holds no text measured at ratio ")
-  static let s2302 = JsString("the preserved control character U+")
-  static let s2303 = JsString("the preserved white space of ")
-  static let s2304 = JsString("the rendered table has no node ")
-  static let s2305 = JsString("the rendered table of ")
-  static let s2306 = JsString("the rest fits but the break is at ")
-  static let s2307 = JsString("the root box ")
-  static let s2308 = JsString("the shape transcript has no face ")
-  static let s2309 = JsString("the shape transcript holds no call ")
-  static let s2310 = JsString("the shape transcript holds no fallback from ")
-  static let s2311 = JsString("the sticky ")
-  static let s2312 = JsString("the tables have no element")
-  static let s2313 = JsString("the text result [")
-  static let s2314 = JsString("the trig table has no entry for ")
+  static let s2272 = JsString("the ")
+  static let s2273 = JsString("the anchor ")
+  static let s2274 = JsString("the anchored ")
+  static let s2275 = JsString("the assignment binds slots the plan does not have")
+  static let s2276 = JsString("the baseline-aligned replaced grid item ")
+  static let s2277 = JsString("the box has no aspect ratio")
+  static let s2278 = JsString("the checkbox ")
+  static let s2279 = JsString("the combination of three none values is the none state")
+  static let s2280 = JsString("the empty inline box ")
+  static let s2281 = JsString("the engine gives an arrow for ")
+  static let s2282 = JsString("the engine input has no length field for ")
+  static let s2283 = JsString("the engine laid out no ")
+  static let s2284 = JsString("the engine refused the input (")
+  static let s2285 = JsString("the engine refused the plan at ")
+  static let s2286 = JsString("the engine refused the plan while its images load, at ")
+  static let s2287 = JsString("the engine refused the scroll ranges at ")
+  static let s2288 = JsString("the font data measurer does not shape ")
+  static let s2289 = JsString("the font data measurer measures the bundled Ahem, not ")
+  static let s2290 = JsString("the item fits but the break is at ")
+  static let s2291 = JsString("the last baseline of flex container ")
+  static let s2292 = JsString("the last baseline of flex, grid or line-clamp container ")
+  static let s2293 = JsString("the line breaker made no progress at item ")
+  static let s2294 = JsString("the multi-column container ")
+  static let s2295 = JsString("the origin table of ")
+  static let s2296 = JsString("the plan has slots and the assignment binds none")
+  static let s2297 = JsString("the plan holds no lengths of ")
+  static let s2298 = JsString("the plan holds no metrics of ")
+  static let s2299 = JsString("the plan holds no text measured at ratio ")
+  static let s2300 = JsString("the preserved control character U+")
+  static let s2301 = JsString("the preserved white space of ")
+  static let s2302 = JsString("the rendered table has no node ")
+  static let s2303 = JsString("the rendered table of ")
+  static let s2304 = JsString("the rest fits but the break is at ")
+  static let s2305 = JsString("the root box ")
+  static let s2306 = JsString("the shape transcript has no face ")
+  static let s2307 = JsString("the shape transcript holds no call ")
+  static let s2308 = JsString("the shape transcript holds no fallback from ")
+  static let s2309 = JsString("the sticky ")
+  static let s2310 = JsString("the tables have no element")
+  static let s2311 = JsString("the text result [")
+  static let s2312 = JsString("the trig table has no entry for ")
   static let s_theme_leaf = JsString("theme-leaf")
   static let s_themeLeafMarginBaseline = JsString("themeLeafMarginBaseline")
-  static let s2317 = JsString("third_party/blink/renderer/platform/fonts/font_description.cc lines 268-279 at 145.0.7632.6 (EffectiveFontSize: floorf(size * PrecisionMultiplier()) / PrecisionMultiplier()) with font_cache_key.h line 53 (kFontSizePrecisionMultiplier = 100). The code is not platform-specific, but the rule is measured only on darwin-arm64 (notes/T035-slice-4a.md), so it is keyed there.")
+  static let s2315 = JsString("third_party/blink/renderer/platform/fonts/font_description.cc lines 268-279 at 145.0.7632.6 (EffectiveFontSize: floorf(size * PrecisionMultiplier()) / PrecisionMultiplier()) with font_cache_key.h line 53 (kFontSizePrecisionMultiplier = 100). The code is not platform-specific, but the rule is measured only on darwin-arm64 (notes/T035-slice-4a.md), so it is keyed there.")
   static let s_tileSize = JsString("tileSize")
   static let s_top = JsString("top")
   static let s_topAnchor = JsString("topAnchor")
@@ -2334,12 +2332,12 @@ enum HS {
   static let s_touchPressed = JsString("touchPressed")
   static let s_touchReleased = JsString("touchReleased")
   static let s_trailing = JsString("trailing")
-  static let s2330 = JsString("trailing characters")
+  static let s2328 = JsString("trailing characters")
   static let s_trailingPreWrapNotHanging = JsString("trailingPreWrapNotHanging")
   static let s_trailingSpacingDropped = JsString("trailingSpacingDropped")
   static let s_transform = JsString("transform")
   static let s_transformed = JsString("transformed")
-  static let s2335 = JsString("transition script state ")
+  static let s2333 = JsString("transition script state ")
   static let s_translate = JsString("translate")
   static let s_translateX = JsString("translateX")
   static let s_translateY = JsString("translateY")
@@ -2355,14 +2353,14 @@ enum HS {
   static let s_underline = JsString("underline")
   static let s_unit = JsString("unit")
   static let s_unitsPerEm = JsString("unitsPerEm")
-  static let s2351 = JsString("unknown function ")
-  static let s2352 = JsString("unknown gradient plant ")
-  static let s2353 = JsString("unknown operation ")
+  static let s2349 = JsString("unknown function ")
+  static let s2350 = JsString("unknown gradient plant ")
+  static let s2351 = JsString("unknown operation ")
   static let s_unlisted = JsString("unlisted")
   static let s_unmeasured = JsString("unmeasured")
   static let s_unpremultiplied = JsString("unpremultiplied")
   static let s_unsupported = JsString("unsupported")
-  static let s2358 = JsString("unterminated string")
+  static let s2356 = JsString("unterminated string")
   static let s_untruncatedFontSize = JsString("untruncatedFontSize")
   static let s_updated = JsString("updated")
   static let s_used_size = JsString("used-size")
@@ -2373,8 +2371,8 @@ enum HS {
   static let s_variants = JsString("variants")
   static let s_version = JsString("version")
   static let s_vertical_align = JsString("vertical-align")
-  static let s2369 = JsString("vertical-align other than baseline on ")
-  static let s2370 = JsString("vertical-align other than baseline on atomic inline ")
+  static let s2367 = JsString("vertical-align other than baseline on ")
+  static let s2368 = JsString("vertical-align other than baseline on atomic inline ")
   static let s_verticalAlign = JsString("verticalAlign")
   static let s_viewport = JsString("viewport")
   static let s_viewportDirection = JsString("viewportDirection")
@@ -2384,27 +2382,27 @@ enum HS {
   static let s_viewportUnits = JsString("viewportUnits")
   static let s_viewportUnitsUnceiled = JsString("viewportUnitsUnceiled")
   static let s_visible = JsString("visible")
-  static let s2380 = JsString("white-space-collapse: ")
-  static let s2381 = JsString("white-space-collapse: break-spaces in the real face of ")
+  static let s2378 = JsString("white-space-collapse: ")
+  static let s2379 = JsString("white-space-collapse: break-spaces in the real face of ")
   static let s_whiteSpaceCollapse = JsString("whiteSpaceCollapse")
-  static let s2383 = JsString("whole px expected, got ")
+  static let s2381 = JsString("whole px expected, got ")
   static let s_wholePixelPositions = JsString("wholePixelPositions")
   static let s_width = JsString("width")
   static let s_widthAnchor = JsString("widthAnchor")
-  static let s2387 = JsString("with -webkit-line-clamp")
-  static let s2388 = JsString("with a list marker")
-  static let s2389 = JsString("with a soft hyphen")
-  static let s2390 = JsString("with letter-spacing or word-spacing")
-  static let s2391 = JsString("with overflow-wrap or word-break")
-  static let s2392 = JsString("with preserved white space")
-  static let s2393 = JsString("with preserved white space or without wrapping")
-  static let s2394 = JsString("with text-align: justify")
-  static let s2395 = JsString("with text-indent")
-  static let s2396 = JsString("with text-overflow: ellipsis")
+  static let s2385 = JsString("with -webkit-line-clamp")
+  static let s2386 = JsString("with a list marker")
+  static let s2387 = JsString("with a soft hyphen")
+  static let s2388 = JsString("with letter-spacing or word-spacing")
+  static let s2389 = JsString("with overflow-wrap or word-break")
+  static let s2390 = JsString("with preserved white space")
+  static let s2391 = JsString("with preserved white space or without wrapping")
+  static let s2392 = JsString("with text-align: justify")
+  static let s2393 = JsString("with text-indent")
+  static let s2394 = JsString("with text-overflow: ellipsis")
   static let s_word_break = JsString("word-break")
-  static let s2398 = JsString("word-break: ")
-  static let s2399 = JsString("word-break: break-all beside an atomic inline in ")
-  static let s2400 = JsString("word-break: break-all with a soft hyphen in ")
+  static let s2396 = JsString("word-break: ")
+  static let s2397 = JsString("word-break: break-all beside an atomic inline in ")
+  static let s2398 = JsString("word-break: break-all with a soft hyphen in ")
   static let s_word_spacing = JsString("word-spacing")
   static let s_wordBreak = JsString("wordBreak")
   static let s_wordBreakBreakWordIgnored = JsString("wordBreakBreakWordIgnored")
@@ -2428,10 +2426,10 @@ enum HS {
   static let s_zoomCssPx = JsString("zoomCssPx")
   static let s_zoomFontSize = JsString("zoomFontSize")
   static let s_zoomViewportPx = JsString("zoomViewportPx")
-  static let s2424 = JsString("\u{200b}")
-  static let s2425 = JsString("\u{2010}")
-  static let s2426 = JsString("\u{2026}")
-  static let s2427 = JsString("\u{fffc}")
+  static let s2422 = JsString("\u{200b}")
+  static let s2423 = JsString("\u{2010}")
+  static let s2424 = JsString("\u{2026}")
+  static let s2425 = JsString("\u{fffc}")
 }
 
 /// One of: JsonArr, JsonBool, JsonNull, JsonNum, JsonObj.
@@ -2919,7 +2917,7 @@ final class RowsVariant {
 let harness_STYLE_KEYS: JsArray<JsString> = JsArray<JsString>([HS.s_display, HS.s_position, HS.s_float, HS.s_top, HS.s_right, HS.s_bottom, HS.s_left, HS.s_overflowX, HS.s_overflowY, HS.s_direction, HS.s_boxSizing, HS.s_width, HS.s_height, HS.s_minWidth, HS.s_minHeight, HS.s_maxWidth, HS.s_maxHeight, HS.s_marginTop, HS.s_marginRight, HS.s_marginBottom, HS.s_marginLeft, HS.s_paddingTop, HS.s_paddingRight, HS.s_paddingBottom, HS.s_paddingLeft, HS.s_borderTopWidth, HS.s_borderRightWidth, HS.s_borderBottomWidth, HS.s_borderLeftWidth, HS.s_flexDirection, HS.s_flexWrap, HS.s_flexGrow, HS.s_flexShrink, HS.s_flexBasis, HS.s_order, HS.s_justifyContent, HS.s_alignItems, HS.s_alignSelf, HS.s_alignContent, HS.s_rowGap, HS.s_columnGap, HS.s_textAlign, HS.s_aspectRatio, HS.s_verticalAlign, HS.s_textOverflow, HS.s_textIndent, HS.s_lineClamp, HS.s_containLayout, HS.s_containPaint, HS.s_containSize, HS.s_containIntrinsicWidth, HS.s_containIntrinsicHeight, HS.s_textWrapStyle, HS.s_multicol, HS.s_textBoxTrim, HS.s_grid, HS.s_gridItem, HS.s_anchor, HS.s_zoom])
 
 // ts: packages/translate/harness/harness.ts:751
-let harness_GRID_SELF_ALIGN: JsArray<JsString> = JsArray<JsString>([HS.s_normal, HS.s_stretch, HS.s_start, HS.s_end, HS.s_center, HS.s_self_start, HS.s_self_end, HS.s_flex_start, HS.s_flex_end, HS.s_left, HS.s_right, HS.s_baseline, HS.s1683])
+let harness_GRID_SELF_ALIGN: JsArray<JsString> = JsArray<JsString>([HS.s_normal, HS.s_stretch, HS.s_start, HS.s_end, HS.s_center, HS.s_self_start, HS.s_self_end, HS.s_flex_start, HS.s_flex_end, HS.s_left, HS.s_right, HS.s_baseline, HS.s1681])
 
 // ts: packages/translate/harness/harness.ts:911
 let harness_AREA_TRACKS: JsArray<JsString> = JsArray<JsString>([HS.s_start, HS.s_center, HS.s_end])
@@ -2928,10 +2926,10 @@ let harness_AREA_TRACKS: JsArray<JsString> = JsArray<JsString>([HS.s_start, HS.s
 let harness_ANCHOR_OPTION_KEYS: JsArray<JsString> = JsArray<JsString>([HS.s_area, HS.s_top, HS.s_right, HS.s_bottom, HS.s_left, HS.s_topAnchor, HS.s_rightAnchor, HS.s_bottomAnchor, HS.s_leftAnchor, HS.s_marginTop, HS.s_marginRight, HS.s_marginBottom, HS.s_marginLeft, HS.s_width, HS.s_height, HS.s_minWidth, HS.s_minHeight, HS.s_maxWidth, HS.s_maxHeight, HS.s_widthAnchor, HS.s_heightAnchor, HS.s_minWidthAnchor, HS.s_minHeightAnchor, HS.s_maxWidthAnchor, HS.s_maxHeightAnchor, HS.s_justifySelf, HS.s_alignSelf])
 
 // ts: packages/translate/harness/harness.ts:984
-let harness_ALIGN_ITEMS: JsArray<JsString> = JsArray<JsString>([HS.s_normal, HS.s_stretch, HS.s_flex_start, HS.s_flex_end, HS.s_center, HS.s_baseline, HS.s1683, HS.s_start, HS.s_end, HS.s_self_start, HS.s_self_end])
+let harness_ALIGN_ITEMS: JsArray<JsString> = JsArray<JsString>([HS.s_normal, HS.s_stretch, HS.s_flex_start, HS.s_flex_end, HS.s_center, HS.s_baseline, HS.s1681, HS.s_start, HS.s_end, HS.s_self_start, HS.s_self_end])
 
 // ts: packages/translate/harness/harness.ts:1303
-let harness_FAULT_KEYS: JsArray<JsString> = JsArray<JsString>([HS.s_breakOffByOne, HS.s_rtlAsLtr, HS.s_ignoreOrder, HS.s_baselineFromBorderTop, HS.s_scrollMinAuto, HS.s_absposInFlow, HS.s_cbIgnoresPadding, HS.s_staticPosLtr, HS.s_relativeShiftsFlow, HS.s_metricHalfUp, HS.s_untruncatedFontSize, HS.s_halfLeadingSpec, HS.s_minMaxEndMarginSpec, HS.s_wrapReverseBaselineSpec, HS.s_initialLineWidthZoomed, HS.s_calcPercentPlainOrder, HS.s_calcDoubleEval, HS.s_calcNoNonNegClamp, HS.s_calcPercentIndefiniteAsLength, HS.s_clampMaxWins, HS.s_divideDirect, HS.s_calcLeafUnzoomed, HS.s_viewportUnitsUnceiled, HS.s_lhUnsnapped, HS.s_exUntruncatedFontSize, HS.s_rootFontSizeIgnored, HS.s_safeAreaIgnored, HS.s_lhNormalUnrounded, HS.s_viewportSizeKindIgnored, HS.s_minimumFontSizeIgnored, HS.s_spaceOnlyBreaks, HS.s_fitWithoutEpsilon, HS.s_breakAfterSolidus, HS.s_noHyphenDigitBreak, HS.s_lineHeightIgnoresInlineBoxes, HS.s_halfLeadingUnflooredPerBox, HS.s_brIgnored, HS.s_breakAtBoxBoundary, HS.s_fragmentFromLineTop, HS.s1146, HS.s_doubleAccumulation, HS.s_noReshapeAtBreak, HS.s_kerningDropped, HS.s_wholePixelPositions, HS.s_softHyphenWidthMissing, HS.s_metricRoundingSwapped, HS.s_latinCheckSkipped, HS.s_trailingSpacingDropped, HS.s_spacingPerCodePoint, HS.s_ligaturesKept, HS.s_wordSpacingAtItemStart, HS.s_wordSpacingSkipsNbsp, HS.s_numericFeaturesDropped, HS.s_orderHalfEven, HS.s_orderUnclamped, HS.s_gutterReserved, HS.s_overflowIgnoresPadding, HS.s_ellipsisInTextFont, HS.s_noDotsFallback, HS.s_truncateChangesBlockSize, HS.s_preservedSpaceCollapsed, HS.s_trailingPreWrapNotHanging, HS.s_breakSpacesHanging, HS.s_indentEveryLine, HS.s_indentAfterBr, HS.s_indentPercentInIntrinsic, HS.s_indentRtlFromLeft, HS.s_anywhereMinContentIgnored, HS.s_breakWordShrinksMinContent, HS.s_breakAnywhereAlways, HS.s_emergencyBreakBeforeOpportunity, HS.s_wordBreakBreakWordIgnored, HS.s_breakAllIgnored, HS.s_clampHeightIncludesHiddenLines, HS.s_clampEllipsisMissingWhenLineFits, HS.s_clampEllipsisOnExactLastLine, HS.s_containedContentSized, HS.s_menuListShownLabelOnly, HS.s_containerJoinsFlow, HS.s_wrapStyleGreedy, HS.s_textBoxTrimIgnored, HS.s_searchCancelIgnored, HS.s_runtimeFollowsReadUnguarded, HS.s_runtimeFollowsDeviceCheckSkipped, HS.s_inlineBlockFirstBaseline, HS.s_overflowBaselineIgnored, HS.s_inlineFlexLastBaseline, HS.s_atomicMarginExcluded, HS.s_noBreakAroundAtomic, HS.s_atomicShrinkToFitIgnored, HS.s_inlineGridLastItemBaseline, HS.s_themeLeafMarginBaseline, HS.s_ratioNoTrivialClamp, HS.s_ratioDoubleFraction, HS.s_ratioTruncatedParts, HS.s_ratioEightSteps, HS.s_ratioExactSpec, HS.s_ratioRoundedMulDiv])
+let harness_FAULT_KEYS: JsArray<JsString> = JsArray<JsString>([HS.s_breakOffByOne, HS.s_rtlAsLtr, HS.s_ignoreOrder, HS.s_baselineFromBorderTop, HS.s_scrollMinAuto, HS.s_absposInFlow, HS.s_cbIgnoresPadding, HS.s_staticPosLtr, HS.s_relativeShiftsFlow, HS.s_metricHalfUp, HS.s_untruncatedFontSize, HS.s_halfLeadingSpec, HS.s_minMaxEndMarginSpec, HS.s_wrapReverseBaselineSpec, HS.s_initialLineWidthZoomed, HS.s_calcPercentPlainOrder, HS.s_calcDoubleEval, HS.s_calcNoNonNegClamp, HS.s_calcPercentIndefiniteAsLength, HS.s_clampMaxWins, HS.s_divideDirect, HS.s_calcLeafUnzoomed, HS.s_viewportUnitsUnceiled, HS.s_lhUnsnapped, HS.s_exUntruncatedFontSize, HS.s_rootFontSizeIgnored, HS.s_safeAreaIgnored, HS.s_lhNormalUnrounded, HS.s_viewportSizeKindIgnored, HS.s_minimumFontSizeIgnored, HS.s_spaceOnlyBreaks, HS.s_fitWithoutEpsilon, HS.s_breakAfterSolidus, HS.s_noHyphenDigitBreak, HS.s_lineHeightIgnoresInlineBoxes, HS.s_halfLeadingUnflooredPerBox, HS.s_brIgnored, HS.s_breakAtBoxBoundary, HS.s_fragmentFromLineTop, HS.s1145, HS.s_doubleAccumulation, HS.s_noReshapeAtBreak, HS.s_kerningDropped, HS.s_wholePixelPositions, HS.s_softHyphenWidthMissing, HS.s_metricRoundingSwapped, HS.s_latinCheckSkipped, HS.s_trailingSpacingDropped, HS.s_spacingPerCodePoint, HS.s_ligaturesKept, HS.s_wordSpacingAtItemStart, HS.s_wordSpacingSkipsNbsp, HS.s_numericFeaturesDropped, HS.s_orderHalfEven, HS.s_orderUnclamped, HS.s_gutterReserved, HS.s_overflowIgnoresPadding, HS.s_ellipsisInTextFont, HS.s_noDotsFallback, HS.s_truncateChangesBlockSize, HS.s_preservedSpaceCollapsed, HS.s_trailingPreWrapNotHanging, HS.s_breakSpacesHanging, HS.s_indentEveryLine, HS.s_indentAfterBr, HS.s_indentPercentInIntrinsic, HS.s_indentRtlFromLeft, HS.s_anywhereMinContentIgnored, HS.s_breakWordShrinksMinContent, HS.s_breakAnywhereAlways, HS.s_emergencyBreakBeforeOpportunity, HS.s_wordBreakBreakWordIgnored, HS.s_breakAllIgnored, HS.s_clampHeightIncludesHiddenLines, HS.s_clampEllipsisMissingWhenLineFits, HS.s_clampEllipsisOnExactLastLine, HS.s_containedContentSized, HS.s_menuListShownLabelOnly, HS.s_containerJoinsFlow, HS.s_wrapStyleGreedy, HS.s_textBoxTrimIgnored, HS.s_searchCancelIgnored, HS.s_runtimeFollowsReadUnguarded, HS.s_runtimeFollowsDeviceCheckSkipped, HS.s_inlineBlockFirstBaseline, HS.s_overflowBaselineIgnored, HS.s_inlineFlexLastBaseline, HS.s_atomicMarginExcluded, HS.s_noBreakAroundAtomic, HS.s_atomicShrinkToFitIgnored, HS.s_inlineGridLastItemBaseline, HS.s_themeLeafMarginBaseline, HS.s_ratioNoTrivialClamp, HS.s_ratioDoubleFraction, HS.s_ratioTruncatedParts, HS.s_ratioEightSteps, HS.s_ratioExactSpec, HS.s_ratioRoundedMulDiv])
 
 // ts: packages/translate/harness/harness.ts:2224
 let harness_GRADIENT_KEYS: JsArray<JsString> = JsArray<JsString>([HS.s_radial, HS.s_repeating, HS.s_direction, HS.s_angleDeg, HS.s_slope, HS.s_sideX, HS.s_sideY, HS.s_circle, HS.s_extent, HS.s_radiusX, HS.s_radiusY, HS.s_centerX, HS.s_centerY, HS.s_stops])
@@ -3033,7 +3031,7 @@ func harness_skipWs(_ c: Cursor) throws -> Void {
 func harness_expect(_ c: Cursor, _ cp: Double) throws -> Void {
   // ts: packages/translate/harness/harness.ts:238
   if try (harness_peek(c) != cp) {
-    try harness_fail(jsConcat(HS.s1467, jsToStringRadix16(cp), HS.s31, jsNumberToString(c.pos)))
+    try harness_fail(jsConcat(HS.s1465, jsToStringRadix16(cp), HS.s31, jsNumberToString(c.pos)))
   }
   c.pos += 1.0
 }
@@ -3071,7 +3069,7 @@ func harness_hexDigit(_ cp: Double) throws -> Double {
   if ((cp >= 65.0) && (cp <= 70.0)) {
     return ((cp - 65.0) + 10.0)
   }
-  try harness_fail(HS.s1224)
+  try harness_fail(HS.s1222)
 }
 
 // ts: packages/translate/harness/harness.ts:257
@@ -3100,7 +3098,7 @@ func harness_parseString(_ c: Cursor) throws -> JsString {
         let ch: Double = try harness_peek(c)
         // ts: packages/translate/harness/harness.ts:271
         if (ch == -1.0) {
-          try harness_fail(HS.s2358)
+          try harness_fail(HS.s2356)
         }
         c.pos += 1.0
         // ts: packages/translate/harness/harness.ts:273
@@ -3109,7 +3107,7 @@ func harness_parseString(_ c: Cursor) throws -> JsString {
         }
         // ts: packages/translate/harness/harness.ts:274
         if (ch < 32.0) {
-          try harness_fail(HS.s1341)
+          try harness_fail(HS.s1339)
         }
         // ts: packages/translate/harness/harness.ts:275
         if (ch != 92.0) {
@@ -3141,15 +3139,15 @@ func harness_parseString(_ c: Cursor) throws -> JsString {
             if ((lo >= 56320.0) && (lo <= 57343.0)) {
               _ = jsPush(out, ((((u - 55296.0) * 1024.0) + (lo - 56320.0)) + 65536.0))
             } else {
-              try harness_fail(HS.s1727)
+              try harness_fail(HS.s1725)
             }
           } else if ((u >= 55296.0) && (u <= 57343.0)) {
-            try harness_fail(HS.s1727)
+            try harness_fail(HS.s1725)
           } else {
             _ = jsPush(out, u)
           }
         } else {
-          try harness_fail(HS.s1223)
+          try harness_fail(HS.s1221)
         }
       }
     }
@@ -3168,7 +3166,7 @@ func harness_parseNum(_ c: Cursor) throws -> Double {
   func digits() throws -> Void {
     // ts: packages/translate/harness/harness.ts:308
     if try (!harness_isDigit(harness_peek(c))) {
-      try harness_fail(HS.s1412)
+      try harness_fail(HS.s1410)
     }
     // ts: packages/translate/harness/harness.ts:309
     while try harness_isDigit(harness_peek(c)) {
@@ -3252,7 +3250,7 @@ func harness_parseObject(_ c: Cursor) throws -> any U_JsonArr_JsonBool_JsonNull_
         let v: any U_JsonArr_JsonBool_JsonNull_JsonNum_JsonObj_JsonStr = try harness_parseValue(c)
         // ts: packages/translate/harness/harness.ts:361
         if values.has(key) {
-          try harness_fail(jsConcat(HS.s1430, key))
+          try harness_fail(jsConcat(HS.s1428, key))
         }
         _ = jsPush(keys, key)
         _ = values.set(key, v)
@@ -3321,7 +3319,7 @@ func harness_parseJson(_ text: JsString) throws -> any U_JsonArr_JsonBool_JsonNu
   try harness_skipWs(c)
   // ts: packages/translate/harness/harness.ts:401
   if (c.pos != jsLength(cps)) {
-    try harness_fail(HS.s2330)
+    try harness_fail(HS.s2328)
   }
   return v
 }
@@ -3345,7 +3343,7 @@ func harness_obj(_ v: any U_JsonArr_JsonBool_JsonNull_JsonNum_JsonObj_JsonStr, _
       _i3 += 1
       // ts: packages/translate/harness/harness.ts:410
       if (!(v as! JsonObj).values.has(k)) {
-        try harness_fail(jsConcat(path, HS.s732, k))
+        try harness_fail(jsConcat(path, HS.s731, k))
       }
     }
   }
@@ -3357,7 +3355,7 @@ func harness_field(_ o: JsonObj, _ k: JsString, _ path: JsString) throws -> any 
   let v: (any U_JsonArr_JsonBool_JsonNull_JsonNum_JsonObj_JsonStr)? = o.values.get(k)
   // ts: packages/translate/harness/harness.ts:416
   if (v == nil) {
-    try harness_fail(jsConcat(path, HS.s732, k))
+    try harness_fail(jsConcat(path, HS.s731, k))
   }
   return try jsUnwrap(v)
 }
@@ -3405,7 +3403,7 @@ func harness_lit(_ v: any U_JsonArr_JsonBool_JsonNull_JsonNum_JsonObj_JsonStr, _
   if try (!jsSome(allowed, { (a: JsString) throws -> Bool in
     return (a == s)
 })) {
-    try harness_fail(jsConcat(path, HS.s759, s))
+    try harness_fail(jsConcat(path, HS.s758, s))
   }
   return s
 }
@@ -3428,7 +3426,7 @@ func harness_numField(_ o: JsonObj, _ k: JsString, _ path: JsString) throws -> D
 func harness_calcTerms(_ o: JsonObj, _ path: JsString) throws -> JsArray<any U_4133948d6cf9737b> {
   let out: JsArray<any U_4133948d6cf9737b> = JsArray<any U_4133948d6cf9737b>([])
   try jsForEachI(harness_arr(harness_field(o, HS.s_terms, path), jsConcat(path, HS.s617)), { (t: any U_JsonArr_JsonBool_JsonNull_JsonNum_JsonObj_JsonStr, i: Double) throws -> Void in
-    _ = try jsPush(out, harness_calcExpr(t, jsConcat(path, HS.s619, jsNumberToString(i), HS.s1083)))
+    _ = try jsPush(out, harness_calcExpr(t, jsConcat(path, HS.s619, jsNumberToString(i), HS.s1082)))
 })
   // ts: packages/translate/harness/harness.ts:460
   if (jsLength(out) == 0.0) {
@@ -3533,7 +3531,7 @@ func harness_calcExpr(_ v: any U_JsonArr_JsonBool_JsonNull_JsonNum_JsonObj_JsonS
     let o: JsonObj = try harness_obj(v, JsArray<JsString>([HS.s_kind, HS.s_pixels, HS.s_percent, HS.s_explicitPixels, HS.s_explicitPercent]), path)
     return try PixelsAndPercent(HS.s_pixels_and_percent, harness_numField(o, HS.s_pixels, path), harness_numField(o, HS.s_percent, path), harness_bool(harness_field(o, HS.s_explicitPixels, path), jsConcat(path, HS.s479)), harness_bool(harness_field(o, HS.s_explicitPercent, path), jsConcat(path, HS.s478)))
   }
-  try harness_fail(jsConcat(path, HS.s762, k))
+  try harness_fail(jsConcat(path, HS.s761, k))
 }
 
 // ts: packages/translate/harness/harness.ts:528
@@ -3628,7 +3626,7 @@ func harness_sizeValue(_ v: any U_JsonArr_JsonBool_JsonNull_JsonNum_JsonObj_Json
     _ = try harness_obj(v, JsArray<JsString>([HS.s_kind]), path)
     return Auto(HS.s_auto)
   }
-  try harness_fail(jsConcat(path, HS.s764, k))
+  try harness_fail(jsConcat(path, HS.s763, k))
 }
 
 // ts: packages/translate/harness/harness.ts:585
@@ -3651,7 +3649,7 @@ func harness_maxSizeValue(_ v: any U_JsonArr_JsonBool_JsonNull_JsonNum_JsonObj_J
     _ = try harness_obj(v, JsArray<JsString>([HS.s_kind]), path)
     return NoneValue(HS.s_none)
   }
-  try harness_fail(jsConcat(path, HS.s764, k))
+  try harness_fail(jsConcat(path, HS.s763, k))
 }
 
 // ts: packages/translate/harness/harness.ts:598
@@ -3666,7 +3664,7 @@ func harness_pxOrNone(_ v: any U_JsonArr_JsonBool_JsonNull_JsonNum_JsonObj_JsonS
     _ = try harness_obj(v, JsArray<JsString>([HS.s_kind]), path)
     return NoneValue(HS.s_none)
   }
-  try harness_fail(jsConcat(path, HS.s764, k))
+  try harness_fail(jsConcat(path, HS.s763, k))
 }
 
 // ts: packages/translate/harness/harness.ts:609
@@ -3750,7 +3748,7 @@ func harness_paddingValue(_ v: any U_JsonArr_JsonBool_JsonNull_JsonNum_JsonObj_J
   if (k == HS.s_percent) {
     return try Percent(HS.s_percent, harness_numField(harness_obj(v, JsArray<JsString>([HS.s_kind, HS.s_value]), path), HS.s_value, path))
   }
-  try harness_fail(jsConcat(path, HS.s764, k))
+  try harness_fail(jsConcat(path, HS.s763, k))
 }
 
 // ts: packages/translate/harness/harness.ts:652
@@ -3768,7 +3766,7 @@ func harness_borderValue(_ v: any U_JsonArr_JsonBool_JsonNull_JsonNum_JsonObj_Js
   if (k == HS.s_device_px) {
     return try DevicePx(HS.s_device_px, harness_numField(harness_obj(v, JsArray<JsString>([HS.s_kind, HS.s_value]), path), HS.s_value, path))
   }
-  try harness_fail(jsConcat(path, HS.s764, k))
+  try harness_fail(jsConcat(path, HS.s763, k))
 }
 
 // ts: packages/translate/harness/harness.ts:660
@@ -3791,7 +3789,7 @@ func harness_gapValue(_ v: any U_JsonArr_JsonBool_JsonNull_JsonNum_JsonObj_JsonS
     _ = try harness_obj(v, JsArray<JsString>([HS.s_kind]), path)
     return NormalValue(HS.s_normal)
   }
-  try harness_fail(jsConcat(path, HS.s764, k))
+  try harness_fail(jsConcat(path, HS.s763, k))
 }
 
 // ts: packages/translate/harness/harness.ts:672
@@ -3819,7 +3817,7 @@ func harness_flexBasisValue(_ v: any U_JsonArr_JsonBool_JsonNull_JsonNum_JsonObj
     _ = try harness_obj(v, JsArray<JsString>([HS.s_kind]), path)
     return ContentValue(HS.s_content)
   }
-  try harness_fail(jsConcat(path, HS.s764, k))
+  try harness_fail(jsConcat(path, HS.s763, k))
 }
 
 // ts: packages/translate/harness/harness.ts:688
@@ -3846,7 +3844,7 @@ func harness_lineHeightValue(_ v: any U_JsonArr_JsonBool_JsonNull_JsonNum_JsonOb
     _ = try harness_obj(v, JsArray<JsString>([HS.s_kind]), path)
     return NormalValue(HS.s_normal)
   }
-  try harness_fail(jsConcat(path, HS.s764, k))
+  try harness_fail(jsConcat(path, HS.s763, k))
 }
 
 // ts: packages/translate/harness/harness.ts:701
@@ -3864,7 +3862,7 @@ func harness_aspectRatioValue(_ v: any U_JsonArr_JsonBool_JsonNull_JsonNum_JsonO
     let height: Double = try harness_numField(o, HS.s_height, path)
     return ((k == HS.s_ratio) ? (AspectRatioValue_ratio(HS.s_ratio, width, height) as any U_AspectRatioValue_autoRatio_AspectRatioValue_ratio_Auto) : (AspectRatioValue_autoRatio(HS.s_auto_ratio, width, height) as any U_AspectRatioValue_autoRatio_AspectRatioValue_ratio_Auto))
   }
-  try harness_fail(jsConcat(path, HS.s764, k))
+  try harness_fail(jsConcat(path, HS.s763, k))
 }
 
 // ts: packages/translate/harness/harness.ts:716
@@ -3881,7 +3879,7 @@ func harness_textWrapStyleValue(_ v: any U_JsonArr_JsonBool_JsonNull_JsonNum_Jso
     let zoom: Double = try harness_numField(o, HS.s_zoom, path)
     return ((k == HS.s_balance) ? (TextWrapStyle_balance(HS.s_balance, zoom) as any U_Auto_TextWrapStyle_balance_TextWrapStyle_pretty) : (TextWrapStyle_pretty(HS.s_pretty, zoom) as any U_Auto_TextWrapStyle_balance_TextWrapStyle_pretty))
   }
-  try harness_fail(jsConcat(path, HS.s764, k))
+  try harness_fail(jsConcat(path, HS.s763, k))
 }
 
 // ts: packages/translate/harness/harness.ts:739
@@ -3904,7 +3902,7 @@ func harness_verticalAlignValue(_ v: any U_JsonArr_JsonBool_JsonNull_JsonNum_Jso
     let o: JsonObj = try harness_obj(v, JsArray<JsString>([HS.s_kind, HS.s_value]), path)
     return try VerticalAlignKeywordValue(HS.s_keyword, harness_lit(harness_field(o, HS.s_value, path), JsArray<JsString>([HS.s_baseline, HS.s_sub, HS.s_super, HS.s_text_top, HS.s_text_bottom, HS.s_middle, HS.s_top, HS.s_bottom]), jsConcat(path, HS.s627)))
   }
-  try harness_fail(jsConcat(path, HS.s764, k))
+  try harness_fail(jsConcat(path, HS.s763, k))
 }
 
 // ts: packages/translate/harness/harness.ts:753
@@ -3939,7 +3937,7 @@ func harness_trackBreadth(_ v: any U_JsonArr_JsonBool_JsonNull_JsonNum_JsonObj_J
   if (k == HS.s_max_content) {
     return MaxContent(HS.s_max_content)
   }
-  try harness_fail(jsConcat(path, HS.s764, k))
+  try harness_fail(jsConcat(path, HS.s763, k))
 }
 
 // ts: packages/translate/harness/harness.ts:766
@@ -3973,20 +3971,20 @@ func harness_trackSize(_ v: any U_JsonArr_JsonBool_JsonNull_JsonNum_JsonObj_Json
     }
     try harness_fail(jsConcat(path, HS.s522, lk))
   }
-  try harness_fail(jsConcat(path, HS.s764, k))
+  try harness_fail(jsConcat(path, HS.s763, k))
 }
 
 // ts: packages/translate/harness/harness.ts:785
 func harness_trackSizes(_ v: any U_JsonArr_JsonBool_JsonNull_JsonNum_JsonObj_JsonStr, _ path: JsString) throws -> JsArray<any U_TrackSize_breadth_TrackSize_fitContent_TrackSize_minmax> {
   return try jsMapI(harness_arr(v, path), { (t: any U_JsonArr_JsonBool_JsonNull_JsonNum_JsonObj_JsonStr, i: Double) throws -> any U_TrackSize_breadth_TrackSize_fitContent_TrackSize_minmax in
-    return try harness_trackSize(t, jsConcat(path, HS.s1033, jsNumberToString(i), HS.s1083))
+    return try harness_trackSize(t, jsConcat(path, HS.s1032, jsNumberToString(i), HS.s1082))
 })
 }
 
 // ts: packages/translate/harness/harness.ts:789
 func harness_repeaters(_ v: any U_JsonArr_JsonBool_JsonNull_JsonNum_JsonObj_JsonStr, _ path: JsString) throws -> JsArray<TrackRepeater> {
   return try jsMapI(harness_arr(v, path), { (r: any U_JsonArr_JsonBool_JsonNull_JsonNum_JsonObj_JsonStr, i: Double) throws -> TrackRepeater in
-    let at: JsString = jsConcat(path, HS.s1033, jsNumberToString(i), HS.s1083)
+    let at: JsString = jsConcat(path, HS.s1032, jsNumberToString(i), HS.s1082)
     let o: JsonObj = try harness_obj(r, JsArray<JsString>([HS.s_count, HS.s_sizes]), at)
     return try TrackRepeater(harness_numField(o, HS.s_count, at), harness_trackSizes(harness_field(o, HS.s_sizes, at), jsConcat(at, HS.s591)))
 })
@@ -4023,7 +4021,7 @@ func harness_gridLine(_ v: any U_JsonArr_JsonBool_JsonNull_JsonNum_JsonObj_JsonS
     let o: JsonObj = try harness_obj(v, JsArray<JsString>([HS.s_kind, HS.s_implicitName, HS.s_name]), path)
     return try GridLine_area(HS.s_area, harness_numField(o, HS.s_implicitName, path), harness_numField(o, HS.s_name, path))
   }
-  try harness_fail(jsConcat(path, HS.s764, k))
+  try harness_fail(jsConcat(path, HS.s763, k))
 }
 
 // ts: packages/translate/harness/harness.ts:820
@@ -4051,13 +4049,13 @@ func harness_gridSpan(_ v: any U_JsonArr_JsonBool_JsonNull_JsonNum_JsonObj_JsonS
   if (k == HS.s_end_line) {
     return try GridSpan_endLine(HS.s_end_line, harness_numField(harness_obj(v, JsArray<JsString>([HS.s_kind, HS.s_line]), path), HS.s_line, path))
   }
-  try harness_fail(jsConcat(path, HS.s764, k))
+  try harness_fail(jsConcat(path, HS.s763, k))
 }
 
 // ts: packages/translate/harness/harness.ts:836
 func harness_lineList(_ v: any U_JsonArr_JsonBool_JsonNull_JsonNum_JsonObj_JsonStr, _ path: JsString) throws -> JsArray<Double> {
   return try jsMapI(harness_arr(v, path), { (x: any U_JsonArr_JsonBool_JsonNull_JsonNum_JsonObj_JsonStr, i: Double) throws -> Double in
-    return try harness_num(x, jsConcat(path, HS.s1033, jsNumberToString(i), HS.s1083))
+    return try harness_num(x, jsConcat(path, HS.s1032, jsNumberToString(i), HS.s1082))
 })
 }
 
@@ -4069,7 +4067,7 @@ func harness_gridAutoRepeat(_ v: any U_JsonArr_JsonBool_JsonNull_JsonNum_JsonObj
   }
   let o: JsonObj = try harness_obj(((v as! any U_JsonArr_JsonBool_JsonNum_JsonObj_JsonStr) as! any U_JsonArr_JsonBool_JsonNull_JsonNum_JsonObj_JsonStr), JsArray<JsString>([HS.s_type, HS.s_index, HS.s_sizes, HS.s_lineNames]), path)
   let names: JsArray<GridLineName> = try jsMapI(harness_arr(harness_field(o, HS.s_lineNames, path), jsConcat(path, HS.s524)), { (n: any U_JsonArr_JsonBool_JsonNull_JsonNum_JsonObj_JsonStr, i: Double) throws -> GridLineName in
-    let at: JsString = jsConcat(path, HS.s525, jsNumberToString(i), HS.s1083)
+    let at: JsString = jsConcat(path, HS.s525, jsNumberToString(i), HS.s1082)
     let l: JsonObj = try harness_obj(n, JsArray<JsString>([HS.s_explicit, HS.s_repeat, HS.s_implicit]), at)
     return try GridLineName(harness_lineList(harness_field(l, HS.s_explicit, at), jsConcat(at, HS.s476)), harness_lineList(harness_field(l, HS.s_repeat, at), jsConcat(at, HS.s574)), harness_lineList(harness_field(l, HS.s_implicit, at), jsConcat(at, HS.s503)))
 })
@@ -4131,7 +4129,7 @@ func harness_decodeTextBoxTrim(_ v: any U_JsonArr_JsonBool_JsonNull_JsonNum_Json
   let end: Bool = try harness_bool(harness_field(o, HS.s_end, path), jsConcat(path, HS.s475))
   // ts: packages/translate/harness/harness.ts:896
   if ((!start) && (!end)) {
-    try harness_fail(jsConcat(path, HS.s747))
+    try harness_fail(jsConcat(path, HS.s746))
   }
   return try TextBoxTrim(start, end, harness_bool(harness_field(o, HS.s_alphabetic, path), jsConcat(path, HS.s426)))
 }
@@ -4209,7 +4207,7 @@ func harness_decodeAnchor(_ v: any U_JsonArr_JsonBool_JsonNull_JsonNum_JsonObj_J
   let o: JsonObj = try harness_obj(((v as! any U_JsonArr_JsonBool_JsonNum_JsonObj_JsonStr) as! any U_JsonArr_JsonBool_JsonNull_JsonNum_JsonObj_JsonStr), JsArray<JsString>([HS.s_anchor, HS.s_options, HS.s_order]), path)
   let a: any U_JsonArr_JsonBool_JsonNull_JsonNum_JsonObj_JsonStr = try harness_field(o, HS.s_anchor, path)
   let options: JsArray<AnchorOption> = try jsMapI(harness_arr(harness_field(o, HS.s_options, path), jsConcat(path, HS.s549)), { (x: any U_JsonArr_JsonBool_JsonNull_JsonNum_JsonObj_JsonStr, i: Double) throws -> AnchorOption in
-    return try harness_decodeAnchorOption(x, jsConcat(path, HS.s551, jsNumberToString(i), HS.s1083))
+    return try harness_decodeAnchorOption(x, jsConcat(path, HS.s551, jsNumberToString(i), HS.s1082))
 })
   // ts: packages/translate/harness/harness.ts:979
   if (jsLength(options) == 0.0) {
@@ -4268,7 +4266,7 @@ func harness_naturalSizeValue(_ v: any U_JsonArr_JsonBool_JsonNull_JsonNum_JsonO
     let o: JsonObj = try harness_obj(v, JsArray<JsString>([HS.s_kind, HS.s_width, HS.s_height]), path)
     return try NaturalSizeValue_followed(HS.s_followed, harness_numField(o, HS.s_width, path), harness_numField(o, HS.s_height, path))
   }
-  try harness_fail(jsConcat(path, HS.s764, k))
+  try harness_fail(jsConcat(path, HS.s763, k))
 }
 
 // ts: packages/translate/harness/harness.ts:1104
@@ -4282,7 +4280,7 @@ func harness_objectPositionValue(_ v: any U_JsonArr_JsonBool_JsonNull_JsonNum_Js
   if (k == HS.s_percent) {
     return try Percent(HS.s_percent, harness_numField(harness_obj(v, JsArray<JsString>([HS.s_kind, HS.s_value]), path), HS.s_value, path))
   }
-  try harness_fail(jsConcat(path, HS.s764, k))
+  try harness_fail(jsConcat(path, HS.s763, k))
 }
 
 // ts: packages/translate/harness/harness.ts:1111
@@ -4295,7 +4293,7 @@ func harness_decodeReplaced(_ o: JsonObj, _ path: JsString) throws -> ReplacedLe
 func harness_decodeChildren(_ o: JsonObj, _ path: JsString) throws -> JsArray<any U_ControlBox_InlineBox_LayoutBox_LineBreak_ReplacedLeaf_TextLeaf> {
   let children: JsArray<any U_ControlBox_InlineBox_LayoutBox_LineBreak_ReplacedLeaf_TextLeaf> = JsArray<any U_ControlBox_InlineBox_LayoutBox_LineBreak_ReplacedLeaf_TextLeaf>([])
   try jsForEachI(harness_arr(harness_field(o, HS.s_children, path), jsConcat(path, HS.s457)), { (c: any U_JsonArr_JsonBool_JsonNull_JsonNum_JsonObj_JsonStr, i: Double) throws -> Void in
-    _ = try jsPush(children, harness_decodeNode(c, jsConcat(path, HS.s458, jsNumberToString(i), HS.s1083)))
+    _ = try jsPush(children, harness_decodeNode(c, jsConcat(path, HS.s458, jsNumberToString(i), HS.s1082)))
 })
   return children
 }
@@ -4365,7 +4363,7 @@ func harness_controlKind(_ v: any U_JsonArr_JsonBool_JsonNull_JsonNum_JsonObj_Js
   if (k == HS.s_select_menulist) {
     let o: JsonObj = try harness_obj(v, JsArray<JsString>([HS.s_kind, HS.s_font, HS.s_lineHeight, HS.s_arrowWidth, HS.s_options]), path)
     let options: JsArray<TextLeaf> = try jsMapI(harness_arr(harness_field(o, HS.s_options, path), jsConcat(path, HS.s549)), { (x: any U_JsonArr_JsonBool_JsonNull_JsonNum_JsonObj_JsonStr, i: Double) throws -> TextLeaf in
-    return try harness_decodeText(x, jsConcat(path, HS.s551, jsNumberToString(i), HS.s1083))
+    return try harness_decodeText(x, jsConcat(path, HS.s551, jsNumberToString(i), HS.s1082))
 })
     return try ControlKind_selectMenulist(HS.s_select_menulist, harness_fontSpec(harness_field(o, HS.s_font, path), jsConcat(path, HS.s492)), harness_lineHeightValue(harness_field(o, HS.s_lineHeight, path), jsConcat(path, HS.s523)), harness_numField(o, HS.s_arrowWidth, path), options)
   }
@@ -4374,7 +4372,7 @@ func harness_controlKind(_ v: any U_JsonArr_JsonBool_JsonNull_JsonNum_JsonObj_Js
     _ = try harness_obj(v, JsArray<JsString>([HS.s_kind]), path)
     return ControlKind_selectInner(HS.s_select_inner)
   }
-  try harness_fail(jsConcat(path, HS.s764, k))
+  try harness_fail(jsConcat(path, HS.s763, k))
 }
 
 // ts: packages/translate/harness/harness.ts:1191
@@ -4411,7 +4409,7 @@ func harness_decodeInline(_ o: JsonObj, _ path: JsString) throws -> InlineBox {
   _ = try harness_obj(o, JsArray<JsString>([HS.s_kind, HS.s_id, HS.s_style, HS.s_font, HS.s_lineHeight, HS.s_children]), path)
   let children: JsArray<any U_InlineBox_LineBreak_TextLeaf> = JsArray<any U_InlineBox_LineBreak_TextLeaf>([])
   try jsForEachI(harness_arr(harness_field(o, HS.s_children, path), jsConcat(path, HS.s457)), { (c: any U_JsonArr_JsonBool_JsonNull_JsonNum_JsonObj_JsonStr, i: Double) throws -> Void in
-    _ = try jsPush(children, harness_decodeInlineChild(c, jsConcat(path, HS.s458, jsNumberToString(i), HS.s1083)))
+    _ = try jsPush(children, harness_decodeInlineChild(c, jsConcat(path, HS.s458, jsNumberToString(i), HS.s1082)))
 })
   return try InlineBox(HS.s_inline, harness_str(harness_field(o, HS.s_id, path), jsConcat(path, HS.s501)), harness_decodeStyle(harness_field(o, HS.s_style, path), jsConcat(path, HS.s609)), harness_fontSpec(harness_field(o, HS.s_font, path), jsConcat(path, HS.s492)), harness_lineHeightValue(harness_field(o, HS.s_lineHeight, path), jsConcat(path, HS.s523)), children)
 }
@@ -4441,7 +4439,7 @@ func harness_decodeInlineChild(_ v: any U_JsonArr_JsonBool_JsonNull_JsonNum_Json
   if (k == HS.s_br) {
     return try harness_decodeBreak((v as! JsonObj), path)
   }
-  try harness_fail(jsConcat(path, HS.s763, k))
+  try harness_fail(jsConcat(path, HS.s762, k))
 }
 
 // ts: packages/translate/harness/harness.ts:1269
@@ -4492,7 +4490,7 @@ func harness_decodeFaults(_ v: any U_JsonArr_JsonBool_JsonNull_JsonNum_JsonObj_J
   func b(_ k: JsString) throws -> Bool {
     return try harness_bool(harness_field(o, k, HS.s278), jsConcat(HS.s279, k))
   }
-  return try EngineFaults(b(HS.s_breakOffByOne), b(HS.s_rtlAsLtr), b(HS.s_ignoreOrder), b(HS.s_baselineFromBorderTop), b(HS.s_scrollMinAuto), b(HS.s_absposInFlow), b(HS.s_cbIgnoresPadding), b(HS.s_staticPosLtr), b(HS.s_relativeShiftsFlow), b(HS.s_metricHalfUp), b(HS.s_untruncatedFontSize), b(HS.s_halfLeadingSpec), b(HS.s_minMaxEndMarginSpec), b(HS.s_wrapReverseBaselineSpec), b(HS.s_initialLineWidthZoomed), b(HS.s_calcPercentPlainOrder), b(HS.s_calcDoubleEval), b(HS.s_calcNoNonNegClamp), b(HS.s_calcPercentIndefiniteAsLength), b(HS.s_clampMaxWins), b(HS.s_divideDirect), b(HS.s_calcLeafUnzoomed), b(HS.s_viewportUnitsUnceiled), b(HS.s_lhUnsnapped), b(HS.s_exUntruncatedFontSize), b(HS.s_rootFontSizeIgnored), b(HS.s_safeAreaIgnored), b(HS.s_lhNormalUnrounded), b(HS.s_viewportSizeKindIgnored), b(HS.s_minimumFontSizeIgnored), b(HS.s_spaceOnlyBreaks), b(HS.s_fitWithoutEpsilon), b(HS.s_breakAfterSolidus), b(HS.s_noHyphenDigitBreak), b(HS.s_lineHeightIgnoresInlineBoxes), b(HS.s_halfLeadingUnflooredPerBox), b(HS.s_brIgnored), b(HS.s_breakAtBoxBoundary), b(HS.s_fragmentFromLineTop), b(HS.s1146), b(HS.s_doubleAccumulation), b(HS.s_noReshapeAtBreak), b(HS.s_kerningDropped), b(HS.s_wholePixelPositions), b(HS.s_softHyphenWidthMissing), b(HS.s_metricRoundingSwapped), b(HS.s_latinCheckSkipped), b(HS.s_trailingSpacingDropped), b(HS.s_spacingPerCodePoint), b(HS.s_ligaturesKept), b(HS.s_wordSpacingAtItemStart), b(HS.s_wordSpacingSkipsNbsp), b(HS.s_numericFeaturesDropped), b(HS.s_orderHalfEven), b(HS.s_orderUnclamped), b(HS.s_gutterReserved), b(HS.s_overflowIgnoresPadding), b(HS.s_inlineBlockFirstBaseline), b(HS.s_themeLeafMarginBaseline), b(HS.s_overflowBaselineIgnored), b(HS.s_inlineFlexLastBaseline), b(HS.s_inlineGridLastItemBaseline), b(HS.s_atomicMarginExcluded), b(HS.s_noBreakAroundAtomic), b(HS.s_atomicShrinkToFitIgnored), b(HS.s_ellipsisInTextFont), b(HS.s_noDotsFallback), b(HS.s_truncateChangesBlockSize), b(HS.s_preservedSpaceCollapsed), b(HS.s_trailingPreWrapNotHanging), b(HS.s_breakSpacesHanging), b(HS.s_indentEveryLine), b(HS.s_indentAfterBr), b(HS.s_indentPercentInIntrinsic), b(HS.s_indentRtlFromLeft), b(HS.s_anywhereMinContentIgnored), b(HS.s_breakWordShrinksMinContent), b(HS.s_breakAnywhereAlways), b(HS.s_emergencyBreakBeforeOpportunity), b(HS.s_wordBreakBreakWordIgnored), b(HS.s_breakAllIgnored), b(HS.s_clampHeightIncludesHiddenLines), b(HS.s_clampEllipsisMissingWhenLineFits), b(HS.s_clampEllipsisOnExactLastLine), b(HS.s_containedContentSized), b(HS.s_menuListShownLabelOnly), b(HS.s_containerJoinsFlow), b(HS.s_wrapStyleGreedy), b(HS.s_textBoxTrimIgnored), b(HS.s_ratioNoTrivialClamp), b(HS.s_ratioDoubleFraction), b(HS.s_ratioTruncatedParts), b(HS.s_ratioEightSteps), b(HS.s_ratioExactSpec), b(HS.s_ratioRoundedMulDiv), b(HS.s_searchCancelIgnored), b(HS.s_runtimeFollowsReadUnguarded), b(HS.s_runtimeFollowsDeviceCheckSkipped))
+  return try EngineFaults(b(HS.s_breakOffByOne), b(HS.s_rtlAsLtr), b(HS.s_ignoreOrder), b(HS.s_baselineFromBorderTop), b(HS.s_scrollMinAuto), b(HS.s_absposInFlow), b(HS.s_cbIgnoresPadding), b(HS.s_staticPosLtr), b(HS.s_relativeShiftsFlow), b(HS.s_metricHalfUp), b(HS.s_untruncatedFontSize), b(HS.s_halfLeadingSpec), b(HS.s_minMaxEndMarginSpec), b(HS.s_wrapReverseBaselineSpec), b(HS.s_initialLineWidthZoomed), b(HS.s_calcPercentPlainOrder), b(HS.s_calcDoubleEval), b(HS.s_calcNoNonNegClamp), b(HS.s_calcPercentIndefiniteAsLength), b(HS.s_clampMaxWins), b(HS.s_divideDirect), b(HS.s_calcLeafUnzoomed), b(HS.s_viewportUnitsUnceiled), b(HS.s_lhUnsnapped), b(HS.s_exUntruncatedFontSize), b(HS.s_rootFontSizeIgnored), b(HS.s_safeAreaIgnored), b(HS.s_lhNormalUnrounded), b(HS.s_viewportSizeKindIgnored), b(HS.s_minimumFontSizeIgnored), b(HS.s_spaceOnlyBreaks), b(HS.s_fitWithoutEpsilon), b(HS.s_breakAfterSolidus), b(HS.s_noHyphenDigitBreak), b(HS.s_lineHeightIgnoresInlineBoxes), b(HS.s_halfLeadingUnflooredPerBox), b(HS.s_brIgnored), b(HS.s_breakAtBoxBoundary), b(HS.s_fragmentFromLineTop), b(HS.s1145), b(HS.s_doubleAccumulation), b(HS.s_noReshapeAtBreak), b(HS.s_kerningDropped), b(HS.s_wholePixelPositions), b(HS.s_softHyphenWidthMissing), b(HS.s_metricRoundingSwapped), b(HS.s_latinCheckSkipped), b(HS.s_trailingSpacingDropped), b(HS.s_spacingPerCodePoint), b(HS.s_ligaturesKept), b(HS.s_wordSpacingAtItemStart), b(HS.s_wordSpacingSkipsNbsp), b(HS.s_numericFeaturesDropped), b(HS.s_orderHalfEven), b(HS.s_orderUnclamped), b(HS.s_gutterReserved), b(HS.s_overflowIgnoresPadding), b(HS.s_inlineBlockFirstBaseline), b(HS.s_themeLeafMarginBaseline), b(HS.s_overflowBaselineIgnored), b(HS.s_inlineFlexLastBaseline), b(HS.s_inlineGridLastItemBaseline), b(HS.s_atomicMarginExcluded), b(HS.s_noBreakAroundAtomic), b(HS.s_atomicShrinkToFitIgnored), b(HS.s_ellipsisInTextFont), b(HS.s_noDotsFallback), b(HS.s_truncateChangesBlockSize), b(HS.s_preservedSpaceCollapsed), b(HS.s_trailingPreWrapNotHanging), b(HS.s_breakSpacesHanging), b(HS.s_indentEveryLine), b(HS.s_indentAfterBr), b(HS.s_indentPercentInIntrinsic), b(HS.s_indentRtlFromLeft), b(HS.s_anywhereMinContentIgnored), b(HS.s_breakWordShrinksMinContent), b(HS.s_breakAnywhereAlways), b(HS.s_emergencyBreakBeforeOpportunity), b(HS.s_wordBreakBreakWordIgnored), b(HS.s_breakAllIgnored), b(HS.s_clampHeightIncludesHiddenLines), b(HS.s_clampEllipsisMissingWhenLineFits), b(HS.s_clampEllipsisOnExactLastLine), b(HS.s_containedContentSized), b(HS.s_menuListShownLabelOnly), b(HS.s_containerJoinsFlow), b(HS.s_wrapStyleGreedy), b(HS.s_textBoxTrimIgnored), b(HS.s_ratioNoTrivialClamp), b(HS.s_ratioDoubleFraction), b(HS.s_ratioTruncatedParts), b(HS.s_ratioEightSteps), b(HS.s_ratioExactSpec), b(HS.s_ratioRoundedMulDiv), b(HS.s_searchCancelIgnored), b(HS.s_runtimeFollowsReadUnguarded), b(HS.s_runtimeFollowsDeviceCheckSkipped))
 }
 
 // ts: packages/translate/harness/harness.ts:1431
@@ -4508,13 +4506,13 @@ func harness_q(_ s: JsString) throws -> JsString {
       let cp: Double = try jsUnwrap(jsCodePointAt0(ch))
       // ts: packages/translate/harness/harness.ts:1435
       if (ch == HS.s272) {
+        out += HS.s1078
+      } else if (ch == HS.s1077) {
         out += HS.s1079
-      } else if (ch == HS.s1078) {
-        out += HS.s1080
       } else if (cp < 16.0) {
-        try out += jsConcat(HS.s1082, jsToStringRadix16(cp))
-      } else if (cp < 32.0) {
         try out += jsConcat(HS.s1081, jsToStringRadix16(cp))
+      } else if (cp < 32.0) {
+        try out += jsConcat(HS.s1080, jsToStringRadix16(cp))
       } else {
         out += ch
       }
@@ -4550,7 +4548,7 @@ func harness_recordedFallback(_ fallbacks: JsArray<ReplayFallback>, _ face: JsSt
 func harness_numbers(_ v: any U_JsonArr_JsonBool_JsonNull_JsonNum_JsonObj_JsonStr, _ path: JsString) throws -> JsArray<Double> {
   let out: JsArray<Double> = JsArray<Double>([])
   try jsForEachI(harness_arr(v, path), { (x: any U_JsonArr_JsonBool_JsonNull_JsonNum_JsonObj_JsonStr, i: Double) throws -> Void in
-    _ = try jsPush(out, harness_num(x, jsConcat(path, HS.s1033, jsNumberToString(i), HS.s1083)))
+    _ = try jsPush(out, harness_num(x, jsConcat(path, HS.s1032, jsNumberToString(i), HS.s1082)))
 })
   return out
 }
@@ -4572,7 +4570,7 @@ func harness_decodeShaping(_ v: any U_JsonArr_JsonBool_JsonNull_JsonNum_JsonObj_
   let o: JsonObj = try harness_obj(v, JsArray<JsString>([HS.s_language, HS.s_faces, HS.s_calls]), path)
   let faces: JsStringMap<ReplayFace> = JsStringMap<ReplayFace>()
   try jsForEachI(harness_arr(harness_field(o, HS.s_faces, path), jsConcat(path, HS.s483)), { (f: any U_JsonArr_JsonBool_JsonNull_JsonNum_JsonObj_JsonStr, i: Double) throws -> Void in
-    let at: JsString = jsConcat(path, HS.s484, jsNumberToString(i), HS.s1083)
+    let at: JsString = jsConcat(path, HS.s484, jsNumberToString(i), HS.s1082)
     let fo: JsonObj = try harness_obj(f, JsArray<JsString>([HS.s_id, HS.s_data, HS.s_hanKerning]), at)
     let id: JsString = try harness_str(harness_field(fo, HS.s_id, at), jsConcat(at, HS.s501))
     // ts: packages/translate/harness/harness.ts:1510
@@ -4583,7 +4581,7 @@ func harness_decodeShaping(_ v: any U_JsonArr_JsonBool_JsonNull_JsonNum_JsonObj_
 })
   let calls: JsArray<ReplayCall> = JsArray<ReplayCall>([])
   try jsForEachI(harness_arr(harness_field(o, HS.s_calls, path), jsConcat(path, HS.s451)), { (c: any U_JsonArr_JsonBool_JsonNull_JsonNum_JsonObj_JsonStr, i: Double) throws -> Void in
-    let at: JsString = jsConcat(path, HS.s452, jsNumberToString(i), HS.s1083)
+    let at: JsString = jsConcat(path, HS.s452, jsNumberToString(i), HS.s1082)
     let a: JsArray<any U_JsonArr_JsonBool_JsonNull_JsonNum_JsonObj_JsonStr> = try harness_arr(c, at)
     // ts: packages/translate/harness/harness.ts:1517
     if (jsLength(a) != 10.0) {
@@ -4593,13 +4591,13 @@ func harness_decodeShaping(_ v: any U_JsonArr_JsonBool_JsonNull_JsonNum_JsonObj_
     func item(_ k: Double) throws -> any U_JsonArr_JsonBool_JsonNull_JsonNum_JsonObj_JsonStr {
       return try jsUnwrap(jsAt(a, k))
     }
-    let features: JsArray<Double> = try harness_numbers(item(8.0), jsConcat(at, HS.s1074))
-    let glyphs: JsArray<Double> = try harness_numbers(item(9.0), jsConcat(at, HS.s1075))
+    let features: JsArray<Double> = try harness_numbers(item(8.0), jsConcat(at, HS.s1073))
+    let glyphs: JsArray<Double> = try harness_numbers(item(9.0), jsConcat(at, HS.s1074))
     // ts: packages/translate/harness/harness.ts:1522
     if (!jsIsInteger((jsLength(glyphs) / shaping_GLYPH_STRIDE))) {
-      try harness_fail(jsConcat(at, HS.s1076, jsNumberToString(jsLength(glyphs)), HS.s114, jsNumberToString(shaping_GLYPH_STRIDE)))
+      try harness_fail(jsConcat(at, HS.s1075, jsNumberToString(jsLength(glyphs)), HS.s114, jsNumberToString(shaping_GLYPH_STRIDE)))
     }
-    _ = try jsPush(calls, ReplayCall(harness_str(item(0.0), jsConcat(at, HS.s1046)), harness_num(item(1.0), jsConcat(at, HS.s1048)), harness_str(item(2.0), jsConcat(at, HS.s1054)), harness_num(item(3.0), jsConcat(at, HS.s1056)), harness_num(item(4.0), jsConcat(at, HS.s1067)), harness_str(item(5.0), jsConcat(at, HS.s1071)), harness_bool(item(6.0), jsConcat(at, HS.s1072)), harness_str(item(7.0), jsConcat(at, HS.s1073)), features, glyphs))
+    _ = try jsPush(calls, ReplayCall(harness_str(item(0.0), jsConcat(at, HS.s1045)), harness_num(item(1.0), jsConcat(at, HS.s1047)), harness_str(item(2.0), jsConcat(at, HS.s1053)), harness_num(item(3.0), jsConcat(at, HS.s1055)), harness_num(item(4.0), jsConcat(at, HS.s1066)), harness_str(item(5.0), jsConcat(at, HS.s1070)), harness_bool(item(6.0), jsConcat(at, HS.s1071)), harness_str(item(7.0), jsConcat(at, HS.s1072)), features, glyphs))
 })
   return try Shaping(harness_str(harness_field(o, HS.s_language, path), jsConcat(path, HS.s514)), faces, calls)
 }
@@ -4663,12 +4661,12 @@ func harness_replayShaper(_ calls: JsArray<ReplayCall>, _ fallbacks: JsArray<Rep
         }
       }
     }
-    try harness_fail(jsConcat(HS.s2309, face, HS.s7, jsNumberToString(size), HS.s21, jsNumberToString(start), HS.s377, jsNumberToString(end), HS.s373, text))
+    try harness_fail(jsConcat(HS.s2307, face, HS.s7, jsNumberToString(size), HS.s21, jsNumberToString(start), HS.s377, jsNumberToString(end), HS.s373, text))
 }, { (face: JsString, text: JsString, start: Double, end: Double, script: JsString, language: JsString) throws -> JsString in
     let c: ReplayFallback? = try harness_recordedFallback(fallbacks, face, text, start, end, script, language)
     // ts: packages/translate/harness/harness.ts:1558
     if (c == nil) {
-      try harness_fail(jsConcat(HS.s2310, face, HS.s21, jsNumberToString(start), HS.s377, jsNumberToString(end), HS.s373, text))
+      try harness_fail(jsConcat(HS.s2308, face, HS.s21, jsNumberToString(start), HS.s377, jsNumberToString(end), HS.s373, text))
     }
     return try jsUnwrap(c).got
 })
@@ -4693,7 +4691,7 @@ func harness_replayMeasurer(_ s: Shaping, _ faults: EngineFaults) throws -> Text
     let f: ReplayFace? = s.faces.get(family)
     // ts: packages/translate/harness/harness.ts:1600
     if (f == nil) {
-      try harness_fail(jsConcat(HS.s2308, family))
+      try harness_fail(jsConcat(HS.s2306, family))
     }
     return try jsUnwrap(f)
   }
@@ -4702,7 +4700,7 @@ func harness_replayMeasurer(_ s: Shaping, _ faults: EngineFaults) throws -> Text
     let f: ReplayFace? = s.faces.get(font.family)
     // ts: packages/translate/harness/harness.ts:1605
     if (f == nil) {
-      return ShapedItem_okFalse(false, HS.s_text_glyph, jsConcat(HS.s1809, font.family))
+      return ShapedItem_okFalse(false, HS.s_text_glyph, jsConcat(HS.s1807, font.family))
     }
     let made: any U_ItemResult_okFalse_ItemResult_okTrue = try shaping_makeItem(ItemInput(shaper, font.family, units_platformFontSize(font.size), text, s.language, jsUnwrap(f).hanKerning, font.letterSpacing, font.wordSpacing, (font.smallCaps ? text_smallCapsFontSize(font.size) : -1.0), font.variantNumeric, sf))
     // ts: packages/translate/harness/harness.ts:1607
@@ -4712,7 +4710,7 @@ func harness_replayMeasurer(_ s: Shaping, _ faults: EngineFaults) throws -> Text
     let result: ShapeResult = try shaping_shapeItem((made as! ItemResult_okTrue).item)
     // ts: packages/translate/harness/harness.ts:1609
     if (result.missing >= 0.0) {
-      return try ShapedItem_okFalse(false, HS.s_text_glyph, jsConcat(HS.s1007, jsToUpperCase(jsToStringRadix16(result.missing)), HS.s78))
+      return try ShapedItem_okFalse(false, HS.s_text_glyph, jsConcat(HS.s1006, jsToUpperCase(jsToStringRadix16(result.missing)), HS.s78))
     }
     return ShapedItem_okTrue(true, (made as! ItemResult_okTrue).item, result)
   }
@@ -4777,7 +4775,7 @@ func harness_replayMeasurer(_ s: Shaping, _ faults: EngineFaults) throws -> Text
 
 // ts: packages/translate/harness/harness.ts:1656
 func harness_scrollRecord(_ s: ScrollMetrics) throws -> JsString {
-  return try jsConcat(HS.s1033, harness_q(s.id), HS.s376, harness_h(s.clientWidth), HS.s376, harness_h(s.clientHeight), HS.s376, harness_h(s.scrollRect.x), HS.s376, harness_h(s.scrollRect.y), HS.s376, harness_h(s.scrollRect.width), HS.s376, harness_h(s.scrollRect.height), HS.s1083)
+  return try jsConcat(HS.s1032, harness_q(s.id), HS.s376, harness_h(s.clientWidth), HS.s376, harness_h(s.clientHeight), HS.s376, harness_h(s.scrollRect.x), HS.s376, harness_h(s.scrollRect.y), HS.s376, harness_h(s.scrollRect.width), HS.s376, harness_h(s.scrollRect.height), HS.s1082)
 }
 
 // ts: packages/translate/harness/harness.ts:1664
@@ -4785,7 +4783,7 @@ func harness_scrollSuffix(_ input: LayoutInput, _ measurer: TextMeasurer, _ dire
   let r: any U_ScrollMetricsResult_ok_ScrollMetricsResult_refused = try overflow_scrollMetricsWithFaults(input, measurer, ((direction == HS.s_rtl) ? HS.s_rtl : HS.s_ltr), faults)
   // ts: packages/translate/harness/harness.ts:1666
   if (r.kind == HS.s_refused) {
-    return try jsConcat(HS.s409, harness_q((r as! ScrollMetricsResult_refused).nodeId), HS.s376, harness_q((r as! ScrollMetricsResult_refused).detail), HS.s1083)
+    return try jsConcat(HS.s409, harness_q((r as! ScrollMetricsResult_refused).nodeId), HS.s376, harness_q((r as! ScrollMetricsResult_refused).detail), HS.s1082)
   }
   var out: JsString = try jsConcat(HS.s408, harness_scrollRecord((r as! ScrollMetricsResult_ok).viewport), HS.s405)
   try jsForEachI((r as! ScrollMetricsResult_ok).containers, { (c: ScrollMetrics, i: Double) throws -> Void in
@@ -4795,7 +4793,7 @@ func harness_scrollSuffix(_ input: LayoutInput, _ measurer: TextMeasurer, _ dire
     }
     try out += harness_scrollRecord(c)
 })
-  return jsConcat(out, HS.s1099)
+  return jsConcat(out, HS.s1098)
 }
 
 // ts: packages/translate/harness/harness.ts:1676
@@ -4814,7 +4812,7 @@ func harness_checkboxesJson(_ ids: JsArray<JsString>, _ abs: JsStringMap<LayoutR
     let r: LayoutRect? = abs.get(id)
     // ts: packages/translate/harness/harness.ts:1689
     if (r == nil) {
-      try harness_fail(jsConcat(HS.s2280, id, HS.s80))
+      try harness_fail(jsConcat(HS.s2278, id, HS.s80))
     } else {
       let b: SnappedRect = try snap_snapRect(jsUnwrap(r))
       let m: CheckboxMarks = try controls_checkboxMarks(b.width, b.height, dpr)
@@ -4822,7 +4820,7 @@ func harness_checkboxesJson(_ ids: JsArray<JsString>, _ abs: JsStringMap<LayoutR
       if (i > 0.0) {
         out += HS.s376
       }
-      try out += jsConcat(HS.s1033, harness_q(id), HS.s376, harness_h(m.x), HS.s376, harness_h(m.y), HS.s376, harness_h(m.side), HS.s376, (m.plain ? HS.s_true : HS.s_false), HS.s376, harness_h(m.radius), HS.s376, harness_h(m.backgroundInset), HS.s376, harness_h(m.borderInset), HS.s376, harness_h(m.borderWidth), HS.s405)
+      try out += jsConcat(HS.s1032, harness_q(id), HS.s376, harness_h(m.x), HS.s376, harness_h(m.y), HS.s376, harness_h(m.side), HS.s376, (m.plain ? HS.s_true : HS.s_false), HS.s376, harness_h(m.radius), HS.s376, harness_h(m.backgroundInset), HS.s376, harness_h(m.borderInset), HS.s376, harness_h(m.borderWidth), HS.s405)
       try jsForEachI(m.check, { (v: Double, k: Double) throws -> Void in
     // ts: packages/translate/harness/harness.ts:1696
     if (k > 0.0) {
@@ -4830,10 +4828,10 @@ func harness_checkboxesJson(_ ids: JsArray<JsString>, _ abs: JsStringMap<LayoutR
     }
     try out += harness_h(v)
 })
-      try out += jsConcat(HS.s1084, harness_h(m.checkWidth), HS.s1083)
+      try out += jsConcat(HS.s1083, harness_h(m.checkWidth), HS.s1082)
     }
 })
-  return jsConcat(out, HS.s1099)
+  return jsConcat(out, HS.s1098)
 }
 
 // ts: packages/translate/harness/harness.ts:1706
@@ -4855,14 +4853,14 @@ func harness_arrowsJson(_ arrows: JsArray<MenuListArrowPaint>, _ abs: JsStringMa
       let r: LayoutRect? = try jsUnwrap(abs).get(a.id)
       // ts: packages/translate/harness/harness.ts:1715
       if (r == nil) {
-        try harness_fail(jsConcat(HS.s2283, a.id, HS.s394))
+        try harness_fail(jsConcat(HS.s2281, a.id, HS.s394))
       } else {
         let b: SnappedRect = try snap_snapRect(jsUnwrap(r))
         dx = b.left
         dy = b.top
       }
     }
-    try out += jsConcat(HS.s1033, harness_q(a.id), HS.s376, harness_h(a.arrow.strokeWidth), HS.s405)
+    try out += jsConcat(HS.s1032, harness_q(a.id), HS.s376, harness_h(a.arrow.strokeWidth), HS.s405)
     try jsForEachI(a.arrow.shape.segments, { (g: any U_SvgClose_SvgCubic_SvgLine_SvgMove_SvgQuad, k: Double) throws -> Void in
     // ts: packages/translate/harness/harness.ts:1724
     if (k > 0.0) {
@@ -4870,9 +4868,9 @@ func harness_arrowsJson(_ arrows: JsArray<MenuListArrowPaint>, _ abs: JsStringMa
     }
     try out += harness_segmentJson(g, dx, dy)
 })
-    out += HS.s1099
+    out += HS.s1098
 })
-  return jsConcat(out, HS.s1099)
+  return jsConcat(out, HS.s1098)
 }
 
 // ts: packages/translate/harness/harness.ts:1732
@@ -4880,15 +4878,15 @@ func harness_segmentJson(_ g: any U_SvgClose_SvgCubic_SvgLine_SvgMove_SvgQuad, _
   // ts: packages/translate/harness/harness.ts:1733
   switch g.kind {
   case HS.s_move:
-    return try jsConcat(HS.s1038, harness_h(((g as! SvgMove).x - dx)), HS.s376, harness_h(((g as! SvgMove).y - dy)), HS.s1083)
+    return try jsConcat(HS.s1037, harness_h(((g as! SvgMove).x - dx)), HS.s376, harness_h(((g as! SvgMove).y - dy)), HS.s1082)
   case HS.s_line:
-    return try jsConcat(HS.s1037, harness_h(((g as! SvgLine).x - dx)), HS.s376, harness_h(((g as! SvgLine).y - dy)), HS.s1083)
+    return try jsConcat(HS.s1036, harness_h(((g as! SvgLine).x - dx)), HS.s376, harness_h(((g as! SvgLine).y - dy)), HS.s1082)
   case HS.s_quad:
-    return try jsConcat(HS.s1041, harness_h(((g as! SvgQuad).x1 - dx)), HS.s376, harness_h(((g as! SvgQuad).y1 - dy)), HS.s376, harness_h(((g as! SvgQuad).x - dx)), HS.s376, harness_h(((g as! SvgQuad).y - dy)), HS.s1083)
+    return try jsConcat(HS.s1040, harness_h(((g as! SvgQuad).x1 - dx)), HS.s376, harness_h(((g as! SvgQuad).y1 - dy)), HS.s376, harness_h(((g as! SvgQuad).x - dx)), HS.s376, harness_h(((g as! SvgQuad).y - dy)), HS.s1082)
   case HS.s_cubic:
-    return try jsConcat(HS.s1035, harness_h(((g as! SvgCubic).x1 - dx)), HS.s376, harness_h(((g as! SvgCubic).y1 - dy)), HS.s376, harness_h(((g as! SvgCubic).x2 - dx)), HS.s376, harness_h(((g as! SvgCubic).y2 - dy)), HS.s376, harness_h(((g as! SvgCubic).x - dx)), HS.s376, harness_h(((g as! SvgCubic).y - dy)), HS.s1083)
+    return try jsConcat(HS.s1034, harness_h(((g as! SvgCubic).x1 - dx)), HS.s376, harness_h(((g as! SvgCubic).y1 - dy)), HS.s376, harness_h(((g as! SvgCubic).x2 - dx)), HS.s376, harness_h(((g as! SvgCubic).y2 - dy)), HS.s376, harness_h(((g as! SvgCubic).x - dx)), HS.s376, harness_h(((g as! SvgCubic).y - dy)), HS.s1082)
   case HS.s_close:
-    return HS.s1034
+    return HS.s1033
   default:
     break
   }
@@ -4899,7 +4897,7 @@ func harness_segmentJson(_ g: any U_SvgClose_SvgCubic_SvgLine_SvgMove_SvgQuad, _
 func harness_shapingPlantOf(_ f: EngineFaults) throws -> JsString {
   // ts: packages/translate/harness/harness.ts:1753
   if f.advanceNot16_16 {
-    return HS.s1146
+    return HS.s1145
   }
   // ts: packages/translate/harness/harness.ts:1754
   if f.doubleAccumulation {
@@ -4986,27 +4984,27 @@ func harness_runEngineCase(_ line: JsString) throws -> JsString {
     // ts: packages/translate/harness/harness.ts:1787
     if (shaped && (m.kind == HS.s_ok)) {
       let s: Shaping = try harness_decodeShaping(harness_field(o, HS.s_shaping, HS.s273), HS.s325)
-      try m = MeasurerChoice_ok(HS.s_ok, platform, jsConcat(HS.s2143, platform), shaping_latinScopedMeasurer(harness_replayMeasurer(s, faults), faults.latinCheckSkipped), (m as! MeasurerChoice_ok).rules)
+      try m = MeasurerChoice_ok(HS.s_ok, platform, jsConcat(HS.s2141, platform), shaping_latinScopedMeasurer(harness_replayMeasurer(s, faults), faults.latinCheckSkipped), (m as! MeasurerChoice_ok).rules)
     }
     // ts: packages/translate/harness/harness.ts:1791
     if (m.kind != HS.s_ok) {
-      return try jsConcat(HS.s1042, harness_q((m as! MeasurerChoice_refused).code), HS.s1083)
+      return try jsConcat(HS.s1041, harness_q((m as! MeasurerChoice_refused).code), HS.s1082)
     }
     let r: any U_LayoutResult_ok_LayoutResult_unsupported = try layout_layoutWithFaults(input, (m as! MeasurerChoice_ok).measurer, faults)
     // ts: packages/translate/harness/harness.ts:1793
     if (r.kind != HS.s_ok) {
       let u: LayoutUnsupported = (r as! LayoutResult_unsupported).unsupported
-      return try jsConcat(HS.s1045, harness_q(u.code), HS.s376, harness_q(u.nodeId), HS.s376, harness_q(u.specSection), HS.s376, harness_q(u.detail), HS.s1083)
+      return try jsConcat(HS.s1044, harness_q(u.code), HS.s376, harness_q(u.nodeId), HS.s376, harness_q(u.specSection), HS.s376, harness_q(u.detail), HS.s1082)
     }
-    var out: JsString = try jsConcat(HS.s1039, harness_q((m as! MeasurerChoice_ok).key), HS.s405)
+    var out: JsString = try jsConcat(HS.s1038, harness_q((m as! MeasurerChoice_ok).key), HS.s405)
     try jsForEachI((r as! LayoutResult_ok).boxes, { (b: LayoutRect, i: Double) throws -> Void in
     // ts: packages/translate/harness/harness.ts:1799
     if (i > 0.0) {
       out += HS.s376
     }
-    try out += jsConcat(HS.s1033, harness_q(b.id), HS.s376, ((b.parent == nil) ? HS.s_null : harness_q(jsUnwrap(b.parent))), HS.s376, harness_h(b.x), HS.s376, harness_h(b.y), HS.s376, harness_h(b.width), HS.s376, harness_h(b.height), HS.s1083)
+    try out += jsConcat(HS.s1032, harness_q(b.id), HS.s376, ((b.parent == nil) ? HS.s_null : harness_q(jsUnwrap(b.parent))), HS.s376, harness_h(b.x), HS.s376, harness_h(b.y), HS.s376, harness_h(b.width), HS.s376, harness_h(b.height), HS.s1082)
 })
-    out += HS.s1085
+    out += HS.s1084
     var first: Bool = true
     // ts: packages/translate/harness/harness.ts:1804
     for (id, rect) in try layout_absoluteRects((r as! LayoutResult_ok).boxes).entries {
@@ -5015,15 +5013,15 @@ func harness_runEngineCase(_ line: JsString) throws -> JsString {
         out += HS.s376
       }
       first = false
-      try out += jsConcat(HS.s1033, harness_q(id), HS.s376, harness_h(rect.x), HS.s376, harness_h(rect.y), HS.s376, harness_h(rect.width), HS.s376, harness_h(rect.height), HS.s1083)
+      try out += jsConcat(HS.s1032, harness_q(id), HS.s376, harness_h(rect.x), HS.s376, harness_h(rect.y), HS.s376, harness_h(rect.width), HS.s376, harness_h(rect.height), HS.s1082)
     }
-    return try jsConcat(out, HS.s1083, (scroll ? harness_scrollSuffix(input, (m as! MeasurerChoice_ok).measurer, direction, faults) : HS.s0), harness_arrowSuffix(input, (r as! LayoutResult_ok).boxes, (m as! MeasurerChoice_ok).measurer), HS.s1083)
+    return try jsConcat(out, HS.s1082, (scroll ? harness_scrollSuffix(input, (m as! MeasurerChoice_ok).measurer, direction, faults) : HS.s0), harness_arrowSuffix(input, (r as! LayoutResult_ok).boxes, (m as! MeasurerChoice_ok).measurer), HS.s1082)
   } catch let e {
     // ts: packages/translate/harness/harness.ts:1811
     if (e is HarnessError) {
-      return try jsConcat(HS.s1036, harness_q((e as! HarnessError).detail), HS.s1083)
+      return try jsConcat(HS.s1035, harness_q((e as! HarnessError).detail), HS.s1082)
     }
-    return HS.s1043
+    return HS.s1042
   }
 }
 
@@ -5032,9 +5030,9 @@ func harness_arg(_ a: JsArray<any U_JsonArr_JsonBool_JsonNull_JsonNum_JsonObj_Js
   let v: (any U_JsonArr_JsonBool_JsonNull_JsonNum_JsonObj_JsonStr)? = jsAt(a, i)
   // ts: packages/translate/harness/harness.ts:1818
   if (v == nil) {
-    try harness_fail(jsConcat(HS.s1773, jsNumberToString(i)))
+    try harness_fail(jsConcat(HS.s1771, jsNumberToString(i)))
   }
-  return try hostHexBits(harness_str(jsUnwrap(v), jsConcat(HS.s342, jsNumberToString(i), HS.s1083)))
+  return try hostHexBits(harness_str(jsUnwrap(v), jsConcat(HS.s342, jsNumberToString(i), HS.s1082)))
 }
 
 // ts: packages/translate/harness/harness.ts:1822
@@ -5113,12 +5111,12 @@ func harness_unitsResult(_ name: JsString, _ a: JsArray<any U_JsonArr_JsonBool_J
     let v: (any U_JsonArr_JsonBool_JsonNull_JsonNum_JsonObj_JsonStr)? = jsAt(a, 1.0)
     // ts: packages/translate/harness/harness.ts:1898
     if (v == nil) {
-      try harness_fail(HS.s1776)
+      try harness_fail(HS.s1774)
     }
     let mode: JsString = try harness_lit(jsUnwrap(v), JsArray<JsString>([HS.s_space_between, HS.s_space_around, HS.s_space_evenly]), HS.s344)
     return try units_distributedOffset(mode, harness_arg(a, 2.0), harness_arg(a, 3.0), harness_arg(a, 4.0))
   default:
-    try harness_fail(jsConcat(HS.s2351, name))
+    try harness_fail(jsConcat(HS.s2349, name))
   }
 }
 
@@ -5138,7 +5136,7 @@ func harness_argList(_ a: JsArray<any U_JsonArr_JsonBool_JsonNull_JsonNum_JsonOb
 
 // ts: packages/translate/harness/harness.ts:1917
 func harness_numList(_ xs: JsArray<Double>) throws -> JsString {
-  var out: JsString = HS.s1040
+  var out: JsString = HS.s1039
   // ts: packages/translate/harness/harness.ts:1919
   do {
     var k: Double = 0.0
@@ -5151,7 +5149,7 @@ func harness_numList(_ xs: JsArray<Double>) throws -> JsString {
       k += 1.0
     }
   }
-  return jsConcat(out, HS.s1099)
+  return jsConcat(out, HS.s1098)
 }
 
 // ts: packages/translate/harness/harness.ts:1927
@@ -5159,7 +5157,7 @@ func harness_radiusLength(_ a: JsArray<any U_JsonArr_JsonBool_JsonNull_JsonNum_J
   let flag: Double = try harness_arg(a, i)
   // ts: packages/translate/harness/harness.ts:1929
   if ((flag != 0.0) && (flag != 1.0)) {
-    try harness_fail(jsConcat(HS.s2031, jsNumberToString(flag), HS.s151))
+    try harness_fail(jsConcat(HS.s2029, jsNumberToString(flag), HS.s151))
   }
   return try RadiusLength((flag == 1.0), harness_arg(a, (i + 1.0)))
 }
@@ -5174,7 +5172,7 @@ func harness_factRadius(_ v: any U_JsonArr_JsonBool_JsonNull_JsonNum_JsonObj_Jso
   let value: Double = try harness_num(harness_item(pair, 1.0, path), path)
   // ts: packages/translate/harness/harness.ts:1938
   if (value < 0.0) {
-    try harness_fail(jsConcat(path, HS.s743, jsNumberToString(value), HS.s147))
+    try harness_fail(jsConcat(path, HS.s742, jsNumberToString(value), HS.s147))
   }
   return try RadiusLength(harness_bool(harness_item(pair, 0.0, path), path), value)
 }
@@ -5301,219 +5299,219 @@ func harness_layerResult(_ l: ShadowLayer) throws -> JsString {
 func harness_paintResult(_ name: JsString, _ a: JsArray<any U_JsonArr_JsonBool_JsonNull_JsonNum_JsonObj_JsonStr>) throws -> JsString? {
   // ts: packages/translate/harness/harness.ts:2032
   if (jsLength(a) == 0.0) {
-    try harness_fail(jsConcat(HS.s1897, name, HS.s81))
+    try harness_fail(jsConcat(HS.s1895, name, HS.s81))
   }
   // ts: packages/translate/harness/harness.ts:2033
-  if (name == HS.s1933) {
-    return try jsConcat(HS.s1039, harness_h(paintDash_selectBestDashGap(harness_arg(a, 1.0), harness_arg(a, 2.0), harness_arg(a, 3.0))), HS.s1083)
+  if (name == HS.s1931) {
+    return try jsConcat(HS.s1038, harness_h(paintDash_selectBestDashGap(harness_arg(a, 1.0), harness_arg(a, 2.0), harness_arg(a, 3.0))), HS.s1082)
   }
   // ts: packages/translate/harness/harness.ts:2034
-  if (name == HS.s1929) {
-    return try jsConcat(HS.s1039, (paintDash_borderNeedsSidePainter(harness_bitsList(a, 1.0), harness_strList(a, 2.0), harness_bitsList(a, 3.0)) ? HS.s_true : HS.s_false), HS.s1083)
+  if (name == HS.s1927) {
+    return try jsConcat(HS.s1038, (paintDash_borderNeedsSidePainter(harness_bitsList(a, 1.0), harness_strList(a, 2.0), harness_bitsList(a, 3.0)) ? HS.s_true : HS.s_false), HS.s1082)
   }
   // ts: packages/translate/harness/harness.ts:2035
-  if (name == HS.s1930) {
+  if (name == HS.s1928) {
     let faults: DashFaults = try DashFaults(harness_flagAt(a, 8.0), harness_flagAt(a, 9.0))
-    return try jsConcat(HS.s1040, harness_commaList(jsMap(paintDash_borderPaintOps(harness_arg(a, 1.0), harness_arg(a, 2.0), harness_arg(a, 3.0), harness_arg(a, 4.0), harness_bitsList(a, 5.0), harness_strList(a, 6.0), harness_bitsList(a, 7.0), faults), harness_borderOpJson)), HS.s1099)
+    return try jsConcat(HS.s1039, harness_commaList(jsMap(paintDash_borderPaintOps(harness_arg(a, 1.0), harness_arg(a, 2.0), harness_arg(a, 3.0), harness_arg(a, 4.0), harness_bitsList(a, 5.0), harness_strList(a, 6.0), harness_bitsList(a, 7.0), faults), harness_borderOpJson)), HS.s1098)
   }
   // ts: packages/translate/harness/harness.ts:2039
-  if (name == HS.s1931) {
-    return try jsConcat(HS.s1039, (paintDash_outlineNeedsSidePainter(harness_str(harness_item(a, 1.0, HS.s273), HS.s344)) ? HS.s_true : HS.s_false), HS.s1083)
+  if (name == HS.s1929) {
+    return try jsConcat(HS.s1038, (paintDash_outlineNeedsSidePainter(harness_str(harness_item(a, 1.0, HS.s273), HS.s344)) ? HS.s_true : HS.s_false), HS.s1082)
   }
   // ts: packages/translate/harness/harness.ts:2040
-  if (name == HS.s1932) {
+  if (name == HS.s1930) {
     let faults: DashFaults = try DashFaults(harness_flagAt(a, 11.0), harness_flagAt(a, 12.0))
-    return try jsConcat(HS.s1040, harness_commaList(jsMap(paintDash_outlinePaintOps(harness_arg(a, 1.0), harness_arg(a, 2.0), harness_arg(a, 3.0), harness_arg(a, 4.0), harness_arg(a, 5.0), harness_str(harness_item(a, 6.0, HS.s273), HS.s359), harness_arg(a, 7.0), harness_arg(a, 8.0), harness_arg(a, 9.0), harness_arg(a, 10.0), faults), harness_borderOpJson)), HS.s1099)
+    return try jsConcat(HS.s1039, harness_commaList(jsMap(paintDash_outlinePaintOps(harness_arg(a, 1.0), harness_arg(a, 2.0), harness_arg(a, 3.0), harness_arg(a, 4.0), harness_arg(a, 5.0), harness_str(harness_item(a, 6.0, HS.s273), HS.s359), harness_arg(a, 7.0), harness_arg(a, 8.0), harness_arg(a, 9.0), harness_arg(a, 10.0), faults), harness_borderOpJson)), HS.s1098)
   }
   // ts: packages/translate/harness/harness.ts:2045
-  if (name == HS.s1939) {
-    return try jsConcat(HS.s1039, harness_h(paintGroup_groupComposite(harness_arg(a, 1.0), harness_arg(a, 2.0), harness_arg(a, 3.0), harness_arg(a, 4.0), harness_arg(a, 5.0), harness_arg(a, 6.0), harness_arg(a, 7.0), harness_arg(a, 8.0), harness_arg(a, 9.0), (harness_arg(a, 10.0) != 0.0))), HS.s1083)
+  if (name == HS.s1937) {
+    return try jsConcat(HS.s1038, harness_h(paintGroup_groupComposite(harness_arg(a, 1.0), harness_arg(a, 2.0), harness_arg(a, 3.0), harness_arg(a, 4.0), harness_arg(a, 5.0), harness_arg(a, 6.0), harness_arg(a, 7.0), harness_arg(a, 8.0), harness_arg(a, 9.0), (harness_arg(a, 10.0) != 0.0))), HS.s1082)
   }
   // ts: packages/translate/harness/harness.ts:2046
-  if (name == HS.s1945) {
-    return try jsConcat(HS.s1039, harness_h(paintGroup_groupPack(harness_arg(a, 1.0), harness_arg(a, 2.0), harness_arg(a, 3.0), harness_arg(a, 4.0))), HS.s1083)
+  if (name == HS.s1943) {
+    return try jsConcat(HS.s1038, harness_h(paintGroup_groupPack(harness_arg(a, 1.0), harness_arg(a, 2.0), harness_arg(a, 3.0), harness_arg(a, 4.0))), HS.s1082)
   }
   // ts: packages/translate/harness/harness.ts:2047
-  if (name == HS.s1949) {
-    return try jsConcat(HS.s1039, harness_h(paintGroup_groupTileSize(harness_arg(a, 1.0))), HS.s1083)
+  if (name == HS.s1947) {
+    return try jsConcat(HS.s1038, harness_h(paintGroup_groupTileSize(harness_arg(a, 1.0))), HS.s1082)
   }
   // ts: packages/translate/harness/harness.ts:2048
-  if (name == HS.s1948) {
-    return try jsConcat(HS.s1039, harness_h(paintGroup_groupTileIndex(harness_arg(a, 1.0), harness_arg(a, 2.0))), HS.s1083)
+  if (name == HS.s1946) {
+    return try jsConcat(HS.s1038, harness_h(paintGroup_groupTileIndex(harness_arg(a, 1.0), harness_arg(a, 2.0))), HS.s1082)
   }
   // ts: packages/translate/harness/harness.ts:2049
-  if (name == HS.s1950) {
+  if (name == HS.s1948) {
     return try harness_numList(paintGroup_groupTileSpan(harness_arg(a, 1.0), harness_arg(a, 2.0)))
   }
   // ts: packages/translate/harness/harness.ts:2051
-  if (name == HS.s1946) {
-    return try jsConcat(HS.s1039, harness_h(paintGroup_groupTileFoldIndex(harness_bitsList(a, 1.0), harness_arg(a, 2.0), harness_arg(a, 3.0), harness_arg(a, 4.0), harness_arg(a, 5.0))), HS.s1083)
+  if (name == HS.s1944) {
+    return try jsConcat(HS.s1038, harness_h(paintGroup_groupTileFoldIndex(harness_bitsList(a, 1.0), harness_arg(a, 2.0), harness_arg(a, 3.0), harness_arg(a, 4.0), harness_arg(a, 5.0))), HS.s1082)
   }
   // ts: packages/translate/harness/harness.ts:2052
-  if (name == HS.s1944) {
-    return try jsConcat(HS.s1039, harness_h(paintGroup_groupFoldAlpha(harness_arg(a, 1.0), harness_arg(a, 2.0))), HS.s1083)
+  if (name == HS.s1942) {
+    return try jsConcat(HS.s1038, harness_h(paintGroup_groupFoldAlpha(harness_arg(a, 1.0), harness_arg(a, 2.0))), HS.s1082)
   }
   // ts: packages/translate/harness/harness.ts:2053
-  if (name == HS.s1940) {
-    return try jsConcat(HS.s1039, harness_h(paintGroup_groupFill(harness_arg(a, 1.0), harness_arg(a, 2.0), harness_arg(a, 3.0), harness_arg(a, 4.0), harness_arg(a, 5.0), harness_arg(a, 6.0), harness_arg(a, 7.0), harness_arg(a, 8.0))), HS.s1083)
+  if (name == HS.s1938) {
+    return try jsConcat(HS.s1038, harness_h(paintGroup_groupFill(harness_arg(a, 1.0), harness_arg(a, 2.0), harness_arg(a, 3.0), harness_arg(a, 4.0), harness_arg(a, 5.0), harness_arg(a, 6.0), harness_arg(a, 7.0), harness_arg(a, 8.0))), HS.s1082)
   }
   // ts: packages/translate/harness/harness.ts:2054
-  if (name == HS.s1947) {
-    return try jsConcat(HS.s1039, (paintGroup_groupTileFolds(harness_bitsList(a, 1.0), harness_arg(a, 2.0), harness_arg(a, 3.0), harness_arg(a, 4.0), harness_arg(a, 5.0)) ? HS.s_true : HS.s_false), HS.s1083)
+  if (name == HS.s1945) {
+    return try jsConcat(HS.s1038, (paintGroup_groupTileFolds(harness_bitsList(a, 1.0), harness_arg(a, 2.0), harness_arg(a, 3.0), harness_arg(a, 4.0), harness_arg(a, 5.0)) ? HS.s_true : HS.s_false), HS.s1082)
   }
   // ts: packages/translate/harness/harness.ts:2056
-  if (name == HS.s1943) {
+  if (name == HS.s1941) {
     return try harness_numList(paintGroup_groupFilterMatrix(harness_arg(a, 1.0), harness_arg(a, 2.0)))
   }
   // ts: packages/translate/harness/harness.ts:2057
-  if (name == HS.s1942) {
+  if (name == HS.s1940) {
     return try harness_numList(paintGroup_groupFilterMatrices(harness_bitsList(a, 1.0)))
   }
   // ts: packages/translate/harness/harness.ts:2058
-  if (name == HS.s1941) {
-    return try jsConcat(HS.s1039, harness_h(paintGroup_groupFilterComposite(harness_arg(a, 1.0), harness_arg(a, 2.0), harness_arg(a, 3.0), harness_arg(a, 4.0), harness_arg(a, 5.0), harness_arg(a, 6.0), harness_arg(a, 7.0), harness_arg(a, 8.0), harness_bitsList(a, 9.0), harness_arg(a, 10.0))), HS.s1083)
+  if (name == HS.s1939) {
+    return try jsConcat(HS.s1038, harness_h(paintGroup_groupFilterComposite(harness_arg(a, 1.0), harness_arg(a, 2.0), harness_arg(a, 3.0), harness_arg(a, 4.0), harness_arg(a, 5.0), harness_arg(a, 6.0), harness_arg(a, 7.0), harness_arg(a, 8.0), harness_bitsList(a, 9.0), harness_arg(a, 10.0))), HS.s1082)
   }
   // ts: packages/translate/harness/harness.ts:2060
-  if (name == HS.s1981) {
+  if (name == HS.s1979) {
     let o: OriginPoint = try paintTransform_resolveTransformOrigin(harness_decodeOrigin(harness_item(a, 1.0, HS.s273), HS.s344), harness_arg(a, 2.0), harness_arg(a, 3.0))
-    return try jsConcat(HS.s1040, harness_h(o.x), HS.s376, harness_h(o.y), HS.s1099)
+    return try jsConcat(HS.s1039, harness_h(o.x), HS.s376, harness_h(o.y), HS.s1098)
   }
   // ts: packages/translate/harness/harness.ts:2064
-  if (name == HS.s1983) {
-    return try jsConcat(HS.s1039, harness_matrixJson(paintTransform_transformFunctionsMatrix(harness_decodeOps(harness_item(a, 1.0, HS.s273), HS.s344), harness_arg(a, 2.0), harness_arg(a, 3.0), harness_tableTrig(harness_item(a, 4.0, HS.s273), HS.s356))), HS.s1083)
+  if (name == HS.s1981) {
+    return try jsConcat(HS.s1038, harness_matrixJson(paintTransform_transformFunctionsMatrix(harness_decodeOps(harness_item(a, 1.0, HS.s273), HS.s344), harness_arg(a, 2.0), harness_arg(a, 3.0), harness_tableTrig(harness_item(a, 4.0, HS.s273), HS.s356))), HS.s1082)
   }
   // ts: packages/translate/harness/harness.ts:2065
-  if (name == HS.s1980) {
-    return try jsConcat(HS.s1039, harness_matrixJson(paintTransform_paintTransformMatrix(harness_decodeOps(harness_item(a, 1.0, HS.s273), HS.s344), harness_decodeOrigin(harness_item(a, 2.0, HS.s273), HS.s350), harness_arg(a, 3.0), harness_arg(a, 4.0), harness_tableTrig(harness_item(a, 5.0, HS.s273), HS.s358))), HS.s1083)
+  if (name == HS.s1978) {
+    return try jsConcat(HS.s1038, harness_matrixJson(paintTransform_paintTransformMatrix(harness_decodeOps(harness_item(a, 1.0, HS.s273), HS.s344), harness_decodeOrigin(harness_item(a, 2.0, HS.s273), HS.s350), harness_arg(a, 3.0), harness_arg(a, 4.0), harness_tableTrig(harness_item(a, 5.0, HS.s273), HS.s358))), HS.s1082)
   }
   // ts: packages/translate/harness/harness.ts:2068
-  if (name == HS.s1982) {
-    return try jsConcat(HS.s1039, harness_matrixJson(paintTransform_transformAboutPoint(harness_decodeMatrix(harness_item(a, 1.0, HS.s273), HS.s344), harness_arg(a, 2.0), harness_arg(a, 3.0))), HS.s1083)
+  if (name == HS.s1980) {
+    return try jsConcat(HS.s1038, harness_matrixJson(paintTransform_transformAboutPoint(harness_decodeMatrix(harness_item(a, 1.0, HS.s273), HS.s344), harness_arg(a, 2.0), harness_arg(a, 3.0))), HS.s1082)
   }
   // ts: packages/translate/harness/harness.ts:2069
-  if (name == HS.s1979) {
+  if (name == HS.s1977) {
     let p: OriginPoint = try paintTransform_mapPoint(harness_decodeMatrix(harness_item(a, 1.0, HS.s273), HS.s344), harness_arg(a, 2.0), harness_arg(a, 3.0))
-    return try jsConcat(HS.s1040, harness_h(p.x), HS.s376, harness_h(p.y), HS.s1099)
+    return try jsConcat(HS.s1039, harness_h(p.x), HS.s376, harness_h(p.y), HS.s1098)
   }
   // ts: packages/translate/harness/harness.ts:2074
-  if (name == HS.s1951) {
+  if (name == HS.s1949) {
     return try harness_numList(paintMarker_symbolCoverage(harness_str(harness_item(a, 1.0, HS.s273), HS.s344), harness_arg(a, 2.0), harness_arg(a, 3.0), harness_arg(a, 4.0), harness_arg(a, 5.0)))
   }
   // ts: packages/translate/harness/harness.ts:2075
-  if (name == HS.s1961) {
-    return try jsConcat(HS.s1039, harness_h(paintRadius_radiusComponent(harness_radiusLength(a, 1.0), harness_arg(a, 3.0), harness_arg(a, 4.0))), HS.s1083)
+  if (name == HS.s1959) {
+    return try jsConcat(HS.s1038, harness_h(paintRadius_radiusComponent(harness_radiusLength(a, 1.0), harness_arg(a, 3.0), harness_arg(a, 4.0))), HS.s1082)
   }
   // ts: packages/translate/harness/harness.ts:2076
-  if (name == HS.s1962) {
+  if (name == HS.s1960) {
     return try harness_numList(paintRadius_resolveCornerRadii(harness_radiusLengths(a, 1.0), harness_arg(a, 17.0), harness_arg(a, 18.0), harness_arg(a, 19.0)))
   }
   // ts: packages/translate/harness/harness.ts:2077
-  if (name == HS.s1953) {
+  if (name == HS.s1951) {
     return try harness_numList(paintRadius_constrainCornerRadii(harness_argList(a, 1.0, 8.0), harness_arg(a, 9.0), harness_arg(a, 10.0), harness_radiusFaults(a, 11.0)))
   }
   // ts: packages/translate/harness/harness.ts:2078
-  if (name == HS.s1960) {
-    return try jsConcat(HS.s1039, (paintRadius_radiiRenderable(harness_argList(a, 1.0, 8.0), harness_arg(a, 9.0), harness_arg(a, 10.0)) ? HS.s_true : HS.s_false), HS.s1083)
+  if (name == HS.s1958) {
+    return try jsConcat(HS.s1038, (paintRadius_radiiRenderable(harness_argList(a, 1.0, 8.0), harness_arg(a, 9.0), harness_arg(a, 10.0)) ? HS.s_true : HS.s_false), HS.s1082)
   }
   // ts: packages/translate/harness/harness.ts:2079
-  if (name == HS.s1956) {
+  if (name == HS.s1954) {
     return try harness_numList(paintRadius_innerCornerRadii(harness_argList(a, 1.0, 8.0), harness_argList(a, 9.0, 4.0), harness_arg(a, 13.0), harness_arg(a, 14.0), harness_radiusFaults(a, 15.0)))
   }
   // ts: packages/translate/harness/harness.ts:2080
-  if (name == HS.s1963) {
+  if (name == HS.s1961) {
     return try harness_numList(paintRadius_roundedShape(harness_arg(a, 1.0), harness_arg(a, 2.0), harness_arg(a, 3.0), harness_arg(a, 4.0), harness_arg(a, 5.0), harness_arg(a, 6.0), harness_argList(a, 7.0, 4.0), harness_radiusLengths(a, 11.0), harness_arg(a, 27.0), harness_radiusFaults(a, 28.0)))
   }
   // ts: packages/translate/harness/harness.ts:2081
-  if (name == HS.s1959) {
-    return try jsConcat(HS.s1039, harness_h(paintRadius_outlineWidthPx(harness_arg(a, 1.0), harness_arg(a, 2.0))), HS.s1083)
+  if (name == HS.s1957) {
+    return try jsConcat(HS.s1038, harness_h(paintRadius_outlineWidthPx(harness_arg(a, 1.0), harness_arg(a, 2.0))), HS.s1082)
   }
   // ts: packages/translate/harness/harness.ts:2082
-  if (name == HS.s1957) {
-    return try jsConcat(HS.s1039, harness_h(paintRadius_outlineOffsetPx(harness_arg(a, 1.0), harness_arg(a, 2.0))), HS.s1083)
+  if (name == HS.s1955) {
+    return try jsConcat(HS.s1038, harness_h(paintRadius_outlineOffsetPx(harness_arg(a, 1.0), harness_arg(a, 2.0))), HS.s1082)
   }
   // ts: packages/translate/harness/harness.ts:2083
-  if (name == HS.s1958) {
+  if (name == HS.s1956) {
     return try harness_numList(paintRadius_outlineRings(harness_arg(a, 1.0), harness_arg(a, 2.0), harness_arg(a, 3.0), harness_arg(a, 4.0), harness_argList(a, 5.0, 8.0), harness_arg(a, 13.0), harness_arg(a, 14.0), (harness_arg(a, 15.0) != 0.0)))
   }
   // ts: packages/translate/harness/harness.ts:2084
-  if (name == HS.s1954) {
-    return try jsConcat(HS.s1039, harness_h(paintRadius_doubleStripeWidth(harness_arg(a, 1.0), (harness_arg(a, 2.0) != 0.0))), HS.s1083)
+  if (name == HS.s1952) {
+    return try jsConcat(HS.s1038, harness_h(paintRadius_doubleStripeWidth(harness_arg(a, 1.0), (harness_arg(a, 2.0) != 0.0))), HS.s1082)
   }
   // ts: packages/translate/harness/harness.ts:2085
-  if (name == HS.s1952) {
+  if (name == HS.s1950) {
     return try harness_numList(paintRadius_borderDoubleRings(harness_arg(a, 1.0), harness_arg(a, 2.0), harness_arg(a, 3.0), harness_arg(a, 4.0), harness_argList(a, 5.0, 4.0), harness_argList(a, 9.0, 8.0)))
   }
   // ts: packages/translate/harness/harness.ts:2086
-  if (name == HS.s1955) {
-    return try jsConcat(HS.s1039, (paintRadius_hasRoundedCorner(harness_argList(a, 1.0, 8.0)) ? HS.s_true : HS.s_false), HS.s1083)
+  if (name == HS.s1953) {
+    return try jsConcat(HS.s1038, (paintRadius_hasRoundedCorner(harness_argList(a, 1.0, 8.0)) ? HS.s_true : HS.s_false), HS.s1082)
   }
   // ts: packages/translate/harness/harness.ts:2087
-  if (name == HS.s1977) {
+  if (name == HS.s1975) {
     return try harness_shapeResult(paintShadow_spreadShape(harness_arg(a, 1.0), harness_arg(a, 2.0), harness_arg(a, 3.0), harness_arg(a, 4.0), harness_argList(a, 5.0, 8.0), harness_arg(a, 13.0), harness_shadowFaults(a, 14.0)))
   }
   // ts: packages/translate/harness/harness.ts:2088
-  if (name == HS.s1975) {
-    return try jsConcat(HS.s1039, harness_h(paintShadow_shapeCoverage(harness_shadowShape(a, 1.0), harness_arg(a, 13.0), harness_arg(a, 14.0))), HS.s1083)
+  if (name == HS.s1973) {
+    return try jsConcat(HS.s1038, harness_h(paintShadow_shapeCoverage(harness_shadowShape(a, 1.0), harness_arg(a, 13.0), harness_arg(a, 14.0))), HS.s1082)
   }
   // ts: packages/translate/harness/harness.ts:2089
-  if (name == HS.s1976) {
-    return try jsConcat(HS.s1039, harness_q(paintShadow_shapeType(harness_shadowShape(a, 1.0))), HS.s1083)
+  if (name == HS.s1974) {
+    return try jsConcat(HS.s1038, harness_q(paintShadow_shapeType(harness_shadowShape(a, 1.0))), HS.s1082)
   }
   // ts: packages/translate/harness/harness.ts:2090
-  if (name == HS.s1965) {
+  if (name == HS.s1963) {
     let m: A8Mask = try paintShadow_blurredCoverage(harness_shadowShape(a, 1.0), harness_arg(a, 13.0), PaintBlur_IRect(harness_arg(a, 14.0), harness_arg(a, 15.0), harness_arg(a, 16.0), harness_arg(a, 17.0)))
     return try harness_layerResult(ShadowLayer(m.bounds.left, m.bounds.top, m.bounds.right, m.bounds.bottom, m.data))
   }
   // ts: packages/translate/harness/harness.ts:2094
-  if (name == HS.s1969) {
+  if (name == HS.s1967) {
     return try harness_layerResult(paintShadow_outerShadowLayer(harness_arg(a, 1.0), harness_arg(a, 2.0), harness_arg(a, 3.0), harness_arg(a, 4.0), harness_argList(a, 5.0, 8.0), (harness_arg(a, 13.0) != 0.0), harness_shadowInputs(a, 14.0), harness_arg(a, (15.0 + (9.0 * harness_arg(a, 14.0)))), harness_shadowFaults(a, (16.0 + (9.0 * harness_arg(a, 14.0))))))
   }
   // ts: packages/translate/harness/harness.ts:2095
-  if (name == HS.s1967) {
+  if (name == HS.s1965) {
     return try harness_layerResult(paintShadow_insetShadowLayer(harness_arg(a, 1.0), harness_arg(a, 2.0), harness_arg(a, 3.0), harness_arg(a, 4.0), harness_argList(a, 5.0, 4.0), harness_argList(a, 9.0, 8.0), harness_shadowInputs(a, 17.0), harness_arg(a, (18.0 + (9.0 * harness_arg(a, 17.0)))), harness_shadowFaults(a, (19.0 + (9.0 * harness_arg(a, 17.0))))))
   }
   // ts: packages/translate/harness/harness.ts:2096
-  if (name == HS.s1971) {
+  if (name == HS.s1969) {
     return try harness_layerResult(paintShadow_outerShadowLayerOver(harness_arg(a, 1.0), harness_arg(a, 2.0), harness_arg(a, 3.0), harness_arg(a, 4.0), harness_argList(a, 5.0, 8.0), (harness_arg(a, 13.0) != 0.0), harness_shadowInputs(a, 14.0), harness_arg(a, (15.0 + (9.0 * harness_arg(a, 14.0)))), harness_shadowFaults(a, (16.0 + (9.0 * harness_arg(a, 14.0)))), harness_backdropFills(a, (19.0 + (9.0 * harness_arg(a, 14.0))))))
   }
   // ts: packages/translate/harness/harness.ts:2097
-  if (name == HS.s1970) {
+  if (name == HS.s1968) {
     return try harness_layerResult(paintShadow_outerShadowLayerMapped(harness_arg(a, 1.0), harness_arg(a, 2.0), harness_arg(a, 3.0), harness_arg(a, 4.0), harness_argList(a, 5.0, 8.0), (harness_arg(a, 13.0) != 0.0), harness_shadowInputs(a, 14.0), harness_arg(a, (15.0 + (9.0 * harness_arg(a, 14.0)))), harness_shadowFaults(a, (16.0 + (9.0 * harness_arg(a, 14.0)))), harness_shadowTransformArg(a, (19.0 + (9.0 * harness_arg(a, 14.0))))))
   }
   // ts: packages/translate/harness/harness.ts:2098
-  if (name == HS.s1972) {
+  if (name == HS.s1970) {
     let n: Double = try harness_arg(a, 14.0)
     let fills: Double = (19.0 + (9.0 * n))
     return try harness_layerResult(paintShadow_outerShadowLayerOverMapped(harness_arg(a, 1.0), harness_arg(a, 2.0), harness_arg(a, 3.0), harness_arg(a, 4.0), harness_argList(a, 5.0, 8.0), (harness_arg(a, 13.0) != 0.0), harness_shadowInputs(a, 14.0), harness_arg(a, (15.0 + (9.0 * n))), harness_shadowFaults(a, (16.0 + (9.0 * n))), harness_backdropFills(a, fills), harness_shadowTransformArg(a, ((fills + 1.0) + (16.0 * harness_arg(a, fills))))))
   }
   // ts: packages/translate/harness/harness.ts:2103
-  if (name == HS.s1974) {
+  if (name == HS.s1972) {
     let m: ShadowTransform = try paintShadow_shadowTransform(harness_decodeOps(harness_item(a, 1.0, HS.s273), HS.s344), harness_decodeOrigin(harness_item(a, 2.0, HS.s273), HS.s350), harness_arg(a, 3.0), harness_arg(a, 4.0), harness_arg(a, 5.0), harness_arg(a, 6.0), harness_arg(a, 7.0), harness_tableTrig(harness_item(a, 8.0, HS.s273), HS.s360))
     return try harness_numList(JsArray<Double>([m.sx, m.sy, m.tx, m.ty, (m.layered ? 1.0 : 0.0)]))
   }
   // ts: packages/translate/harness/harness.ts:2107
-  if (name == HS.s1968) {
+  if (name == HS.s1966) {
     return try harness_layerResult(paintShadow_insetShadowLayerOver(harness_arg(a, 1.0), harness_arg(a, 2.0), harness_arg(a, 3.0), harness_arg(a, 4.0), harness_argList(a, 5.0, 4.0), harness_argList(a, 9.0, 8.0), harness_shadowInputs(a, 17.0), harness_arg(a, (18.0 + (9.0 * harness_arg(a, 17.0)))), harness_shadowFaults(a, (19.0 + (9.0 * harness_arg(a, 17.0)))), harness_backdropFills(a, (22.0 + (9.0 * harness_arg(a, 17.0))))))
   }
   // ts: packages/translate/harness/harness.ts:2108
-  if (name == HS.s1978) {
+  if (name == HS.s1976) {
     let n: Double = try harness_arg(a, 1.0)
     let at: Double = (4.0 + (2.0 * n))
     let k: Double = try harness_arg(a, at)
     return try harness_layerResult(paintShadow_textShadowLayerOver(harness_argList(a, 2.0, n), harness_argList(a, (2.0 + n), n), harness_arg(a, (2.0 + (2.0 * n))), harness_arg(a, (3.0 + (2.0 * n))), harness_shadowInputs(a, at), harness_arg(a, ((at + 1.0) + (9.0 * k))), harness_shadowFaults(a, ((at + 2.0) + (9.0 * k))), harness_backdropFills(a, ((at + 5.0) + (9.0 * k)))))
   }
   // ts: packages/translate/harness/harness.ts:2115
-  if (name == HS.s1964) {
+  if (name == HS.s1962) {
     let fills: JsArray<BackdropFill> = try harness_backdropFills(a, 1.0)
     let at: Double = (2.0 + (16.0 * jsLength(fills)))
     return try harness_numList(paintShadow_backdropAt(fills, harness_arg(a, at), harness_arg(a, (at + 1.0))))
   }
   // ts: packages/translate/harness/harness.ts:2120
-  if (name == HS.s1973) {
-    return try jsConcat(HS.s1039, harness_h(paintShadow_platformOver(harness_arg(a, 1.0), harness_arg(a, 2.0), harness_arg(a, 3.0))), HS.s1083)
+  if (name == HS.s1971) {
+    return try jsConcat(HS.s1038, harness_h(paintShadow_platformOver(harness_arg(a, 1.0), harness_arg(a, 2.0), harness_arg(a, 3.0))), HS.s1082)
   }
   // ts: packages/translate/harness/harness.ts:2121
-  if (name == HS.s1966) {
+  if (name == HS.s1964) {
     return try harness_numList(paintShadow_encodeOver(harness_arg(a, 1.0), harness_arg(a, 2.0), harness_arg(a, 3.0), harness_arg(a, 4.0), harness_arg(a, 5.0), harness_arg(a, 6.0), harness_arg(a, 7.0)))
   }
   let gradient: JsString? = try harness_gradientResult(name, a)
@@ -5526,26 +5524,26 @@ func harness_paintResult(_ name: JsString, _ a: JsArray<any U_JsonArr_JsonBool_J
 
 // ts: packages/translate/harness/harness.ts:2128
 func harness_bitsList(_ a: JsArray<any U_JsonArr_JsonBool_JsonNull_JsonNum_JsonObj_JsonStr>, _ i: Double) throws -> JsArray<Double> {
-  return try jsMap(harness_arr(harness_item(a, i, HS.s273), jsConcat(HS.s342, jsNumberToString(i), HS.s1083)), { (v: any U_JsonArr_JsonBool_JsonNull_JsonNum_JsonObj_JsonStr) throws -> Double in
-    return try hostHexBits(harness_str(v, jsConcat(HS.s342, jsNumberToString(i), HS.s1083)))
+  return try jsMap(harness_arr(harness_item(a, i, HS.s273), jsConcat(HS.s342, jsNumberToString(i), HS.s1082)), { (v: any U_JsonArr_JsonBool_JsonNull_JsonNum_JsonObj_JsonStr) throws -> Double in
+    return try hostHexBits(harness_str(v, jsConcat(HS.s342, jsNumberToString(i), HS.s1082)))
 })
 }
 
 // ts: packages/translate/harness/harness.ts:2133
 func harness_strList(_ a: JsArray<any U_JsonArr_JsonBool_JsonNull_JsonNum_JsonObj_JsonStr>, _ i: Double) throws -> JsArray<JsString> {
-  return try jsMap(harness_arr(harness_item(a, i, HS.s273), jsConcat(HS.s342, jsNumberToString(i), HS.s1083)), { (v: any U_JsonArr_JsonBool_JsonNull_JsonNum_JsonObj_JsonStr) throws -> JsString in
-    return try harness_str(v, jsConcat(HS.s342, jsNumberToString(i), HS.s1083))
+  return try jsMap(harness_arr(harness_item(a, i, HS.s273), jsConcat(HS.s342, jsNumberToString(i), HS.s1082)), { (v: any U_JsonArr_JsonBool_JsonNull_JsonNum_JsonObj_JsonStr) throws -> JsString in
+    return try harness_str(v, jsConcat(HS.s342, jsNumberToString(i), HS.s1082))
 })
 }
 
 // ts: packages/translate/harness/harness.ts:2137
 func harness_flagAt(_ a: JsArray<any U_JsonArr_JsonBool_JsonNull_JsonNum_JsonObj_JsonStr>, _ i: Double) throws -> Bool {
-  return try harness_bool(harness_item(a, i, HS.s273), jsConcat(HS.s342, jsNumberToString(i), HS.s1083))
+  return try harness_bool(harness_item(a, i, HS.s273), jsConcat(HS.s342, jsNumberToString(i), HS.s1082))
 }
 
 // ts: packages/translate/harness/harness.ts:2142
 func harness_borderOpJson(_ o: BorderOp) throws -> JsString {
-  return try jsConcat(HS.s1033, harness_q(o.op), HS.s376, harness_h(o.side), HS.s376, harness_h(o.alpha), HS.s376, (o.antialias ? HS.s_true : HS.s_false), HS.s405, harness_commaList(jsMap(o.points, harness_h)), HS.s1099)
+  return try jsConcat(HS.s1032, harness_q(o.op), HS.s376, harness_h(o.side), HS.s376, harness_h(o.alpha), HS.s376, (o.antialias ? HS.s_true : HS.s_false), HS.s405, harness_commaList(jsMap(o.points, harness_h)), HS.s1098)
 }
 
 // ts: packages/translate/harness/harness.ts:2146
@@ -5571,8 +5569,8 @@ func harness_decodeLength(_ v: any U_JsonArr_JsonBool_JsonNull_JsonNum_JsonObj_J
   if (jsLength(t) != 3.0) {
     try harness_fail(jsConcat(path, HS.s698))
   }
-  let kind: JsString = try harness_lit(harness_item(t, 0.0, path), JsArray<JsString>([HS.s_px, HS.s_percent, HS.s_calc]), jsConcat(path, HS.s1046))
-  return try LengthValue(kind, hostHexBits(harness_str(harness_item(t, 1.0, path), jsConcat(path, HS.s1048))), hostHexBits(harness_str(harness_item(t, 2.0, path), jsConcat(path, HS.s1054))))
+  let kind: JsString = try harness_lit(harness_item(t, 0.0, path), JsArray<JsString>([HS.s_px, HS.s_percent, HS.s_calc]), jsConcat(path, HS.s1045))
+  return try LengthValue(kind, hostHexBits(harness_str(harness_item(t, 1.0, path), jsConcat(path, HS.s1047))), hostHexBits(harness_str(harness_item(t, 2.0, path), jsConcat(path, HS.s1053))))
 }
 
 // ts: packages/translate/harness/harness.ts:2161
@@ -5582,21 +5580,21 @@ func harness_decodeOrigin(_ v: any U_JsonArr_JsonBool_JsonNull_JsonNum_JsonObj_J
   if (jsLength(t) != 2.0) {
     try harness_fail(jsConcat(path, HS.s715))
   }
-  return try TransformOrigin(harness_decodeLength(harness_item(t, 0.0, path), jsConcat(path, HS.s1046)), harness_decodeLength(harness_item(t, 1.0, path), jsConcat(path, HS.s1048)))
+  return try TransformOrigin(harness_decodeLength(harness_item(t, 0.0, path), jsConcat(path, HS.s1045)), harness_decodeLength(harness_item(t, 1.0, path), jsConcat(path, HS.s1047)))
 }
 
 // ts: packages/translate/harness/harness.ts:2167
 func harness_decodeOps(_ v: any U_JsonArr_JsonBool_JsonNull_JsonNum_JsonObj_JsonStr, _ path: JsString) throws -> JsArray<TransformOp> {
   let out: JsArray<TransformOp> = JsArray<TransformOp>([])
   try jsForEachI(harness_arr(v, path), { (o: any U_JsonArr_JsonBool_JsonNull_JsonNum_JsonObj_JsonStr, i: Double) throws -> Void in
-    let at: JsString = jsConcat(path, HS.s1033, jsNumberToString(i), HS.s1083)
+    let at: JsString = jsConcat(path, HS.s1032, jsNumberToString(i), HS.s1082)
     let t: JsArray<any U_JsonArr_JsonBool_JsonNull_JsonNum_JsonObj_JsonStr> = try harness_arr(o, at)
     // ts: packages/translate/harness/harness.ts:2172
     if (jsLength(t) != 6.0) {
       try harness_fail(jsConcat(at, HS.s690))
     }
-    let fn: JsString = try harness_lit(harness_item(t, 0.0, at), JsArray<JsString>([HS.s_translate, HS.s_translateX, HS.s_translateY, HS.s_rotate, HS.s_scale, HS.s_scaleX, HS.s_scaleY]), jsConcat(at, HS.s1046))
-    _ = try jsPush(out, TransformOp(fn, harness_decodeLength(harness_item(t, 1.0, at), jsConcat(at, HS.s1048)), harness_decodeLength(harness_item(t, 2.0, at), jsConcat(at, HS.s1054)), hostHexBits(harness_str(harness_item(t, 3.0, at), at)), hostHexBits(harness_str(harness_item(t, 4.0, at), at)), hostHexBits(harness_str(harness_item(t, 5.0, at), at))))
+    let fn: JsString = try harness_lit(harness_item(t, 0.0, at), JsArray<JsString>([HS.s_translate, HS.s_translateX, HS.s_translateY, HS.s_rotate, HS.s_scale, HS.s_scaleX, HS.s_scaleY]), jsConcat(at, HS.s1045))
+    _ = try jsPush(out, TransformOp(fn, harness_decodeLength(harness_item(t, 1.0, at), jsConcat(at, HS.s1047)), harness_decodeLength(harness_item(t, 2.0, at), jsConcat(at, HS.s1053)), hostHexBits(harness_str(harness_item(t, 3.0, at), at)), hostHexBits(harness_str(harness_item(t, 4.0, at), at)), hostHexBits(harness_str(harness_item(t, 5.0, at), at))))
 })
   return out
 }
@@ -5610,16 +5608,16 @@ func harness_decodeMatrix(_ v: any U_JsonArr_JsonBool_JsonNull_JsonNum_JsonObj_J
   }
   // ts: packages/translate/harness/harness.ts:2182
   func n(_ i: Double) throws -> Double {
-    return try hostHexBits(harness_str(harness_item(t, i, path), jsConcat(path, HS.s1033, jsNumberToString(i), HS.s1083)))
+    return try hostHexBits(harness_str(harness_item(t, i, path), jsConcat(path, HS.s1032, jsNumberToString(i), HS.s1082)))
   }
-  return try Matrix2D(harness_bool(harness_item(t, 0.0, path), jsConcat(path, HS.s1046)), n(1.0), n(2.0), n(3.0), n(4.0), n(5.0), n(6.0))
+  return try Matrix2D(harness_bool(harness_item(t, 0.0, path), jsConcat(path, HS.s1045)), n(1.0), n(2.0), n(3.0), n(4.0), n(5.0), n(6.0))
 }
 
 // ts: packages/translate/harness/harness.ts:2188
 func harness_tableTrig(_ v: any U_JsonArr_JsonBool_JsonNull_JsonNum_JsonObj_JsonStr, _ path: JsString) throws -> Trig {
   let table: JsArray<TrigEntry> = JsArray<TrigEntry>([])
   try jsForEachI(harness_arr(v, path), { (e: any U_JsonArr_JsonBool_JsonNull_JsonNum_JsonObj_JsonStr, i: Double) throws -> Void in
-    let at: JsString = jsConcat(path, HS.s1033, jsNumberToString(i), HS.s1083)
+    let at: JsString = jsConcat(path, HS.s1032, jsNumberToString(i), HS.s1082)
     let t: JsArray<any U_JsonArr_JsonBool_JsonNull_JsonNum_JsonObj_JsonStr> = try harness_arr(e, at)
     // ts: packages/translate/harness/harness.ts:2193
     if (jsLength(t) != 3.0) {
@@ -5642,7 +5640,7 @@ func harness_tableTrig(_ v: any U_JsonArr_JsonBool_JsonNull_JsonNum_JsonObj_Json
         }
       }
     }
-    try harness_fail(jsConcat(HS.s2314, hostBitsHex(r)))
+    try harness_fail(jsConcat(HS.s2312, hostBitsHex(r)))
   }
   return Trig({ (r: Double) throws -> Double in
     return try find(r).sin
@@ -5653,7 +5651,7 @@ func harness_tableTrig(_ v: any U_JsonArr_JsonBool_JsonNull_JsonNum_JsonObj_Json
 
 // ts: packages/translate/harness/harness.ts:2203
 func harness_matrixJson(_ m: Matrix2D) throws -> JsString {
-  return try jsConcat(HS.s1033, (m.full ? HS.s_true : HS.s_false), HS.s376, harness_h(m.a), HS.s376, harness_h(m.b), HS.s376, harness_h(m.c), HS.s376, harness_h(m.d), HS.s376, harness_h(m.e), HS.s376, harness_h(m.f), HS.s1083)
+  return try jsConcat(HS.s1032, (m.full ? HS.s_true : HS.s_false), HS.s376, harness_h(m.a), HS.s376, harness_h(m.b), HS.s376, harness_h(m.c), HS.s376, harness_h(m.d), HS.s376, harness_h(m.e), HS.s376, harness_h(m.f), HS.s1082)
 }
 
 // ts: packages/translate/harness/harness.ts:2209
@@ -5679,7 +5677,7 @@ func harness_gradImage(_ v: any U_JsonArr_JsonBool_JsonNull_JsonNum_JsonObj_Json
   let o: JsonObj = try harness_obj(v, harness_GRADIENT_KEYS, path)
   let stops: JsArray<CssStop> = JsArray<CssStop>([])
   try jsForEachI(harness_arr(harness_field(o, HS.s_stops, path), jsConcat(path, HS.s605)), { (s: any U_JsonArr_JsonBool_JsonNull_JsonNum_JsonObj_JsonStr, i: Double) throws -> Void in
-    _ = try jsPush(stops, harness_gradStop(s, jsConcat(path, HS.s607, jsNumberToString(i), HS.s1083)))
+    _ = try jsPush(stops, harness_gradStop(s, jsConcat(path, HS.s607, jsNumberToString(i), HS.s1082)))
 })
   // ts: packages/translate/harness/harness.ts:2232
   if (jsLength(stops) < 2.0) {
@@ -5709,7 +5707,7 @@ func harness_gradNumbers(_ v: any U_JsonArr_JsonBool_JsonNull_JsonNum_JsonObj_Js
     try harness_fail(jsConcat(path, HS.s680, jsNumberToString(n), HS.s216))
   }
   try jsForEachI(items, { (x: any U_JsonArr_JsonBool_JsonNull_JsonNum_JsonObj_JsonStr, i: Double) throws -> Void in
-    _ = try jsPush(out, harness_num(x, jsConcat(path, HS.s1033, jsNumberToString(i), HS.s1083)))
+    _ = try jsPush(out, harness_num(x, jsConcat(path, HS.s1032, jsNumberToString(i), HS.s1082)))
 })
   return out
 }
@@ -5720,7 +5718,7 @@ func harness_gradPaint(_ v: any U_JsonArr_JsonBool_JsonNull_JsonNum_JsonObj_Json
   let b: JsonObj = try harness_obj(harness_field(o, HS.s_box, path), JsArray<JsString>([HS.s_x, HS.s_y, HS.s_width, HS.s_height, HS.s_borders, HS.s_padding, HS.s_obscures]), jsConcat(path, HS.s442))
   let obscures: JsArray<Bool> = JsArray<Bool>([])
   try jsForEachI(harness_arr(harness_field(b, HS.s_obscures, path), jsConcat(path, HS.s444)), { (x: any U_JsonArr_JsonBool_JsonNull_JsonNum_JsonObj_JsonStr, i: Double) throws -> Void in
-    _ = try jsPush(obscures, harness_bool(x, jsConcat(path, HS.s446, jsNumberToString(i), HS.s1083)))
+    _ = try jsPush(obscures, harness_bool(x, jsConcat(path, HS.s446, jsNumberToString(i), HS.s1082)))
 })
   // ts: packages/translate/harness/harness.ts:2290
   if (jsLength(obscures) != 4.0) {
@@ -5728,8 +5726,8 @@ func harness_gradPaint(_ v: any U_JsonArr_JsonBool_JsonNull_JsonNum_JsonObj_Json
   }
   let layers: JsArray<BackgroundLayer> = JsArray<BackgroundLayer>([])
   try jsForEachI(harness_arr(harness_field(o, HS.s_layers, path), jsConcat(path, HS.s516)), { (l: any U_JsonArr_JsonBool_JsonNull_JsonNum_JsonObj_JsonStr, i: Double) throws -> Void in
-    let lo: JsonObj = try harness_obj(l, JsArray<JsString>([HS.s_geometry, HS.s_image]), jsConcat(path, HS.s517, jsNumberToString(i), HS.s1083))
-    _ = try jsPush(layers, BackgroundLayer(harness_gradGeometry(harness_field(lo, HS.s_geometry, path), jsConcat(path, HS.s517, jsNumberToString(i), HS.s1086)), harness_gradImage(harness_field(lo, HS.s_image, path), jsConcat(path, HS.s517, jsNumberToString(i), HS.s1088))))
+    let lo: JsonObj = try harness_obj(l, JsArray<JsString>([HS.s_geometry, HS.s_image]), jsConcat(path, HS.s517, jsNumberToString(i), HS.s1082))
+    _ = try jsPush(layers, BackgroundLayer(harness_gradGeometry(harness_field(lo, HS.s_geometry, path), jsConcat(path, HS.s517, jsNumberToString(i), HS.s1085)), harness_gradImage(harness_field(lo, HS.s_image, path), jsConcat(path, HS.s517, jsNumberToString(i), HS.s1087))))
 })
   return try BackgroundPaint(BackgroundBox(harness_numField(b, HS.s_x, path), harness_numField(b, HS.s_y, path), harness_numField(b, HS.s_width, path), harness_numField(b, HS.s_height, path), harness_gradNumbers(harness_field(b, HS.s_borders, path), 4.0, jsConcat(path, HS.s443)), harness_gradNumbers(harness_field(b, HS.s_padding, path), 4.0, jsConcat(path, HS.s447)), obscures), harness_gradColor(harness_field(o, HS.s_color, path), jsConcat(path, HS.s463)), harness_lit(harness_field(o, HS.s_colorClip, path), harness_BOXES, jsConcat(path, HS.s464)), layers, harness_bool(harness_field(o, HS.s_lastIsBottom, path), jsConcat(path, HS.s515)), harness_numField(o, HS.s_zoom, path), harness_numField(o, HS.s_tileSize, path), harness_numField(o, HS.s_layerX, path), harness_numField(o, HS.s_layerY, path))
 }
@@ -5738,15 +5736,15 @@ func harness_gradPaint(_ v: any U_JsonArr_JsonBool_JsonNull_JsonNum_JsonObj_Json
 func harness_gradientResult(_ name: JsString, _ a: JsArray<any U_JsonArr_JsonBool_JsonNull_JsonNum_JsonObj_JsonStr>) throws -> JsString? {
   // ts: packages/translate/harness/harness.ts:2311
   switch name {
-  case HS.s1938:
-    return try jsConcat(HS.s1039, harness_h(paintGradient_sqrtF64(harness_arg(a, 1.0))), HS.s1083)
-  case HS.s1937:
-    return try jsConcat(HS.s1039, harness_h(paintGradient_hypotF32(harness_arg(a, 1.0), harness_arg(a, 2.0))), HS.s1083)
-  case HS.s1935:
-    return try jsConcat(HS.s1039, harness_h(paintGradient_fma64(harness_arg(a, 1.0), harness_arg(a, 2.0), harness_arg(a, 3.0))), HS.s1083)
   case HS.s1936:
+    return try jsConcat(HS.s1038, harness_h(paintGradient_sqrtF64(harness_arg(a, 1.0))), HS.s1082)
+  case HS.s1935:
+    return try jsConcat(HS.s1038, harness_h(paintGradient_hypotF32(harness_arg(a, 1.0), harness_arg(a, 2.0))), HS.s1082)
+  case HS.s1933:
+    return try jsConcat(HS.s1038, harness_h(paintGradient_fma64(harness_arg(a, 1.0), harness_arg(a, 2.0), harness_arg(a, 3.0))), HS.s1082)
+  case HS.s1934:
     let d: GradientDesc = try paintGradient_gradientDesc(harness_gradImage(harness_item(a, 1.0, HS.s273), HS.s344), harness_arg(a, 2.0), harness_arg(a, 3.0), harness_arg(a, 4.0))
-    var out: JsString = try jsConcat(HS.s1039, (d.modelled ? HS.s_true : HS.s_false), HS.s376, harness_h(d.p0x), HS.s376, harness_h(d.p0y), HS.s376, harness_h(d.p1x), HS.s376, harness_h(d.p1y), HS.s376, harness_h(d.r0), HS.s376, harness_h(d.r1), HS.s376, harness_h(d.aspect), HS.s405)
+    var out: JsString = try jsConcat(HS.s1038, (d.modelled ? HS.s_true : HS.s_false), HS.s376, harness_h(d.p0x), HS.s376, harness_h(d.p0y), HS.s376, harness_h(d.p1x), HS.s376, harness_h(d.p1y), HS.s376, harness_h(d.r0), HS.s376, harness_h(d.r1), HS.s376, harness_h(d.aspect), HS.s405)
     // ts: packages/translate/harness/harness.ts:2321
     do {
       var i: Double = 0.0
@@ -5754,14 +5752,14 @@ func harness_gradientResult(_ name: JsString, _ a: JsArray<any U_JsonArr_JsonBoo
         let c: PaintGradient_Color4? = jsAt(d.colors, i)
         // ts: packages/translate/harness/harness.ts:2323
         if (c == nil) {
-          try harness_fail(HS.s1126)
+          try harness_fail(HS.s1125)
         }
-        try out += jsConcat(((i > 0.0) ? HS.s376 : HS.s0), HS.s1033, harness_h(jsUnwrap(jsAt(d.offsets, i))), HS.s376, harness_h(jsUnwrap(c).r), HS.s376, harness_h(jsUnwrap(c).g), HS.s376, harness_h(jsUnwrap(c).b), HS.s376, harness_h(jsUnwrap(c).a), HS.s1083)
+        try out += jsConcat(((i > 0.0) ? HS.s376 : HS.s0), HS.s1032, harness_h(jsUnwrap(jsAt(d.offsets, i))), HS.s376, harness_h(jsUnwrap(c).r), HS.s376, harness_h(jsUnwrap(c).g), HS.s376, harness_h(jsUnwrap(c).b), HS.s376, harness_h(jsUnwrap(c).a), HS.s1082)
         i += 1.0
       }
     }
-    return jsConcat(out, HS.s1099)
-  case HS.s1934:
+    return jsConcat(out, HS.s1098)
+  case HS.s1932:
     let plan: BackgroundPlan = try paintGradient_planBackground(harness_gradPaint(harness_item(a, 1.0, HS.s273), HS.s344), paintGradient_gradientFaults(HS.s_none))
     let row: JsArray<Double> = try paintGradient_backgroundRow(plan, harness_arg(a, 2.0), paintGradient_gradientFaults(HS.s_none))
     var bytes: JsString = HS.s0
@@ -5772,13 +5770,13 @@ func harness_gradientResult(_ name: JsString, _ a: JsArray<any U_JsonArr_JsonBoo
         let x: Double = try jsUnwrap(jsAt(row, i))
         // ts: packages/translate/harness/harness.ts:2335
         if (!(((x >= 0.0) && (x <= 255.0)) && (jsFloor(x) == x))) {
-          try harness_fail(jsConcat(HS.s2076, jsNumberToString(i), HS.s156))
+          try harness_fail(jsConcat(HS.s2074, jsNumberToString(i), HS.s156))
         }
         try bytes += jsConcat(((x < 16.0) ? HS.s641 : HS.s0), jsToStringRadix16(x))
         i += 1.0
       }
     }
-    return try jsConcat(HS.s1039, (plan.modelled ? HS.s_true : HS.s_false), HS.s376, harness_h(plan.left), HS.s376, harness_h(plan.right), HS.s376, harness_h(jsLength(row)), HS.s376, harness_q(bytes), HS.s1083)
+    return try jsConcat(HS.s1038, (plan.modelled ? HS.s_true : HS.s_false), HS.s376, harness_h(plan.left), HS.s376, harness_h(plan.right), HS.s376, harness_h(jsLength(row)), HS.s376, harness_q(bytes), HS.s1082)
   default:
     return nil
   }
@@ -5792,13 +5790,13 @@ func harness_runUnitsCase(_ line: JsString) throws -> JsString {
     let first: (any U_JsonArr_JsonBool_JsonNull_JsonNum_JsonObj_JsonStr)? = jsAt(a, 0.0)
     // ts: packages/translate/harness/harness.ts:2351
     if (first == nil) {
-      try harness_fail(HS.s1449)
+      try harness_fail(HS.s1447)
     }
     let name: JsString = try harness_str(jsUnwrap(first), HS.s343)
     // ts: packages/translate/harness/harness.ts:2353
     do {
       // ts: packages/translate/harness/harness.ts:2354
-      if (name == HS.s1270) {
+      if (name == HS.s1268) {
         return try harness_bytesStore(harness_arg(a, 1.0), harness_arg(a, 2.0), harness_arg(a, 3.0))
       }
       let paint: JsString? = try harness_paintResult(name, a)
@@ -5806,20 +5804,20 @@ func harness_runUnitsCase(_ line: JsString) throws -> JsString {
       if (paint != nil) {
         return try jsUnwrap(paint)
       }
-      return try jsConcat(HS.s1039, harness_h(harness_unitsResult(name, a)), HS.s1083)
+      return try jsConcat(HS.s1038, harness_h(harness_unitsResult(name, a)), HS.s1082)
     } catch let e {
       // ts: packages/translate/harness/harness.ts:2359
       if (e is HarnessError) {
         throw (e as! HarnessError)
       }
-      return HS.s1043
+      return HS.s1042
     }
   } catch let e {
     // ts: packages/translate/harness/harness.ts:2363
     if (e is HarnessError) {
-      return try jsConcat(HS.s1036, harness_q((e as! HarnessError).detail), HS.s1083)
+      return try jsConcat(HS.s1035, harness_q((e as! HarnessError).detail), HS.s1082)
     }
-    return HS.s1043
+    return HS.s1042
   }
 }
 
@@ -5828,7 +5826,7 @@ func harness_item(_ a: JsArray<any U_JsonArr_JsonBool_JsonNull_JsonNum_JsonObj_J
   let v: (any U_JsonArr_JsonBool_JsonNull_JsonNum_JsonObj_JsonStr)? = jsAt(a, i)
   // ts: packages/translate/harness/harness.ts:2372
   if (v == nil) {
-    try harness_fail(jsConcat(path, HS.s731, jsNumberToString(i)))
+    try harness_fail(jsConcat(path, HS.s730, jsNumberToString(i)))
   }
   return try jsUnwrap(v)
 }
@@ -5851,32 +5849,32 @@ func harness_runSnapCase(_ line: JsString) throws -> JsString {
     let o: JsonObj = try harness_obj(harness_parseJson(line), JsArray<JsString>([HS.s_dpr, HS.s_rects]), HS.s273)
     _ = try hostHexBits(harness_str(harness_field(o, HS.s_dpr, HS.s273), HS.s277))
     let rects: JsArray<LayoutRect> = try jsMapI(harness_arr(harness_field(o, HS.s_rects, HS.s273), HS.s310), { (r: any U_JsonArr_JsonBool_JsonNull_JsonNum_JsonObj_JsonStr, i: Double) throws -> LayoutRect in
-    return try harness_decodeRect(r, jsConcat(HS.s311, jsNumberToString(i), HS.s1083))
+    return try harness_decodeRect(r, jsConcat(HS.s311, jsNumberToString(i), HS.s1082))
 })
     // ts: packages/translate/harness/harness.ts:2400
     do {
-      var out: JsString = HS.s1040
+      var out: JsString = HS.s1039
       try jsForEachI(snap_snapEdges(rects), { (r: SnappedRect, i: Double) throws -> Void in
     // ts: packages/translate/harness/harness.ts:2403
     if (i > 0.0) {
       out += HS.s376
     }
-    try out += jsConcat(HS.s1033, harness_q(r.id), HS.s376, harness_h(r.left), HS.s376, harness_h(r.top), HS.s376, harness_h(r.right), HS.s376, harness_h(r.bottom), HS.s376, harness_h(r.width), HS.s376, harness_h(r.height), HS.s1083)
+    try out += jsConcat(HS.s1032, harness_q(r.id), HS.s376, harness_h(r.left), HS.s376, harness_h(r.top), HS.s376, harness_h(r.right), HS.s376, harness_h(r.bottom), HS.s376, harness_h(r.width), HS.s376, harness_h(r.height), HS.s1082)
 })
-      return jsConcat(out, HS.s1099)
+      return jsConcat(out, HS.s1098)
     } catch let e {
       // ts: packages/translate/harness/harness.ts:2408
       if (e is HarnessError) {
         throw (e as! HarnessError)
       }
-      return HS.s1043
+      return HS.s1042
     }
   } catch let e {
     // ts: packages/translate/harness/harness.ts:2412
     if (e is HarnessError) {
-      return try jsConcat(HS.s1036, harness_q((e as! HarnessError).detail), HS.s1083)
+      return try jsConcat(HS.s1035, harness_q((e as! HarnessError).detail), HS.s1082)
     }
-    return HS.s1043
+    return HS.s1042
   }
 }
 
@@ -5914,7 +5912,7 @@ func harness_libraryResult(_ op: JsString, _ a: JsArray<any U_JsonArr_JsonBool_J
     let v: (any U_JsonArr_JsonBool_JsonNull_JsonNum_JsonObj_JsonStr)? = jsAt(a, 1.0)
     // ts: packages/translate/harness/harness.ts:2448
     if (v == nil) {
-      try harness_fail(HS.s1774)
+      try harness_fail(HS.s1772)
     }
     let items: JsArray<SortItem> = try jsMap(harness_arr(jsUnwrap(v), HS.s344), { (x: any U_JsonArr_JsonBool_JsonNull_JsonNum_JsonObj_JsonStr) throws -> SortItem in
     return try harness_sortItem(x, HS.s344)
@@ -5932,12 +5930,12 @@ func harness_libraryResult(_ op: JsString, _ a: JsArray<any U_JsonArr_JsonBool_J
         try out += jsConcat(((out == HS.s0) ? HS.s0 : HS.s376), harness_q(it.tag))
       }
     }
-    return jsConcat(HS.s1033, out, HS.s1083)
+    return jsConcat(HS.s1032, out, HS.s1082)
   case HS.s_map:
     let v: (any U_JsonArr_JsonBool_JsonNull_JsonNum_JsonObj_JsonStr)? = jsAt(a, 1.0)
     // ts: packages/translate/harness/harness.ts:2456
     if (v == nil) {
-      try harness_fail(HS.s1775)
+      try harness_fail(HS.s1773)
     }
     let m: JsStringMap<Double> = JsStringMap<Double>()
     try jsForEachI(harness_arr(jsUnwrap(v), HS.s344), { (k: any U_JsonArr_JsonBool_JsonNull_JsonNum_JsonObj_JsonStr, i: Double) throws -> Void in
@@ -5946,14 +5944,14 @@ func harness_libraryResult(_ op: JsString, _ a: JsArray<any U_JsonArr_JsonBool_J
     var out: JsString = HS.s0
     // ts: packages/translate/harness/harness.ts:2462
     for (k, i) in m.entries {
-      try out += jsConcat(((out == HS.s0) ? HS.s0 : HS.s376), HS.s1033, harness_q(k), HS.s376, harness_h(i), HS.s1083)
+      try out += jsConcat(((out == HS.s0) ? HS.s0 : HS.s376), HS.s1032, harness_q(k), HS.s376, harness_h(i), HS.s1082)
     }
-    return jsConcat(HS.s1033, out, HS.s1083)
+    return jsConcat(HS.s1032, out, HS.s1082)
   case HS.s_codePoints:
     let v: (any U_JsonArr_JsonBool_JsonNull_JsonNum_JsonObj_JsonStr)? = jsAt(a, 1.0)
     // ts: packages/translate/harness/harness.ts:2467
     if (v == nil) {
-      try harness_fail(HS.s1778)
+      try harness_fail(HS.s1776)
     }
     var out: JsString = HS.s0
     // ts: packages/translate/harness/harness.ts:2469
@@ -5966,31 +5964,31 @@ func harness_libraryResult(_ op: JsString, _ a: JsArray<any U_JsonArr_JsonBool_J
         try out += jsConcat(((out == HS.s0) ? HS.s0 : HS.s376), harness_h(jsUnwrap(jsCodePointAt0(ch))))
       }
     }
-    return jsConcat(HS.s1033, out, HS.s1083)
+    return jsConcat(HS.s1032, out, HS.s1082)
   case HS.s_equal:
     let x: (any U_JsonArr_JsonBool_JsonNull_JsonNum_JsonObj_JsonStr)? = jsAt(a, 1.0)
     let y: (any U_JsonArr_JsonBool_JsonNull_JsonNum_JsonObj_JsonStr)? = jsAt(a, 2.0)
     // ts: packages/translate/harness/harness.ts:2475
     if ((x == nil) || (y == nil)) {
-      try harness_fail(HS.s1777)
+      try harness_fail(HS.s1775)
     }
     return try ((harness_str(jsUnwrap(x), HS.s344) == harness_str(jsUnwrap(y), HS.s350)) ? HS.s_true : HS.s_false)
   case HS.s_rt_timing:
     // ts: packages/translate/harness/harness.ts:2480
     if (jsLength(a) != 3.0) {
-      try harness_fail(HS.s2112)
+      try harness_fail(HS.s2110)
     }
     return try harness_rtTimingResult(harness_rtTimingSpec(harness_item(a, 1.0, HS.s273), HS.s344), harness_rtFinite(a, 2.0, HS.s273), 0.0)
   case HS.s_rt_hold:
     // ts: packages/translate/harness/harness.ts:2483
     if (jsLength(a) != 4.0) {
-      try harness_fail(HS.s2098)
+      try harness_fail(HS.s2096)
     }
     return try harness_rtTimingResult(harness_rtTimingSpec(harness_item(a, 1.0, HS.s273), HS.s344), harness_rtFinite(a, 2.0, HS.s273), harness_rtFinite(a, 3.0, HS.s273))
   case HS.s_rt_easing:
     // ts: packages/translate/harness/harness.ts:2486
     if (jsLength(a) != 3.0) {
-      try harness_fail(HS.s2093)
+      try harness_fail(HS.s2091)
     }
     return try harness_rtTimingResult(harness_rtOneIteration(harness_rtEasing(harness_item(a, 1.0, HS.s273), HS.s344)), harness_rtFinite(a, 2.0, HS.s273), 0.0)
   case HS.s_rt_interp:
@@ -6016,7 +6014,7 @@ func harness_libraryResult(_ op: JsString, _ a: JsArray<any U_JsonArr_JsonBool_J
   case HS.s_rt_pointer:
     return try harness_rtPointerResult(a)
   default:
-    try harness_fail(jsConcat(HS.s2353, op))
+    try harness_fail(jsConcat(HS.s2351, op))
   }
 }
 
@@ -6028,24 +6026,24 @@ func harness_runLibraryCase(_ line: JsString) throws -> JsString {
     let first: (any U_JsonArr_JsonBool_JsonNull_JsonNum_JsonObj_JsonStr)? = jsAt(a, 0.0)
     // ts: packages/translate/harness/harness.ts:2527
     if (first == nil) {
-      try harness_fail(HS.s1449)
+      try harness_fail(HS.s1447)
     }
     // ts: packages/translate/harness/harness.ts:2528
     do {
-      return try jsConcat(HS.s1039, harness_libraryResult(harness_str(jsUnwrap(first), HS.s343), a), HS.s1083)
+      return try jsConcat(HS.s1038, harness_libraryResult(harness_str(jsUnwrap(first), HS.s343), a), HS.s1082)
     } catch let e {
       // ts: packages/translate/harness/harness.ts:2531
       if (e is HarnessError) {
         throw (e as! HarnessError)
       }
-      return HS.s1043
+      return HS.s1042
     }
   } catch let e {
     // ts: packages/translate/harness/harness.ts:2535
     if (e is HarnessError) {
-      return try jsConcat(HS.s1036, harness_q((e as! HarnessError).detail), HS.s1083)
+      return try jsConcat(HS.s1035, harness_q((e as! HarnessError).detail), HS.s1082)
     }
-    return HS.s1043
+    return HS.s1042
   }
 }
 
@@ -6054,7 +6052,7 @@ func harness_rtFinite(_ a: JsArray<any U_JsonArr_JsonBool_JsonNull_JsonNum_JsonO
   let v: Double = try harness_arg(a, i)
   // ts: packages/translate/harness/harness.ts:2566
   if (!(v).isFinite) {
-    try harness_fail(jsConcat(path, HS.s1033, jsNumberToString(i), HS.s1089, hostBitsHex(v), HS.s157))
+    try harness_fail(jsConcat(path, HS.s1032, jsNumberToString(i), HS.s1088, hostBitsHex(v), HS.s157))
   }
   return v
 }
@@ -6064,7 +6062,7 @@ func harness_rtIterations(_ a: JsArray<any U_JsonArr_JsonBool_JsonNull_JsonNum_J
   let v: Double = try harness_arg(a, i)
   // ts: packages/translate/harness/harness.ts:2573
   if ((v).isNaN || (v < 0.0)) {
-    try harness_fail(jsConcat(path, HS.s1033, jsNumberToString(i), HS.s1094, hostBitsHex(v), HS.s159))
+    try harness_fail(jsConcat(path, HS.s1032, jsNumberToString(i), HS.s1093, hostBitsHex(v), HS.s159))
   }
   return v
 }
@@ -6167,7 +6165,7 @@ func harness_rtTimingSpec(_ v: any U_JsonArr_JsonBool_JsonNull_JsonNum_JsonObj_J
   if (jsLength(a) != 8.0) {
     try harness_fail(jsConcat(path, HS.s688))
   }
-  return try EffectTimingSpec(harness_rtFinite(a, 0.0, path), harness_rtFinite(a, 1.0, path), harness_rtFinite(a, 2.0, path), harness_rtIterations(a, 3.0, path), harness_rtFinite(a, 4.0, path), harness_rtDirection(harness_item(a, 5.0, path), jsConcat(path, HS.s1071)), harness_rtFill(harness_item(a, 6.0, path), jsConcat(path, HS.s1072)), rtEasing_easingFromSpec(harness_rtEasing(harness_item(a, 7.0, path), jsConcat(path, HS.s1073))))
+  return try EffectTimingSpec(harness_rtFinite(a, 0.0, path), harness_rtFinite(a, 1.0, path), harness_rtFinite(a, 2.0, path), harness_rtIterations(a, 3.0, path), harness_rtFinite(a, 4.0, path), harness_rtDirection(harness_item(a, 5.0, path), jsConcat(path, HS.s1070)), harness_rtFill(harness_item(a, 6.0, path), jsConcat(path, HS.s1071)), rtEasing_easingFromSpec(harness_rtEasing(harness_item(a, 7.0, path), jsConcat(path, HS.s1072))))
 }
 
 // ts: packages/translate/harness/harness.ts:2637
@@ -6183,7 +6181,7 @@ func harness_rtBits(_ v: Double?) throws -> JsString {
 // ts: packages/translate/harness/harness.ts:2646
 func harness_rtTimingResult(_ spec: EffectTimingSpec, _ timeMs: Double, _ elapsedSeconds: Double) throws -> JsString {
   let t: ComputedTiming = try rtTiming_computeTiming(spec, rtTiming_currentTimeAt(rtTiming_seekPaused(timeMs, 0.0, 1.0), elapsedSeconds, harness_RT_NO_FAULTS), harness_RT_NO_FAULTS)
-  return try jsConcat(HS.s1033, harness_rtBits(t.progress), HS.s376, harness_rtBits(t.currentIteration), HS.s1083)
+  return try jsConcat(HS.s1032, harness_rtBits(t.progress), HS.s376, harness_rtBits(t.currentIteration), HS.s1082)
 }
 
 // ts: packages/translate/harness/harness.ts:2652
@@ -6254,7 +6252,7 @@ func harness_rtOp(_ v: any U_JsonArr_JsonBool_JsonNull_JsonNum_JsonObj_JsonStr, 
   if (jsLength(a) != 6.0) {
     try harness_fail(jsConcat(path, HS.s690))
   }
-  return try TransformOp(harness_rtTransformFn(harness_item(a, 0.0, path), path), harness_rtLength(harness_item(a, 1.0, path), jsConcat(path, HS.s1048)), harness_rtLength(harness_item(a, 2.0, path), jsConcat(path, HS.s1054)), harness_rtFinite(a, 3.0, path), harness_rtFinite(a, 4.0, path), harness_rtFinite(a, 5.0, path))
+  return try TransformOp(harness_rtTransformFn(harness_item(a, 0.0, path), path), harness_rtLength(harness_item(a, 1.0, path), jsConcat(path, HS.s1047)), harness_rtLength(harness_item(a, 2.0, path), jsConcat(path, HS.s1053)), harness_rtFinite(a, 3.0, path), harness_rtFinite(a, 4.0, path), harness_rtFinite(a, 5.0, path))
 }
 
 // ts: packages/translate/harness/harness.ts:2688
@@ -6266,11 +6264,11 @@ func harness_rtValue(_ v: any U_JsonArr_JsonBool_JsonNull_JsonNum_JsonObj_JsonSt
   }
   let k: JsString = try harness_lit(harness_item(a, 0.0, path), JsArray<JsString>([HS.s_opacity, HS.s_length, HS.s_angle, HS.s_color, HS.s_transform]), path)
   let n: Double = try harness_rtFinite(a, 1.0, path)
-  let length: LengthValue = try harness_rtLength(harness_item(a, 2.0, path), jsConcat(path, HS.s1054))
-  let color: LegacyColor = try harness_rtColor(harness_item(a, 3.0, path), jsConcat(path, HS.s1056))
+  let length: LengthValue = try harness_rtLength(harness_item(a, 2.0, path), jsConcat(path, HS.s1053))
+  let color: LegacyColor = try harness_rtColor(harness_item(a, 3.0, path), jsConcat(path, HS.s1055))
   let ops: JsArray<TransformOp> = JsArray<TransformOp>([])
-  try jsForEachI(harness_arr(harness_item(a, 4.0, path), jsConcat(path, HS.s1067)), { (o: any U_JsonArr_JsonBool_JsonNull_JsonNum_JsonObj_JsonStr, i: Double) throws -> Void in
-    _ = try jsPush(ops, harness_rtOp(o, jsConcat(path, HS.s1070, jsNumberToString(i), HS.s1083)))
+  try jsForEachI(harness_arr(harness_item(a, 4.0, path), jsConcat(path, HS.s1066)), { (o: any U_JsonArr_JsonBool_JsonNull_JsonNum_JsonObj_JsonStr, i: Double) throws -> Void in
+    _ = try jsPush(ops, harness_rtOp(o, jsConcat(path, HS.s1069, jsNumberToString(i), HS.s1082)))
 })
   // ts: packages/translate/harness/harness.ts:2699
   if (k == HS.s_opacity) {
@@ -6300,7 +6298,7 @@ func harness_rtMagnitude(_ x: Double) throws -> Double {
 func harness_rtKernelDomain(_ x: Double) throws -> Void {
   // ts: packages/translate/harness/harness.ts:2731
   if try (!(harness_rtMagnitude(x) < hostHexBits(HS.s650))) {
-    try harness_fail(jsConcat(HS.s2083, hostBitsHex(x), HS.s189))
+    try harness_fail(jsConcat(HS.s2081, hostBitsHex(x), HS.s189))
   }
 }
 
@@ -6343,7 +6341,7 @@ func harness_rtCos(_ x: Double) throws -> Double {
 func harness_rtInterpResult(_ a: JsArray<any U_JsonArr_JsonBool_JsonNull_JsonNum_JsonObj_JsonStr>) throws -> JsString {
   // ts: packages/translate/harness/harness.ts:2764
   if (jsLength(a) != 8.0) {
-    try harness_fail(HS.s2103)
+    try harness_fail(HS.s2101)
   }
   let from: AnimatedValue = try harness_rtValue(harness_item(a, 1.0, HS.s273), HS.s344)
   let to: AnimatedValue = try harness_rtValue(harness_item(a, 2.0, HS.s273), HS.s350)
@@ -6351,13 +6349,13 @@ func harness_rtInterpResult(_ a: JsArray<any U_JsonArr_JsonBool_JsonNull_JsonNum
   let keyframe: EasingSpec = try harness_rtEasing(harness_item(a, 4.0, HS.s273), HS.s356)
   // ts: packages/translate/harness/harness.ts:2769
   if (keyframe.kind == HS.s_steps) {
-    try harness_fail(HS.s2102)
+    try harness_fail(HS.s2100)
   }
   let t: ComputedTiming = try rtTiming_computeTiming(harness_rtOneIteration(effect), rtTiming_currentTimeAt(rtTiming_seekPaused(harness_rtFinite(a, 5.0, HS.s273), 0.0, 1.0), 0.0, harness_RT_NO_FAULTS), harness_RT_NO_FAULTS)
   let p: Double = try ((t.progress == nil) ? 0.0 : jsUnwrap(t.progress))
   let local: Double = try ((keyframe.kind == HS.s_cubic_bezier) ? rtEasing_solveBezier(rtEasing_cubicBezier(keyframe.x1, keyframe.y1, keyframe.x2, keyframe.y2), p, harness_RT_NO_FAULTS) : p)
   let v: InterpolatedValue = try rtInterpolate_interpolateValue(from, to, local, harness_RT_NO_FAULTS)
-  return try jsConcat(HS.s1033, harness_rtBits(t.progress), HS.s376, harness_q((v.refused ? HS.s_refused : rtInterpolate_serializeValue(v.value, harness_rtFinite(a, 6.0, HS.s273), harness_rtFinite(a, 7.0, HS.s273), harness_RT_TRIG))), HS.s1083)
+  return try jsConcat(HS.s1032, harness_rtBits(t.progress), HS.s376, harness_q((v.refused ? HS.s_refused : rtInterpolate_serializeValue(v.value, harness_rtFinite(a, 6.0, HS.s273), harness_rtFinite(a, 7.0, HS.s273), harness_RT_TRIG))), HS.s1082)
 }
 
 // ts: packages/translate/harness/harness.ts:2779
@@ -6372,14 +6370,14 @@ func harness_rtSeconds(_ v: any U_JsonArr_JsonBool_JsonNull_JsonNum_JsonObj_Json
   if (jsLength(a) != 6.0) {
     try harness_fail(jsConcat(path, HS.s687))
   }
-  return try SecondsTiming(harness_rtFinite(a, 0.0, path), harness_rtFinite(a, 1.0, path), harness_rtIterations(a, 2.0, path), harness_rtDirection(harness_item(a, 3.0, path), jsConcat(path, HS.s1056)), harness_rtFill(harness_item(a, 4.0, path), jsConcat(path, HS.s1067)), rtEasing_easingFromSpec(harness_rtEasing(harness_item(a, 5.0, path), jsConcat(path, HS.s1071))))
+  return try SecondsTiming(harness_rtFinite(a, 0.0, path), harness_rtFinite(a, 1.0, path), harness_rtIterations(a, 2.0, path), harness_rtDirection(harness_item(a, 3.0, path), jsConcat(path, HS.s1055)), harness_rtFill(harness_item(a, 4.0, path), jsConcat(path, HS.s1066)), rtEasing_easingFromSpec(harness_rtEasing(harness_item(a, 5.0, path), jsConcat(path, HS.s1070))))
 }
 
 // ts: packages/translate/harness/harness.ts:2794
 func harness_rtRule(_ v: any U_JsonArr_JsonBool_JsonNull_JsonNum_JsonObj_JsonStr, _ path: JsString) throws -> JsArray<RuleKeyframe> {
   let out: JsArray<RuleKeyframe> = JsArray<RuleKeyframe>([])
   try jsForEachI(harness_arr(v, path), { (b: any U_JsonArr_JsonBool_JsonNull_JsonNum_JsonObj_JsonStr, i: Double) throws -> Void in
-    let p: JsString = jsConcat(path, HS.s1033, jsNumberToString(i), HS.s1083)
+    let p: JsString = jsConcat(path, HS.s1032, jsNumberToString(i), HS.s1082)
     let k: JsArray<any U_JsonArr_JsonBool_JsonNull_JsonNum_JsonObj_JsonStr> = try harness_arr(b, p)
     // ts: packages/translate/harness/harness.ts:2799
     if (jsLength(k) != 3.0) {
@@ -6387,7 +6385,7 @@ func harness_rtRule(_ v: any U_JsonArr_JsonBool_JsonNull_JsonNum_JsonObj_JsonStr
     }
     let e: any U_JsonArr_JsonBool_JsonNull_JsonNum_JsonObj_JsonStr = try harness_item(k, 1.0, p)
     let value: any U_JsonArr_JsonBool_JsonNull_JsonNum_JsonObj_JsonStr = try harness_item(k, 2.0, p)
-    _ = try jsPush(out, RuleKeyframe(harness_rtFinite(k, 0.0, p), (e.kind != HS.s_null), ((e.kind == HS.s_null) ? rtEasing_LINEAR : rtEasing_easingFromSpec(harness_rtEasing(((e as! any U_JsonArr_JsonBool_JsonNum_JsonObj_JsonStr) as! any U_JsonArr_JsonBool_JsonNull_JsonNum_JsonObj_JsonStr), jsConcat(p, HS.s1048)))), (value.kind != HS.s_null), ((value.kind == HS.s_null) ? harness_RT_UNSET : harness_rtValue(((value as! any U_JsonArr_JsonBool_JsonNum_JsonObj_JsonStr) as! any U_JsonArr_JsonBool_JsonNull_JsonNum_JsonObj_JsonStr), jsConcat(p, HS.s1054)))))
+    _ = try jsPush(out, RuleKeyframe(harness_rtFinite(k, 0.0, p), (e.kind != HS.s_null), ((e.kind == HS.s_null) ? rtEasing_LINEAR : rtEasing_easingFromSpec(harness_rtEasing(((e as! any U_JsonArr_JsonBool_JsonNum_JsonObj_JsonStr) as! any U_JsonArr_JsonBool_JsonNull_JsonNum_JsonObj_JsonStr), jsConcat(p, HS.s1047)))), (value.kind != HS.s_null), ((value.kind == HS.s_null) ? harness_RT_UNSET : harness_rtValue(((value as! any U_JsonArr_JsonBool_JsonNum_JsonObj_JsonStr) as! any U_JsonArr_JsonBool_JsonNull_JsonNum_JsonObj_JsonStr), jsConcat(p, HS.s1053)))))
 })
   return out
 }
@@ -6396,7 +6394,7 @@ func harness_rtRule(_ v: any U_JsonArr_JsonBool_JsonNull_JsonNum_JsonObj_JsonStr
 func harness_rtSteps(_ v: any U_JsonArr_JsonBool_JsonNull_JsonNum_JsonObj_JsonStr, _ path: JsString) throws -> JsArray<ScriptStep> {
   let out: JsArray<ScriptStep> = JsArray<ScriptStep>([])
   try jsForEachI(harness_arr(v, path), { (s: any U_JsonArr_JsonBool_JsonNull_JsonNum_JsonObj_JsonStr, i: Double) throws -> Void in
-    let p: JsString = jsConcat(path, HS.s1033, jsNumberToString(i), HS.s1083)
+    let p: JsString = jsConcat(path, HS.s1032, jsNumberToString(i), HS.s1082)
     let k: JsArray<any U_JsonArr_JsonBool_JsonNull_JsonNum_JsonObj_JsonStr> = try harness_arr(s, p)
     // ts: packages/translate/harness/harness.ts:2813
     if (jsLength(k) != 2.0) {
@@ -6422,7 +6420,7 @@ func harness_rtShow(_ v: AnimatedValue, _ a: JsArray<any U_JsonArr_JsonBool_Json
 func harness_rtAdvanceResult(_ a: JsArray<any U_JsonArr_JsonBool_JsonNull_JsonNum_JsonObj_JsonStr>) throws -> JsString {
   // ts: packages/translate/harness/harness.ts:2827
   if (jsLength(a) != 2.0) {
-    try harness_fail(HS.s2085)
+    try harness_fail(HS.s2083)
   }
   let deltas: JsArray<any U_JsonArr_JsonBool_JsonNull_JsonNum_JsonObj_JsonStr> = try harness_arr(harness_item(a, 1.0, HS.s273), HS.s344)
   var held: HeldTime = rtTiming_HELD_ZERO
@@ -6436,14 +6434,14 @@ func harness_rtAdvanceResult(_ a: JsArray<any U_JsonArr_JsonBool_JsonNull_JsonNu
       i += 1.0
     }
   }
-  return jsConcat(HS.s1033, out, HS.s1083)
+  return jsConcat(HS.s1032, out, HS.s1082)
 }
 
 // ts: packages/translate/harness/harness.ts:2839
 func harness_rtKeyframesResult(_ a: JsArray<any U_JsonArr_JsonBool_JsonNull_JsonNum_JsonObj_JsonStr>) throws -> JsString {
   // ts: packages/translate/harness/harness.ts:2840
   if (jsLength(a) != 8.0) {
-    try harness_fail(HS.s2105)
+    try harness_fail(HS.s2103)
   }
   let range: JsString = try harness_rtRange(harness_item(a, 1.0, HS.s273), HS.s344)
   let underlying: AnimatedValue = try harness_rtValue(harness_item(a, 2.0, HS.s273), HS.s350)
@@ -6453,31 +6451,31 @@ func harness_rtKeyframesResult(_ a: JsArray<any U_JsonArr_JsonBool_JsonNull_Json
   let t: ComputedTiming = try rtTiming_computeSecondsTiming(SecondsTiming(timing.delay, timing.duration, timing.iterations, timing.direction, timing.fill, rtEasing_LINEAR), seconds, harness_RT_NO_FAULTS)
   let v: InterpolatedValue? = try rtKeyframes_sampleKeyframeEffect(timing, seconds, rtKeyframes_groupFromRule(rule, timing.easing), underlying, range, harness_RT_NO_FAULTS)
   let value: JsString = try ((v == nil) ? harness_rtShow(underlying, a, 6.0) : (jsUnwrap(v).refused ? HS.s_refused : harness_rtShow(jsUnwrap(v).value, a, 6.0)))
-  return try jsConcat(HS.s1033, harness_rtBits(t.progress), HS.s376, harness_q(value), HS.s1083)
+  return try jsConcat(HS.s1032, harness_rtBits(t.progress), HS.s376, harness_q(value), HS.s1082)
 }
 
 // ts: packages/translate/harness/harness.ts:2853
 func harness_rtTransitionsResult(_ a: JsArray<any U_JsonArr_JsonBool_JsonNull_JsonNum_JsonObj_JsonStr>) throws -> JsString {
   // ts: packages/translate/harness/harness.ts:2854
   if (jsLength(a) != 6.0) {
-    try harness_fail(HS.s2114)
+    try harness_fail(HS.s2112)
   }
   let states: JsArray<TransitionState> = JsArray<TransitionState>([])
   try jsForEachI(harness_arr(harness_item(a, 2.0, HS.s273), HS.s350), { (s: any U_JsonArr_JsonBool_JsonNull_JsonNum_JsonObj_JsonStr, i: Double) throws -> Void in
-    let p: JsString = jsConcat(HS.s351, jsNumberToString(i), HS.s1083)
+    let p: JsString = jsConcat(HS.s351, jsNumberToString(i), HS.s1082)
     let k: JsArray<any U_JsonArr_JsonBool_JsonNull_JsonNum_JsonObj_JsonStr> = try harness_arr(s, p)
     // ts: packages/translate/harness/harness.ts:2859
     if (jsLength(k) != 2.0) {
       try harness_fail(jsConcat(p, HS.s712))
     }
-    let l: JsArray<any U_JsonArr_JsonBool_JsonNull_JsonNum_JsonObj_JsonStr> = try harness_arr(harness_item(k, 1.0, p), jsConcat(p, HS.s1048))
+    let l: JsArray<any U_JsonArr_JsonBool_JsonNull_JsonNum_JsonObj_JsonStr> = try harness_arr(harness_item(k, 1.0, p), jsConcat(p, HS.s1047))
     // ts: packages/translate/harness/harness.ts:2861
     if (jsLength(l) != 4.0) {
-      try harness_fail(jsConcat(p, HS.s1050))
+      try harness_fail(jsConcat(p, HS.s1049))
     }
     let delay: Double = try harness_rtFinite(l, 1.0, p)
     let duration: Double = try harness_rtFinite(l, 2.0, p)
-    let easing: Easing = try rtEasing_easingFromSpec(harness_rtEasing(harness_item(l, 3.0, p), jsConcat(p, HS.s1053)))
+    let easing: Easing = try rtEasing_easingFromSpec(harness_rtEasing(harness_item(l, 3.0, p), jsConcat(p, HS.s1052)))
     let mode: JsString = try harness_lit(harness_item(l, 0.0, p), JsArray<JsString>([HS.s_listed, HS.s_unlisted, HS.s_initial]), p)
     var listing: TransitionListing = TransitionListing(HS.s_initial, delay, duration, easing)
     // ts: packages/translate/harness/harness.ts:2867
@@ -6486,50 +6484,50 @@ func harness_rtTransitionsResult(_ a: JsArray<any U_JsonArr_JsonBool_JsonNull_Js
     } else if (mode == HS.s_unlisted) {
       listing = TransitionListing(HS.s_unlisted, delay, duration, easing)
     }
-    _ = try jsPush(states, TransitionState(harness_rtValue(harness_item(k, 0.0, p), jsConcat(p, HS.s1046)), listing))
+    _ = try jsPush(states, TransitionState(harness_rtValue(harness_item(k, 0.0, p), jsConcat(p, HS.s1045)), listing))
 })
   var out: JsString = HS.s0
   try jsForEachI(rtTransition_runTransitionScript(states, harness_rtRange(harness_item(a, 1.0, HS.s273), HS.s344), harness_rtSteps(harness_item(a, 3.0, HS.s273), HS.s352), harness_RT_NO_FAULTS), { (r: TransitionReading, i: Double) throws -> Void in
-    try out += jsConcat(((i > 0.0) ? HS.s376 : HS.s0), HS.s1033, harness_q(harness_rtShow(r.value, a, 4.0)), HS.s376, ((r.durationMs == nil) ? HS.s_null : harness_h(jsUnwrap(r.durationMs))), HS.s1083)
+    try out += jsConcat(((i > 0.0) ? HS.s376 : HS.s0), HS.s1032, harness_q(harness_rtShow(r.value, a, 4.0)), HS.s376, ((r.durationMs == nil) ? HS.s_null : harness_h(jsUnwrap(r.durationMs))), HS.s1082)
 })
-  return jsConcat(HS.s1033, out, HS.s1083)
+  return jsConcat(HS.s1032, out, HS.s1082)
 }
 
 // ts: packages/translate/harness/harness.ts:2879
 func harness_rtAnimationsResult(_ a: JsArray<any U_JsonArr_JsonBool_JsonNull_JsonNum_JsonObj_JsonStr>) throws -> JsString {
   // ts: packages/translate/harness/harness.ts:2880
   if (jsLength(a) != 7.0) {
-    try harness_fail(HS.s2087)
+    try harness_fail(HS.s2085)
   }
   let rules: JsArray<KeyframesRule> = JsArray<KeyframesRule>([])
   try jsForEachI(harness_arr(harness_item(a, 2.0, HS.s273), HS.s350), { (r: any U_JsonArr_JsonBool_JsonNull_JsonNum_JsonObj_JsonStr, i: Double) throws -> Void in
-    let p: JsString = jsConcat(HS.s351, jsNumberToString(i), HS.s1083)
+    let p: JsString = jsConcat(HS.s351, jsNumberToString(i), HS.s1082)
     let k: JsArray<any U_JsonArr_JsonBool_JsonNull_JsonNum_JsonObj_JsonStr> = try harness_arr(r, p)
     // ts: packages/translate/harness/harness.ts:2885
     if (jsLength(k) != 2.0) {
       try harness_fail(jsConcat(p, HS.s701))
     }
-    _ = try jsPush(rules, KeyframesRule(harness_str(harness_item(k, 0.0, p), p), harness_rtRule(harness_item(k, 1.0, p), jsConcat(p, HS.s1048))))
+    _ = try jsPush(rules, KeyframesRule(harness_str(harness_item(k, 0.0, p), p), harness_rtRule(harness_item(k, 1.0, p), jsConcat(p, HS.s1047))))
 })
   let states: JsArray<AnimationState> = JsArray<AnimationState>([])
   try jsForEachI(harness_arr(harness_item(a, 3.0, HS.s273), HS.s352), { (s: any U_JsonArr_JsonBool_JsonNull_JsonNum_JsonObj_JsonStr, i: Double) throws -> Void in
-    let p: JsString = jsConcat(HS.s354, jsNumberToString(i), HS.s1083)
+    let p: JsString = jsConcat(HS.s354, jsNumberToString(i), HS.s1082)
     let k: JsArray<any U_JsonArr_JsonBool_JsonNull_JsonNum_JsonObj_JsonStr> = try harness_arr(s, p)
     // ts: packages/translate/harness/harness.ts:2892
     if (jsLength(k) != 2.0) {
       try harness_fail(jsConcat(p, HS.s686))
     }
     let entries: JsArray<AnimationEntry> = JsArray<AnimationEntry>([])
-    try jsForEachI(harness_arr(harness_item(k, 1.0, p), jsConcat(p, HS.s1048)), { (e: any U_JsonArr_JsonBool_JsonNull_JsonNum_JsonObj_JsonStr, j: Double) throws -> Void in
-    let q2: JsString = jsConcat(p, HS.s1052, jsNumberToString(j), HS.s1083)
+    try jsForEachI(harness_arr(harness_item(k, 1.0, p), jsConcat(p, HS.s1047)), { (e: any U_JsonArr_JsonBool_JsonNull_JsonNum_JsonObj_JsonStr, j: Double) throws -> Void in
+    let q2: JsString = jsConcat(p, HS.s1051, jsNumberToString(j), HS.s1082)
     let x: JsArray<any U_JsonArr_JsonBool_JsonNull_JsonNum_JsonObj_JsonStr> = try harness_arr(e, q2)
     // ts: packages/translate/harness/harness.ts:2897
     if (jsLength(x) != 4.0) {
       try harness_fail(jsConcat(q2, HS.s700))
     }
-    _ = try jsPush(entries, AnimationEntry(harness_str(harness_item(x, 0.0, q2), q2), harness_bool(harness_item(x, 1.0, q2), q2), harness_bool(harness_item(x, 2.0, q2), q2), harness_rtSeconds(harness_item(x, 3.0, q2), jsConcat(q2, HS.s1056))))
+    _ = try jsPush(entries, AnimationEntry(harness_str(harness_item(x, 0.0, q2), q2), harness_bool(harness_item(x, 1.0, q2), q2), harness_bool(harness_item(x, 2.0, q2), q2), harness_rtSeconds(harness_item(x, 3.0, q2), jsConcat(q2, HS.s1055))))
 })
-    _ = try jsPush(states, AnimationState(entries, harness_rtValue(harness_item(k, 0.0, p), jsConcat(p, HS.s1046))))
+    _ = try jsPush(states, AnimationState(entries, harness_rtValue(harness_item(k, 0.0, p), jsConcat(p, HS.s1045))))
 })
   var out: JsString = HS.s0
   try jsForEachI(rtAnimations_runAnimationScript(states, rules, harness_rtRange(harness_item(a, 1.0, HS.s273), HS.s344), harness_rtSteps(harness_item(a, 4.0, HS.s273), HS.s356), harness_RT_NO_FAULTS), { (r: AnimationReading, i: Double) throws -> Void in
@@ -6545,22 +6543,22 @@ func harness_rtAnimationsResult(_ a: JsArray<any U_JsonArr_JsonBool_JsonNull_Jso
     try jsForEachI(r.playStates, { (ps: JsString, j: Double) throws -> Void in
     try plays += jsConcat(((j > 0.0) ? HS.s376 : HS.s0), harness_q(ps))
 })
-    try out += jsConcat(((i > 0.0) ? HS.s376 : HS.s0), HS.s1077, names, HS.s1085, times, HS.s1085, plays, HS.s1084, harness_q(harness_rtShow(r.value, a, 5.0)), HS.s1083)
+    try out += jsConcat(((i > 0.0) ? HS.s376 : HS.s0), HS.s1076, names, HS.s1084, times, HS.s1084, plays, HS.s1083, harness_q(harness_rtShow(r.value, a, 5.0)), HS.s1082)
 })
-  return jsConcat(HS.s1033, out, HS.s1083)
+  return jsConcat(HS.s1032, out, HS.s1082)
 }
 
 // ts: packages/translate/harness/harness.ts:2928
 func harness_rtHitResult(_ a: JsArray<any U_JsonArr_JsonBool_JsonNull_JsonNum_JsonObj_JsonStr>) throws -> JsString {
   // ts: packages/translate/harness/harness.ts:2929
   if (jsLength(a) != 4.0) {
-    try harness_fail(HS.s2095)
+    try harness_fail(HS.s2093)
   }
   let platform: JsString = try harness_str(harness_item(a, 1.0, HS.s273), HS.s344)
   let input: LayoutInput = try harness_decodeInput(harness_item(a, 2.0, HS.s273))
   let facts: JsStringMap<HitFact> = JsStringMap<HitFact>()
   try jsForEachI(harness_arr(harness_item(a, 3.0, HS.s273), HS.s352), { (f: any U_JsonArr_JsonBool_JsonNull_JsonNum_JsonObj_JsonStr, i: Double) throws -> Void in
-    let path: JsString = try jsConcat(HS.s354, jsToStringRadix16(i), HS.s1083)
+    let path: JsString = try jsConcat(HS.s354, jsToStringRadix16(i), HS.s1082)
     let g: JsArray<any U_JsonArr_JsonBool_JsonNull_JsonNum_JsonObj_JsonStr> = try harness_arr(f, path)
     // ts: packages/translate/harness/harness.ts:2936
     if ((((jsLength(g) != 5.0) && (jsLength(g) != 8.0)) && (jsLength(g) != 9.0)) && (jsLength(g) != 10.0)) {
@@ -6569,34 +6567,34 @@ func harness_rtHitResult(_ a: JsArray<any U_JsonArr_JsonBool_JsonNull_JsonNum_Js
     let pe: JsString = try harness_str(harness_item(g, 1.0, path), path)
     // ts: packages/translate/harness/harness.ts:2938
     if ((pe != HS.s_auto) && (pe != HS.s_none)) {
-      try harness_fail(jsConcat(path, HS.s742, pe, HS.s174))
+      try harness_fail(jsConcat(path, HS.s741, pe, HS.s174))
     }
-    let rs: JsArray<any U_JsonArr_JsonBool_JsonNull_JsonNum_JsonObj_JsonStr> = try harness_arr(harness_item(g, 4.0, path), jsConcat(path, HS.s1067))
+    let rs: JsArray<any U_JsonArr_JsonBool_JsonNull_JsonNum_JsonObj_JsonStr> = try harness_arr(harness_item(g, 4.0, path), jsConcat(path, HS.s1066))
     // ts: packages/translate/harness/harness.ts:2940
     if ((jsLength(rs) != 0.0) && (jsLength(rs) != 8.0)) {
-      try harness_fail(jsConcat(path, HS.s1068, jsNumberToString(jsLength(rs)), HS.s234))
+      try harness_fail(jsConcat(path, HS.s1067, jsNumberToString(jsLength(rs)), HS.s234))
     }
     let radii: JsArray<RadiusLength> = JsArray<RadiusLength>([])
     // ts: packages/translate/harness/harness.ts:2942
     do {
       var k: Double = 0.0
       while (k < jsLength(rs)) {
-        _ = try jsPush(radii, harness_factRadius(harness_item(rs, k, jsConcat(path, HS.s1067)), jsConcat(path, HS.s1070, jsNumberToString(k), HS.s1083)))
+        _ = try jsPush(radii, harness_factRadius(harness_item(rs, k, jsConcat(path, HS.s1066)), jsConcat(path, HS.s1069, jsNumberToString(k), HS.s1082)))
         k += 1.0
       }
     }
     let painted: Bool = (jsLength(g) >= 8.0)
-    let otherContext: JsString = try ((jsLength(g) >= 9.0) ? harness_str(harness_item(g, 8.0, path), jsConcat(path, HS.s1074)) : HS.s0)
-    let z: Double? = try ((jsLength(g) == 10.0) ? (harness_num(harness_item(g, 9.0, path), jsConcat(path, HS.s1075)) as Double?) : (nil as Double?))
-    let context: Bool = try (painted ? harness_bool(harness_item(g, 5.0, path), jsConcat(path, HS.s1071)) : false)
-    let transform: JsArray<TransformOp> = try (painted ? harness_decodeOps(harness_item(g, 6.0, path), jsConcat(path, HS.s1072)) : JsArray<TransformOp>([]))
-    let origin: TransformOrigin = try (painted ? harness_decodeOrigin(harness_item(g, 7.0, path), jsConcat(path, HS.s1073)) : harness_HIT_NO_ORIGIN)
+    let otherContext: JsString = try ((jsLength(g) >= 9.0) ? harness_str(harness_item(g, 8.0, path), jsConcat(path, HS.s1073)) : HS.s0)
+    let z: Double? = try ((jsLength(g) == 10.0) ? (harness_num(harness_item(g, 9.0, path), jsConcat(path, HS.s1074)) as Double?) : (nil as Double?))
+    let context: Bool = try (painted ? harness_bool(harness_item(g, 5.0, path), jsConcat(path, HS.s1070)) : false)
+    let transform: JsArray<TransformOp> = try (painted ? harness_decodeOps(harness_item(g, 6.0, path), jsConcat(path, HS.s1071)) : JsArray<TransformOp>([]))
+    let origin: TransformOrigin = try (painted ? harness_decodeOrigin(harness_item(g, 7.0, path), jsConcat(path, HS.s1072)) : harness_HIT_NO_ORIGIN)
     _ = try facts.set(harness_str(harness_item(g, 0.0, path), path), HitFact(pe, harness_bool(harness_item(g, 2.0, path), path), harness_bool(harness_item(g, 3.0, path), path), radii, context, otherContext, transform, origin, z))
 })
   let m: any U_MeasurerChoice_ok_MeasurerChoice_refused = try platform_measurerFor(platform)
   // ts: packages/translate/harness/harness.ts:2952
   if (m.kind != HS.s_ok) {
-    try harness_fail(jsConcat(HS.s2096, platform))
+    try harness_fail(jsConcat(HS.s2094, platform))
   }
   let t: HitTable = try rtHit_hitTableOf(input, (m as! MeasurerChoice_ok).measurer, facts, harness_HIT_TABLE_CLEAN)
   let zoom: Double = (input.devicePixelRatio * 64.0)
@@ -6607,7 +6605,7 @@ func harness_rtHitResult(_ a: JsArray<any U_JsonArr_JsonBool_JsonNull_JsonNum_Js
 func harness_rtSelectResult(_ a: JsArray<any U_JsonArr_JsonBool_JsonNull_JsonNum_JsonObj_JsonStr>) throws -> JsString {
   // ts: packages/translate/harness/harness.ts:2962
   if (jsLength(a) != 6.0) {
-    try harness_fail(HS.s2109)
+    try harness_fail(HS.s2107)
   }
   let platform: JsString = try harness_str(harness_item(a, 1.0, HS.s273), HS.s344)
   let input: LayoutInput = try harness_decodeInput(harness_item(a, 2.0, HS.s273))
@@ -6620,7 +6618,7 @@ func harness_rtSelectResult(_ a: JsArray<any U_JsonArr_JsonBool_JsonNull_JsonNum
   let m: any U_MeasurerChoice_ok_MeasurerChoice_refused = try platform_measurerFor(platform)
   // ts: packages/translate/harness/harness.ts:2969
   if (m.kind != HS.s_ok) {
-    try harness_fail(jsConcat(HS.s2110, platform))
+    try harness_fail(jsConcat(HS.s2108, platform))
   }
   let t: SelectTable = try rtSelect_selectionTableOf(input, (m as! MeasurerChoice_ok).measurer, facts)
   return try harness_q(rtSelect_selectAnswers(t, harness_numbers(harness_item(a, 4.0, HS.s273), HS.s356), harness_numbers(harness_item(a, 5.0, HS.s273), HS.s358)))
@@ -6691,7 +6689,7 @@ func harness_anOp(_ v: any U_JsonArr_JsonBool_JsonNull_JsonNum_JsonObj_JsonStr, 
 func harness_anValue(_ v: any U_JsonArr_JsonBool_JsonNull_JsonNum_JsonObj_JsonStr, _ path: JsString) throws -> ValueCode {
   let o: JsonObj = try harness_obj(v, JsArray<JsString>([HS.s_kind, HS.s_r, HS.s_g, HS.s_b, HS.s_alpha, HS.s_px, HS.s_percent, HS.s_calc, HS.s_ops]), path)
   return try ValueCode(harness_anValueKind(harness_field(o, HS.s_kind, path), jsConcat(path, HS.s513)), harness_numField(o, HS.s_r, path), harness_numField(o, HS.s_g, path), harness_numField(o, HS.s_b, path), harness_numField(o, HS.s_alpha, path), harness_numField(o, HS.s_px, path), harness_numField(o, HS.s_percent, path), harness_bool(harness_field(o, HS.s_calc, path), jsConcat(path, HS.s450)), jsMapI(harness_arr(harness_field(o, HS.s_ops, path), jsConcat(path, HS.s547)), { (x: any U_JsonArr_JsonBool_JsonNull_JsonNum_JsonObj_JsonStr, i: Double) throws -> TransformOp in
-    return try harness_anOp(x, jsConcat(path, HS.s548, jsNumberToString(i), HS.s1083))
+    return try harness_anOp(x, jsConcat(path, HS.s548, jsNumberToString(i), HS.s1082))
 }))
 }
 
@@ -6738,9 +6736,9 @@ func harness_anListing(_ v: any U_JsonArr_JsonBool_JsonNull_JsonNum_JsonObj_Json
 func harness_anSlot(_ v: any U_JsonArr_JsonBool_JsonNull_JsonNum_JsonObj_JsonStr, _ path: JsString) throws -> SlotTable {
   let o: JsonObj = try harness_obj(v, JsArray<JsString>([HS.s_node, HS.s_property, HS.s_kind, HS.s_range, HS.s_values, HS.s_listings]), path)
   return try SlotTable(harness_str(harness_field(o, HS.s_node, path), jsConcat(path, HS.s539)), harness_str(harness_field(o, HS.s_property, path), jsConcat(path, HS.s567)), harness_anTrackKind(harness_field(o, HS.s_kind, path), jsConcat(path, HS.s513)), harness_anRange(harness_field(o, HS.s_range, path), jsConcat(path, HS.s571)), jsMapI(harness_arr(harness_field(o, HS.s_values, path), jsConcat(path, HS.s628)), { (x: any U_JsonArr_JsonBool_JsonNull_JsonNum_JsonObj_JsonStr, i: Double) throws -> ValueCode in
-    return try harness_anValue(x, jsConcat(path, HS.s629, jsNumberToString(i), HS.s1083))
+    return try harness_anValue(x, jsConcat(path, HS.s629, jsNumberToString(i), HS.s1082))
 }), jsMapI(harness_arr(harness_field(o, HS.s_listings, path), jsConcat(path, HS.s526)), { (x: any U_JsonArr_JsonBool_JsonNull_JsonNum_JsonObj_JsonStr, i: Double) throws -> ListingCode in
-    return try harness_anListing(x, jsConcat(path, HS.s527, jsNumberToString(i), HS.s1083))
+    return try harness_anListing(x, jsConcat(path, HS.s527, jsNumberToString(i), HS.s1082))
 }))
 }
 
@@ -6755,8 +6753,8 @@ func harness_anEntry(_ v: any U_JsonArr_JsonBool_JsonNull_JsonNum_JsonObj_JsonSt
 func harness_anAnimation(_ v: any U_JsonArr_JsonBool_JsonNull_JsonNum_JsonObj_JsonStr, _ path: JsString) throws -> AnimationTable {
   let o: JsonObj = try harness_obj(v, JsArray<JsString>([HS.s_node, HS.s_lists]), path)
   return try AnimationTable(harness_str(harness_field(o, HS.s_node, path), jsConcat(path, HS.s539)), jsMapI(harness_arr(harness_field(o, HS.s_lists, path), jsConcat(path, HS.s528)), { (l: any U_JsonArr_JsonBool_JsonNull_JsonNum_JsonObj_JsonStr, i: Double) throws -> JsArray<EntryCode> in
-    return try jsMapI(harness_arr(l, jsConcat(path, HS.s529, jsNumberToString(i), HS.s1083)), { (e: any U_JsonArr_JsonBool_JsonNull_JsonNum_JsonObj_JsonStr, j: Double) throws -> EntryCode in
-    return try harness_anEntry(e, jsConcat(path, HS.s529, jsNumberToString(i), HS.s1095, jsNumberToString(j), HS.s1083))
+    return try jsMapI(harness_arr(l, jsConcat(path, HS.s529, jsNumberToString(i), HS.s1082)), { (e: any U_JsonArr_JsonBool_JsonNull_JsonNum_JsonObj_JsonStr, j: Double) throws -> EntryCode in
+    return try harness_anEntry(e, jsConcat(path, HS.s529, jsNumberToString(i), HS.s1094, jsNumberToString(j), HS.s1082))
 })
 }))
 }
@@ -6771,9 +6769,9 @@ func harness_anKeyframeValue(_ v: any U_JsonArr_JsonBool_JsonNull_JsonNum_JsonOb
 func harness_anBlock(_ v: any U_JsonArr_JsonBool_JsonNull_JsonNum_JsonObj_JsonStr, _ path: JsString) throws -> KeyframeBlock {
   let o: JsonObj = try harness_obj(v, JsArray<JsString>([HS.s_offsets, HS.s_hasEasing, HS.s_easing, HS.s_values]), path)
   return try KeyframeBlock(jsMapI(harness_arr(harness_field(o, HS.s_offsets, path), jsConcat(path, HS.s545)), { (x: any U_JsonArr_JsonBool_JsonNull_JsonNum_JsonObj_JsonStr, i: Double) throws -> Double in
-    return try harness_num(x, jsConcat(path, HS.s546, jsNumberToString(i), HS.s1083))
+    return try harness_num(x, jsConcat(path, HS.s546, jsNumberToString(i), HS.s1082))
 }), harness_bool(harness_field(o, HS.s_hasEasing, path), jsConcat(path, HS.s498)), harness_anEasing(harness_field(o, HS.s_easing, path), jsConcat(path, HS.s474)), jsMapI(harness_arr(harness_field(o, HS.s_values, path), jsConcat(path, HS.s628)), { (x: any U_JsonArr_JsonBool_JsonNull_JsonNum_JsonObj_JsonStr, i: Double) throws -> KeyframeValue in
-    return try harness_anKeyframeValue(x, jsConcat(path, HS.s629, jsNumberToString(i), HS.s1083))
+    return try harness_anKeyframeValue(x, jsConcat(path, HS.s629, jsNumberToString(i), HS.s1082))
 }))
 }
 
@@ -6781,7 +6779,7 @@ func harness_anBlock(_ v: any U_JsonArr_JsonBool_JsonNull_JsonNum_JsonObj_JsonSt
 func harness_anKeyframes(_ v: any U_JsonArr_JsonBool_JsonNull_JsonNum_JsonObj_JsonStr, _ path: JsString) throws -> KeyframesTable {
   let o: JsonObj = try harness_obj(v, JsArray<JsString>([HS.s_name, HS.s_blocks]), path)
   return try KeyframesTable(harness_str(harness_field(o, HS.s_name, path), jsConcat(path, HS.s537)), jsMapI(harness_arr(harness_field(o, HS.s_blocks, path), jsConcat(path, HS.s440)), { (x: any U_JsonArr_JsonBool_JsonNull_JsonNum_JsonObj_JsonStr, i: Double) throws -> KeyframeBlock in
-    return try harness_anBlock(x, jsConcat(path, HS.s441, jsNumberToString(i), HS.s1083))
+    return try harness_anBlock(x, jsConcat(path, HS.s441, jsNumberToString(i), HS.s1082))
 }))
 }
 
@@ -6789,7 +6787,7 @@ func harness_anKeyframes(_ v: any U_JsonArr_JsonBool_JsonNull_JsonNum_JsonObj_Js
 func harness_anRendered(_ v: any U_JsonArr_JsonBool_JsonNull_JsonNum_JsonObj_JsonStr, _ path: JsString) throws -> RenderedTable {
   let o: JsonObj = try harness_obj(v, JsArray<JsString>([HS.s_node, HS.s_values]), path)
   return try RenderedTable(harness_str(harness_field(o, HS.s_node, path), jsConcat(path, HS.s539)), jsMapI(harness_arr(harness_field(o, HS.s_values, path), jsConcat(path, HS.s628)), { (x: any U_JsonArr_JsonBool_JsonNull_JsonNum_JsonObj_JsonStr, i: Double) throws -> Bool in
-    return try harness_bool(x, jsConcat(path, HS.s629, jsNumberToString(i), HS.s1083))
+    return try harness_bool(x, jsConcat(path, HS.s629, jsNumberToString(i), HS.s1082))
 }))
 }
 
@@ -6797,7 +6795,7 @@ func harness_anRendered(_ v: any U_JsonArr_JsonBool_JsonNull_JsonNum_JsonObj_Jso
 func harness_anBase(_ v: any U_JsonArr_JsonBool_JsonNull_JsonNum_JsonObj_JsonStr, _ path: JsString) throws -> BaseTable {
   let o: JsonObj = try harness_obj(v, JsArray<JsString>([HS.s_node, HS.s_property, HS.s_kind, HS.s_range, HS.s_values]), path)
   return try BaseTable(harness_str(harness_field(o, HS.s_node, path), jsConcat(path, HS.s539)), harness_str(harness_field(o, HS.s_property, path), jsConcat(path, HS.s567)), harness_anTrackKind(harness_field(o, HS.s_kind, path), jsConcat(path, HS.s513)), harness_anRange(harness_field(o, HS.s_range, path), jsConcat(path, HS.s571)), jsMapI(harness_arr(harness_field(o, HS.s_values, path), jsConcat(path, HS.s628)), { (x: any U_JsonArr_JsonBool_JsonNull_JsonNum_JsonObj_JsonStr, i: Double) throws -> ValueCode in
-    return try harness_anValue(x, jsConcat(path, HS.s629, jsNumberToString(i), HS.s1083))
+    return try harness_anValue(x, jsConcat(path, HS.s629, jsNumberToString(i), HS.s1082))
 }))
 }
 
@@ -6811,7 +6809,7 @@ func harness_anRef(_ v: any U_JsonArr_JsonBool_JsonNull_JsonNum_JsonObj_JsonStr,
 func harness_anClosure(_ v: any U_JsonArr_JsonBool_JsonNull_JsonNum_JsonObj_JsonStr, _ path: JsString) throws -> ClosureTable {
   let o: JsonObj = try harness_obj(v, JsArray<JsString>([HS.s_source, HS.s_writes]), path)
   return try ClosureTable(harness_anRef(harness_field(o, HS.s_source, path), jsConcat(path, HS.s601)), jsMapI(harness_arr(harness_field(o, HS.s_writes, path), jsConcat(path, HS.s637)), { (x: any U_JsonArr_JsonBool_JsonNull_JsonNum_JsonObj_JsonStr, i: Double) throws -> TrackRef in
-    return try harness_anRef(x, jsConcat(path, HS.s638, jsNumberToString(i), HS.s1083))
+    return try harness_anRef(x, jsConcat(path, HS.s638, jsNumberToString(i), HS.s1082))
 }))
 }
 
@@ -6819,7 +6817,7 @@ func harness_anClosure(_ v: any U_JsonArr_JsonBool_JsonNull_JsonNum_JsonObj_Json
 func harness_anOrigins(_ v: any U_JsonArr_JsonBool_JsonNull_JsonNum_JsonObj_JsonStr, _ path: JsString) throws -> OriginTable {
   let o: JsonObj = try harness_obj(v, JsArray<JsString>([HS.s_node, HS.s_values]), path)
   let values: JsArray<TransformOrigin> = try jsMapI(harness_arr(harness_field(o, HS.s_values, path), jsConcat(path, HS.s628)), { (x: any U_JsonArr_JsonBool_JsonNull_JsonNum_JsonObj_JsonStr, i: Double) throws -> TransformOrigin in
-    let at: JsString = jsConcat(path, HS.s629, jsNumberToString(i), HS.s1083)
+    let at: JsString = jsConcat(path, HS.s629, jsNumberToString(i), HS.s1082)
     let p: JsonObj = try harness_obj(x, JsArray<JsString>([HS.s_x, HS.s_y]), at)
     return try TransformOrigin(harness_anLength(harness_field(p, HS.s_x, at), jsConcat(at, HS.s639)), harness_anLength(harness_field(p, HS.s_y, at), jsConcat(at, HS.s640)))
 })
@@ -6830,19 +6828,19 @@ func harness_anOrigins(_ v: any U_JsonArr_JsonBool_JsonNull_JsonNum_JsonObj_Json
 func harness_anTables(_ v: any U_JsonArr_JsonBool_JsonNull_JsonNum_JsonObj_JsonStr, _ path: JsString) throws -> AnimTables {
   let o: JsonObj = try harness_obj(v, JsArray<JsString>([HS.s_assignments, HS.s_slots, HS.s_animations, HS.s_keyframes, HS.s_rendered, HS.s_bases, HS.s_closure, HS.s_origins]), path)
   return try AnimTables(harness_numField(o, HS.s_assignments, path), jsMapI(harness_arr(harness_field(o, HS.s_slots, path), jsConcat(path, HS.s596)), { (x: any U_JsonArr_JsonBool_JsonNull_JsonNum_JsonObj_JsonStr, i: Double) throws -> SlotTable in
-    return try harness_anSlot(x, jsConcat(path, HS.s599, jsNumberToString(i), HS.s1083))
+    return try harness_anSlot(x, jsConcat(path, HS.s599, jsNumberToString(i), HS.s1082))
 }), jsMapI(harness_arr(harness_field(o, HS.s_animations, path), jsConcat(path, HS.s428)), { (x: any U_JsonArr_JsonBool_JsonNull_JsonNum_JsonObj_JsonStr, i: Double) throws -> AnimationTable in
-    return try harness_anAnimation(x, jsConcat(path, HS.s429, jsNumberToString(i), HS.s1083))
+    return try harness_anAnimation(x, jsConcat(path, HS.s429, jsNumberToString(i), HS.s1082))
 }), jsMapI(harness_arr(harness_field(o, HS.s_keyframes, path), jsConcat(path, HS.s511)), { (x: any U_JsonArr_JsonBool_JsonNull_JsonNum_JsonObj_JsonStr, i: Double) throws -> KeyframesTable in
-    return try harness_anKeyframes(x, jsConcat(path, HS.s512, jsNumberToString(i), HS.s1083))
+    return try harness_anKeyframes(x, jsConcat(path, HS.s512, jsNumberToString(i), HS.s1082))
 }), jsMapI(harness_arr(harness_field(o, HS.s_rendered, path), jsConcat(path, HS.s572)), { (x: any U_JsonArr_JsonBool_JsonNull_JsonNum_JsonObj_JsonStr, i: Double) throws -> RenderedTable in
-    return try harness_anRendered(x, jsConcat(path, HS.s573, jsNumberToString(i), HS.s1083))
+    return try harness_anRendered(x, jsConcat(path, HS.s573, jsNumberToString(i), HS.s1082))
 }), jsMapI(harness_arr(harness_field(o, HS.s_bases, path), jsConcat(path, HS.s438)), { (x: any U_JsonArr_JsonBool_JsonNull_JsonNum_JsonObj_JsonStr, i: Double) throws -> BaseTable in
-    return try harness_anBase(x, jsConcat(path, HS.s439, jsNumberToString(i), HS.s1083))
+    return try harness_anBase(x, jsConcat(path, HS.s439, jsNumberToString(i), HS.s1082))
 }), jsMapI(harness_arr(harness_field(o, HS.s_closure, path), jsConcat(path, HS.s461)), { (x: any U_JsonArr_JsonBool_JsonNull_JsonNum_JsonObj_JsonStr, i: Double) throws -> ClosureTable in
-    return try harness_anClosure(x, jsConcat(path, HS.s462, jsNumberToString(i), HS.s1083))
+    return try harness_anClosure(x, jsConcat(path, HS.s462, jsNumberToString(i), HS.s1082))
 }), jsMapI(harness_arr(harness_field(o, HS.s_origins, path), jsConcat(path, HS.s555)), { (x: any U_JsonArr_JsonBool_JsonNull_JsonNum_JsonObj_JsonStr, i: Double) throws -> OriginTable in
-    return try harness_anOrigins(x, jsConcat(path, HS.s556, jsNumberToString(i), HS.s1083))
+    return try harness_anOrigins(x, jsConcat(path, HS.s556, jsNumberToString(i), HS.s1082))
 }))
 }
 
@@ -6850,7 +6848,7 @@ func harness_anTables(_ v: any U_JsonArr_JsonBool_JsonNull_JsonNum_JsonObj_JsonS
 func harness_rtAnimatorResult(_ a: JsArray<any U_JsonArr_JsonBool_JsonNull_JsonNum_JsonObj_JsonStr>) throws -> JsString {
   // ts: packages/translate/harness/harness.ts:3155
   if (jsLength(a) != 5.0) {
-    try harness_fail(HS.s2089)
+    try harness_fail(HS.s2087)
   }
   let t: AnimTables = try harness_anTables(harness_item(a, 1.0, HS.s273), HS.s344)
   let inputs: JsArray<LayoutInput> = try jsMap(harness_arr(harness_item(a, 2.0, HS.s273), HS.s350), { (x: any U_JsonArr_JsonBool_JsonNull_JsonNum_JsonObj_JsonStr) throws -> LayoutInput in
@@ -6860,7 +6858,7 @@ func harness_rtAnimatorResult(_ a: JsArray<any U_JsonArr_JsonBool_JsonNull_JsonN
   var s: AnimatorState = try rtAnimator_animatorStart(t, inputs, initial, harness_RT_NO_FAULTS, harness_AN_NO_FAULTS)
   var out: JsString = HS.s0
   try jsForEachI(harness_arr(harness_item(a, 4.0, HS.s273), HS.s356), { (step: any U_JsonArr_JsonBool_JsonNull_JsonNum_JsonObj_JsonStr, i: Double) throws -> Void in
-    let path: JsString = try jsConcat(HS.s357, jsToStringRadix16(i), HS.s1083)
+    let path: JsString = try jsConcat(HS.s357, jsToStringRadix16(i), HS.s1082)
     let g: JsArray<any U_JsonArr_JsonBool_JsonNull_JsonNum_JsonObj_JsonStr> = try harness_arr(step, path)
     let op: JsString = try harness_str(harness_item(g, 0.0, path), path)
     // ts: packages/translate/harness/harness.ts:3165
@@ -6878,7 +6876,7 @@ func harness_rtAnimatorResult(_ a: JsArray<any U_JsonArr_JsonBool_JsonNull_JsonN
         while _i12 < _a12.items.count {
           let e: FrameEntry = _a12.items[_i12]
           _i12 += 1
-          try values += jsConcat(((values == HS.s0) ? HS.s0 : HS.s376), HS.s1033, harness_q(e.node), HS.s376, harness_q(e.property), HS.s376, harness_q(rtInterpolate_serializeValue(e.value, 0.0, 0.0, harness_RT_TRIG)), HS.s1083)
+          try values += jsConcat(((values == HS.s0) ? HS.s0 : HS.s376), HS.s1032, harness_q(e.node), HS.s376, harness_q(e.property), HS.s376, harness_q(rtInterpolate_serializeValue(e.value, 0.0, 0.0, harness_RT_TRIG)), HS.s1082)
         }
       }
       var colors: JsString = HS.s0
@@ -6889,12 +6887,12 @@ func harness_rtAnimatorResult(_ a: JsArray<any U_JsonArr_JsonBool_JsonNull_JsonN
         while _i13 < _a13.items.count {
           let c: ColorWrite = _a13.items[_i13]
           _i13 += 1
-          try colors += jsConcat(((colors == HS.s0) ? HS.s0 : HS.s376), HS.s1033, harness_q(c.node), HS.s376, harness_q(c.property), HS.s376, harness_h(c.rgba.r), HS.s376, harness_h(c.rgba.g), HS.s376, harness_h(c.rgba.b), HS.s376, harness_h(c.rgba.alpha), HS.s1083)
+          try colors += jsConcat(((colors == HS.s0) ? HS.s0 : HS.s376), HS.s1032, harness_q(c.node), HS.s376, harness_q(c.property), HS.s376, harness_h(c.rgba.r), HS.s376, harness_h(c.rgba.g), HS.s376, harness_h(c.rgba.b), HS.s376, harness_h(c.rgba.alpha), HS.s1082)
         }
       }
       // ts: packages/translate/harness/harness.ts:3174
       func len(_ l: LengthValue) throws -> JsString {
-        return try jsConcat(HS.s1033, harness_q(l.kind), HS.s376, harness_h(l.px), HS.s376, harness_h(l.percent), HS.s1083)
+        return try jsConcat(HS.s1032, harness_q(l.kind), HS.s376, harness_h(l.px), HS.s376, harness_h(l.percent), HS.s1082)
       }
       var transforms: JsString = HS.s0
       // ts: packages/translate/harness/harness.ts:3176
@@ -6912,18 +6910,18 @@ func harness_rtAnimatorResult(_ a: JsArray<any U_JsonArr_JsonBool_JsonNull_JsonN
             while _i15 < _a15.items.count {
               let o: TransformOp = _a15.items[_i15]
               _i15 += 1
-              try ops += jsConcat(((ops == HS.s0) ? HS.s0 : HS.s376), HS.s1033, harness_q(o.fn), HS.s376, len(o.x), HS.s376, len(o.y), HS.s376, harness_h(o.angle), HS.s376, harness_h(o.sx), HS.s376, harness_h(o.sy), HS.s1083)
+              try ops += jsConcat(((ops == HS.s0) ? HS.s0 : HS.s376), HS.s1032, harness_q(o.fn), HS.s376, len(o.x), HS.s376, len(o.y), HS.s376, harness_h(o.angle), HS.s376, harness_h(o.sx), HS.s376, harness_h(o.sy), HS.s1082)
             }
           }
-          try transforms += jsConcat(((transforms == HS.s0) ? HS.s0 : HS.s376), HS.s1033, harness_q(w.node), HS.s405, ops, HS.s1084, len(w.origin.x), HS.s376, len(w.origin.y), HS.s1083)
+          try transforms += jsConcat(((transforms == HS.s0) ? HS.s0 : HS.s376), HS.s1032, harness_q(w.node), HS.s405, ops, HS.s1083, len(w.origin.x), HS.s376, len(w.origin.y), HS.s1082)
         }
       }
-      out += jsConcat(((out == HS.s0) ? HS.s0 : HS.s376), HS.s1077, values, HS.s1085, colors, HS.s1085, transforms, HS.s1099)
+      out += jsConcat(((out == HS.s0) ? HS.s0 : HS.s376), HS.s1076, values, HS.s1084, colors, HS.s1084, transforms, HS.s1098)
     } else {
-      try harness_fail(jsConcat(path, HS.s765, op))
+      try harness_fail(jsConcat(path, HS.s764, op))
     }
 })
-  return jsConcat(HS.s1033, out, HS.s1083)
+  return jsConcat(HS.s1032, out, HS.s1082)
 }
 
 // ts: packages/translate/harness/harness.ts:3204
@@ -6939,14 +6937,14 @@ func harness_iaInt(_ v: any U_JsonArr_JsonBool_JsonNull_JsonNum_JsonObj_JsonStr,
 // ts: packages/translate/harness/harness.ts:3210
 func harness_iaInts(_ o: JsonObj, _ k: JsString, _ path: JsString) throws -> JsArray<Double> {
   return try jsMapI(harness_arr(harness_field(o, k, path), jsConcat(path, HS.s421, k)), { (x: any U_JsonArr_JsonBool_JsonNull_JsonNum_JsonObj_JsonStr, i: Double) throws -> Double in
-    return try harness_iaInt(x, jsConcat(path, HS.s421, k, HS.s1033, jsNumberToString(i), HS.s1083))
+    return try harness_iaInt(x, jsConcat(path, HS.s421, k, HS.s1032, jsNumberToString(i), HS.s1082))
 })
 }
 
 // ts: packages/translate/harness/harness.ts:3214
 func harness_iaBools(_ o: JsonObj, _ k: JsString, _ path: JsString) throws -> JsArray<Bool> {
   return try jsMapI(harness_arr(harness_field(o, k, path), jsConcat(path, HS.s421, k)), { (x: any U_JsonArr_JsonBool_JsonNull_JsonNum_JsonObj_JsonStr, i: Double) throws -> Bool in
-    return try harness_bool(x, jsConcat(path, HS.s421, k, HS.s1033, jsNumberToString(i), HS.s1083))
+    return try harness_bool(x, jsConcat(path, HS.s421, k, HS.s1032, jsNumberToString(i), HS.s1082))
 })
 }
 
@@ -6991,7 +6989,7 @@ func harness_iaElements(_ xs: JsArray<Double>) throws -> JsString {
       try out += jsConcat(((out == HS.s0) ? HS.s0 : HS.s376), harness_h(x))
     }
   }
-  return jsConcat(HS.s1033, out, HS.s1083)
+  return jsConcat(HS.s1032, out, HS.s1082)
 }
 
 // ts: packages/translate/harness/harness.ts:3256
@@ -7000,7 +6998,7 @@ func harness_iaStep(_ t: InteractionTables, _ s: InteractionPointer, _ g: JsArra
   let want: Double = (((((((((op == HS.s_move) || (op == HS.s_mouse_down)) || (op == HS.s_touch_down)) || (op == HS.s_touch_up)) || (op == HS.s_key)) || (op == HS.s_key_focus)) || (op == HS.s_remap)) || (op == HS.s_layout)) ? 2.0 : ((op == HS.s_force) ? 3.0 : 1.0))
   // ts: packages/translate/harness/harness.ts:3259
   if (jsLength(g) != want) {
-    try harness_fail(jsConcat(path, HS.s745, op, HS.s55, jsNumberToString(want), HS.s200, jsNumberToString(jsLength(g))))
+    try harness_fail(jsConcat(path, HS.s744, op, HS.s55, jsNumberToString(want), HS.s200, jsNumberToString(jsLength(g))))
   }
   // ts: packages/translate/harness/harness.ts:3260
   if (op == HS.s_move) {
@@ -7049,7 +7047,7 @@ func harness_iaStep(_ t: InteractionTables, _ s: InteractionPointer, _ g: JsArra
   // ts: packages/translate/harness/harness.ts:3271
   if (op == HS.s_remap) {
     return try rtInteraction_remapPointer(t, s, jsMapI(harness_arr(harness_item(g, 1.0, path), path), { (x: any U_JsonArr_JsonBool_JsonNull_JsonNum_JsonObj_JsonStr, i: Double) throws -> Double in
-    return try harness_iaInt(x, jsConcat(path, HS.s1052, jsNumberToString(i), HS.s1083))
+    return try harness_iaInt(x, jsConcat(path, HS.s1051, jsNumberToString(i), HS.s1082))
 }))
   }
   // ts: packages/translate/harness/harness.ts:3272
@@ -7060,25 +7058,25 @@ func harness_iaStep(_ t: InteractionTables, _ s: InteractionPointer, _ g: JsArra
   if (op == HS.s_force) {
     return try rtInteraction_forcePseudo(t, s, harness_iaForced(harness_item(g, 1.0, path), path), harness_iaInt(harness_item(g, 2.0, path), path))
   }
-  try harness_fail(jsConcat(path, HS.s765, op))
+  try harness_fail(jsConcat(path, HS.s764, op))
 }
 
 // ts: packages/translate/harness/harness.ts:3281
 func harness_rtInteractionResult(_ a: JsArray<any U_JsonArr_JsonBool_JsonNull_JsonNum_JsonObj_JsonStr>) throws -> JsString {
   // ts: packages/translate/harness/harness.ts:3282
   if (jsLength(a) != 4.0) {
-    try harness_fail(HS.s2100)
+    try harness_fail(HS.s2098)
   }
   let t: InteractionTables = try harness_iaTables(harness_item(a, 1.0, HS.s273), HS.s344)
   try rtInteraction_checkInteractionTables(t, harness_iaInt(harness_item(a, 2.0, HS.s273), HS.s350))
   var s: InteractionPointer = try rtInteraction_interactionStart()
   var out: JsString = HS.s0
   try jsForEachI(harness_arr(harness_item(a, 3.0, HS.s273), HS.s352), { (step: any U_JsonArr_JsonBool_JsonNull_JsonNum_JsonObj_JsonStr, i: Double) throws -> Void in
-    let path: JsString = try jsConcat(HS.s354, jsToStringRadix16(i), HS.s1083)
+    let path: JsString = try jsConcat(HS.s354, jsToStringRadix16(i), HS.s1082)
     try s = harness_iaStep(t, s, harness_arr(step, path), path)
-    try out += jsConcat(((out == HS.s0) ? HS.s0 : HS.s376), HS.s1033, harness_iaElements(rtInteraction_hoverMatches(t, s, harness_IA_NO_FAULTS)), HS.s376, harness_iaElements(rtInteraction_activeMatches(t, s, harness_IA_NO_FAULTS)), HS.s376, harness_h(rtInteraction_focusMatch(s)), HS.s376, harness_h(rtInteraction_focusVisibleMatch(s)), HS.s376, harness_h(rtInteraction_interactionCombo(t, s)), HS.s376, harness_h(rtInteraction_interactionState(t, s)), HS.s1083)
+    try out += jsConcat(((out == HS.s0) ? HS.s0 : HS.s376), HS.s1032, harness_iaElements(rtInteraction_hoverMatches(t, s, harness_IA_NO_FAULTS)), HS.s376, harness_iaElements(rtInteraction_activeMatches(t, s, harness_IA_NO_FAULTS)), HS.s376, harness_h(rtInteraction_focusMatch(s)), HS.s376, harness_h(rtInteraction_focusVisibleMatch(s)), HS.s376, harness_h(rtInteraction_interactionCombo(t, s)), HS.s376, harness_h(rtInteraction_interactionState(t, s)), HS.s1082)
 })
-  return jsConcat(HS.s1033, out, HS.s1083)
+  return jsConcat(HS.s1032, out, HS.s1082)
 }
 
 // ts: packages/translate/harness/harness.ts:3297
@@ -7088,7 +7086,7 @@ func harness_bandOp(_ v: any U_JsonArr_JsonBool_JsonNull_JsonNum_JsonObj_JsonStr
   if (((((t == HS.s_lt) || (t == HS.s_le)) || (t == HS.s_gt)) || (t == HS.s_ge)) || (t == HS.s_eq)) {
     return t
   }
-  try harness_fail(jsConcat(path, HS.s761, t))
+  try harness_fail(jsConcat(path, HS.s760, t))
 }
 
 // ts: packages/translate/harness/harness.ts:3303
@@ -7098,7 +7096,7 @@ func harness_bandFeature(_ v: any U_JsonArr_JsonBool_JsonNull_JsonNum_JsonObj_Js
   if (((((((((((t == HS.s_width) || (t == HS.s_height)) || (t == HS.s_orientation)) || (t == HS.s_aspect_ratio)) || (t == HS.s_resolution)) || (t == HS.s_pointer)) || (t == HS.s_any_pointer)) || (t == HS.s_hover)) || (t == HS.s_any_hover)) || (t == HS.s_prefers_reduced_motion)) || (t == HS.s_prefers_color_scheme)) {
     return t
   }
-  try harness_fail(jsConcat(path, HS.s760, t))
+  try harness_fail(jsConcat(path, HS.s759, t))
 }
 
 // ts: packages/translate/harness/harness.ts:3310
@@ -7108,17 +7106,17 @@ func harness_bandAtom(_ v: any U_JsonArr_JsonBool_JsonNull_JsonNum_JsonObj_JsonS
   if (jsLength(a) != 3.0) {
     try harness_fail(jsConcat(path, HS.s689))
   }
-  let kw: JsString = try harness_str(harness_item(a, 1.0, path), jsConcat(path, HS.s1048))
+  let kw: JsString = try harness_str(harness_item(a, 1.0, path), jsConcat(path, HS.s1047))
   var k: JsString = HS.s_none
   // ts: packages/translate/harness/harness.ts:3315
   if (((((((((((kw == HS.s_portrait) || (kw == HS.s_landscape)) || (kw == HS.s_none)) || (kw == HS.s_any)) || (kw == HS.s_coarse)) || (kw == HS.s_fine)) || (kw == HS.s_hover)) || (kw == HS.s_no_preference)) || (kw == HS.s_reduce)) || (kw == HS.s_light)) || (kw == HS.s_dark)) {
     k = kw
   } else {
-    try harness_fail(jsConcat(path, HS.s1051, kw))
+    try harness_fail(jsConcat(path, HS.s1050, kw))
   }
   let comparisons: JsArray<BandComparison> = JsArray<BandComparison>([])
-  try jsForEachI(harness_arr(harness_item(a, 2.0, path), jsConcat(path, HS.s1054)), { (c: any U_JsonArr_JsonBool_JsonNull_JsonNum_JsonObj_JsonStr, i: Double) throws -> Void in
-    let p: JsString = try jsConcat(path, HS.s1055, jsToStringRadix16(i), HS.s1083)
+  try jsForEachI(harness_arr(harness_item(a, 2.0, path), jsConcat(path, HS.s1053)), { (c: any U_JsonArr_JsonBool_JsonNull_JsonNum_JsonObj_JsonStr, i: Double) throws -> Void in
+    let p: JsString = try jsConcat(path, HS.s1054, jsToStringRadix16(i), HS.s1082)
     let g: JsArray<any U_JsonArr_JsonBool_JsonNull_JsonNum_JsonObj_JsonStr> = try harness_arr(c, p)
     // ts: packages/translate/harness/harness.ts:3321
     if (jsLength(g) != 4.0) {
@@ -7126,14 +7124,14 @@ func harness_bandAtom(_ v: any U_JsonArr_JsonBool_JsonNull_JsonNum_JsonObj_JsonS
     }
     _ = try jsPush(comparisons, BandComparison(harness_bandOp(harness_item(g, 0.0, p), p), harness_arg(g, 1.0), harness_arg(g, 2.0), harness_arg(g, 3.0)))
 })
-  return try BandAtom(harness_bandFeature(harness_item(a, 0.0, path), jsConcat(path, HS.s1046)), comparisons, k)
+  return try BandAtom(harness_bandFeature(harness_item(a, 0.0, path), jsConcat(path, HS.s1045)), comparisons, k)
 }
 
 // ts: packages/translate/harness/harness.ts:3331
 func harness_rtBandResult(_ a: JsArray<any U_JsonArr_JsonBool_JsonNull_JsonNum_JsonObj_JsonStr>) throws -> JsString {
   // ts: packages/translate/harness/harness.ts:3332
   if (jsLength(a) != 3.0) {
-    try harness_fail(HS.s2091)
+    try harness_fail(HS.s2089)
   }
   let t: JsArray<any U_JsonArr_JsonBool_JsonNull_JsonNum_JsonObj_JsonStr> = try harness_arr(harness_item(a, 1.0, HS.s273), HS.s344)
   // ts: packages/translate/harness/harness.ts:3334
@@ -7142,13 +7140,13 @@ func harness_rtBandResult(_ a: JsArray<any U_JsonArr_JsonBool_JsonNull_JsonNum_J
   }
   let atoms: JsArray<BandAtom> = JsArray<BandAtom>([])
   try jsForEachI(harness_arr(harness_item(t, 0.0, HS.s344), HS.s346), { (x: any U_JsonArr_JsonBool_JsonNull_JsonNum_JsonObj_JsonStr, i: Double) throws -> Void in
-    _ = try jsPush(atoms, harness_bandAtom(x, jsConcat(HS.s347, jsToStringRadix16(i), HS.s1083)))
+    _ = try jsPush(atoms, harness_bandAtom(x, jsConcat(HS.s347, jsToStringRadix16(i), HS.s1082)))
 })
   let bands: JsArray<JsArray<Bool>> = JsArray<JsArray<Bool>>([])
   try jsForEachI(harness_arr(harness_item(t, 1.0, HS.s344), HS.s348), { (x: any U_JsonArr_JsonBool_JsonNull_JsonNum_JsonObj_JsonStr, i: Double) throws -> Void in
     let row: JsArray<Bool> = JsArray<Bool>([])
-    try jsForEachI(harness_arr(x, jsConcat(HS.s349, jsToStringRadix16(i), HS.s1083)), { (y: any U_JsonArr_JsonBool_JsonNull_JsonNum_JsonObj_JsonStr, j: Double) throws -> Void in
-    _ = try jsPush(row, harness_bool(y, jsConcat(HS.s349, jsToStringRadix16(i), HS.s1095, jsToStringRadix16(j), HS.s1083)))
+    try jsForEachI(harness_arr(x, jsConcat(HS.s349, jsToStringRadix16(i), HS.s1082)), { (y: any U_JsonArr_JsonBool_JsonNull_JsonNum_JsonObj_JsonStr, j: Double) throws -> Void in
+    _ = try jsPush(row, harness_bool(y, jsConcat(HS.s349, jsToStringRadix16(i), HS.s1094, jsToStringRadix16(j), HS.s1082)))
 })
     _ = jsPush(bands, row)
 })
@@ -7156,7 +7154,7 @@ func harness_rtBandResult(_ a: JsArray<any U_JsonArr_JsonBool_JsonNull_JsonNum_J
   let noFaults: BandFaults = BandFaults(false, false)
   var out: JsString = HS.s0
   try jsForEachI(harness_arr(harness_item(a, 2.0, HS.s273), HS.s350), { (x: any U_JsonArr_JsonBool_JsonNull_JsonNum_JsonObj_JsonStr, i: Double) throws -> Void in
-    let p: JsString = try jsConcat(HS.s351, jsToStringRadix16(i), HS.s1083)
+    let p: JsString = try jsConcat(HS.s351, jsToStringRadix16(i), HS.s1082)
     let g: JsArray<any U_JsonArr_JsonBool_JsonNull_JsonNum_JsonObj_JsonStr> = try harness_arr(x, p)
     // ts: packages/translate/harness/harness.ts:3349
     if (jsLength(g) != 4.0) {
@@ -7165,22 +7163,22 @@ func harness_rtBandResult(_ a: JsArray<any U_JsonArr_JsonBool_JsonNull_JsonNum_J
     let w: Double = try harness_arg(g, 0.0)
     let hh: Double = try harness_arg(g, 1.0)
     let dpr: Double = try harness_arg(g, 2.0)
-    let r: JsArray<any U_JsonArr_JsonBool_JsonNull_JsonNum_JsonObj_JsonStr> = try harness_arr(harness_item(g, 3.0, p), jsConcat(p, HS.s1056))
+    let r: JsArray<any U_JsonArr_JsonBool_JsonNull_JsonNum_JsonObj_JsonStr> = try harness_arr(harness_item(g, 3.0, p), jsConcat(p, HS.s1055))
     // ts: packages/translate/harness/harness.ts:3355
     if (jsLength(r) != 7.0) {
-      try harness_fail(jsConcat(p, HS.s1058))
+      try harness_fail(jsConcat(p, HS.s1057))
     }
-    let env: BandEnvironment = try BandEnvironment(dpr, harness_str(harness_item(r, 0.0, p), jsConcat(p, HS.s1060)), harness_bool(harness_item(r, 1.0, p), jsConcat(p, HS.s1061)), harness_bool(harness_item(r, 2.0, p), jsConcat(p, HS.s1062)), harness_bool(harness_item(r, 3.0, p), jsConcat(p, HS.s1063)), harness_bool(harness_item(r, 4.0, p), jsConcat(p, HS.s1064)), harness_bool(harness_item(r, 5.0, p), jsConcat(p, HS.s1065)), harness_bool(harness_item(r, 6.0, p), jsConcat(p, HS.s1066)))
-    try out += jsConcat(((out == HS.s0) ? HS.s0 : HS.s376), HS.s1033, harness_h(rtBand_mediaSize(w, dpr)), HS.s376, harness_h(rtBand_mediaSize(hh, dpr)), HS.s376, harness_h(rtBand_bandAtPx(table, w, hh, env, noFaults)), HS.s1083)
+    let env: BandEnvironment = try BandEnvironment(dpr, harness_str(harness_item(r, 0.0, p), jsConcat(p, HS.s1059)), harness_bool(harness_item(r, 1.0, p), jsConcat(p, HS.s1060)), harness_bool(harness_item(r, 2.0, p), jsConcat(p, HS.s1061)), harness_bool(harness_item(r, 3.0, p), jsConcat(p, HS.s1062)), harness_bool(harness_item(r, 4.0, p), jsConcat(p, HS.s1063)), harness_bool(harness_item(r, 5.0, p), jsConcat(p, HS.s1064)), harness_bool(harness_item(r, 6.0, p), jsConcat(p, HS.s1065)))
+    try out += jsConcat(((out == HS.s0) ? HS.s0 : HS.s376), HS.s1032, harness_h(rtBand_mediaSize(w, dpr)), HS.s376, harness_h(rtBand_mediaSize(hh, dpr)), HS.s376, harness_h(rtBand_bandAtPx(table, w, hh, env, noFaults)), HS.s1082)
 })
-  return jsConcat(HS.s1033, out, HS.s1083)
+  return jsConcat(HS.s1032, out, HS.s1082)
 }
 
 // ts: packages/translate/harness/harness.ts:3366
 func harness_rtPointerResult(_ a: JsArray<any U_JsonArr_JsonBool_JsonNull_JsonNum_JsonObj_JsonStr>) throws -> JsString {
   // ts: packages/translate/harness/harness.ts:3367
   if (jsLength(a) != 2.0) {
-    try harness_fail(HS.s2107)
+    try harness_fail(HS.s2105)
   }
   let sources: JsArray<Double> = JsArray<Double>([])
   let devices: JsArray<any U_JsonArr_JsonBool_JsonNull_JsonNum_JsonObj_JsonStr> = try harness_arr(harness_item(a, 1.0, HS.s273), HS.s344)
@@ -7197,12 +7195,12 @@ func harness_rtPointerResult(_ a: JsArray<any U_JsonArr_JsonBool_JsonNull_JsonNu
   func b(_ x: Bool) throws -> JsString {
     return try harness_h((x ? 1.0 : 0.0))
   }
-  return try jsConcat(HS.s1033, harness_h(((r.pointer == HS.s_coarse) ? 1.0 : ((r.pointer == HS.s_fine) ? 2.0 : 0.0))), HS.s376, b(r.hover), HS.s376, b(r.anyCoarse), HS.s376, b(r.anyFine), HS.s376, b(r.anyHover), HS.s1083)
+  return try jsConcat(HS.s1032, harness_h(((r.pointer == HS.s_coarse) ? 1.0 : ((r.pointer == HS.s_fine) ? 2.0 : 0.0))), HS.s376, b(r.hover), HS.s376, b(r.anyCoarse), HS.s376, b(r.anyFine), HS.s376, b(r.anyHover), HS.s1082)
 }
 
 // ts: packages/translate/harness/harness.ts:3388
 func harness_planFontKey(_ family: JsString, _ size: Double) throws -> JsString {
-  return jsConcat(family, HS.s780, hostBitsHex(size))
+  return jsConcat(family, HS.s779, hostBitsHex(size))
 }
 
 // ts: packages/translate/harness/harness.ts:3393
@@ -7218,18 +7216,18 @@ func harness_planDensity(_ v: any U_JsonArr_JsonBool_JsonNull_JsonNum_JsonObj_Js
   // ts: packages/translate/harness/harness.ts:3401
   if (recorded != nil) {
     try jsForEachI(harness_arr(jsUnwrap(recorded), jsConcat(path, HS.s485)), { (c: any U_JsonArr_JsonBool_JsonNull_JsonNum_JsonObj_JsonStr, i: Double) throws -> Void in
-    let at: JsString = jsConcat(path, HS.s486, jsNumberToString(i), HS.s1083)
+    let at: JsString = jsConcat(path, HS.s486, jsNumberToString(i), HS.s1082)
     let a: JsArray<any U_JsonArr_JsonBool_JsonNull_JsonNum_JsonObj_JsonStr> = try harness_arr(c, at)
     // ts: packages/translate/harness/harness.ts:3405
     if (jsLength(a) != 7.0) {
       try harness_fail(jsConcat(at, HS.s685, jsNumberToString(jsLength(a))))
     }
-    _ = try jsPush(fallbacks, ReplayFallback(harness_str(jsUnwrap(jsAt(a, 0.0)), jsConcat(at, HS.s1046)), harness_str(jsUnwrap(jsAt(a, 1.0)), jsConcat(at, HS.s1048)), harness_num(jsUnwrap(jsAt(a, 2.0)), jsConcat(at, HS.s1054)), harness_num(jsUnwrap(jsAt(a, 3.0)), jsConcat(at, HS.s1056)), harness_str(jsUnwrap(jsAt(a, 4.0)), jsConcat(at, HS.s1067)), harness_str(jsUnwrap(jsAt(a, 5.0)), jsConcat(at, HS.s1071)), harness_str(jsUnwrap(jsAt(a, 6.0)), jsConcat(at, HS.s1072))))
+    _ = try jsPush(fallbacks, ReplayFallback(harness_str(jsUnwrap(jsAt(a, 0.0)), jsConcat(at, HS.s1045)), harness_str(jsUnwrap(jsAt(a, 1.0)), jsConcat(at, HS.s1047)), harness_num(jsUnwrap(jsAt(a, 2.0)), jsConcat(at, HS.s1053)), harness_num(jsUnwrap(jsAt(a, 3.0)), jsConcat(at, HS.s1055)), harness_str(jsUnwrap(jsAt(a, 4.0)), jsConcat(at, HS.s1066)), harness_str(jsUnwrap(jsAt(a, 5.0)), jsConcat(at, HS.s1070)), harness_str(jsUnwrap(jsAt(a, 6.0)), jsConcat(at, HS.s1071))))
 })
   }
   let calls: JsArray<ReplayCall> = JsArray<ReplayCall>([])
   try jsForEachI(harness_arr(harness_field(o, HS.s_calls, path), jsConcat(path, HS.s451)), { (c: any U_JsonArr_JsonBool_JsonNull_JsonNum_JsonObj_JsonStr, i: Double) throws -> Void in
-    let at: JsString = jsConcat(path, HS.s452, jsNumberToString(i), HS.s1083)
+    let at: JsString = jsConcat(path, HS.s452, jsNumberToString(i), HS.s1082)
     let a: JsArray<any U_JsonArr_JsonBool_JsonNull_JsonNum_JsonObj_JsonStr> = try harness_arr(c, at)
     // ts: packages/translate/harness/harness.ts:3416
     if (jsLength(a) != 10.0) {
@@ -7239,19 +7237,19 @@ func harness_planDensity(_ v: any U_JsonArr_JsonBool_JsonNull_JsonNum_JsonObj_Js
     func item(_ k: Double) throws -> any U_JsonArr_JsonBool_JsonNull_JsonNum_JsonObj_JsonStr {
       return try jsUnwrap(jsAt(a, k))
     }
-    let glyphs: JsArray<Double> = try harness_numbers(item(9.0), jsConcat(at, HS.s1075))
+    let glyphs: JsArray<Double> = try harness_numbers(item(9.0), jsConcat(at, HS.s1074))
     // ts: packages/translate/harness/harness.ts:3419
     if (!jsIsInteger((jsLength(glyphs) / shaping_GLYPH_STRIDE))) {
-      try harness_fail(jsConcat(at, HS.s1076, jsNumberToString(jsLength(glyphs)), HS.s114, jsNumberToString(shaping_GLYPH_STRIDE)))
+      try harness_fail(jsConcat(at, HS.s1075, jsNumberToString(jsLength(glyphs)), HS.s114, jsNumberToString(shaping_GLYPH_STRIDE)))
     }
-    _ = try jsPush(calls, ReplayCall(harness_str(item(0.0), jsConcat(at, HS.s1046)), harness_num(item(1.0), jsConcat(at, HS.s1048)), harness_str(item(2.0), jsConcat(at, HS.s1054)), harness_num(item(3.0), jsConcat(at, HS.s1056)), harness_num(item(4.0), jsConcat(at, HS.s1067)), harness_str(item(5.0), jsConcat(at, HS.s1071)), harness_bool(item(6.0), jsConcat(at, HS.s1072)), harness_str(item(7.0), jsConcat(at, HS.s1073)), harness_numbers(item(8.0), jsConcat(at, HS.s1074)), glyphs))
+    _ = try jsPush(calls, ReplayCall(harness_str(item(0.0), jsConcat(at, HS.s1045)), harness_num(item(1.0), jsConcat(at, HS.s1047)), harness_str(item(2.0), jsConcat(at, HS.s1053)), harness_num(item(3.0), jsConcat(at, HS.s1055)), harness_num(item(4.0), jsConcat(at, HS.s1066)), harness_str(item(5.0), jsConcat(at, HS.s1070)), harness_bool(item(6.0), jsConcat(at, HS.s1071)), harness_str(item(7.0), jsConcat(at, HS.s1072)), harness_numbers(item(8.0), jsConcat(at, HS.s1073)), glyphs))
 })
   let metrics: JsStringMap<FontMetrics> = JsStringMap<FontMetrics>()
   let ownMetrics: JsStringMap<Bool> = JsStringMap<Bool>()
   try jsForEachI(harness_arr(harness_field(o, HS.s_metrics, path), jsConcat(path, HS.s533)), { (m: any U_JsonArr_JsonBool_JsonNull_JsonNum_JsonObj_JsonStr, i: Double) throws -> Void in
-    let at: JsString = jsConcat(path, HS.s534, jsNumberToString(i), HS.s1083)
+    let at: JsString = jsConcat(path, HS.s534, jsNumberToString(i), HS.s1082)
     let a: JsArray<any U_JsonArr_JsonBool_JsonNull_JsonNum_JsonObj_JsonStr> = try harness_arr(m, at)
-    let key: JsString = try harness_planFontKey(harness_str(jsUnwrap(jsAt(a, 0.0)), jsConcat(at, HS.s1046)), harness_num(jsUnwrap(jsAt(a, 1.0)), jsConcat(at, HS.s1048)))
+    let key: JsString = try harness_planFontKey(harness_str(jsUnwrap(jsAt(a, 0.0)), jsConcat(at, HS.s1045)), harness_num(jsUnwrap(jsAt(a, 1.0)), jsConcat(at, HS.s1047)))
     // ts: packages/translate/harness/harness.ts:3431
     if (jsLength(a) == 2.0) {
       _ = ownMetrics.set(key, false)
@@ -7262,17 +7260,17 @@ func harness_planDensity(_ v: any U_JsonArr_JsonBool_JsonNull_JsonNum_JsonObj_Js
       try harness_fail(jsConcat(at, HS.s682, jsNumberToString(jsLength(a))))
     }
     _ = ownMetrics.set(key, true)
-    _ = try metrics.set(key, FontMetrics(harness_num(jsUnwrap(jsAt(a, 2.0)), jsConcat(at, HS.s1054)), harness_num(jsUnwrap(jsAt(a, 3.0)), jsConcat(at, HS.s1056)), harness_num(jsUnwrap(jsAt(a, 4.0)), jsConcat(at, HS.s1067)), harness_num(jsUnwrap(jsAt(a, 5.0)), jsConcat(at, HS.s1071))))
+    _ = try metrics.set(key, FontMetrics(harness_num(jsUnwrap(jsAt(a, 2.0)), jsConcat(at, HS.s1053)), harness_num(jsUnwrap(jsAt(a, 3.0)), jsConcat(at, HS.s1055)), harness_num(jsUnwrap(jsAt(a, 4.0)), jsConcat(at, HS.s1066)), harness_num(jsUnwrap(jsAt(a, 5.0)), jsConcat(at, HS.s1070))))
 })
   let lengths: JsStringMap<FontLengths> = JsStringMap<FontLengths>()
   try jsForEachI(harness_arr(harness_field(o, HS.s_lengths, path), jsConcat(path, HS.s518)), { (m: any U_JsonArr_JsonBool_JsonNull_JsonNum_JsonObj_JsonStr, i: Double) throws -> Void in
-    let at: JsString = jsConcat(path, HS.s519, jsNumberToString(i), HS.s1083)
+    let at: JsString = jsConcat(path, HS.s519, jsNumberToString(i), HS.s1082)
     let a: JsArray<any U_JsonArr_JsonBool_JsonNull_JsonNum_JsonObj_JsonStr> = try harness_arr(m, at)
     // ts: packages/translate/harness/harness.ts:3443
     if (jsLength(a) != 5.0) {
       try harness_fail(jsConcat(at, HS.s684, jsNumberToString(jsLength(a))))
     }
-    _ = try lengths.set(harness_planFontKey(harness_str(jsUnwrap(jsAt(a, 0.0)), jsConcat(at, HS.s1046)), harness_num(jsUnwrap(jsAt(a, 1.0)), jsConcat(at, HS.s1048))), FontLengths(harness_num(jsUnwrap(jsAt(a, 2.0)), jsConcat(at, HS.s1054)), harness_num(jsUnwrap(jsAt(a, 3.0)), jsConcat(at, HS.s1056)), harness_num(jsUnwrap(jsAt(a, 4.0)), jsConcat(at, HS.s1067))))
+    _ = try lengths.set(harness_planFontKey(harness_str(jsUnwrap(jsAt(a, 0.0)), jsConcat(at, HS.s1045)), harness_num(jsUnwrap(jsAt(a, 1.0)), jsConcat(at, HS.s1047))), FontLengths(harness_num(jsUnwrap(jsAt(a, 2.0)), jsConcat(at, HS.s1053)), harness_num(jsUnwrap(jsAt(a, 3.0)), jsConcat(at, HS.s1055)), harness_num(jsUnwrap(jsAt(a, 4.0)), jsConcat(at, HS.s1066))))
 })
   return try PlanDensity(harness_num(harness_field(o, HS.s_dpr, path), jsConcat(path, HS.s473)), calls, fallbacks, metrics, ownMetrics, lengths)
 }
@@ -7285,7 +7283,7 @@ func harness_planMeasurer(_ faces: JsStringMap<FontData>, _ d: PlanDensity, _ li
     let own: Bool? = d.ownMetrics.get(key)
     // ts: packages/translate/harness/harness.ts:3456
     if (own == nil) {
-      try harness_fail(jsConcat(HS.s2300, font.family, HS.s31, jsNumberToString(font.size), HS.s47))
+      try harness_fail(jsConcat(HS.s2298, font.family, HS.s31, jsNumberToString(font.size), HS.s47))
     }
     // ts: packages/translate/harness/harness.ts:3457
     if try (!jsUnwrap(own)) {
@@ -7300,7 +7298,7 @@ func harness_planMeasurer(_ faces: JsStringMap<FontData>, _ d: PlanDensity, _ li
     let own: FontLengths? = try d.lengths.get(harness_planFontKey(font.family, font.size))
     // ts: packages/translate/harness/harness.ts:3468
     if (own == nil) {
-      try harness_fail(jsConcat(HS.s2299, font.family, HS.s31, jsNumberToString(font.size), HS.s47))
+      try harness_fail(jsConcat(HS.s2297, font.family, HS.s31, jsNumberToString(font.size), HS.s47))
     }
     return try jsUnwrap(own)
 }, { (text: JsString, font: TextFont) throws -> any U_ShapedItem_okFalse_ShapedItem_okTrue in
@@ -7312,12 +7310,12 @@ func harness_planMeasurer(_ faces: JsStringMap<FontData>, _ d: PlanDensity, _ li
 
 // ts: packages/translate/harness/harness.ts:3480
 func harness_edgeHex(_ e: Edges, _ scale: Double) throws -> JsString {
-  return try jsConcat(HS.s1033, harness_h(((e.top / units_LU_PER_PX) * scale)), HS.s376, harness_h(((e.right / units_LU_PER_PX) * scale)), HS.s376, harness_h(((e.bottom / units_LU_PER_PX) * scale)), HS.s376, harness_h(((e.left / units_LU_PER_PX) * scale)), HS.s1083)
+  return try jsConcat(HS.s1032, harness_h(((e.top / units_LU_PER_PX) * scale)), HS.s376, harness_h(((e.right / units_LU_PER_PX) * scale)), HS.s376, harness_h(((e.bottom / units_LU_PER_PX) * scale)), HS.s376, harness_h(((e.left / units_LU_PER_PX) * scale)), HS.s1082)
 }
 
 // ts: packages/translate/harness/harness.ts:3484
 func harness_numsHex(_ xs: JsArray<Double>) throws -> JsString {
-  var out: JsString = HS.s1033
+  var out: JsString = HS.s1032
   try jsForEachI(xs, { (x: Double, i: Double) throws -> Void in
     // ts: packages/translate/harness/harness.ts:3487
     if (i > 0.0) {
@@ -7325,7 +7323,7 @@ func harness_numsHex(_ xs: JsArray<Double>) throws -> JsString {
     }
     try out += harness_h(x)
 })
-  return jsConcat(out, HS.s1083)
+  return jsConcat(out, HS.s1082)
 }
 
 // ts: packages/translate/harness/harness.ts:3494
@@ -7427,7 +7425,7 @@ func harness_isLineRect(_ r: LayoutRect) throws -> Bool {
     return false
   }
   let id: JsArray<Double> = try harness_codePointsOf(r.id)
-  let prefix: JsArray<Double> = try harness_codePointsOf(jsConcat(jsUnwrap(parent), HS.s767))
+  let prefix: JsArray<Double> = try harness_codePointsOf(jsConcat(jsUnwrap(parent), HS.s766))
   // ts: packages/translate/harness/harness.ts:3538
   if (jsLength(id) < jsLength(prefix)) {
     return false
@@ -7574,7 +7572,7 @@ func harness_planTextLines(_ input: LayoutInput, _ measurer: TextMeasurer, _ box
     let r: LayoutRect? = rects.get(id)
     // ts: packages/translate/harness/harness.ts:3609
     if ((z == nil) || (r == nil)) {
-      try harness_fail(jsConcat(HS.s1808, id))
+      try harness_fail(jsConcat(HS.s1806, id))
     }
     let parent: JsString? = zParent.get(id)
     let cb: Double = try ((parent == nil) ? units_fromCssPx(zoomed.viewport.width) : contentWidth(jsUnwrap(parent)))
@@ -7619,7 +7617,7 @@ func harness_planTextLines(_ input: LayoutInput, _ measurer: TextMeasurer, _ box
         let box: LayoutRect? = try abs.get(jsUnwrap(marker).id)
         // ts: packages/translate/harness/harness.ts:3631
         if try ((((piece == nil) || (jsLength(pieces) != 1.0)) || (jsUnwrap(marker).text == nil)) || (box == nil)) {
-          try harness_fail(jsConcat(r.id, HS.s758))
+          try harness_fail(jsConcat(r.id, HS.s757))
         }
         let a: LayoutRect = try jsUnwrap(abs.get(jsUnwrap(piece).id))
         _ = try jsPush(out, PlanText(r.id, TextFont(jsUnwrap(marker).font.family, jsUnwrap(marker).font.size, 0.0, 0.0, false, text_NORMAL_NUMERIC), JsArray<PlanLine>([PlanLine(0.0, harness_codePointsOf(jsUnwrap(jsUnwrap(marker).text)), JsArray<Double>([]), a, jsUnwrap(snappedTop.get(jsUnwrap(piece).id)), (a.y - jsUnwrap(box).y), nil)])))
@@ -7632,12 +7630,12 @@ func harness_planTextLines(_ input: LayoutInput, _ measurer: TextMeasurer, _ box
         if notText.has(r.id) {
           continue
         }
-        try harness_fail(jsConcat(HS.s2043, r.id, HS.s158))
+        try harness_fail(jsConcat(HS.s2041, r.id, HS.s158))
       }
       let p: LayoutBox? = try zBoxes.get(jsUnwrap(pId))
       // ts: packages/translate/harness/harness.ts:3642
       if (p == nil) {
-        try harness_fail(jsConcat(HS.s2223, r.id, HS.s75))
+        try harness_fail(jsConcat(HS.s2221, r.id, HS.s75))
       }
       let leaves: JsArray<TextLeaf> = try inline_inlineLeaves(jsUnwrap(p))
       var li: Double = -1.0
@@ -7649,7 +7647,7 @@ func harness_planTextLines(_ input: LayoutInput, _ measurer: TextMeasurer, _ box
 })
       // ts: packages/translate/harness/harness.ts:3648
       if (li < 0.0) {
-        try harness_fail(jsConcat(HS.s1818, r.id))
+        try harness_fail(jsConcat(HS.s1816, r.id))
       }
       let leaf: TextLeaf = try jsUnwrap(jsAt(leaves, li))
       let scalars: JsArray<Double> = try harness_codePointsOf(leaf.text)
@@ -7697,7 +7695,7 @@ func harness_planTextLines(_ input: LayoutInput, _ measurer: TextMeasurer, _ box
           }
           // ts: packages/translate/harness/harness.ts:3663
           if ((piece == nil) || ((used + n) > jsLength(pieces))) {
-            try harness_fail(jsConcat(r.id, HS.s749, jsNumberToString(jsLength(pieces)), HS.s365))
+            try harness_fail(jsConcat(r.id, HS.s748, jsNumberToString(jsLength(pieces)), HS.s365))
           }
           used += n
           let a: LayoutRect = try jsUnwrap(abs.get(jsUnwrap(piece).id))
@@ -7743,7 +7741,7 @@ func harness_planTextLines(_ input: LayoutInput, _ measurer: TextMeasurer, _ box
       }
       // ts: packages/translate/harness/harness.ts:3677
       if (used != jsLength(pieces)) {
-        try harness_fail(jsConcat(r.id, HS.s748, jsNumberToString(used), HS.s59, jsNumberToString(jsLength(pieces))))
+        try harness_fail(jsConcat(r.id, HS.s747, jsNumberToString(used), HS.s59, jsNumberToString(jsLength(pieces))))
       }
       _ = try jsPush(out, PlanText(r.id, inline_leafFontOf(leaf), own))
     }
@@ -7762,7 +7760,7 @@ func harness_planRuns(_ faces: JsArray<JsString>, _ glyphs: JsArray<Double>, _ x
   func flush() throws -> Void {
     // ts: packages/translate/harness/harness.ts:3691
     if (jsLength(gs) > 0.0) {
-      _ = try jsPush(out, jsConcat(HS.s1033, harness_q(face), HS.s376, harness_h(size), HS.s376, harness_numsHex(gs), HS.s376, harness_numsHex(ps), HS.s1083))
+      _ = try jsPush(out, jsConcat(HS.s1032, harness_q(face), HS.s376, harness_h(size), HS.s376, harness_numsHex(gs), HS.s376, harness_numsHex(ps), HS.s1082))
     }
   }
   try jsForEachI(glyphs, { (g: Double, j: Double) throws -> Void in
@@ -7788,13 +7786,13 @@ func harness_planLines(_ t: PlanText, _ text: JsString, _ at: LayoutRect, _ m: T
   let ascent: Double = try (m.metrics(t.textFont).ascent / units_LU_PER_PX)
   let ax: Double = (at.x / units_LU_PER_PX)
   let ay: Double = (at.y / units_LU_PER_PX)
-  var out: JsString = HS.s1033
+  var out: JsString = HS.s1032
   try jsForEachI(t.lines, { (line: PlanLine, k: Double) throws -> Void in
     let start: Double = line.start
     let g: any U_PieceGlyphs_okFalse_PieceGlyphs_okTrue = try shaping_pieceGlyphs(m, text, t.textFont, start, (start + jsLength(line.cps)))
     // ts: packages/translate/harness/harness.ts:3719
     if (!g.ok) {
-      try harness_fail(jsConcat(t.id, HS.s204, jsNumberToString(k), HS.s754, (g as! PieceGlyphs_okFalse).reason))
+      try harness_fail(jsConcat(t.id, HS.s204, jsNumberToString(k), HS.s753, (g as! PieceGlyphs_okFalse).reason))
     }
     let x0: Double = ((line.rect.x / units_LU_PER_PX) - ax)
     let xs: JsArray<Double> = JsArray<Double>([])
@@ -7840,9 +7838,9 @@ func harness_planLines(_ t: PlanText, _ text: JsString, _ at: LayoutRect, _ m: T
     try jsForEachI(runs, { (run: JsString, i: Double) throws -> Void in
     joined += ((i > 0.0) ? jsConcat(HS.s376, run) : run)
 })
-    try out += jsConcat(HS.s1033, harness_h((units_snapEdge((line.rect.y - line.halfLeading)) - ay)), HS.s376, harness_h(((line.snappedTop + ascent) - ay)), HS.s405, joined, HS.s1099)
+    try out += jsConcat(HS.s1032, harness_h((units_snapEdge((line.rect.y - line.halfLeading)) - ay)), HS.s376, harness_h(((line.snappedTop + ascent) - ay)), HS.s405, joined, HS.s1098)
 })
-  return jsConcat(out, HS.s1083)
+  return jsConcat(out, HS.s1082)
 }
 
 // ts: packages/translate/harness/harness.ts:3745
@@ -7860,7 +7858,7 @@ func harness_planDashed(_ d: PlanDashed, _ rect: LayoutRect, _ widths: JsArray<D
   }
   let b: SnappedRect = try snap_snapRect(rect)
   let ops: JsArray<BorderOp> = try paintDash_borderPaintOps(b.left, b.top, b.right, b.bottom, widths, d.styles, d.colors, harness_PLAN_DASH_FAULTS)
-  var out: JsString = try jsConcat(HS.s1077, harness_h((b.left - (rect.x / units_LU_PER_PX))), HS.s376, harness_h((b.top - (rect.y / units_LU_PER_PX))), HS.s1085, harness_h(b.width), HS.s376, harness_h(b.height), HS.s1084, harness_numsHex(widths), HS.s405)
+  var out: JsString = try jsConcat(HS.s1076, harness_h((b.left - (rect.x / units_LU_PER_PX))), HS.s376, harness_h((b.top - (rect.y / units_LU_PER_PX))), HS.s1084, harness_h(b.width), HS.s376, harness_h(b.height), HS.s1083, harness_numsHex(widths), HS.s405)
   try jsForEachI(ops, { (o: BorderOp, i: Double) throws -> Void in
     // ts: packages/translate/harness/harness.ts:3755
     if (i > 0.0) {
@@ -7875,9 +7873,9 @@ func harness_planDashed(_ d: PlanDashed, _ rect: LayoutRect, _ widths: JsArray<D
       _ = jsPush(points, (((jsFloor((j / 2.0)) * 2.0) == j) ? (v - b.left) : (v - b.top)))
     }
 })
-    try out += jsConcat(HS.s1033, harness_q(o.op), HS.s376, jsNumberToString(o.side), HS.s376, harness_h(o.alpha), HS.s376, (o.antialias ? HS.s_true : HS.s_false), HS.s376, harness_numsHex(points), HS.s1083)
+    try out += jsConcat(HS.s1032, harness_q(o.op), HS.s376, jsNumberToString(o.side), HS.s376, harness_h(o.alpha), HS.s376, (o.antialias ? HS.s_true : HS.s_false), HS.s376, harness_numsHex(points), HS.s1082)
 })
-  return jsConcat(out, HS.s1099)
+  return jsConcat(out, HS.s1098)
 }
 
 // ts: packages/translate/harness/harness.ts:3784
@@ -7887,12 +7885,12 @@ func harness_slotRule(_ v: any U_JsonArr_JsonBool_JsonNull_JsonNum_JsonObj_JsonS
   if (jsLength(a) != 3.0) {
     try harness_fail(jsConcat(path, HS.s708))
   }
-  let rule: JsString = try harness_str(jsUnwrap(jsAt(a, 0.0)), jsConcat(path, HS.s1046))
+  let rule: JsString = try harness_str(jsUnwrap(jsAt(a, 0.0)), jsConcat(path, HS.s1045))
   // ts: packages/translate/harness/harness.ts:3788
   if (((rule != HS.s_line) && (rule != HS.s_line32)) && (rule != HS.s_channel)) {
-    try harness_fail(jsConcat(path, HS.s1047, rule, HS.s163))
+    try harness_fail(jsConcat(path, HS.s1046, rule, HS.s163))
   }
-  return try SlotRule(rule, harness_num(jsUnwrap(jsAt(a, 1.0)), jsConcat(path, HS.s1048)), harness_num(jsUnwrap(jsAt(a, 2.0)), jsConcat(path, HS.s1054)))
+  return try SlotRule(rule, harness_num(jsUnwrap(jsAt(a, 1.0)), jsConcat(path, HS.s1047)), harness_num(jsUnwrap(jsAt(a, 2.0)), jsConcat(path, HS.s1053)))
 }
 
 // ts: packages/translate/harness/harness.ts:3792
@@ -7901,7 +7899,7 @@ func harness_slotPath(_ v: any U_JsonArr_JsonBool_JsonNull_JsonNum_JsonObj_JsonS
   try jsForEachI(harness_arr(v, path), { (p: any U_JsonArr_JsonBool_JsonNull_JsonNum_JsonObj_JsonStr, i: Double) throws -> Void in
     // ts: packages/translate/harness/harness.ts:3795
     if ((p.kind != HS.s_str) && (!((((p as! any U_JsonArr_JsonBool_JsonNull_JsonNum_JsonObj).kind == HS.s_num) && jsIsInteger((p as! JsonNum).num)) && ((p as! JsonNum).num >= 0.0)))) {
-      try harness_fail(jsConcat(path, HS.s1033, jsNumberToString(i), HS.s1093))
+      try harness_fail(jsConcat(path, HS.s1032, jsNumberToString(i), HS.s1092))
     }
     _ = jsPush(out, ((p as! any U_JsonNum_JsonStr) as! any U_JsonArr_JsonBool_JsonNull_JsonNum_JsonObj_JsonStr))
 })
@@ -7926,13 +7924,13 @@ func harness_planSlots(_ plan: JsonObj) throws -> JsArray<PlanSlot> {
     return out
   }
   try jsForEachI(harness_arr(harness_field(plan, HS.s_slots, HS.s287), HS.s296), { (v: any U_JsonArr_JsonBool_JsonNull_JsonNum_JsonObj_JsonStr, i: Double) throws -> Void in
-    let at: JsString = jsConcat(HS.s298, jsNumberToString(i), HS.s1083)
+    let at: JsString = jsConcat(HS.s298, jsNumberToString(i), HS.s1082)
     let a: JsArray<any U_JsonArr_JsonBool_JsonNull_JsonNum_JsonObj_JsonStr> = try harness_arr(v, at)
     // ts: packages/translate/harness/harness.ts:3813
     if (jsLength(a) != 2.0) {
       try harness_fail(jsConcat(at, HS.s694))
     }
-    _ = try jsPush(out, PlanSlot(harness_str(jsUnwrap(jsAt(a, 0.0)), jsConcat(at, HS.s1046)), (harness_lit(jsUnwrap(jsAt(a, 1.0)), JsArray<JsString>([HS.s_number, HS.s_integer]), jsConcat(at, HS.s1048)) == HS.s_integer)))
+    _ = try jsPush(out, PlanSlot(harness_str(jsUnwrap(jsAt(a, 0.0)), jsConcat(at, HS.s1045)), (harness_lit(jsUnwrap(jsAt(a, 1.0)), JsArray<JsString>([HS.s_number, HS.s_integer]), jsConcat(at, HS.s1047)) == HS.s_integer)))
 })
   // ts: packages/translate/harness/harness.ts:3816
   if (jsLength(out) == 0.0) {
@@ -7960,10 +7958,10 @@ func harness_slotList(_ v: any U_JsonArr_JsonBool_JsonNull_JsonNum_JsonObj_JsonS
   let given: JsArray<any U_JsonArr_JsonBool_JsonNull_JsonNum_JsonObj_JsonStr> = try harness_arr(v, path)
   // ts: packages/translate/harness/harness.ts:3833
   if (jsLength(given) != jsLength(slots)) {
-    try harness_fail(jsConcat(path, HS.s752, jsNumberToString(jsLength(given)), HS.s257, jsNumberToString(jsLength(slots)), HS.s243))
+    try harness_fail(jsConcat(path, HS.s751, jsNumberToString(jsLength(given)), HS.s257, jsNumberToString(jsLength(slots)), HS.s243))
   }
   try jsForEachI(given, { (g: any U_JsonArr_JsonBool_JsonNull_JsonNum_JsonObj_JsonStr, i: Double) throws -> Void in
-    let s: Double = try hostHexBits(harness_str(g, jsConcat(path, HS.s1033, jsNumberToString(i), HS.s1083)))
+    let s: Double = try hostHexBits(harness_str(g, jsConcat(path, HS.s1032, jsNumberToString(i), HS.s1082)))
     let slot: PlanSlot = try jsUnwrap(jsAt(slots, i))
     // ts: packages/translate/harness/harness.ts:3837
     if ((slot.integer && (s).isFinite) && (!jsIsInteger(s))) {
@@ -7978,17 +7976,17 @@ func harness_slotList(_ v: any U_JsonArr_JsonBool_JsonNull_JsonNum_JsonObj_JsonS
 func harness_slotFields(_ v: any U_JsonArr_JsonBool_JsonNull_JsonNum_JsonObj_JsonStr, _ count: Double, _ path: JsString) throws -> JsArray<SlotField> {
   let out: JsArray<SlotField> = JsArray<SlotField>([])
   try jsForEachI(harness_arr(v, path), { (f: any U_JsonArr_JsonBool_JsonNull_JsonNum_JsonObj_JsonStr, i: Double) throws -> Void in
-    let at: JsString = jsConcat(path, HS.s1033, jsNumberToString(i), HS.s1083)
+    let at: JsString = jsConcat(path, HS.s1032, jsNumberToString(i), HS.s1082)
     let a: JsArray<any U_JsonArr_JsonBool_JsonNull_JsonNum_JsonObj_JsonStr> = try harness_arr(f, at)
     // ts: packages/translate/harness/harness.ts:3848
     if (jsLength(a) != 4.0) {
       try harness_fail(jsConcat(at, HS.s709))
     }
     let pieces: JsArray<SlotPiece> = JsArray<SlotPiece>([])
-    let ps: JsArray<any U_JsonArr_JsonBool_JsonNull_JsonNum_JsonObj_JsonStr> = try harness_arr(jsUnwrap(jsAt(a, 3.0)), jsConcat(at, HS.s1056))
+    let ps: JsArray<any U_JsonArr_JsonBool_JsonNull_JsonNum_JsonObj_JsonStr> = try harness_arr(jsUnwrap(jsAt(a, 3.0)), jsConcat(at, HS.s1055))
     // ts: packages/translate/harness/harness.ts:3851
     if (jsLength(ps) != 3.0) {
-      try harness_fail(jsConcat(at, HS.s1057))
+      try harness_fail(jsConcat(at, HS.s1056))
     }
     try jsForEachI(ps, { (p: any U_JsonArr_JsonBool_JsonNull_JsonNum_JsonObj_JsonStr, j: Double) throws -> Void in
     // ts: packages/translate/harness/harness.ts:3853
@@ -7996,33 +7994,33 @@ func harness_slotFields(_ v: any U_JsonArr_JsonBool_JsonNull_JsonNum_JsonObj_Jso
       _ = jsPush(pieces, SlotPiece(true, p, JsArray<SlotLeaf>([])))
       return
     }
-    let pa: JsArray<any U_JsonArr_JsonBool_JsonNull_JsonNum_JsonObj_JsonStr> = try harness_arr(((p as! any U_JsonArr_JsonBool_JsonNum_JsonObj_JsonStr) as! any U_JsonArr_JsonBool_JsonNull_JsonNum_JsonObj_JsonStr), jsConcat(at, HS.s1059, jsNumberToString(j), HS.s1083))
+    let pa: JsArray<any U_JsonArr_JsonBool_JsonNull_JsonNum_JsonObj_JsonStr> = try harness_arr(((p as! any U_JsonArr_JsonBool_JsonNum_JsonObj_JsonStr) as! any U_JsonArr_JsonBool_JsonNull_JsonNum_JsonObj_JsonStr), jsConcat(at, HS.s1058, jsNumberToString(j), HS.s1082))
     // ts: packages/translate/harness/harness.ts:3858
     if (jsLength(pa) != 2.0) {
-      try harness_fail(jsConcat(at, HS.s1059, jsNumberToString(j), HS.s1092))
+      try harness_fail(jsConcat(at, HS.s1058, jsNumberToString(j), HS.s1091))
     }
     let leaves: JsArray<SlotLeaf> = JsArray<SlotLeaf>([])
-    try jsForEachI(harness_arr(jsUnwrap(jsAt(pa, 1.0)), jsConcat(at, HS.s1059, jsNumberToString(j), HS.s1097)), { (l: any U_JsonArr_JsonBool_JsonNull_JsonNum_JsonObj_JsonStr, m: Double) throws -> Void in
-    let lp: JsString = jsConcat(at, HS.s1059, jsNumberToString(j), HS.s1098, jsNumberToString(m), HS.s1083)
+    try jsForEachI(harness_arr(jsUnwrap(jsAt(pa, 1.0)), jsConcat(at, HS.s1058, jsNumberToString(j), HS.s1096)), { (l: any U_JsonArr_JsonBool_JsonNull_JsonNum_JsonObj_JsonStr, m: Double) throws -> Void in
+    let lp: JsString = jsConcat(at, HS.s1058, jsNumberToString(j), HS.s1097, jsNumberToString(m), HS.s1082)
     let la: JsArray<any U_JsonArr_JsonBool_JsonNull_JsonNum_JsonObj_JsonStr> = try harness_arr(l, lp)
     // ts: packages/translate/harness/harness.ts:3863
     if (jsLength(la) != 2.0) {
       try harness_fail(jsConcat(lp, HS.s704))
     }
-    let leaf: SlotLeaf = try SlotLeaf(harness_slotPath(jsUnwrap(jsAt(la, 0.0)), jsConcat(lp, HS.s1046)), harness_slotRule(jsUnwrap(jsAt(la, 1.0)), jsConcat(lp, HS.s1048)))
+    let leaf: SlotLeaf = try SlotLeaf(harness_slotPath(jsUnwrap(jsAt(la, 0.0)), jsConcat(lp, HS.s1045)), harness_slotRule(jsUnwrap(jsAt(la, 1.0)), jsConcat(lp, HS.s1047)))
     // ts: packages/translate/harness/harness.ts:3865
     if ((j == 2.0) && (leaf.value.k != 0.0)) {
       try harness_fail(jsConcat(lp, HS.s673))
     }
     // ts: packages/translate/harness/harness.ts:3866
     if try (harness_jsonAt(jsUnwrap(jsAt(pa, 0.0)), leaf.path, lp).kind != HS.s_num) {
-      try harness_fail(jsConcat(lp, HS.s757))
+      try harness_fail(jsConcat(lp, HS.s756))
     }
     _ = jsPush(leaves, leaf)
 })
     _ = try jsPush(pieces, SlotPiece(false, jsUnwrap(jsAt(pa, 0.0)), leaves))
 })
-    _ = try jsPush(out, SlotField(harness_slotIndex(jsUnwrap(jsAt(a, 0.0)), count, jsConcat(at, HS.s1046)), harness_str(jsUnwrap(jsAt(a, 1.0)), jsConcat(at, HS.s1048)), harness_str(jsUnwrap(jsAt(a, 2.0)), jsConcat(at, HS.s1054)), pieces))
+    _ = try jsPush(out, SlotField(harness_slotIndex(jsUnwrap(jsAt(a, 0.0)), count, jsConcat(at, HS.s1045)), harness_str(jsUnwrap(jsAt(a, 1.0)), jsConcat(at, HS.s1047)), harness_str(jsUnwrap(jsAt(a, 2.0)), jsConcat(at, HS.s1053)), pieces))
 })
   return out
 }
@@ -8031,18 +8029,18 @@ func harness_slotFields(_ v: any U_JsonArr_JsonBool_JsonNull_JsonNum_JsonObj_Jso
 func harness_slotWrites(_ v: any U_JsonArr_JsonBool_JsonNull_JsonNum_JsonObj_JsonStr, _ count: Double, _ path: JsString) throws -> JsArray<SlotWrite> {
   let out: JsArray<SlotWrite> = JsArray<SlotWrite>([])
   try jsForEachI(harness_arr(v, path), { (w: any U_JsonArr_JsonBool_JsonNull_JsonNum_JsonObj_JsonStr, i: Double) throws -> Void in
-    let at: JsString = jsConcat(path, HS.s1033, jsNumberToString(i), HS.s1083)
+    let at: JsString = jsConcat(path, HS.s1032, jsNumberToString(i), HS.s1082)
     let a: JsArray<any U_JsonArr_JsonBool_JsonNull_JsonNum_JsonObj_JsonStr> = try harness_arr(w, at)
     // ts: packages/translate/harness/harness.ts:3881
     if (jsLength(a) != 5.0) {
       try harness_fail(jsConcat(at, HS.s710))
     }
-    let write: JsString = try harness_str(jsUnwrap(jsAt(a, 2.0)), jsConcat(at, HS.s1054))
+    let write: JsString = try harness_str(jsUnwrap(jsAt(a, 2.0)), jsConcat(at, HS.s1053))
     let pieces: JsArray<SlotRule> = JsArray<SlotRule>([])
-    let ps: JsArray<any U_JsonArr_JsonBool_JsonNull_JsonNum_JsonObj_JsonStr> = try harness_arr(jsUnwrap(jsAt(a, 4.0)), jsConcat(at, HS.s1067))
+    let ps: JsArray<any U_JsonArr_JsonBool_JsonNull_JsonNum_JsonObj_JsonStr> = try harness_arr(jsUnwrap(jsAt(a, 4.0)), jsConcat(at, HS.s1066))
     // ts: packages/translate/harness/harness.ts:3885
     if (jsLength(ps) != 3.0) {
-      try harness_fail(jsConcat(at, HS.s1069))
+      try harness_fail(jsConcat(at, HS.s1068))
     }
     try jsForEachI(ps, { (p: any U_JsonArr_JsonBool_JsonNull_JsonNum_JsonObj_JsonStr, j: Double) throws -> Void in
     // ts: packages/translate/harness/harness.ts:3887
@@ -8050,14 +8048,14 @@ func harness_slotWrites(_ v: any U_JsonArr_JsonBool_JsonNull_JsonNum_JsonObj_Jso
       _ = jsPush(pieces, SlotRule(HS.s_refused, 0.0, 0.0))
       return
     }
-    let r: SlotRule = try harness_slotRule(((p as! any U_JsonArr_JsonBool_JsonNum_JsonObj_JsonStr) as! any U_JsonArr_JsonBool_JsonNull_JsonNum_JsonObj_JsonStr), jsConcat(at, HS.s1070, jsNumberToString(j), HS.s1083))
+    let r: SlotRule = try harness_slotRule(((p as! any U_JsonArr_JsonBool_JsonNum_JsonObj_JsonStr) as! any U_JsonArr_JsonBool_JsonNull_JsonNum_JsonObj_JsonStr), jsConcat(at, HS.s1069, jsNumberToString(j), HS.s1082))
     // ts: packages/translate/harness/harness.ts:3892
     if ((j == 2.0) && (r.k != 0.0)) {
-      try harness_fail(jsConcat(at, HS.s1070, jsNumberToString(j), HS.s1090))
+      try harness_fail(jsConcat(at, HS.s1069, jsNumberToString(j), HS.s1089))
     }
     _ = jsPush(pieces, r)
 })
-    _ = try jsPush(out, SlotWrite(harness_slotIndex(jsUnwrap(jsAt(a, 0.0)), count, jsConcat(at, HS.s1046)), harness_str(jsUnwrap(jsAt(a, 1.0)), jsConcat(at, HS.s1048)), write, harness_slotPath(jsUnwrap(jsAt(a, 3.0)), jsConcat(at, HS.s1056)), pieces))
+    _ = try jsPush(out, SlotWrite(harness_slotIndex(jsUnwrap(jsAt(a, 0.0)), count, jsConcat(at, HS.s1045)), harness_str(jsUnwrap(jsAt(a, 1.0)), jsConcat(at, HS.s1047)), write, harness_slotPath(jsUnwrap(jsAt(a, 3.0)), jsConcat(at, HS.s1055)), pieces))
 })
   return out
 }
@@ -8066,18 +8064,18 @@ func harness_slotWrites(_ v: any U_JsonArr_JsonBool_JsonNull_JsonNum_JsonObj_Jso
 func harness_slotRefusals(_ v: any U_JsonArr_JsonBool_JsonNull_JsonNum_JsonObj_JsonStr, _ count: Double, _ path: JsString) throws -> JsArray<SlotRefusal> {
   let out: JsArray<SlotRefusal> = JsArray<SlotRefusal>([])
   try jsForEachI(harness_arr(v, path), { (r: any U_JsonArr_JsonBool_JsonNull_JsonNum_JsonObj_JsonStr, i: Double) throws -> Void in
-    let at: JsString = jsConcat(path, HS.s1033, jsNumberToString(i), HS.s1083)
+    let at: JsString = jsConcat(path, HS.s1032, jsNumberToString(i), HS.s1082)
     let a: JsArray<any U_JsonArr_JsonBool_JsonNull_JsonNum_JsonObj_JsonStr> = try harness_arr(r, at)
     // ts: packages/translate/harness/harness.ts:3905
     if (jsLength(a) != 3.0) {
       try harness_fail(jsConcat(at, HS.s711))
     }
-    let piece: Double = try harness_num(jsUnwrap(jsAt(a, 1.0)), jsConcat(at, HS.s1048))
+    let piece: Double = try harness_num(jsUnwrap(jsAt(a, 1.0)), jsConcat(at, HS.s1047))
     // ts: packages/translate/harness/harness.ts:3907
     if (((piece != 0.0) && (piece != 1.0)) && (piece != 2.0)) {
-      try harness_fail(jsConcat(at, HS.s1049, jsNumberToString(piece), HS.s160))
+      try harness_fail(jsConcat(at, HS.s1048, jsNumberToString(piece), HS.s160))
     }
-    _ = try jsPush(out, SlotRefusal(harness_slotIndex(jsUnwrap(jsAt(a, 0.0)), count, jsConcat(at, HS.s1046)), piece, harness_str(jsUnwrap(jsAt(a, 2.0)), jsConcat(at, HS.s1054))))
+    _ = try jsPush(out, SlotRefusal(harness_slotIndex(jsUnwrap(jsAt(a, 0.0)), count, jsConcat(at, HS.s1045)), piece, harness_str(jsUnwrap(jsAt(a, 2.0)), jsConcat(at, HS.s1053))))
 })
   return out
 }
@@ -8097,7 +8095,7 @@ func harness_refusedPiece(_ refusals: JsArray<SlotRefusal>, _ slot: Double, _ pi
       }
     }
   }
-  try harness_fail(jsConcat(path, HS.s744, jsNumberToString(slot), HS.s83))
+  try harness_fail(jsConcat(path, HS.s743, jsNumberToString(slot), HS.s83))
 }
 
 // ts: packages/translate/harness/harness.ts:3918
@@ -8116,7 +8114,7 @@ func harness_jsonAt(_ v: any U_JsonArr_JsonBool_JsonNull_JsonNum_JsonObj_JsonStr
       } else if (((p.kind == HS.s_num) && (cur.kind == HS.s_arr)) && ((p as! JsonNum).num < jsLength((cur as! JsonArr).items))) {
         try cur = jsUnwrap(jsAt((cur as! JsonArr).items, (p as! JsonNum).num))
       } else {
-        try harness_fail(jsConcat(at, HS.s756))
+        try harness_fail(jsConcat(at, HS.s755))
       }
     }
   }
@@ -8153,7 +8151,7 @@ func harness_jsonWith(_ v: any U_JsonArr_JsonBool_JsonNull_JsonNum_JsonObj_JsonS
 })
     return JsonArr(HS.s_arr, items)
   }
-  try harness_fail(HS.s1124)
+  try harness_fail(HS.s1123)
 }
 
 // ts: packages/translate/harness/harness.ts:3947
@@ -8189,7 +8187,7 @@ func harness_slotPiece(_ s: Double) throws -> Double {
 func harness_slotAt(_ values: JsArray<Double>, _ slot: Double, _ path: JsString) throws -> Double {
   // ts: packages/translate/harness/harness.ts:3965
   if (slot >= jsLength(values)) {
-    try harness_fail(jsConcat(path, HS.s753, jsNumberToString(slot)))
+    try harness_fail(jsConcat(path, HS.s752, jsNumberToString(slot)))
   }
   return try jsUnwrap(jsAt(values, slot))
 }
@@ -8287,7 +8285,7 @@ func harness_planObj(_ v: any U_JsonArr_JsonBool_JsonNull_JsonNum_JsonObj_JsonSt
   }
   let plan: JsonObj = try harness_obj(v, keys, HS.s287)
   // ts: packages/translate/harness/harness.ts:4009
-  if try (harness_str(harness_field(plan, HS.s_version, HS.s287), HS.s307) != HS.s1428) {
+  if try (harness_str(harness_field(plan, HS.s_version, HS.s287), HS.s307) != HS.s1426) {
     try harness_fail(HS.s308)
   }
   _ = try harness_planTransformed(plan)
@@ -8318,7 +8316,7 @@ func harness_planTransformed(_ plan: JsonObj) throws -> JsStringMap<Bool> {
 func harness_planFaces(_ plan: JsonObj) throws -> JsStringMap<FontData> {
   let faces: JsStringMap<FontData> = JsStringMap<FontData>()
   try jsForEachI(harness_arr(harness_field(plan, HS.s_faces, HS.s287), HS.s292), { (f: any U_JsonArr_JsonBool_JsonNull_JsonNum_JsonObj_JsonStr, i: Double) throws -> Void in
-    let at: JsString = jsConcat(HS.s293, jsNumberToString(i), HS.s1083)
+    let at: JsString = jsConcat(HS.s293, jsNumberToString(i), HS.s1082)
     let fo: JsonObj = try harness_obj(f, JsArray<JsString>([HS.s_id, HS.s_data]), at)
     _ = try faces.set(harness_str(harness_field(fo, HS.s_id, at), jsConcat(at, HS.s501)), harness_fontData(harness_field(fo, HS.s_data, at), jsConcat(at, HS.s470)))
 })
@@ -8337,7 +8335,7 @@ func harness_slottedVariant(_ plan: JsonObj, _ vi: Double, _ fields: JsArray<Slo
   if (((!jsIsInteger(vi)) || (vi < 0.0)) || (vi >= jsLength(variants))) {
     try harness_fail(jsConcat(HS.s301, jsNumberToString(vi), HS.s164))
   }
-  let at: JsString = jsConcat(HS.s302, jsNumberToString(vi), HS.s1083)
+  let at: JsString = jsConcat(HS.s302, jsNumberToString(vi), HS.s1082)
   let vo: JsonObj = try harness_obj(jsUnwrap(jsAt(variants, vi)), JsArray<JsString>([HS.s_rootFontSize, HS.s_root]), at)
   let rootValue: any U_JsonArr_JsonBool_JsonNull_JsonNum_JsonObj_JsonStr = try harness_slottedRoot(harness_field(vo, HS.s_root, at), fields, refusals, values, HS.s326)
   // ts: packages/translate/harness/harness.ts:4043
@@ -8354,12 +8352,12 @@ func harness_planAssignment(_ plan: JsonObj, _ k: Double) throws -> PlanAssignme
   if (((!jsIsInteger(k)) || (k < 0.0)) || (k >= jsLength(assignments))) {
     try harness_fail(jsConcat(HS.s276, jsNumberToString(k), HS.s170))
   }
-  let path: JsString = jsConcat(HS.s289, jsNumberToString(k), HS.s1083)
+  let path: JsString = jsConcat(HS.s289, jsNumberToString(k), HS.s1082)
   let count: Double = try jsLength(harness_planSlots(plan))
   let slotted: Bool = try ((jsUnwrap(jsAt(assignments, k)).kind == HS.s_obj) && (jsUnwrap(jsAt(assignments, k)) as! JsonObj).values.has(HS.s_slotFields))
   // ts: packages/translate/harness/harness.ts:4053
   if (slotted != (count > 0.0)) {
-    try harness_fail(jsConcat(path, HS.s658, ((count > 0.0) ? HS.s2298 : HS.s2277)))
+    try harness_fail(jsConcat(path, HS.s658, ((count > 0.0) ? HS.s2296 : HS.s2275)))
   }
   let boxed: Bool = try ((jsUnwrap(jsAt(assignments, k)).kind == HS.s_obj) && (jsUnwrap(jsAt(assignments, k)) as! JsonObj).values.has(HS.s_checkboxes))
   let keys: JsArray<JsString> = JsArray<JsString>([HS.s_variant, HS.s_dashed, HS.s_scroll])
@@ -8382,7 +8380,7 @@ func harness_planAssignment(_ plan: JsonObj, _ k: Double) throws -> PlanAssignme
   }
   let dashed: JsStringMap<PlanDashed> = JsStringMap<PlanDashed>()
   try jsForEachI(harness_arr(harness_field(ao, HS.s_dashed, path), jsConcat(path, HS.s468)), { (d: any U_JsonArr_JsonBool_JsonNull_JsonNum_JsonObj_JsonStr, i: Double) throws -> Void in
-    let at: JsString = jsConcat(path, HS.s469, jsNumberToString(i), HS.s1083)
+    let at: JsString = jsConcat(path, HS.s469, jsNumberToString(i), HS.s1082)
     let a: JsArray<any U_JsonArr_JsonBool_JsonNull_JsonNum_JsonObj_JsonStr> = try harness_arr(d, at)
     // ts: packages/translate/harness/harness.ts:4070
     if (jsLength(a) != 3.0) {
@@ -8391,15 +8389,15 @@ func harness_planAssignment(_ plan: JsonObj, _ k: Double) throws -> PlanAssignme
     let styles: JsArray<JsString> = JsArray<JsString>([])
     // ts: packages/translate/harness/harness.ts:4072
     do {
-      let _a43 = try harness_arr(jsUnwrap(jsAt(a, 1.0)), jsConcat(at, HS.s1048))
+      let _a43 = try harness_arr(jsUnwrap(jsAt(a, 1.0)), jsConcat(at, HS.s1047))
       var _i43 = 0
       while _i43 < _a43.items.count {
         let s: any U_JsonArr_JsonBool_JsonNull_JsonNum_JsonObj_JsonStr = _a43.items[_i43]
         _i43 += 1
-        _ = try jsPush(styles, harness_str(s, jsConcat(at, HS.s1048)))
+        _ = try jsPush(styles, harness_str(s, jsConcat(at, HS.s1047)))
       }
     }
-    _ = try dashed.set(harness_str(jsUnwrap(jsAt(a, 0.0)), jsConcat(at, HS.s1046)), PlanDashed(harness_str(jsUnwrap(jsAt(a, 0.0)), jsConcat(at, HS.s1046)), styles, harness_numbers(jsUnwrap(jsAt(a, 2.0)), jsConcat(at, HS.s1054))))
+    _ = try dashed.set(harness_str(jsUnwrap(jsAt(a, 0.0)), jsConcat(at, HS.s1045)), PlanDashed(harness_str(jsUnwrap(jsAt(a, 0.0)), jsConcat(at, HS.s1045)), styles, harness_numbers(jsUnwrap(jsAt(a, 2.0)), jsConcat(at, HS.s1053))))
 })
   let scrollers: JsStringMap<Bool> = JsStringMap<Bool>()
   // ts: packages/translate/harness/harness.ts:4076
@@ -8466,9 +8464,9 @@ func harness_runMarklessLayout(_ line: JsString) throws -> JsString {
   } catch let e {
     // ts: packages/translate/harness/harness.ts:4129
     if (e is HarnessError) {
-      return try jsConcat(HS.s1036, harness_q((e as! HarnessError).detail), HS.s1083)
+      return try jsConcat(HS.s1035, harness_q((e as! HarnessError).detail), HS.s1082)
     }
-    return HS.s1043
+    return HS.s1042
   }
 }
 
@@ -8492,9 +8490,9 @@ func harness_runMarklessSticky(_ line: JsString) throws -> JsString {
     }
     let sx: Double = try floorLu(harness_num(jsUnwrap(jsAt(scroll, 0.0)), HS.s323))
     let sy: Double = try floorLu(harness_num(jsUnwrap(jsAt(scroll, 1.0)), HS.s324))
-    var out: JsString = HS.s1040
+    var out: JsString = HS.s1039
     try jsForEachI(harness_arr(harness_field(o, HS.s_sticky, HS.s273), HS.s329), { (v: any U_JsonArr_JsonBool_JsonNull_JsonNum_JsonObj_JsonStr, i: Double) throws -> Void in
-    let at: JsString = jsConcat(HS.s330, jsNumberToString(i), HS.s1083)
+    let at: JsString = jsConcat(HS.s330, jsNumberToString(i), HS.s1082)
     let t: JsArray<any U_JsonArr_JsonBool_JsonNull_JsonNum_JsonObj_JsonStr> = try harness_arr(v, at)
     // ts: packages/translate/harness/harness.ts:4152
     if (jsLength(t) != 15.0) {
@@ -8502,23 +8500,23 @@ func harness_runMarklessSticky(_ line: JsString) throws -> JsString {
     }
     // ts: packages/translate/harness/harness.ts:4153
     func n(_ k: Double) throws -> Double {
-      return try lu(hostHexBits(harness_str(jsUnwrap(jsAt(t, k)), jsConcat(at, HS.s1033, jsNumberToString(k), HS.s1083))))
+      return try lu(hostHexBits(harness_str(jsUnwrap(jsAt(t, k)), jsConcat(at, HS.s1032, jsNumberToString(k), HS.s1082))))
     }
     // ts: packages/translate/harness/harness.ts:4154
     func inset(_ k: Double) throws -> Double? {
       return try ((jsUnwrap(jsAt(t, k)).kind == HS.s_null) ? (nil as Double?) : (n(k) as Double?))
     }
-    let c: StickyConstraint = try StickyConstraint(harness_str(jsUnwrap(jsAt(t, 0.0)), jsConcat(at, HS.s1046)), n(1.0), n(2.0), n(3.0), n(4.0), n(5.0), n(6.0), n(7.0), n(8.0), n(9.0), n(10.0), inset(11.0), inset(12.0), inset(13.0), inset(14.0))
+    let c: StickyConstraint = try StickyConstraint(harness_str(jsUnwrap(jsAt(t, 0.0)), jsConcat(at, HS.s1045)), n(1.0), n(2.0), n(3.0), n(4.0), n(5.0), n(6.0), n(7.0), n(8.0), n(9.0), n(10.0), inset(11.0), inset(12.0), inset(13.0), inset(14.0))
     let d: RelativeOffset = try layout_stickyShift(c, sx, sy)
-    try out += jsConcat(((i == 0.0) ? HS.s0 : HS.s376), HS.s1033, harness_q(c.id), HS.s376, harness_h((d.dx / units_LU_PER_PX)), HS.s376, harness_h((d.dy / units_LU_PER_PX)), HS.s1083)
+    try out += jsConcat(((i == 0.0) ? HS.s0 : HS.s376), HS.s1032, harness_q(c.id), HS.s376, harness_h((d.dx / units_LU_PER_PX)), HS.s376, harness_h((d.dy / units_LU_PER_PX)), HS.s1082)
 })
-    return jsConcat(out, HS.s1099)
+    return jsConcat(out, HS.s1098)
   } catch let e {
     // ts: packages/translate/harness/harness.ts:4161
     if (e is HarnessError) {
-      return try jsConcat(HS.s1036, harness_q((e as! HarnessError).detail), HS.s1083)
+      return try jsConcat(HS.s1035, harness_q((e as! HarnessError).detail), HS.s1082)
     }
-    return HS.s1043
+    return HS.s1042
   }
 }
 
@@ -8530,9 +8528,9 @@ func harness_runMarklessAnimation(_ line: JsString) throws -> JsString {
   } catch let e {
     // ts: packages/translate/harness/harness.ts:4183
     if (e is HarnessError) {
-      return try jsConcat(HS.s1036, harness_q((e as! HarnessError).detail), HS.s1083)
+      return try jsConcat(HS.s1035, harness_q((e as! HarnessError).detail), HS.s1082)
     }
-    return HS.s1043
+    return HS.s1042
   }
 }
 
@@ -8546,7 +8544,7 @@ func harness_eventsJson(_ out: JsString, _ step: Double, _ before: AnimatorState
     while _i46 < _a46.items.count {
       let e: AnimationEventRecord = _a46.items[_i46]
       _i46 += 1
-      try all += jsConcat(((all == HS.s0) ? HS.s0 : HS.s376), HS.s1033, harness_h(step), HS.s376, harness_q(e.type), HS.s376, harness_q(e.node), HS.s376, harness_q(e.name), HS.s376, harness_h(e.elapsedTime), HS.s1083)
+      try all += jsConcat(((all == HS.s0) ? HS.s0 : HS.s376), HS.s1032, harness_h(step), HS.s376, harness_q(e.type), HS.s376, harness_q(e.node), HS.s376, harness_q(e.name), HS.s376, harness_h(e.elapsedTime), HS.s1082)
     }
   }
   return all
@@ -8563,7 +8561,7 @@ func harness_marklessAnimation(_ o: JsonObj) throws -> JsString {
   do {
     var i: Double = 0.0
     while (i < jsLength(densities)) {
-      let at: JsString = jsConcat(HS.s291, jsNumberToString(i), HS.s1083)
+      let at: JsString = jsConcat(HS.s291, jsNumberToString(i), HS.s1082)
       let d: any U_JsonArr_JsonBool_JsonNull_JsonNum_JsonObj_JsonStr = try jsUnwrap(jsAt(densities, i))
       // ts: packages/translate/harness/harness.ts:4204
       if try ((density == nil) && (harness_numField(harness_obj(d, harness_planDensityKeys(d), at), HS.s_dpr, at) == dpr)) {
@@ -8574,7 +8572,7 @@ func harness_marklessAnimation(_ o: JsonObj) throws -> JsString {
   }
   // ts: packages/translate/harness/harness.ts:4206
   if (density == nil) {
-    try harness_fail(jsConcat(HS.s2301, jsNumberToString(dpr)))
+    try harness_fail(jsConcat(HS.s2299, jsNumberToString(dpr)))
   }
   let measurer: TextMeasurer = try harness_planMeasurer(faces, jsUnwrap(density), nil)
   let viewport: Viewport = try harness_decodeViewport(harness_field(o, HS.s_viewport, HS.s273), HS.s335)
@@ -8612,7 +8610,7 @@ func harness_marklessAnimation(_ o: JsonObj) throws -> JsString {
   do {
     var i: Double = 0.0
     while (i < jsLength(steps)) {
-      let path: JsString = jsConcat(HS.s328, jsNumberToString(i), HS.s1083)
+      let path: JsString = jsConcat(HS.s328, jsNumberToString(i), HS.s1082)
       let g: JsArray<any U_JsonArr_JsonBool_JsonNull_JsonNum_JsonObj_JsonStr> = try harness_arr(jsUnwrap(jsAt(steps, i)), path)
       let op: JsString = try harness_str(harness_item(g, 0.0, path), path)
       let before: AnimatorState = s
@@ -8622,7 +8620,7 @@ func harness_marklessAnimation(_ o: JsonObj) throws -> JsString {
       } else if (op == HS.s_advance) {
         try s = rtAnimator_animatorAdvance(s, t, inputs, initial, harness_num(harness_item(g, 1.0, path), path), harness_RT_NO_FAULTS, harness_AN_NO_FAULTS)
       } else {
-        try harness_fail(jsConcat(path, HS.s765, op))
+        try harness_fail(jsConcat(path, HS.s764, op))
       }
       try events = harness_eventsJson(events, i, before, s, t)
       i += 1.0
@@ -8637,7 +8635,7 @@ func harness_marklessAnimation(_ o: JsonObj) throws -> JsString {
     while _i47 < _a47.items.count {
       let c: ColorWrite = _a47.items[_i47]
       _i47 += 1
-      try colors += jsConcat(((colors == HS.s0) ? HS.s0 : HS.s376), HS.s1033, harness_q(c.node), HS.s376, harness_q(c.property), HS.s376, harness_h(c.rgba.r), HS.s376, harness_h(c.rgba.g), HS.s376, harness_h(c.rgba.b), HS.s376, harness_h(c.rgba.alpha), HS.s1083)
+      try colors += jsConcat(((colors == HS.s0) ? HS.s0 : HS.s376), HS.s1032, harness_q(c.node), HS.s376, harness_q(c.property), HS.s376, harness_h(c.rgba.r), HS.s376, harness_h(c.rgba.g), HS.s376, harness_h(c.rgba.b), HS.s376, harness_h(c.rgba.alpha), HS.s1082)
     }
   }
   var transforms: JsString = HS.s0
@@ -8656,10 +8654,10 @@ func harness_marklessAnimation(_ o: JsonObj) throws -> JsString {
         while _i49 < _a49.items.count {
           let p: TransformOp = _a49.items[_i49]
           _i49 += 1
-          try ops += jsConcat(((ops == HS.s0) ? HS.s0 : HS.s376), HS.s1033, harness_q(p.fn), HS.s405, harness_q(p.x.kind), HS.s376, harness_h(p.x.px), HS.s376, harness_h(p.x.percent), HS.s1085, harness_q(p.y.kind), HS.s376, harness_h(p.y.px), HS.s376, harness_h(p.y.percent), HS.s1084, harness_h(p.angle), HS.s376, harness_h(p.sx), HS.s376, harness_h(p.sy), HS.s1083)
+          try ops += jsConcat(((ops == HS.s0) ? HS.s0 : HS.s376), HS.s1032, harness_q(p.fn), HS.s405, harness_q(p.x.kind), HS.s376, harness_h(p.x.px), HS.s376, harness_h(p.x.percent), HS.s1084, harness_q(p.y.kind), HS.s376, harness_h(p.y.px), HS.s376, harness_h(p.y.percent), HS.s1083, harness_h(p.angle), HS.s376, harness_h(p.sx), HS.s376, harness_h(p.sy), HS.s1082)
         }
       }
-      try transforms += jsConcat(((transforms == HS.s0) ? HS.s0 : HS.s376), HS.s1033, harness_q(w.node), HS.s405, ops, HS.s1085, harness_q(w.origin.x.kind), HS.s376, harness_h(w.origin.x.px), HS.s376, harness_h(w.origin.x.percent), HS.s1085, harness_q(w.origin.y.kind), HS.s376, harness_h(w.origin.y.px), HS.s376, harness_h(w.origin.y.percent), HS.s1099)
+      try transforms += jsConcat(((transforms == HS.s0) ? HS.s0 : HS.s376), HS.s1032, harness_q(w.node), HS.s405, ops, HS.s1084, harness_q(w.origin.x.kind), HS.s376, harness_h(w.origin.x.px), HS.s376, harness_h(w.origin.x.percent), HS.s1084, harness_q(w.origin.y.kind), HS.s376, harness_h(w.origin.y.px), HS.s376, harness_h(w.origin.y.percent), HS.s1098)
     }
   }
   var lengths: JsString = HS.s0
@@ -8672,11 +8670,11 @@ func harness_marklessAnimation(_ o: JsonObj) throws -> JsString {
       _i50 += 1
       // ts: packages/translate/harness/harness.ts:4245
       if (e.value.kind == HS.s_length) {
-        try lengths += jsConcat(((lengths == HS.s0) ? HS.s0 : HS.s376), HS.s1033, harness_q(e.node), HS.s376, harness_q(e.property), HS.s376, harness_q(e.value.length.kind), HS.s376, harness_h(e.value.length.px), HS.s376, harness_h(e.value.length.percent), HS.s1083)
+        try lengths += jsConcat(((lengths == HS.s0) ? HS.s0 : HS.s376), HS.s1032, harness_q(e.node), HS.s376, harness_q(e.property), HS.s376, harness_q(e.value.length.kind), HS.s376, harness_h(e.value.length.px), HS.s376, harness_h(e.value.length.percent), HS.s1082)
       }
     }
   }
-  return try jsConcat(HS.s1040, events, HS.s1085, colors, HS.s1085, transforms, HS.s1085, lengths, HS.s1084, (rtAnimator_animatorBusy(s) ? HS.s_true : HS.s_false), HS.s1083)
+  return try jsConcat(HS.s1039, events, HS.s1084, colors, HS.s1084, transforms, HS.s1084, lengths, HS.s1083, (rtAnimator_animatorBusy(s) ? HS.s_true : HS.s_false), HS.s1082)
 }
 
 // ts: packages/translate/harness/harness.ts:4249
@@ -8717,9 +8715,9 @@ func harness_runMarklessRowsLayout(_ line: JsString, _ shaper: GlyphShaper) thro
   } catch let e {
     // ts: packages/translate/harness/harness.ts:4262
     if (e is HarnessError) {
-      return try jsConcat(HS.s1036, harness_q((e as! HarnessError).detail), HS.s1083)
+      return try jsConcat(HS.s1035, harness_q((e as! HarnessError).detail), HS.s1082)
     }
-    return HS.s1043
+    return HS.s1042
   }
 }
 
@@ -8732,7 +8730,7 @@ func harness_isPhaseOneSpace(_ c: JsString) throws -> Bool {
 func harness_rowText(_ text: JsString, _ mode: JsString, _ at: JsString, _ alone: Bool) throws -> JsString {
   // ts: packages/translate/harness/harness.ts:4278
   if (mode == HS.s_preserve_breaks) {
-    try harness_fail(jsConcat(at, HS.s751))
+    try harness_fail(jsConcat(at, HS.s750))
   }
   // ts: packages/translate/harness/harness.ts:4279
   if (mode != HS.s_collapse) {
@@ -8769,7 +8767,7 @@ func harness_rowText(_ text: JsString, _ mode: JsString, _ at: JsString, _ alone
       // ts: packages/translate/harness/harness.ts:4292
       if space {
         // ts: packages/translate/harness/harness.ts:4293
-        if (segmentBreak && ((before == HS.s2424) || (c == HS.s2424))) {
+        if (segmentBreak && ((before == HS.s2422) || (c == HS.s2422))) {
           try harness_fail(jsConcat(at, HS.s669))
         }
         out += HS.s7
@@ -8882,7 +8880,7 @@ func harness_rowCopy(_ v: any U_JsonArr_JsonBool_JsonNull_JsonNum_JsonObj_JsonSt
       let value: any U_JsonArr_JsonBool_JsonNull_JsonNum_JsonObj_JsonStr = try jsUnwrap((v as! JsonObj).values.get(k))
       // ts: packages/translate/harness/harness.ts:4355
       if ((k == HS.s_id) && (value.kind == HS.s_str)) {
-        let copy: JsString = jsConcat((value as! JsonStr).text, HS.s780, row.key)
+        let copy: JsString = jsConcat((value as! JsonStr).text, HS.s779, row.key)
         _ = values.set(k, JsonStr(HS.s_str, copy))
         let d: PlanDashed? = row.parts.dashed.get((value as! JsonStr).text)
         // ts: packages/translate/harness/harness.ts:4359
@@ -9040,7 +9038,7 @@ func harness_planGroups(_ plan: JsonObj) throws -> JsArray<PlanGroup> {
   do {
     var gi: Double = 0.0
     while (gi < jsLength(given)) {
-      let at: JsString = jsConcat(HS.s295, jsNumberToString(gi), HS.s1083)
+      let at: JsString = jsConcat(HS.s295, jsNumberToString(gi), HS.s1082)
       let go: JsonObj = try harness_obj(jsUnwrap(jsAt(given, gi)), JsArray<JsString>([HS.s_first, HS.s_count, HS.s_owned, HS.s_nodes]), at)
       let owned: JsStringMap<Bool> = JsStringMap<Bool>()
       let ids: JsArray<any U_JsonArr_JsonBool_JsonNull_JsonNum_JsonObj_JsonStr> = try harness_arr(harness_field(go, HS.s_owned, at), jsConcat(at, HS.s558))
@@ -9048,7 +9046,7 @@ func harness_planGroups(_ plan: JsonObj) throws -> JsArray<PlanGroup> {
       do {
         var i: Double = 0.0
         while (i < jsLength(ids)) {
-          _ = try owned.set(harness_str(jsUnwrap(jsAt(ids, i)), jsConcat(at, HS.s559, jsNumberToString(i), HS.s1083)), true)
+          _ = try owned.set(harness_str(jsUnwrap(jsAt(ids, i)), jsConcat(at, HS.s559, jsNumberToString(i), HS.s1082)), true)
           i += 1.0
         }
       }
@@ -9058,7 +9056,7 @@ func harness_planGroups(_ plan: JsonObj) throws -> JsArray<PlanGroup> {
       do {
         var i: Double = 0.0
         while (i < jsLength(nodeIds)) {
-          _ = try nodes.set(harness_str(jsUnwrap(jsAt(nodeIds, i)), jsConcat(at, HS.s541, jsNumberToString(i), HS.s1083)), true)
+          _ = try nodes.set(harness_str(jsUnwrap(jsAt(nodeIds, i)), jsConcat(at, HS.s541, jsNumberToString(i), HS.s1082)), true)
           i += 1.0
         }
       }
@@ -9095,7 +9093,7 @@ func harness_indexBoxes(_ root: any U_JsonArr_JsonBool_JsonNull_JsonNum_JsonObj_
     do {
       var i: Double = 0.0
       while (i < jsLength(kids)) {
-        try visit(jsUnwrap(jsAt(kids, i)), id, jsConcat(path, HS.s458, jsNumberToString(i), HS.s1083))
+        try visit(jsUnwrap(jsAt(kids, i)), id, jsConcat(path, HS.s458, jsNumberToString(i), HS.s1082))
         i += 1.0
       }
     }
@@ -9145,7 +9143,7 @@ func harness_mergedIds(_ lists: JsArray<JsArray<JsString>>, _ at: JsString) thro
     }
     // ts: packages/translate/harness/harness.ts:4492
     if visiting.has(id) {
-      try harness_fail(jsConcat(at, HS.s755, id, HS.s39))
+      try harness_fail(jsConcat(at, HS.s754, id, HS.s39))
     }
     _ = visiting.set(id, true)
     let firsts: JsArray<JsString> = try jsUnwrap(before.get(id))
@@ -9178,7 +9176,7 @@ func harness_groupedRoot(_ page: any U_JsonArr_JsonBool_JsonNull_JsonNum_JsonObj
   do {
     var gi: Double = 0.0
     while (gi < jsLength(trees)) {
-      _ = try jsPush(indexes, harness_indexBoxes(jsUnwrap(jsAt(trees, gi)), jsConcat(HS.s303, jsNumberToString(gi), HS.s1083)))
+      _ = try jsPush(indexes, harness_indexBoxes(jsUnwrap(jsAt(trees, gi)), jsConcat(HS.s303, jsNumberToString(gi), HS.s1082)))
       gi += 1.0
     }
   }
@@ -9201,7 +9199,7 @@ func harness_groupedRoot(_ page: any U_JsonArr_JsonBool_JsonNull_JsonNum_JsonObj
   func compose(_ id: JsString) throws -> any U_JsonArr_JsonBool_JsonNull_JsonNum_JsonObj_JsonStr {
     let own: BoxIndex = try jsUnwrap(jsAt(indexes, ownerOf(id)))
     let rec: JsonObj = try jsUnwrap(own.boxes.get(id))
-    let at: JsString = jsConcat(HS.s1252, id)
+    let at: JsString = jsConcat(HS.s1250, id)
     let kids: JsArray<any U_JsonArr_JsonBool_JsonNull_JsonNum_JsonObj_JsonStr> = try harness_arr(harness_field(rec, HS.s_children, at), jsConcat(at, HS.s457))
     let recKeys: JsArray<JsString> = JsArray<JsString>([])
     let leaves: JsStringMap<any U_JsonArr_JsonBool_JsonNull_JsonNum_JsonObj_JsonStr> = JsStringMap<any U_JsonArr_JsonBool_JsonNull_JsonNum_JsonObj_JsonStr>()
@@ -9212,7 +9210,7 @@ func harness_groupedRoot(_ page: any U_JsonArr_JsonBool_JsonNull_JsonNum_JsonObj
         let k: any U_JsonArr_JsonBool_JsonNull_JsonNum_JsonObj_JsonStr = try jsUnwrap(jsAt(kids, i))
         // ts: packages/translate/harness/harness.ts:4525
         if ((k.kind == HS.s_obj) && (k as! JsonObj).values.has(HS.s_id)) {
-          _ = try jsPush(recKeys, harness_str(harness_field((k as! JsonObj), HS.s_id, at), jsConcat(at, HS.s458, jsNumberToString(i), HS.s1087)))
+          _ = try jsPush(recKeys, harness_str(harness_field((k as! JsonObj), HS.s_id, at), jsConcat(at, HS.s458, jsNumberToString(i), HS.s1086)))
         } else {
           let key: JsString = jsConcat(harness_LEAF_KEY, jsNumberToString(i))
           _ = jsPush(recKeys, key)
@@ -9242,7 +9240,7 @@ func harness_groupedRoot(_ page: any U_JsonArr_JsonBool_JsonNull_JsonNum_JsonObj
               let k: any U_JsonArr_JsonBool_JsonNull_JsonNum_JsonObj_JsonStr = try jsUnwrap(jsAt(ks, i))
               // ts: packages/translate/harness/harness.ts:4541
               if ((k.kind == HS.s_obj) && (k as! JsonObj).values.has(HS.s_id)) {
-                _ = try jsPush(others, harness_str(harness_field((k as! JsonObj), HS.s_id, at), jsConcat(at, HS.s458, jsNumberToString(i), HS.s1087)))
+                _ = try jsPush(others, harness_str(harness_field((k as! JsonObj), HS.s_id, at), jsConcat(at, HS.s458, jsNumberToString(i), HS.s1086)))
               }
               i += 1.0
             }
@@ -9312,10 +9310,10 @@ func harness_groupEntries(_ plan: JsonObj, _ given: any U_JsonArr_JsonBool_JsonN
     var gi: Double = 0.0
     while (gi < jsLength(groups)) {
       let g: PlanGroup = try jsUnwrap(jsAt(groups, gi))
-      let k: Double = try harness_num(jsUnwrap(jsAt(ks, gi)), jsConcat(HS.s283, jsNumberToString(gi), HS.s1083))
+      let k: Double = try harness_num(jsUnwrap(jsAt(ks, gi)), jsConcat(HS.s283, jsNumberToString(gi), HS.s1082))
       // ts: packages/translate/harness/harness.ts:4579
       if (((!jsIsInteger(k)) || (k < 0.0)) || (k >= g.count)) {
-        try harness_fail(jsConcat(HS.s283, jsNumberToString(gi), HS.s1089, jsNumberToString(k), HS.s171, jsNumberToString(gi)))
+        try harness_fail(jsConcat(HS.s283, jsNumberToString(gi), HS.s1088, jsNumberToString(k), HS.s171, jsNumberToString(gi)))
       }
       _ = try jsPush(entries, harness_planAssignment(plan, (g.first + k)))
       gi += 1.0
@@ -9441,7 +9439,7 @@ func harness_groupedRootJson(_ plan: JsonObj, _ page: PlanAssignmentParts, _ giv
 // ts: packages/translate/harness/harness.ts:4618
 func harness_groupedVariant(_ plan: JsonObj, _ page: PlanAssignmentParts, _ given: any U_JsonArr_JsonBool_JsonNull_JsonNum_JsonObj_JsonStr) throws -> PlanVariant {
   let variants: JsArray<any U_JsonArr_JsonBool_JsonNull_JsonNum_JsonObj_JsonStr> = try harness_arr(harness_field(plan, HS.s_variants, HS.s287), HS.s300)
-  let at: JsString = jsConcat(HS.s302, jsNumberToString(page.variant), HS.s1083)
+  let at: JsString = jsConcat(HS.s302, jsNumberToString(page.variant), HS.s1082)
   let vo: JsonObj = try harness_obj(jsUnwrap(jsAt(variants, page.variant)), JsArray<JsString>([HS.s_rootFontSize, HS.s_root]), at)
   let root: any U_JsonArr_JsonBool_JsonNull_JsonNum_JsonObj_JsonStr = try harness_groupedRootJson(plan, page, given)
   // ts: packages/translate/harness/harness.ts:4623
@@ -9458,7 +9456,7 @@ func harness_variantRootJson(_ plan: JsonObj, _ vi: Double) throws -> any U_Json
   if (((!jsIsInteger(vi)) || (vi < 0.0)) || (vi >= jsLength(variants))) {
     try harness_fail(jsConcat(HS.s301, jsNumberToString(vi), HS.s164))
   }
-  return try harness_field(harness_obj(jsUnwrap(jsAt(variants, vi)), JsArray<JsString>([HS.s_rootFontSize, HS.s_root]), jsConcat(HS.s302, jsNumberToString(vi), HS.s1083)), HS.s_root, jsConcat(HS.s302, jsNumberToString(vi), HS.s1083))
+  return try harness_field(harness_obj(jsUnwrap(jsAt(variants, vi)), JsArray<JsString>([HS.s_rootFontSize, HS.s_root]), jsConcat(HS.s302, jsNumberToString(vi), HS.s1082)), HS.s_root, jsConcat(HS.s302, jsNumberToString(vi), HS.s1082))
 }
 
 // ts: packages/translate/harness/harness.ts:4634
@@ -9541,7 +9539,7 @@ func harness_planNaturals(_ v: any U_JsonArr_JsonBool_JsonNull_JsonNum_JsonObj_J
   for (id, n) in (v as! JsonObj).values.entries {
     // ts: packages/translate/harness/harness.ts:4673
     if (!known.has(id)) {
-      try harness_fail(jsConcat(HS.s285, id, HS.s741))
+      try harness_fail(jsConcat(HS.s285, id, HS.s740))
     }
     // ts: packages/translate/harness/harness.ts:4674
     if (n.kind == HS.s_null) {
@@ -9553,8 +9551,8 @@ func harness_planNaturals(_ v: any U_JsonArr_JsonBool_JsonNull_JsonNum_JsonObj_J
     if (jsLength(a) != 2.0) {
       try harness_fail(jsConcat(HS.s285, id, HS.s713))
     }
-    let w: Double = try harness_num(jsUnwrap(jsAt(a, 0.0)), jsConcat(HS.s285, id, HS.s1046))
-    let ht: Double = try harness_num(jsUnwrap(jsAt(a, 1.0)), jsConcat(HS.s285, id, HS.s1048))
+    let w: Double = try harness_num(jsUnwrap(jsAt(a, 0.0)), jsConcat(HS.s285, id, HS.s1045))
+    let ht: Double = try harness_num(jsUnwrap(jsAt(a, 1.0)), jsConcat(HS.s285, id, HS.s1047))
     // ts: packages/translate/harness/harness.ts:4682
     if ((!(w >= 0.0)) || (!(ht >= 0.0))) {
       try harness_fail(jsConcat(HS.s285, id, HS.s665))
@@ -9569,14 +9567,14 @@ func harness_followedInlineCheck(_ loading: LayoutInput, _ measurer: TextMeasure
   let base: any U_LayoutResult_ok_LayoutResult_unsupported = try layout_layoutWithInflow(loading, measurer, block_NO_ENGINE_FAULTS, grid_NO_GRID_FAULTS).result
   // ts: packages/translate/harness/harness.ts:4694
   if (base.kind != HS.s_ok) {
-    try harness_fail(jsConcat(HS.s2288, (base as! LayoutResult_unsupported).unsupported.nodeId, HS.s658, (base as! LayoutResult_unsupported).unsupported.code, HS.s7, (base as! LayoutResult_unsupported).unsupported.detail))
+    try harness_fail(jsConcat(HS.s2286, (base as! LayoutResult_unsupported).unsupported.nodeId, HS.s658, (base as! LayoutResult_unsupported).unsupported.code, HS.s7, (base as! LayoutResult_unsupported).unsupported.detail))
   }
   // ts: packages/translate/harness/harness.ts:4695
   for (id, b) in try layout_absoluteRects((base as! LayoutResult_ok).boxes).entries {
     let now: LayoutRect? = abs.get(id)
     // ts: packages/translate/harness/harness.ts:4697
     if try (((now == nil) || (jsUnwrap(now).x != b.x)) || (jsUnwrap(now).width != b.width)) {
-      try harness_fail(jsConcat(HS.s1168, id, HS.s17))
+      try harness_fail(jsConcat(HS.s1166, id, HS.s17))
     }
   }
   let before: JsStringMap<JsArray<PlanLine>> = JsStringMap<JsArray<PlanLine>>()
@@ -9600,7 +9598,7 @@ func harness_followedInlineCheck(_ loading: LayoutInput, _ measurer: TextMeasure
       let was: JsArray<PlanLine>? = before.get(t.id)
       // ts: packages/translate/harness/harness.ts:4703
       if try ((was == nil) || (jsLength(jsUnwrap(was)) != jsLength(t.lines))) {
-        try harness_fail(jsConcat(HS.s1169, t.id, HS.s17))
+        try harness_fail(jsConcat(HS.s1167, t.id, HS.s17))
       }
       let old: JsArray<PlanLine> = try jsUnwrap(was)
       // ts: packages/translate/harness/harness.ts:4705
@@ -9611,7 +9609,7 @@ func harness_followedInlineCheck(_ loading: LayoutInput, _ measurer: TextMeasure
           let w: PlanLine = try jsUnwrap(jsAt(old, i))
           // ts: packages/translate/harness/harness.ts:4708
           if (((w.start != l.start) || (w.rect.x != l.rect.x)) || (w.rect.width != l.rect.width)) {
-            try harness_fail(jsConcat(HS.s1169, t.id, HS.s17))
+            try harness_fail(jsConcat(HS.s1167, t.id, HS.s17))
           }
           i += 1.0
         }
@@ -9628,7 +9626,7 @@ func harness_marklessLayout(_ o: JsonObj, _ live: GlyphShaper?) throws -> JsStri
   let faces: JsStringMap<FontData> = try harness_planFaces(plan)
   var density: PlanDensity? = nil
   try jsForEachI(harness_arr(harness_field(plan, HS.s_densities, HS.s287), HS.s290), { (d: any U_JsonArr_JsonBool_JsonNull_JsonNum_JsonObj_JsonStr, i: Double) throws -> Void in
-    let at: JsString = jsConcat(HS.s291, jsNumberToString(i), HS.s1083)
+    let at: JsString = jsConcat(HS.s291, jsNumberToString(i), HS.s1082)
     // ts: packages/translate/harness/harness.ts:4721
     if try ((density == nil) && (harness_numField(harness_obj(d, harness_planDensityKeys(d), at), HS.s_dpr, at) == dpr)) {
       try density = harness_planDensity(d, at)
@@ -9636,7 +9634,7 @@ func harness_marklessLayout(_ o: JsonObj, _ live: GlyphShaper?) throws -> JsStri
 })
   // ts: packages/translate/harness/harness.ts:4723
   if (density == nil) {
-    try harness_fail(jsConcat(HS.s2301, jsNumberToString(dpr)))
+    try harness_fail(jsConcat(HS.s2299, jsNumberToString(dpr)))
   }
   let measurer: TextMeasurer = try harness_planMeasurer(faces, jsUnwrap(density), live)
   let pageParts: PlanAssignmentParts = try harness_planAssignment(plan, harness_numField(o, HS.s_assignment, HS.s273))
@@ -9654,8 +9652,8 @@ func harness_marklessLayout(_ o: JsonObj, _ live: GlyphShaper?) throws -> JsStri
       let id: JsString = _a69.items[_i69]
       _i69 += 1
       // ts: packages/translate/harness/harness.ts:4733
-      if try harness_holds(id, HS.s780) {
-        try harness_fail(jsConcat(HS.s2287, id, HS.s13))
+      if try harness_holds(id, HS.s779) {
+        try harness_fail(jsConcat(HS.s2285, id, HS.s13))
       }
     }
   }
@@ -9670,7 +9668,7 @@ func harness_marklessLayout(_ o: JsonObj, _ live: GlyphShaper?) throws -> JsStri
   let r: any U_LayoutResult_ok_LayoutResult_unsupported = placed.result
   // ts: packages/translate/harness/harness.ts:4759
   if (r.kind != HS.s_ok) {
-    try harness_fail(jsConcat(HS.s2287, (r as! LayoutResult_unsupported).unsupported.nodeId, (harness_holds((r as! LayoutResult_unsupported).unsupported.nodeId, HS.s780) ? HS.s12 : HS.s0), HS.s658, (r as! LayoutResult_unsupported).unsupported.code, HS.s7, (r as! LayoutResult_unsupported).unsupported.detail))
+    try harness_fail(jsConcat(HS.s2285, (r as! LayoutResult_unsupported).unsupported.nodeId, (harness_holds((r as! LayoutResult_unsupported).unsupported.nodeId, HS.s779) ? HS.s12 : HS.s0), HS.s658, (r as! LayoutResult_unsupported).unsupported.code, HS.s7, (r as! LayoutResult_unsupported).unsupported.detail))
   }
   let boxes: JsArray<LayoutRect> = (r as! LayoutResult_ok).boxes
   let abs: JsStringMap<LayoutRect> = try layout_absoluteRects(boxes)
@@ -9705,7 +9703,7 @@ func harness_marklessLayout(_ o: JsonObj, _ live: GlyphShaper?) throws -> JsStri
   let ranges: any U_ScrollRangesResult_ok_ScrollRangesResult_refused = try overflow_scrollRanges(input, measurer)
   // ts: packages/translate/harness/harness.ts:4778
   if (ranges.kind == HS.s_refused) {
-    try harness_fail(jsConcat(HS.s2289, (ranges as! ScrollRangesResult_refused).nodeId, HS.s658, (ranges as! ScrollRangesResult_refused).detail))
+    try harness_fail(jsConcat(HS.s2287, (ranges as! ScrollRangesResult_refused).nodeId, HS.s658, (ranges as! ScrollRangesResult_refused).detail))
   }
   let rangeOf: JsStringMap<ScrollRange> = JsStringMap<ScrollRange>()
   // ts: packages/translate/harness/harness.ts:4780
@@ -9727,7 +9725,7 @@ func harness_marklessLayout(_ o: JsonObj, _ live: GlyphShaper?) throws -> JsStri
       _i72 += 1
       // ts: packages/translate/harness/harness.ts:4781
       if scrollers.has(sr.id) {
-        try harness_fail(jsConcat(HS.s1825, sr.id, HS.s14, sr.nodeId, HS.s658, sr.detail, HS.s365))
+        try harness_fail(jsConcat(HS.s1823, sr.id, HS.s14, sr.nodeId, HS.s658, sr.detail, HS.s365))
       }
     }
   }
@@ -9739,14 +9737,14 @@ func harness_marklessLayout(_ o: JsonObj, _ live: GlyphShaper?) throws -> JsStri
   var page: JsString = HS.s0
   // ts: packages/translate/harness/harness.ts:4786
   if (metrics.kind == HS.s_refused) {
-    try page = jsConcat(HS.s1044, harness_q((metrics as! ScrollMetricsResult_refused).nodeId), HS.s376, harness_q((metrics as! ScrollMetricsResult_refused).detail), HS.s1083)
+    try page = jsConcat(HS.s1043, harness_q((metrics as! ScrollMetricsResult_refused).nodeId), HS.s376, harness_q((metrics as! ScrollMetricsResult_refused).detail), HS.s1082)
   } else {
     let v: ScrollMetrics = (metrics as! ScrollMetricsResult_ok).viewport
     let ox: Double = jsFloor(((v.paddingX - v.scrollRect.x) / units_LU_PER_PX))
     let oy: Double = jsFloor(((v.paddingY - v.scrollRect.y) / units_LU_PER_PX))
-    try page = jsConcat(HS.s1033, harness_h((0.0 - ox)), HS.s376, harness_h(((units_snapEdge(v.scrollRect.width) - units_snapEdge(v.clientWidth)) - ox)), HS.s376, harness_h((0.0 - oy)), HS.s376, harness_h(((units_snapEdge(v.scrollRect.height) - units_snapEdge(v.clientHeight)) - oy)), HS.s1083)
+    try page = jsConcat(HS.s1032, harness_h((0.0 - ox)), HS.s376, harness_h(((units_snapEdge(v.scrollRect.width) - units_snapEdge(v.clientWidth)) - ox)), HS.s376, harness_h((0.0 - oy)), HS.s376, harness_h(((units_snapEdge(v.scrollRect.height) - units_snapEdge(v.clientHeight)) - oy)), HS.s1082)
   }
-  var out: JsString = jsConcat(HS.s1039, page, HS.s405)
+  var out: JsString = jsConcat(HS.s1038, page, HS.s405)
   var first: Bool = true
   // ts: packages/translate/harness/harness.ts:4795
   do {
@@ -9771,7 +9769,7 @@ func harness_marklessLayout(_ o: JsonObj, _ live: GlyphShaper?) throws -> JsStri
       let dev: JsArray<Double>? = deviceBorders.get(b.id)
       let ops: JsString = try (((d == nil) || (dev == nil)) ? HS.s0 : harness_planDashed(jsUnwrap(d), rect, jsUnwrap(dev)))
       let range: ScrollRange? = rangeOf.get(b.id)
-      try out += jsConcat(HS.s1033, harness_q(b.id), HS.s405, harness_h((b.x / units_LU_PER_PX)), HS.s376, harness_h((b.y / units_LU_PER_PX)), HS.s376, harness_h((b.width / units_LU_PER_PX)), HS.s376, harness_h((b.height / units_LU_PER_PX)), HS.s1084, ((s == nil) ? HS.s_null : harness_edgeHex(box_resolveBorder(jsUnwrap(s), dpr), dpr)), HS.s376, ((ownLines == nil) ? HS.s_null : jsUnwrap(ownLines)), HS.s376, ((ops == HS.s0) ? HS.s_null : ops), HS.s376, (((range != nil) && scrollers.has(b.id)) ? jsConcat(HS.s1033, harness_h(jsUnwrap(range).minX), HS.s376, harness_h(jsUnwrap(range).maxX), HS.s376, harness_h(jsUnwrap(range).minY), HS.s376, harness_h(jsUnwrap(range).maxY), HS.s1083) : HS.s_null), HS.s1083)
+      try out += jsConcat(HS.s1032, harness_q(b.id), HS.s405, harness_h((b.x / units_LU_PER_PX)), HS.s376, harness_h((b.y / units_LU_PER_PX)), HS.s376, harness_h((b.width / units_LU_PER_PX)), HS.s376, harness_h((b.height / units_LU_PER_PX)), HS.s1083, ((s == nil) ? HS.s_null : harness_edgeHex(box_resolveBorder(jsUnwrap(s), dpr), dpr)), HS.s376, ((ownLines == nil) ? HS.s_null : jsUnwrap(ownLines)), HS.s376, ((ops == HS.s0) ? HS.s_null : ops), HS.s376, (((range != nil) && scrollers.has(b.id)) ? jsConcat(HS.s1032, harness_h(jsUnwrap(range).minX), HS.s376, harness_h(jsUnwrap(range).maxX), HS.s376, harness_h(jsUnwrap(range).minY), HS.s376, harness_h(jsUnwrap(range).maxY), HS.s1082) : HS.s_null), HS.s1082)
     }
   }
   let wantsSticky: Bool = try (o.values.has(HS.s_sticky) && harness_bool(harness_field(o, HS.s_sticky, HS.s273), HS.s329))
@@ -9779,18 +9777,18 @@ func harness_marklessLayout(_ o: JsonObj, _ live: GlyphShaper?) throws -> JsStri
   let arrows: JsString = try jsConcat(harness_arrowsJson(paintMenulist_menuListArrows(input, boxes, measurer), abs), harness_checkboxesJson(parts.checkboxes, abs, dpr), (wantsSticky ? harness_stickyJson(placed.sticky) : HS.s0), (wantsTextAreas ? harness_textAreasJson(placed.textAreas) : HS.s0))
   // ts: packages/translate/harness/harness.ts:4812
   if (!o.values.has(HS.s_slots)) {
-    return jsConcat(out, HS.s1083, arrows, HS.s1083)
+    return jsConcat(out, HS.s1082, arrows, HS.s1082)
   }
-  try out += jsConcat(HS.s1084, harness_writeNumbers(parts, values, HS.s326))
+  try out += jsConcat(HS.s1083, harness_writeNumbers(parts, values, HS.s326))
   // ts: packages/translate/harness/harness.ts:4814
   if (spliced == nil) {
-    return jsConcat(out, arrows, HS.s1083)
+    return jsConcat(out, arrows, HS.s1082)
   }
   out += HS.s405
   try jsForEachI(jsUnwrap(spliced).rows, { (row: RowEntry, i: Double) throws -> Void in
-    try out += jsConcat(((i == 0.0) ? HS.s0 : HS.s376), HS.s1033, harness_q(row.key), HS.s376, harness_writeNumbers(row.parts, row.values, jsConcat(row.at, HS.s596)), HS.s1083)
+    try out += jsConcat(((i == 0.0) ? HS.s0 : HS.s376), HS.s1032, harness_q(row.key), HS.s376, harness_writeNumbers(row.parts, row.values, jsConcat(row.at, HS.s596)), HS.s1082)
 })
-  return jsConcat(out, HS.s1083, arrows, HS.s1083)
+  return jsConcat(out, HS.s1082, arrows, HS.s1082)
 }
 
 // ts: packages/translate/harness/harness.ts:4827
@@ -9805,9 +9803,9 @@ func harness_stickyJson(_ cs: JsArray<StickyConstraint>) throws -> JsString {
   }
   var out: JsString = HS.s410
   try jsForEachI(cs, { (c: StickyConstraint, i: Double) throws -> Void in
-    try out += jsConcat(((i == 0.0) ? HS.s0 : HS.s376), HS.s1033, harness_q(c.id), HS.s376, px(c.x), HS.s376, px(c.y), HS.s376, px(c.width), HS.s376, px(c.height), HS.s376, px(c.cbLeft), HS.s376, px(c.cbTop), HS.s376, px(c.cbRight), HS.s376, px(c.cbBottom), HS.s376, px(c.viewportWidth), HS.s376, px(c.viewportHeight), HS.s376, px(c.top), HS.s376, px(c.right), HS.s376, px(c.bottom), HS.s376, px(c.left), HS.s1083)
+    try out += jsConcat(((i == 0.0) ? HS.s0 : HS.s376), HS.s1032, harness_q(c.id), HS.s376, px(c.x), HS.s376, px(c.y), HS.s376, px(c.width), HS.s376, px(c.height), HS.s376, px(c.cbLeft), HS.s376, px(c.cbTop), HS.s376, px(c.cbRight), HS.s376, px(c.cbBottom), HS.s376, px(c.viewportWidth), HS.s376, px(c.viewportHeight), HS.s376, px(c.top), HS.s376, px(c.right), HS.s376, px(c.bottom), HS.s376, px(c.left), HS.s1082)
 })
-  return jsConcat(out, HS.s1099)
+  return jsConcat(out, HS.s1098)
 }
 
 // ts: packages/translate/harness/harness.ts:4837
@@ -9818,14 +9816,14 @@ func harness_textAreasJson(_ rows: JsArray<TextAreaRow>) throws -> JsString {
   }
   var out: JsString = HS.s411
   try jsForEachI(rows, { (r: TextAreaRow, i: Double) throws -> Void in
-    try out += jsConcat(((i == 0.0) ? HS.s0 : HS.s376), HS.s1033, harness_q(r.id), HS.s376, harness_h((r.pitch / units_LU_PER_PX)), HS.s376, harness_h((r.above / units_LU_PER_PX)), HS.s405, harness_h((r.insets.top / units_LU_PER_PX)), HS.s376, harness_h((r.insets.right / units_LU_PER_PX)), HS.s376, harness_h((r.insets.bottom / units_LU_PER_PX)), HS.s376, harness_h((r.insets.left / units_LU_PER_PX)), HS.s1099)
+    try out += jsConcat(((i == 0.0) ? HS.s0 : HS.s376), HS.s1032, harness_q(r.id), HS.s376, harness_h((r.pitch / units_LU_PER_PX)), HS.s376, harness_h((r.above / units_LU_PER_PX)), HS.s405, harness_h((r.insets.top / units_LU_PER_PX)), HS.s376, harness_h((r.insets.right / units_LU_PER_PX)), HS.s376, harness_h((r.insets.bottom / units_LU_PER_PX)), HS.s376, harness_h((r.insets.left / units_LU_PER_PX)), HS.s1098)
 })
-  return jsConcat(out, HS.s1099)
+  return jsConcat(out, HS.s1098)
 }
 
 // ts: packages/translate/harness/harness.ts:4847
 func harness_writeNumbers(_ parts: PlanAssignmentParts, _ values: JsArray<Double>, _ at: JsString) throws -> JsString {
-  var out: JsString = HS.s1033
+  var out: JsString = HS.s1032
   try jsForEachI(parts.writes, { (w: SlotWrite, i: Double) throws -> Void in
     let s: Double = try harness_slotAt(values, w.slot, at)
     var path: JsString = HS.s0
@@ -9837,9 +9835,9 @@ func harness_writeNumbers(_ parts: PlanAssignmentParts, _ values: JsArray<Double
     if (rule.rule == HS.s_refused) {
       try harness_refusedPiece(parts.refusals, w.slot, harness_slotPiece(s), at)
     }
-    try out += jsConcat(((i == 0.0) ? HS.s0 : HS.s376), HS.s1033, harness_q(w.node), HS.s376, harness_q(w.write), HS.s405, path, HS.s1084, harness_h(harness_slotValue(rule, harness_slotPiece(s), s)), HS.s1083)
+    try out += jsConcat(((i == 0.0) ? HS.s0 : HS.s376), HS.s1032, harness_q(w.node), HS.s376, harness_q(w.write), HS.s405, path, HS.s1083, harness_h(harness_slotValue(rule, harness_slotPiece(s), s)), HS.s1082)
 })
-  return jsConcat(out, HS.s1083)
+  return jsConcat(out, HS.s1082)
 }
 
 // ts: packages/translate/harness/harness.ts:4863
@@ -9877,17 +9875,17 @@ func harness_pageTexts(_ textsValue: (any U_JsonArr_JsonBool_JsonNull_JsonNum_Js
   do {
     var pi: Double = 0.0
     while (pi < jsLength(pairs)) {
-      let p: JsArray<any U_JsonArr_JsonBool_JsonNull_JsonNum_JsonObj_JsonStr> = try harness_arr(jsUnwrap(jsAt(pairs, pi)), jsConcat(HS.s334, jsNumberToString(pi), HS.s1083))
+      let p: JsArray<any U_JsonArr_JsonBool_JsonNull_JsonNum_JsonObj_JsonStr> = try harness_arr(jsUnwrap(jsAt(pairs, pi)), jsConcat(HS.s334, jsNumberToString(pi), HS.s1082))
       // ts: packages/translate/harness/harness.ts:4882
       if (jsLength(p) != 2.0) {
-        try harness_fail(jsConcat(HS.s334, jsNumberToString(pi), HS.s1091))
+        try harness_fail(jsConcat(HS.s334, jsNumberToString(pi), HS.s1090))
       }
-      let leaf: JsString = try harness_str(jsUnwrap(jsAt(p, 0.0)), jsConcat(HS.s334, jsNumberToString(pi), HS.s1096))
+      let leaf: JsString = try harness_str(jsUnwrap(jsAt(p, 0.0)), jsConcat(HS.s334, jsNumberToString(pi), HS.s1095))
       // ts: packages/translate/harness/harness.ts:4884
       if texts.has(leaf) {
-        try harness_fail(jsConcat(HS.s334, jsNumberToString(pi), HS.s1089, leaf, HS.s139))
+        try harness_fail(jsConcat(HS.s334, jsNumberToString(pi), HS.s1088, leaf, HS.s139))
       }
-      _ = try texts.set(leaf, harness_str(jsUnwrap(jsAt(p, 1.0)), jsConcat(HS.s334, jsNumberToString(pi), HS.s1097)))
+      _ = try texts.set(leaf, harness_str(jsUnwrap(jsAt(p, 1.0)), jsConcat(HS.s334, jsNumberToString(pi), HS.s1096)))
       pi += 1.0
     }
   }
@@ -9990,7 +9988,7 @@ func harness_rowsVariant(_ plan: JsonObj, _ parts: PlanAssignmentParts, _ rowsVa
   do {
     var li: Double = 0.0
     while (li < jsLength(given)) {
-      let at: JsString = jsConcat(HS.s319, jsNumberToString(li), HS.s1083)
+      let at: JsString = jsConcat(HS.s319, jsNumberToString(li), HS.s1082)
       let lo: JsonObj = try harness_obj(jsUnwrap(jsAt(given, li)), JsArray<JsString>([HS.s_parent, HS.s_template, HS.s_rows]), at)
       let template: JsArray<JsString> = JsArray<JsString>([])
       let ids: JsArray<any U_JsonArr_JsonBool_JsonNull_JsonNum_JsonObj_JsonStr> = try harness_arr(harness_field(lo, HS.s_template, at), jsConcat(at, HS.s611))
@@ -9998,7 +9996,7 @@ func harness_rowsVariant(_ plan: JsonObj, _ parts: PlanAssignmentParts, _ rowsVa
       do {
         var ti: Double = 0.0
         while (ti < jsLength(ids)) {
-          _ = try jsPush(template, harness_str(jsUnwrap(jsAt(ids, ti)), jsConcat(at, HS.s615, jsNumberToString(ti), HS.s1083)))
+          _ = try jsPush(template, harness_str(jsUnwrap(jsAt(ids, ti)), jsConcat(at, HS.s615, jsNumberToString(ti), HS.s1082)))
           ti += 1.0
         }
       }
@@ -10013,7 +10011,7 @@ func harness_rowsVariant(_ plan: JsonObj, _ parts: PlanAssignmentParts, _ rowsVa
       do {
         var ri: Double = 0.0
         while (ri < jsLength(entries)) {
-          let rat: JsString = jsConcat(at, HS.s582, jsNumberToString(ri), HS.s1083)
+          let rat: JsString = jsConcat(at, HS.s582, jsNumberToString(ri), HS.s1082)
           let withSlots: Bool = try ((jsUnwrap(jsAt(entries, ri)).kind == HS.s_obj) && (jsUnwrap(jsAt(entries, ri)) as! JsonObj).values.has(HS.s_slots))
           // ts: packages/translate/harness/harness.ts:4947
           if (withSlots && (jsLength(slots) == 0.0)) {
@@ -10036,24 +10034,24 @@ func harness_rowsVariant(_ plan: JsonObj, _ parts: PlanAssignmentParts, _ rowsVa
           do {
             var pi: Double = 0.0
             while (pi < jsLength(pairs)) {
-              let p: JsArray<any U_JsonArr_JsonBool_JsonNull_JsonNum_JsonObj_JsonStr> = try harness_arr(jsUnwrap(jsAt(pairs, pi)), jsConcat(rat, HS.s624, jsNumberToString(pi), HS.s1083))
+              let p: JsArray<any U_JsonArr_JsonBool_JsonNull_JsonNum_JsonObj_JsonStr> = try harness_arr(jsUnwrap(jsAt(pairs, pi)), jsConcat(rat, HS.s624, jsNumberToString(pi), HS.s1082))
               // ts: packages/translate/harness/harness.ts:4957
               if (jsLength(p) != 2.0) {
-                try harness_fail(jsConcat(rat, HS.s624, jsNumberToString(pi), HS.s1091))
+                try harness_fail(jsConcat(rat, HS.s624, jsNumberToString(pi), HS.s1090))
               }
-              let leaf: JsString = try harness_str(jsUnwrap(jsAt(p, 0.0)), jsConcat(rat, HS.s624, jsNumberToString(pi), HS.s1096))
+              let leaf: JsString = try harness_str(jsUnwrap(jsAt(p, 0.0)), jsConcat(rat, HS.s624, jsNumberToString(pi), HS.s1095))
               // ts: packages/translate/harness/harness.ts:4959
               if texts.has(leaf) {
-                try harness_fail(jsConcat(rat, HS.s624, jsNumberToString(pi), HS.s1089, leaf, HS.s139))
+                try harness_fail(jsConcat(rat, HS.s624, jsNumberToString(pi), HS.s1088, leaf, HS.s139))
               }
-              _ = try texts.set(leaf, harness_str(jsUnwrap(jsAt(p, 1.0)), jsConcat(rat, HS.s624, jsNumberToString(pi), HS.s1097)))
+              _ = try texts.set(leaf, harness_str(jsUnwrap(jsAt(p, 1.0)), jsConcat(rat, HS.s624, jsNumberToString(pi), HS.s1096)))
               _ = jsPush(leaves, leaf)
               pi += 1.0
             }
           }
           let key: JsString = try harness_str(harness_field(ro, HS.s_key, rat), jsConcat(rat, HS.s508))
           // ts: packages/translate/harness/harness.ts:4964
-          if try harness_holds(key, HS.s780) {
+          if try harness_holds(key, HS.s779) {
             try harness_fail(jsConcat(rat, HS.s509))
           }
           // ts: packages/translate/harness/harness.ts:4965
@@ -10081,7 +10079,7 @@ func harness_rowsVariant(_ plan: JsonObj, _ parts: PlanAssignmentParts, _ rowsVa
     }
   }
   let variants: JsArray<any U_JsonArr_JsonBool_JsonNull_JsonNum_JsonObj_JsonStr> = try harness_arr(harness_field(plan, HS.s_variants, HS.s287), HS.s300)
-  let at: JsString = jsConcat(HS.s302, jsNumberToString(vi), HS.s1083)
+  let at: JsString = jsConcat(HS.s302, jsNumberToString(vi), HS.s1082)
   let vo: JsonObj = try harness_obj(jsUnwrap(jsAt(variants, vi)), JsArray<JsString>([HS.s_rootFontSize, HS.s_root]), at)
   let sink: RowSink = RowSink(JsStringMap<PlanDashed>(), JsStringMap<Bool>(), JsStringMap<Bool>())
   // ts: packages/translate/harness/harness.ts:4983
