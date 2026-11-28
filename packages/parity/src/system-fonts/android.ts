@@ -38,6 +38,7 @@ export class AndroidSystemFiles {
   readonly image: string;
   private readonly dir: string;
   private system: Ext4 | null = null;
+  private readonly files = new Map<string, ImageFile>();
 
   constructor(image: string = androidSystemImagePath()) {
     this.image = image;
@@ -57,6 +58,15 @@ export class AndroidSystemFiles {
 
   /** A file under /system, by its path there ("/system/fonts/Roboto-Regular.ttf"). */
   read(path: string): ImageFile {
+    // A fallback walk reads every fallback family's file per character; each is read and hashed once.
+    const known = this.files.get(path);
+    if (known !== undefined) return known;
+    const file = this.readOnce(path);
+    this.files.set(path, file);
+    return file;
+  }
+
+  private readOnce(path: string): ImageFile {
     const name = createHash('sha256').update(path).digest('hex').slice(0, 24);
     const file = join(this.dir, name);
     const meta = `${file}.sha256`;

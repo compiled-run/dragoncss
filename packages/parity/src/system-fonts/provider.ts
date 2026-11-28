@@ -214,10 +214,20 @@ export function androidSystemFonts(files: AndroidSystemFiles = new AndroidSystem
     return d;
   };
   /** Skia's Android fallback (SkFontMgr_android onMatchFamilyStyleCharacter): elegant families first, each language from most specific to none, in file order. */
+  const fallbacks = new Map<string, string>();
   const fallbackOf = (face: string, text: string, start: number, language: string): string => {
-    const r = systemRequestOf(face);
     const cp = text.codePointAt(start);
-    if (r === null || cp === undefined) return '';
+    if (cp === undefined) return '';
+    const key = `${face}\u0000${cp}\u0000${language}`;
+    const known = fallbacks.get(key);
+    if (known !== undefined) return known;
+    const found = fallbackWalk(face, cp, language);
+    fallbacks.set(key, found);
+    return found;
+  };
+  const fallbackWalk = (face: string, cp: number, language: string): string => {
+    const r = systemRequestOf(face);
+    if (r === null) return '';
     if (hb.nominalGlyph(fontAt(face, 1000), cp) !== 0) return face;
     const tags: string[] = [];
     for (let tag = language; tag !== ''; tag = tag.includes('-') ? tag.slice(0, tag.lastIndexOf('-')) : '') tags.push(tag);
