@@ -163,19 +163,65 @@ function readsHeight(e: CalcExpr): boolean {
 
 const heightIn = (v: { readonly kind: string; readonly expr?: CalcExpr }): boolean => v.kind === 'calc' && v.expr !== undefined && readsHeight(v.expr);
 
+/** Whether a calculation holds a percentage, which resolves against the containing block. */
+function readsPercent(e: CalcExpr): boolean {
+  switch (e.kind) {
+    case 'percent':
+    case 'pixels-and-percent':
+      return true;
+    case 'invert':
+      return readsPercent(e.term);
+    case 'clamp':
+      return readsPercent(e.min) || readsPercent(e.value) || readsPercent(e.max);
+    case 'sum':
+    case 'product':
+    case 'min':
+    case 'max':
+      return e.terms.some(readsPercent);
+    default:
+      return false;
+  }
+}
+
+/** Where a box's block size comes from, for its children: whether it can carry the viewport height, and whether it hands it to them. */
+type BlockSizeSource = { readonly carries: boolean; readonly flexOrGrid: boolean };
+
+/**
+ * Whether a box's block size can carry the viewport height. Its own vh, vmin or vmax can; an out-of-flow box sized by both insets,
+ * a percentage or stretch may size against the initial containing block, the viewport. Otherwise the height reaches it only from
+ * its container: through a percentage or stretch, or as a flex or grid item (stretched, grown, or in a row), and only when the
+ * container carries it. A block in flow with an auto height takes its height from its content.
+ */
+function carriesHeight(st: LayoutStyle, container: BlockSizeSource | null): boolean {
+  const sizes = [st.height, st.minHeight, st.maxHeight];
+  if (sizes.some(heightIn)) return true;
+  const fromContainer = sizes.some((v) => v.kind === 'percent' || v.kind === 'stretch' || (v.kind === 'calc' && readsPercent(v.expr)));
+  if (st.position === 'absolute' || st.position === 'fixed') return fromContainer || (st.top.kind !== 'auto' && st.bottom.kind !== 'auto') || heightIn(st.top) || heightIn(st.bottom);
+  if (container === null) return fromContainer;
+  return (fromContainer || container.flexOrGrid) && container.carries;
+}
+
+/** A box's block size as its children see it: a grid's rows or row gap in vh, vmin or vmax size its items even when its own height does not. */
+function sourceFor(st: LayoutStyle, carries: boolean): BlockSizeSource {
+  const rows = st.grid === null ? [] : [...st.grid.templateRows.flatMap((r) => r.sizes), ...st.grid.autoRows, ...(st.grid.autoRepeatRows?.sizes ?? [])];
+  const rowsRead = rows.some((t) => (t.kind === 'breadth' && heightIn(t.breadth)) || (t.kind === 'minmax' && (heightIn(t.min) || heightIn(t.max))) || (t.kind === 'fit-content' && heightIn(t.limit))) || heightIn(st.rowGap);
+  return { carries: carries || rowsRead, flexOrGrid: st.display === 'flex' || st.display === 'inline-flex' || st.display === 'grid' || st.display === 'inline-grid' };
+}
+
 /**
  * Why a page's text may change with the viewport height, or null when Dragon's analysis of its program proves it cannot. The
  * height reaches layout as the initial containing block's height, as vh, vmin and vmax, and through height media features. A
- * block size reaches an inline size, which is all that decides the text shaped, only through an aspect-ratio, a replaced
- * element's ratio, a multi-line column flex container, column-flow or auto-repeated grid rows, multi-column layout or anchor
+ * block size reaches an inline size, which is all that decides the text shaped, only through an aspect-ratio or a replaced
+ * element's ratio whose block size can carry the height (carriesHeight), a multi-line column flex container, column-flow or auto-repeated grid rows, multi-column layout or anchor
  * positioning; a page with none of them and no vh, vmin or vmax in an inline-axis length or a font cannot shape other text at
  * another height.
  */
 export function heightDependence(sp: StateProgram, bandFeatures: Iterable<string>): string | null {
   for (const f of bandFeatures) if (HEIGHT_FEATURES.has(f)) return `a media query on ${f}`;
   const font = (f: FontSpec, lineHeight: LineHeightValue): boolean => readsHeight(f.specifiedSize) || heightIn(lineHeight);
-  const style = (id: string, st: LayoutStyle): string | null => {
-    if (st.aspectRatio.kind !== 'auto') return `${id} has an aspect-ratio`;
+  // An aspect-ratio or a replaced element's ratio hands a block size to the inline size only where that block size can carry the height.
+  const style = (id: string, st: LayoutStyle, carries: boolean): string | null => {
+    if (st.aspectRatio.kind !== 'auto' && carries) return `${id} has an aspect-ratio, and its block size can follow the viewport height`;
     if (st.multicol !== null) return `${id} is a multi-column container`;
     if (st.anchor !== null) return `${id} is anchor-positioned`;
     if ((st.display === 'flex' || st.display === 'inline-flex') && (st.flexDirection === 'column' || st.flexDirection === 'column-reverse') && st.flexWrap !== 'nowrap') return `${id} is a multi-line column flex container`;
@@ -188,32 +234,36 @@ export function heightDependence(sp: StateProgram, bandFeatures: Iterable<string
     }
     return null;
   };
-  const inline = (c: InlineChild): string | null => {
+  // block: the block container whose line boxes the inline content is in, the containing block of an atomic inline in it.
+  const inline = (c: InlineChild, block: BlockSizeSource): string | null => {
     if (font(c.font, c.lineHeight)) return `${c.id} has a font size or line height in vh, vmin or vmax`;
     if (c.kind === 'text') return readsHeight(c.letterSpacing) || readsHeight(c.wordSpacing) ? `${c.id} has spacing in vh, vmin or vmax` : null;
     if (c.kind === 'br') return null;
-    return style(c.id, c.style) ?? c.children.map(inline).find((r) => r !== null) ?? null;
+    const inFlow = { ...block, flexOrGrid: false };
+    return style(c.id, c.style, carriesHeight(c.style, inFlow)) ?? c.children.map((k) => inline(k, block)).find((r) => r !== null) ?? null;
   };
-  const box = (b: LayoutBox | ControlBox | ReplacedLeaf): string | null => {
-    if (b.kind === 'replaced') return `${b.id} is a replaced element, whose size follows its ratio`;
-    const own = style(b.id, b.style);
+  const box = (b: LayoutBox | ControlBox | ReplacedLeaf, container: BlockSizeSource | null): string | null => {
+    const carries = carriesHeight(b.style, container);
+    if (b.kind === 'replaced') return carries ? `${b.id} is a replaced element, whose size follows its ratio, and its block size can follow the viewport height` : style(b.id, b.style, carries);
+    const own = style(b.id, b.style, carries);
     if (own !== null) return own;
+    const source = sourceFor(b.style, carries);
     if (b.strut !== null && font(b.strut.font, b.strut.lineHeight)) return `${b.id} has a font size or line height in vh, vmin or vmax`;
     if (b.kind === 'box' && b.marker !== null && font(b.marker.font, b.marker.lineHeight)) return `${b.id}'s marker has a font size in vh, vmin or vmax`;
     if (b.kind === 'control' && 'font' in b.control && font(b.control.font, b.control.lineHeight)) return `${b.id} has a font size or line height in vh, vmin or vmax`;
     // A select is as wide as its widest option, whose text is not among its children.
     if (b.kind === 'control' && b.control.kind === 'select-menulist') for (const o of b.control.options) {
-      const r = inline(o);
+      const r = inline(o, source);
       if (r !== null) return r;
     }
     for (const c of b.children) {
-      const r = c.kind === 'box' || c.kind === 'control' || c.kind === 'replaced' ? box(c) : inline(c);
+      const r = c.kind === 'box' || c.kind === 'control' || c.kind === 'replaced' ? box(c, source) : inline(c, source);
       if (r !== null) return r;
     }
     return null;
   };
   for (const v of sp.variants) {
-    const r = box(v.root as LayoutBox);
+    const r = box(v.root as LayoutBox, null);
     if (r !== null) return r;
   }
   return null;
