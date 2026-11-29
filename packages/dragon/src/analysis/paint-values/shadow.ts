@@ -11,7 +11,7 @@ import type { ResolvedValue } from '../computed.ts';
 import { containsDescendants } from '../containment.ts';
 import { isReplacedTag } from '../elements/replaced.ts';
 import type { ResolvedElement } from '../resolve.ts';
-import { opacityOf } from '../../css/properties/effects.ts';
+import { opacityOf, zIndexOf } from '../../css/properties/effects.ts';
 import { stackingContextOf } from '../text-shadow.ts';
 import { elementTransform, elementWillChange, hasPerspective } from './transform.ts';
 import type { PaintCheck, PaintValueContext, PaintValues } from './types.ts';
@@ -64,9 +64,11 @@ function unshadowed(el: ResolvedElement, t: string): { readonly what: string; re
   if (isReplacedTag(tag)) return { what: 'replaced', message: `<${tag}> ${address} has a box-shadow; ${t} does not draw shadows of replaced elements yet (no comparison proves them)`, manual: 'Put the shadow on a wrapper element around the image or frame.' };
   // The native runtime places inline box views unpainted (their decorations are INL1b), and Chrome paints one shadow per line fragment.
   if (keyword(el, 'display') === 'inline') return { what: 'inline', message: `<${tag}> ${address} is an inline box with a box-shadow; ${t} does not paint inline boxes until INL1b (inline box decorations), so the shadow would be dropped`, manual: `Move the shadow to a block, or remove it from ${address}, until INL1b.` };
-  // A positioned box's shadow sorts with it (stacking.ts) but its backdrop over earlier positioned paint has no Chrome proof yet.
+  // A relative or absolute box is a layer item whose shadow sorts with it (stacking.ts) over the boxes its host paints before it
+  // (transformedOverUnheld); a fixed or sticky box moves over other paint as the page scrolls, and a negative z-index paints under the flow.
   const position = keyword(el, 'position');
-  if (position !== 'static') return { what: 'positioned', message: `${address} has a box-shadow and position: ${position}; Chrome paints it after the in-flow content of its stacking context, and ${t}'s shadow backdrop for a positioned box is not proven against Chrome yet`, manual: `Put the shadow on an in-flow (position: static) element, or remove position from ${address}.` };
+  if (position === 'fixed' || position === 'sticky') return { what: 'positioned', message: `${address} has a box-shadow and position: ${position}; Chrome paints it over whatever scrolls beneath it, and ${t}'s shadow backdrop is fixed at layout`, manual: `Put the shadow on an element that is not ${position}, or remove position from ${address}.` };
+  if (position !== 'static' && (zIndexOf((el.props.get('z-index') as ResolvedValue).value) ?? 0) < 0) return { what: 'positioned', message: `${address} has a box-shadow and a negative z-index; Chrome paints it under the in-flow content of its stacking context, which ${t}'s shadow backdrop for a positioned box does not model`, manual: `Give ${address} a z-index of 0 or more, or put the shadow on an in-flow element.` };
   // css-contain-2 §3.2, §3.4: a layout- or paint-contained box is a stacking context Chrome paints in its context's z-index 0 layer,
   // the same re-hosted layer item as a positioned box.
   if (containsDescendants(el)) return { what: 'contained', message: `${address} has a box-shadow and contain: layout or paint; Chrome paints it after the in-flow content of its stacking context, and ${t}'s shadow backdrop for a contained box is not proven against Chrome yet`, manual: `Put the shadow on a wrapper element around ${address}, or remove its layout and paint containment.` };
@@ -118,9 +120,16 @@ function paintsBackgroundBelow(el: ResolvedElement): boolean {
   });
 }
 
+/** What makes a shadowed box a layer item Chrome paints after its context's flow content: a transform or a position; or null. */
+function layerItemOf(el: ResolvedElement): string | null {
+  if (elementTransform(el).length > 0) return 'a transform';
+  const position = keyword(el, 'position');
+  return position === 'static' ? null : `position: ${position}`;
+}
+
 /**
- * The transformed shadowed boxes whose stacking context holds a box painted before them that their shadow backdrop cannot hold
- * (unheldPainter), with that box: Chrome paints the transformed box after its context's flow content, over those boxes' paint.
+ * The transformed or positioned shadowed boxes whose stacking context holds a box painted before them that their shadow backdrop
+ * cannot hold (unheldPainter), with that box: Chrome paints such a box after its context's flow content, over those boxes' paint.
  */
 function transformedOverUnheld(root: ResolvedElement): [ResolvedElement, ResolvedElement, string][] {
   const out: [ResolvedElement, ResolvedElement, string][] = [];
@@ -137,7 +146,7 @@ function transformedOverUnheld(root: ResolvedElement): [ResolvedElement, Resolve
   const visit = (el: ResolvedElement, context: ResolvedElement, path: ResolvedElement[]): void => {
     for (const c of el.children) {
       if (c.kind !== 'element' || keyword(c, 'display') === 'none') continue;
-      if (shadowDeclaration(c) !== null && elementTransform(c).length > 0) {
+      if (shadowDeclaration(c) !== null && layerItemOf(c) !== null) {
         const found = scan(context, new Set(path), c);
         if (found !== null) out.push([c, found[0], found[1]]);
       }
@@ -173,7 +182,7 @@ const checkShadowedElement: PaintCheck = (el, targets, diagnostics, reported) =>
   refuse(el, (t) => unshadowed(el, t));
   if (el.element.tag === 'html') {
     for (const [s, under, why] of transformedOverUnheld(el)) {
-      refuse(s, (t) => (unshadowed(s, t) !== null ? null : { what: 'transform-backdrop', message: `${s.element.address} has a box-shadow and a transform, so Chrome paints it after ${under.element.address}, whose ${why} ${t}'s shadow backdrop does not model`, manual: `Remove the ${why} from ${under.element.address}, or put the shadow on an untransformed element.` }));
+      refuse(s, (t) => (unshadowed(s, t) !== null ? null : { what: 'transform-backdrop', message: `${s.element.address} has a box-shadow and ${layerItemOf(s)}, so Chrome paints it after ${under.element.address}, whose ${why} ${t}'s shadow backdrop does not model`, manual: `Remove the ${why} from ${under.element.address}, or put the shadow on an element that is neither transformed nor positioned.` }));
     }
   }
   const group = groupOf(el);
