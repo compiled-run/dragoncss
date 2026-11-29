@@ -47,9 +47,9 @@ No test, no seal. Missing data means unsupported.
 - [API design](https://github.com/compiled-run/dragoncss/blob/master/docs/api.md)
 - [Research and evidence](https://github.com/compiled-run/dragoncss/blob/master/docs/research/README.md)
 
-## Sponsors
+## Special thanks
 
-Dragon CSS is supported by:
+Dragon CSS is built with tools from:
 
 - **[Macroscope](https://macroscope.com)**, through the Macroscope Open Source program. It reviews every pull request, using semantic analysis of the code's syntax trees (ASTs) rather than the diff alone.
 - **[Anthropic](https://www.anthropic.com)**, through the Claude Open Source program. [Claude](https://claude.com/claude-code) does the agentic engineering and validation of this project.
