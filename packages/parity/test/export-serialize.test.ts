@@ -1,7 +1,18 @@
-// An export file writes each distinct node of an ungrouped page's interaction states once; reading the file back gives the export.
+// An export file writes each distinct node and plan entry of an ungrouped page's interaction states once; reading it back gives the export.
+import { readFileSync } from 'node:fs';
 import { afterEach, describe, expect, it } from 'vitest';
+import type { MarklessPlan } from '../src/markless-plan.ts';
 import { marklessStyleExport } from '../src/markless-style-input.ts';
+import type { ExportTarget } from '../src/native-style-export.ts';
 import { parseNativeStyleExport, serializeNativeStyleExport } from '../src/native-style-export.ts';
+import { repoPath } from '../src/paths.ts';
+
+const { runMarklessLayout } = (await import(new URL('../../translate/harness/harness.ts', import.meta.url).href)) as { runMarklessLayout(line: string): string };
+const FLUID = 'examples/markless-styles/input/fluid.native-style-input.json';
+const withCss = (path: string, css: string): string => {
+  const read = JSON.parse(readFileSync(repoPath(path), 'utf8')) as { css: string };
+  return JSON.stringify({ ...read, css: `${read.css}\n${css}` });
+};
 
 // Four links in a row, each with :hover, :active and :focus-visible: every interaction state repeats the other links unchanged.
 const links = ['h1', 'h2', 'h3', 'h4'];
@@ -36,6 +47,43 @@ describe('serializeNativeStyleExport', () => {
     }
     expect(parseNativeStyleExport(text)).toEqual(exported);
     expect(text.length).toBeLessThan(JSON.stringify(exported, null, 1).length / 2);
+  });
+
+  it.each([
+    ['links', input, 'links.json'],
+    ['fluid cells', withCss(FLUID, '.cell:active { background: #2a9d8f; } .cell:focus-visible { outline: 2px solid #06c; }'), FLUID],
+  ])('writes the plan entry of %s interaction states once where they share it, and each state lays out as before', (_, text, path) => {
+    const at = { viewport: { width: 402, height: 778 }, dpr: 2 };
+    const { exported } = marklessStyleExport(text, path, undefined, 'system', { ios: at, android: at }, true);
+    const written = serializeNativeStyleExport(exported);
+    const file = JSON.parse(written) as { targets: Record<string, Pick<ExportTarget, 'assignments' | 'plan' | 'planNames' | 'interaction'>> };
+    for (const t of ['ios', 'android'] as const) {
+      const whole = exported.targets[t]!;
+      const slim = file.targets[t]!;
+      const own = whole.assignments.length;
+      const [wholePlan, slimPlan] = [whole.plan as MarklessPlan, slim.plan as MarklessPlan];
+      expect(slimPlan.assignments.length, t).toBeLessThan(wholePlan.assignments.length);
+      expect(slim.planNames?.length, t).toBe(slimPlan.assignments.length);
+      expect(slimPlan.assignments.slice(0, own), t).toEqual(wholePlan.assignments.slice(0, own));
+      const layoutOf = (plan: MarklessPlan, assignment: number): string => runMarklessLayout(JSON.stringify({ assignment, dpr: at.dpr, viewport: at.viewport, safeArea: { top: 0, right: 0, bottom: 0, left: 0 }, plan }));
+      for (const [i, level] of whole.interaction!.levels.entries()) {
+        for (const [k, before] of (level.planAssignments ?? []).entries()) {
+          const after = slim.interaction!.levels[i]!.planAssignments![k]!;
+          expect(after, `${t} level ${i} state ${k}`).toBeGreaterThanOrEqual(own);
+          expect([slimPlan.assignments[after], slim.planNames![after]], `${t} level ${i} state ${k}`).toEqual([wholePlan.assignments[before], whole.planNames![before]]);
+          expect(layoutOf(slimPlan, after), `${t} level ${i} state ${k}`).toBe(layoutOf(wholePlan, before));
+        }
+      }
+    }
+    expect(parseNativeStyleExport(written)).toEqual(exported);
+  });
+
+  it('refuses a file whose state names a plan entry that is no interaction state’s', () => {
+    const at = { viewport: { width: 402, height: 778 }, dpr: 2 };
+    const { exported } = marklessStyleExport(input, 'links.json', undefined, 'system', { ios: at, android: at }, true);
+    const file = JSON.parse(serializeNativeStyleExport(exported)) as { targets: { ios: { interaction: { levels: { planAssignments: number[] }[] } } } };
+    file.targets.ios.interaction.levels[0]!.planAssignments[0] = 0;
+    expect(() => parseNativeStyleExport(JSON.stringify(file))).toThrow("native style export: level 0 names plan entry 0, which is no interaction state's entry");
   });
 
   it('stops with the stack of the state that passes the byte bound', () => {
