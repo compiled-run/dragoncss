@@ -1,7 +1,7 @@
 {
  "schema": "dragon.native-style-export/1",
  "units": "device px; frames relative to the parent box",
- "compiler": "a4192fd8ea658677d8d35f5f9524a4c6f0dc21b68d3306e34600a84aa5d5cada",
+ "compiler": "2906f10ee78e9dfd13dce9e75df2a5c1b9b1e61552fe0c0a0fef4138cab1790f",
  "component": "Flex",
  "source": "packages/parity/fixtures/ms-flex",
  "warnings": [],

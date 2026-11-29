@@ -5,12 +5,12 @@
 // every device of both targets ran exactly once on this tree's evidence, merges in matrix order as a local run does
 // (mergeOutcomes), and writes the same lanes.json and device-failures-<target>.json records, each device lane naming the hosts
 // that produced it (producedOn).
-import { spawnSync } from 'node:child_process';
 import { createHash } from 'node:crypto';
 import { existsSync, mkdtempSync, readdirSync, readFileSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import type { DeviceEvidence } from './device-evidence.ts';
+import { exec } from './device-exec.ts';
 import { parseOutcome } from './device-jobs.ts';
 import type { BlockReason, DeviceOutcome, DevicePart } from './device-lanes.ts';
 import { BLOCK_REASONS, DEVICE_PARTS, mergeOutcomes } from './device-lanes.ts';
@@ -110,8 +110,8 @@ const runEvidenceChild = (target: NativeTarget): ChildRun => {
   const dir = mkdtempSync(join(tmpdir(), 'dragon-evidence-'));
   try {
     const out = join(dir, 'evidence.json');
-    const r = spawnSync(process.execPath, [...process.execArgv, repoPath('packages/parity/src/cli/device-evidence.ts'), target, out], { encoding: 'utf8', stdio: ['ignore', 'inherit', 'pipe'] });
-    return { status: r.status, stderr: r.error === undefined ? (r.stderr ?? '') : r.error.message, written: existsSync(out) ? readFileSync(out, 'utf8') : null };
+    const r = exec(process.execPath, [...process.execArgv, repoPath('packages/parity/src/cli/device-evidence.ts'), target, out], { allowFailure: 'evidenceApart names the exit and stderr' });
+    return { status: r.status, stderr: r.error ?? r.stderr, written: existsSync(out) ? readFileSync(out, 'utf8') : null };
   } finally {
     rmSync(dir, { recursive: true, force: true });
   }

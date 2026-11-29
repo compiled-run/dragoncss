@@ -1,0 +1,263 @@
+{
+ "platform": "darwin-arm64",
+ "devicePixelRatio": 2.625,
+ "input": [
+  {
+   "id": "html",
+   "parent": null,
+   "x": 0,
+   "y": 0,
+   "width": 67200,
+   "height": 33360
+  },
+  {
+   "id": "body",
+   "parent": "html",
+   "x": 0,
+   "y": 0,
+   "width": 67200,
+   "height": 33360
+  },
+  {
+   "id": "page",
+   "parent": "body",
+   "x": 0,
+   "y": 0,
+   "width": 67200,
+   "height": 33360
+  },
+  {
+   "id": "picker",
+   "parent": "page",
+   "x": 2016,
+   "y": 2016,
+   "width": 63168,
+   "height": 5296
+  },
+  {
+   "id": "trigger",
+   "parent": "picker",
+   "x": 0,
+   "y": 0,
+   "width": 63168,
+   "height": 4288
+  },
+  {
+   "id": "c1",
+   "parent": "page",
+   "x": 2016,
+   "y": 7312,
+   "width": 63168,
+   "height": 5296
+  },
+  {
+   "id": "c1:text0",
+   "parent": "c1",
+   "x": 128,
+   "y": 128,
+   "width": 8400,
+   "height": 1664
+  },
+  {
+   "id": "c1:text0:line0",
+   "parent": "c1:text0",
+   "x": 0,
+   "y": 0,
+   "width": 8400,
+   "height": 1664
+  },
+  {
+   "id": "c2",
+   "parent": "page",
+   "x": 2016,
+   "y": 14288,
+   "width": 63168,
+   "height": 5296
+  },
+  {
+   "id": "lifted",
+   "parent": "page",
+   "x": 3024,
+   "y": 21936,
+   "width": 20160,
+   "height": 3360
+  },
+  {
+   "id": "stage",
+   "parent": "page",
+   "x": 2016,
+   "y": 24624,
+   "width": 63168,
+   "height": 6720
+  },
+  {
+   "id": "list",
+   "parent": "picker",
+   "x": 0,
+   "y": 4288,
+   "width": 63168,
+   "height": 9664
+  },
+  {
+   "id": "item",
+   "parent": "list",
+   "x": 1136,
+   "y": 1136,
+   "width": 60896,
+   "height": 2352
+  },
+  {
+   "id": "plate",
+   "parent": "stage",
+   "x": 672,
+   "y": 672,
+   "width": 13440,
+   "height": 5040
+  },
+  {
+   "id": "badge",
+   "parent": "stage",
+   "x": 8400,
+   "y": 2016,
+   "width": 6720,
+   "height": 2688
+  }
+ ],
+ "output": [
+  {
+   "id": "html",
+   "left": 0,
+   "top": 0,
+   "right": 1050,
+   "bottom": 521,
+   "width": 1050,
+   "height": 521
+  },
+  {
+   "id": "body",
+   "left": 0,
+   "top": 0,
+   "right": 1050,
+   "bottom": 521,
+   "width": 1050,
+   "height": 521
+  },
+  {
+   "id": "page",
+   "left": 0,
+   "top": 0,
+   "right": 1050,
+   "bottom": 521,
+   "width": 1050,
+   "height": 521
+  },
+  {
+   "id": "picker",
+   "left": 32,
+   "top": 32,
+   "right": 1019,
+   "bottom": 114,
+   "width": 987,
+   "height": 82
+  },
+  {
+   "id": "trigger",
+   "left": 32,
+   "top": 32,
+   "right": 1019,
+   "bottom": 99,
+   "width": 987,
+   "height": 67
+  },
+  {
+   "id": "c1",
+   "left": 32,
+   "top": 114,
+   "right": 1019,
+   "bottom": 197,
+   "width": 987,
+   "height": 83
+  },
+  {
+   "id": "c1:text0",
+   "left": 34,
+   "top": 116,
+   "right": 165,
+   "bottom": 142,
+   "width": 131,
+   "height": 26
+  },
+  {
+   "id": "c1:text0:line0",
+   "left": 34,
+   "top": 116,
+   "right": 165,
+   "bottom": 142,
+   "width": 131,
+   "height": 26
+  },
+  {
+   "id": "c2",
+   "left": 32,
+   "top": 223,
+   "right": 1019,
+   "bottom": 306,
+   "width": 987,
+   "height": 83
+  },
+  {
+   "id": "lifted",
+   "left": 47,
+   "top": 343,
+   "right": 362,
+   "bottom": 395,
+   "width": 315,
+   "height": 52
+  },
+  {
+   "id": "stage",
+   "left": 32,
+   "top": 385,
+   "right": 1019,
+   "bottom": 490,
+   "width": 987,
+   "height": 105
+  },
+  {
+   "id": "list",
+   "left": 32,
+   "top": 99,
+   "right": 1019,
+   "bottom": 250,
+   "width": 987,
+   "height": 151
+  },
+  {
+   "id": "item",
+   "left": 49,
+   "top": 116,
+   "right": 1001,
+   "bottom": 153,
+   "width": 952,
+   "height": 37
+  },
+  {
+   "id": "plate",
+   "left": 42,
+   "top": 395,
+   "right": 252,
+   "bottom": 474,
+   "width": 210,
+   "height": 79
+  },
+  {
+   "id": "badge",
+   "left": 163,
+   "top": 416,
+   "right": 268,
+   "bottom": 458,
+   "width": 105,
+   "height": 42
+  }
+ ]
+}

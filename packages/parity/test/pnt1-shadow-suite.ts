@@ -30,8 +30,8 @@ import { boxes, modelAt } from './paint-model.ts';
 const I = SAMPLE_INSET_DEVICE_PX;
 /** The measured maximum per-channel difference over the shadow fixtures and the calibration set at DPR 2, 3 and 2.625. */
 const SHADOW_MEASURED_MAX = 0;
-/** The same measure of the plain layers per fixture, composited onto transparent and then once over the backdrop (the 32ab282a device); 2 at most. */
-const PLAIN_MEASURED_MAX: Readonly<Record<string, number>> = { 'shadow-basic': 1, 'shadow-rounded': 2, 'shadow-inset': 1, 'shadow-cascade': 1, 'shadow-webkit-alias': 1, 'shadow-transform': 1, 'shadow-transform-order': 1, 'calib-shadow-blur': 0, 'calib-shadow-colors': 1 };
+/** The same measure of the plain layers per fixture, composited onto transparent and then once over the backdrop (the 32ab282a device); 2 at most, but 3 at DPR 3 for shadow-positioned's list of three stacked shadows (one rounding per blit). */
+const PLAIN_MEASURED_MAX: Readonly<Record<string, number>> = { 'shadow-basic': 1, 'shadow-rounded': 2, 'shadow-inset': 1, 'shadow-cascade': 1, 'shadow-webkit-alias': 1, 'shadow-transform': 1, 'shadow-transform-order': 1, 'shadow-positioned': 3, 'calib-shadow-blur': 0, 'calib-shadow-colors': 1 };
 const SHADOW_FIXTURES = (FIXTURE_GROUPS.find((g) => g.id === 'shadow')?.fixtures ?? []).filter((f) => f.kind === 'layout');
 
 function alphaAt(l: ShadowLayer, x: number, y: number): number {
@@ -217,7 +217,7 @@ export function shadowSuite(id: string): void {
   if (plainMax === undefined) throw new Error(`no plain layer measure for ${id}`);
   describe('PNT1 shadow: the TS reference against Chrome at every clear shadow pixel (the measured allowance)', () => {
     if (id === SHADOW_FIXTURES[0]?.id) it('covers the shadow fixtures and the calibration set in both directions', () => {
-      expect(SHADOW_FIXTURES.map((f) => f.id)).toEqual(['shadow-basic', 'shadow-rounded', 'shadow-inset', 'shadow-cascade', 'shadow-webkit-alias', 'shadow-transform', 'shadow-transform-order', 'calib-shadow-blur', 'calib-shadow-colors']);
+      expect(SHADOW_FIXTURES.map((f) => f.id)).toEqual(['shadow-basic', 'shadow-rounded', 'shadow-inset', 'shadow-cascade', 'shadow-webkit-alias', 'shadow-transform', 'shadow-transform-order', 'shadow-positioned', 'calib-shadow-blur', 'calib-shadow-colors']);
     });
     const all: Measure = { max: 0, pixels: 0, worst: '' };
     const plainAll: Measure = { max: 0, pixels: 0, worst: '' };

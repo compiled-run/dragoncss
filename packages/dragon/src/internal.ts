@@ -529,11 +529,25 @@ export { lowerAnimProgram };
 export type { EasingValue } from './css/properties/animation.ts';
 export { animationKind } from './css/animation-kinds.ts';
 
-/** The animation tables of one state program: its cases' resolved trees in the program's assignment order. */
+/**
+ * The animation tables of one state program: its cases' resolved trees in the program's assignment order. In a band program an
+ * assignment holds the @media band, and its case is that band's, with the band's own analysis.
+ */
 export function animProgramOf(compiled: object, assignments: readonly Assignment[]): import('./lower/anim-program.ts').AnimProgram | null {
   const record = internalRecord(compiled);
   if (record === undefined || record.animation === null) return null;
+  const isBand = (x: Assignment[number]): boolean => x.state.instance === BAND_ATOM_INSTANCE && x.state.state === BAND_ATOM_STATE;
   const cases = assignments.map((a) => {
+    const band = a.find(isBand)?.value;
+    if (band !== undefined) {
+      const bands = record.bands;
+      if (bands === null || typeof band !== 'number') throw new Error(`the assignment ${JSON.stringify(a)} names a band the compile has no cases for`);
+      const rest = a.filter((x) => !isBand(x));
+      const c = bands.cases[band]?.find((x) => x.key === keyOfAssignment(rest));
+      const analysis = bands.animations[band];
+      if (c === undefined || c.resolved === null || analysis === undefined) throw new Error(`no resolved case for the assignment ${JSON.stringify(a)} in band ${band}`);
+      return { key: c.key, resolved: c.resolved, analysis };
+    }
     const c = caseOf(compiled, a);
     if (typeof c === 'string' || c.resolved === null) throw new Error(`no resolved case for the assignment ${JSON.stringify(a)}`);
     return { key: c.key, resolved: c.resolved };
@@ -556,7 +570,7 @@ export { CONTAINER_AT_RULE_FEATURE, MEDIA_AT_RULE_FEATURE, MEDIA_CONTEXT, mediaF
 // MQ-R2 (T067 R9): the device readings the device features answer from.
 export type { MediaDevice } from './media/index.ts';
 export { DESKTOP_DEVICE, TOUCH_DEVICE } from './media/index.ts';
-import { bandStateProgram as deriveBandProgram } from './lower/band-program.ts';
+import { BAND_STATE as BAND_ATOM_STATE, bandStateProgram as deriveBandProgram, ENV_INSTANCE as BAND_ATOM_INSTANCE } from './lower/band-program.ts';
 import { assignmentKey as keyOfAssignment } from './analysis/link.ts';
 import { bandAt as partitionBandAt, DESKTOP_DEVICE as DESKTOP_DEVICE_OF } from './media/index.ts';
 import type { MediaDevice } from './media/index.ts';

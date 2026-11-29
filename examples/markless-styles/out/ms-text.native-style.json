@@ -1,7 +1,7 @@
 {
  "schema": "dragon.native-style-export/1",
  "units": "device px; frames relative to the parent box",
- "compiler": "37916593190fced7f3cc0b15b88959f33b5d39da3f7523af62d67007ce65d0c4",
+ "compiler": "0789ebc0ccb135301aed442df92377ceaeafc8a269928f6fabdf9ab32ca5dee5",
  "component": "Text",
  "source": "packages/parity/fixtures/ms-text",
  "warnings": [],
