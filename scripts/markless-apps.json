@@ -1,9 +1,9 @@
 {
-  "pages": { "notes": 4, "checkin": 4, "shop": 7 },
-  "whole": { "notes": false, "shop": true },
+  "pages": { "notes": 6, "checkin": 4, "shop": 7 },
+  "whole": { "notes": true, "shop": true },
   "measured": {
-    "dragon": "b8895d06384d6dd64410043c8af387f6a2c8b269",
-    "markless": "b02b4b9ebae98c5e53ec579175576c6558997e8b",
-    "note": "notes is 4 of 6 since #765 (batch 35, h4::editor unstable paint), so its whole-app build fails; raise both when the fix lands"
+    "dragon": "4da1d4b063214d298cd5a265118f1ea606c980ef",
+    "markless": "91f22d89aac076f8e190ad82af0c0a005682f3af",
+    "note": "check-in is 4 of 5: Dragon refuses /settings' popup list (position: absolute and box-shadow beside text); #776 and #777 unblock it, so raise check-in to 5 when they land"
   }
 }
