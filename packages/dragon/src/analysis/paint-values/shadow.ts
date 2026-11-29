@@ -12,7 +12,9 @@ import { containsDescendants } from '../containment.ts';
 import { isReplacedTag } from '../elements/replaced.ts';
 import type { ResolvedElement } from '../resolve.ts';
 import { opacityOf, zIndexOf } from '../../css/properties/effects.ts';
+import { stackingOf } from '../../lower/paint/stacking.ts';
 import { stackingContextOf } from '../text-shadow.ts';
+import { resolvedStackTree } from './stacking.ts';
 import { elementTransform, elementWillChange, hasPerspective } from './transform.ts';
 import type { PaintCheck, PaintValueContext, PaintValues } from './types.ts';
 
@@ -128,15 +130,22 @@ function layerItemOf(el: ResolvedElement): string | null {
 }
 
 /**
- * The transformed or positioned shadowed boxes whose stacking context holds a box painted before them that their shadow backdrop
- * cannot hold (unheldPainter), with that box: Chrome paints such a box after its context's flow content, over those boxes' paint.
+ * The transformed or positioned shadowed boxes whose stacking context holds a box the native tree paints before them that their
+ * shadow backdrop cannot hold (unheldPainter), with that box: Chrome paints such a box after its context's flow content, over
+ * those boxes' paint. A box painted after the shadowed one is above its shadow, so it is no backdrop.
  */
-function transformedOverUnheld(root: ResolvedElement): [ResolvedElement, ResolvedElement, string][] {
+function transformedOverUnheld(root: ResolvedElement, propagated: ResolvedElement | null): [ResolvedElement, ResolvedElement, string][] {
   const out: [ResolvedElement, ResolvedElement, string][] = [];
+  const native = new Map(stackingOf(resolvedStackTree(root, propagated)).native.map((id, i) => [id, i]));
+  const paintIndex = (el: ResolvedElement): number => {
+    const i = native.get(el.element.address);
+    if (i === undefined) throw new Error(`${el.element.address}: a box the stacking order does not paint`);
+    return i;
+  };
   const scan = (el: ResolvedElement, skip: ReadonlySet<ResolvedElement>, box: ResolvedElement): [ResolvedElement, string] | null => {
     for (const c of el.children) {
       if (c.kind !== 'element' || keyword(c, 'display') === 'none' || c === box) continue;
-      const why = skip.has(c) ? null : unheldPainter(c);
+      const why = skip.has(c) || paintIndex(c) > paintIndex(box) ? null : unheldPainter(c);
       if (why !== null) return [c, why];
       const inner = scan(c, skip, box);
       if (inner !== null) return inner;
@@ -164,7 +173,7 @@ function transformedOverUnheld(root: ResolvedElement): [ResolvedElement, Resolve
  * will-change, on a box whose transform is not a translate and positive scale or that has an inset shadow, and inside a transformed or composited box (Chrome blits the shadow into the group's own raster, not onto the page backdrop paint-shadow.ts composites over). The web
  * target draws all of them itself.
  */
-const checkShadowedElement: PaintCheck = (el, targets, diagnostics, reported) => {
+const checkShadowedElement: PaintCheck = (el, targets, diagnostics, reported, propagated) => {
   const refuse = (at: ResolvedElement, why: (t: string) => { readonly what: string; readonly message: string; readonly manual: string } | null): void => {
     const v = shadowDeclaration(at);
     if (v === null || v.declaration === null) return;
@@ -181,7 +190,7 @@ const checkShadowedElement: PaintCheck = (el, targets, diagnostics, reported) =>
   };
   refuse(el, (t) => unshadowed(el, t));
   if (el.element.tag === 'html') {
-    for (const [s, under, why] of transformedOverUnheld(el)) {
+    for (const [s, under, why] of transformedOverUnheld(el, propagated)) {
       refuse(s, (t) => (unshadowed(s, t) !== null ? null : { what: 'transform-backdrop', message: `${s.element.address} has a box-shadow and ${layerItemOf(s)}, so Chrome paints it after ${under.element.address}, whose ${why} ${t}'s shadow backdrop does not model`, manual: `Remove the ${why} from ${under.element.address}, or put the shadow on an element that is neither transformed nor positioned.` }));
     }
   }

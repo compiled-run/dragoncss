@@ -132,6 +132,15 @@ describe('box-shadow: native refusals of what the companion view and the backdro
     expectCatalogued(refused);
   });
 
+  it('judges a later box by paint order: a later layer item paints over the shadow, later flow content under it', () => {
+    const compile = (o: string) => shadowRefusals(createProjectWith({ projectId: 'test', targets: ALL }, { faults: NO_FAULTS, profiles: 'derive', direction: 'ltr' }).compile(inputFor(`body { margin: 0; } .b { position: relative; box-shadow: ${SHADOW}; } .o { height: 10px; ${o} } .i { height: 4px; background-color: #c33; }`, (r) => [div(r, 'b', ['b']), div(r, 'o', ['o'], [div(r, 'i', ['i'])])])));
+    expect(compile('opacity: 0.5;')).toEqual([]);
+    expect(compile('position: relative; z-index: 1; opacity: 0.5;')).toEqual([]);
+    const under = compile('overflow: hidden;');
+    expect(under.map((d) => d.target).sort()).toEqual(['android', 'ios']);
+    for (const d of under) expect(d.message).toContain('b has a box-shadow and position: relative, so Chrome paints it after o, whose overflow hidden');
+  });
+
   it('refuses a shadow inside a transformed or compositing ancestor on ios and android, once per shadow, naming the ancestor', () => {
     for (const [group, says] of [['transform: translate(1px, 2px)', 'a transform'], ['perspective: 100px', 'a perspective'], ['will-change: opacity', 'will-change: opacity'], ['will-change: transform', 'will-change: transform']]) {
       const { c, input } = compileTree(`.a { ${group}; } .b { box-shadow: ${SHADOW}; }`);
