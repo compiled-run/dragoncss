@@ -437,8 +437,9 @@ export type GroupProduct = {
 /**
  * The animator tables over the product's combinations, from each table's over its own entries: a node's slots, animation lists,
  * bases, origins and colour closure come from the table that owns it (the page's for a node no group owns), at that table's entry
- * of the combination. A table that has a row for a node it does not own is corrupt; an animated node whose rendering another
- * table changes is refused, as its combinations' rendering is not one table's. undefined when no table has animator tables.
+ * of the combination (another table's rows for it follow only the @media band, which the owner's entries hold too). An animated
+ * node whose rendering another table changes is refused, as its combinations' rendering is not one table's (native-styles.ts
+ * strayAnimation refuses it first). undefined when no table has animator tables.
  */
 export function composedAnim(x: ExportTarget, product: GroupProduct): AnimTables | undefined {
   const groups = x.groups ?? [];
@@ -455,10 +456,6 @@ export function composedAnim(x: ExportTarget, product: GroupProduct): AnimTables
     if (v === undefined) throw new Error(`table ${k}'s ${what} has no entry ${tuple[k]} (combination ${c})`);
     return v;
   });
-  const owned = <R extends { readonly node: string }>(k: number, rows: readonly R[], what: string): readonly R[] => {
-    for (const r of rows) if (ownerOf(r.node) !== k) throw new Error(`table ${k} has a ${what} for ${r.node}, which table ${ownerOf(r.node)} owns`);
-    return rows;
-  };
   const slots: AnimTables['slots'][number][] = [];
   const animations: AnimTables['animations'][number][] = [];
   const bases: AnimTables['bases'][number][] = [];
@@ -468,7 +465,8 @@ export function composedAnim(x: ExportTarget, product: GroupProduct): AnimTables
   tables.forEach((t, k) => {
     const a = t.anim;
     if (a === undefined) return;
-    for (const s of owned(k, a.slots, 'slot')) slots.push({ ...s, values: at(k, s.values, `slot ${s.node} ${s.property}`), listings: at(k, s.listings, `slot ${s.node} ${s.property}`) });
+    // A value that differs between @media bands gives every banded table a slot for its node; its owner's holds the node's values.
+    for (const s of a.slots.filter((s) => ownerOf(s.node) === k)) slots.push({ ...s, values: at(k, s.values, `slot ${s.node} ${s.property}`), listings: at(k, s.listings, `slot ${s.node} ${s.property}`) });
     // A node's animation list is in every table whose tree holds it; only its owner's entries change it.
     for (const m of a.animations.filter((m) => ownerOf(m.node) === k)) animations.push({ ...m, lists: at(k, m.lists, `animations of ${m.node}`) });
     for (const b of a.bases.filter((b) => ownerOf(b.node) === k)) bases.push({ ...b, values: at(k, b.values, `base ${b.node} ${b.property}`) });

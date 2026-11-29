@@ -385,9 +385,11 @@ function targetOutput(compiled: Compiled<NativeStyleTarget>, t: NativeStyleTarge
  * changes alone, or the rendering of an animated node. The export takes each node's rows from its owner (composedAnim).
  */
 function strayAnimation(groups: readonly NativeStateGroup[]): string | null {
-  const varies = (values: readonly unknown[]): boolean => values.some((v) => JSON.stringify(v) !== JSON.stringify(values[0]));
   const animated = new Set(groups.flatMap((g) => [...(g.anim?.slots ?? []).map((s) => s.node), ...(g.anim?.animations ?? []).filter((m) => m.lists.some((l) => l !== null && l.length > 0)).map((m) => m.node)]));
   for (const g of groups) {
+    // Rows of a node the group does not own may follow the @media band, as its owner's do; only a change within a band is the group's.
+    const bandOf = g.program.assignments.map(({ assignment }) => JSON.stringify(assignment.find((x) => stateKey(x.state.instance, x.state.state) === BAND_KEY)?.value ?? null));
+    const varies = (values: readonly unknown[]): boolean => values.some((v, i) => values.some((w, j) => bandOf[i] === bandOf[j] && JSON.stringify(v) !== JSON.stringify(w)));
     const owns = new Set(g.owned.flatMap((o) => (o.startsWith('node:') ? [o.slice('node:'.length)] : [])));
     const states = g.states.join(', ');
     const list = g.anim?.animations.find((m) => !owns.has(m.node) && varies(m.lists));
