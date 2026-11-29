@@ -352,6 +352,8 @@ function targetOutput(compiled: Compiled<NativeStyleTarget>, t: NativeStyleTarge
       if (typeof built === 'string') return { kind: 'blocked', reason: built };
       // Each table's animator tables over its own assignments; the export composes them over the product (parity state-groups.ts).
       factored = animated ? built.map((g) => ({ ...g, anim: animProgramOf(compiled, g.program.assignments.map((a) => a.assignment)) as AnimProgram })) : built;
+      const stray = animated ? strayAnimation(factored) : null;
+      if (stray !== null) return { kind: 'blocked', reason: `the ${t} output has ${stray}, which its group does not own: a group owns what its states change in the style program, so the export would take the animations from another table` };
     }
     const anim = animated ? animProgramOf(compiled, program.assignments.map((a) => a.assignment)) : null;
     // The animator's tables cover the program's assignments only, so a state would run with no tables for it.
@@ -378,7 +380,25 @@ function targetOutput(compiled: Compiled<NativeStyleTarget>, t: NativeStyleTarge
  * initial assignment in the same band. An id two groups change, or a paragraph two groups' texts share, is the analysis's error
  * (analysis/link.ts groups states that read one element), reported as the reason.
  */
-function groupTables(tables: readonly { readonly program: StateProgram; readonly schemes: NativeStyleOutput['schemes']; readonly interaction: { readonly program: InteractionProgram; readonly values: readonly (readonly InteractionValue[])[] } | null; readonly bandClasses: readonly number[] | null }[], page: StateProgram): NativeStateGroup[] | string {
+/**
+ * A group's animator row that varies over its assignments for a node it does not own, described, or null: an animation list a state
+ * changes alone, or the rendering of an animated node. The export takes each node's rows from its owner (composedAnim).
+ */
+function strayAnimation(groups: readonly NativeStateGroup[]): string | null {
+  const varies = (values: readonly unknown[]): boolean => values.some((v) => JSON.stringify(v) !== JSON.stringify(values[0]));
+  const animated = new Set(groups.flatMap((g) => [...(g.anim?.slots ?? []).map((s) => s.node), ...(g.anim?.animations ?? []).filter((m) => m.lists.some((l) => l !== null && l.length > 0)).map((m) => m.node)]));
+  for (const g of groups) {
+    const owns = new Set(g.owned.flatMap((o) => (o.startsWith('node:') ? [o.slice('node:'.length)] : [])));
+    const states = g.states.join(', ');
+    const list = g.anim?.animations.find((m) => !owns.has(m.node) && varies(m.lists));
+    if (list !== undefined) return `a state (${states}) that changes the animations of ${list.node}`;
+    const shown = g.anim?.rendered.find((r) => animated.has(r.node) && !owns.has(r.node) && varies(r.values));
+    if (shown !== undefined) return `a state (${states}) that changes whether the animated ${shown.node} is rendered`;
+  }
+  return null;
+}
+
+function groupTables(tables:readonly { readonly program: StateProgram; readonly schemes: NativeStyleOutput['schemes']; readonly interaction: { readonly program: InteractionProgram; readonly values: readonly (readonly InteractionValue[])[] } | null; readonly bandClasses: readonly number[] | null }[], page: StateProgram): NativeStateGroup[] | string {
   const owner = new Map<string, number>();
   const out: NativeStateGroup[] = [];
   const pageInitial = page.assignments[page.initial]?.assignment ?? [];
