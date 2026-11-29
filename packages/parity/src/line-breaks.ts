@@ -110,7 +110,7 @@ export function engineTextLines(input: LayoutInput, measurer: TextMeasurer): Eng
     cache.set(id, w);
     return w;
   };
-  const ctx: Ctx = { measurer, devicePixelRatio: zoomed.devicePixelRatio, faults: NO_ENGINE_FAULTS, gridFaults: NO_GRID_FAULTS };
+  const ctx: Ctx = { measurer, devicePixelRatio: zoomed.devicePixelRatio, faults: NO_ENGINE_FAULTS, gridFaults: NO_GRID_FAULTS, ifcs: new Map() };
   const out: EngineText[] = [];
   for (const r of boxes) {
     if (isLine(r)) continue;

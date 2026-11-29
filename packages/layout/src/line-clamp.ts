@@ -43,7 +43,7 @@ export function clampChild(ctx: Ctx, box: LayoutBox, kid: LayoutBox, borderBoxWi
  * them (clampChild over the boxes' border-box widths), so a host's placeLines over a child gives the lines the layout placed.
  */
 export function clampedInput(input: LayoutInput, boxes: readonly LayoutRect[], measurer: TextMeasurer): LayoutInput {
-  const ctx: Ctx = { measurer, devicePixelRatio: input.devicePixelRatio, faults: NO_ENGINE_FAULTS, gridFaults: NO_GRID_FAULTS };
+  const ctx: Ctx = { measurer, devicePixelRatio: input.devicePixelRatio, faults: NO_ENGINE_FAULTS, gridFaults: NO_GRID_FAULTS, ifcs: new Map() };
   const widths = new Map<string, LU>();
   for (const r of boxes) widths.set(r.id, r.width);
   const widthOf = (id: string): LU => {

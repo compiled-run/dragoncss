@@ -306,7 +306,7 @@ const minCases = [...sized, ...hyphenated];
 function intrinsicOf(c: (typeof latin)[number], kind: 'min' | 'max', faults: EngineFaults = NO_ENGINE_FAULTS): number {
   const input = inputOf(c.width, [leaf('t', c.text, registerFace(c.bytes), c.size)]);
   const p = ((input.root.children[0] as LayoutBox).children[0]) as LayoutBox;
-  return intrinsicContentInlineSize({ measurer: referenceShapedMeasurer(faults, faceBytes), devicePixelRatio: 1, faults, gridFaults: NO_GRID_FAULTS }, p, kind) as number;
+  return intrinsicContentInlineSize({ measurer: referenceShapedMeasurer(faults, faceBytes), devicePixelRatio: 1, faults, gridFaults: NO_GRID_FAULTS, ifcs: new Map() }, p, kind) as number;
 }
 
 describe('TXT1a-1 phase B: real-font intrinsic sizes', () => {

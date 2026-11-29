@@ -91,7 +91,7 @@ export function layoutWithInflow(given: LayoutInput, measurer: TextMeasurer, fau
     const root = input.root;
     const icbWidth = fromCssPx(input.viewport.width);
     const icbHeight = fromCssPx(input.viewport.height);
-    const ctx: Ctx = { measurer: m, devicePixelRatio: input.devicePixelRatio, faults, gridFaults };
+    const ctx: Ctx = { measurer: m, devicePixelRatio: input.devicePixelRatio, faults, gridFaults, ifcs: new Map() };
     const icbDirection = directionOf(ctx, root);
     // The root element establishes a block formatting context in the initial containing block.
     const inline = blockLevelInlineSize(ctx, root, icbWidth, icbDirection, { bfcLineOffset: ZERO, borderBoxWidth: icbWidth, lineLeft: ZERO, newFormattingContext: true, textAlign: 'start' });

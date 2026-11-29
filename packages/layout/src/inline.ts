@@ -491,8 +491,17 @@ function tagIndex(items: readonly Item[], b: number, kind: 'open' | 'close'): nu
   throw new Error(`no ${kind} tag for inline box ${b}`);
 }
 
-/** Flattens the formatting context into items and resolves its boxes' metrics. */
+/** The formatting context of a block container, built once per ctx: intrinsic sizing and line layout each read it. */
 export function buildIfc(ctx: Ctx, box: LayoutBox): Ifc {
+  const built = ctx.ifcs.get(box);
+  if (built !== undefined) return built;
+  const ifc = flattenIfc(ctx, box);
+  ctx.ifcs.set(box, ifc);
+  return ifc;
+}
+
+/** Flattens the formatting context into items and resolves its boxes' metrics. */
+function flattenIfc(ctx: Ctx, box: LayoutBox): Ifc {
   const kids = inlineChildren(box);
   checkPreservedBesideInline(box, kids);
   const flat: Flat = { leaves: [], boxes: [], boxParent: [], brs: [], atomics: [], items: [] };

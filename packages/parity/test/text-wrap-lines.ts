@@ -45,7 +45,7 @@ export function engineLines(direction: 'ltr' | 'rtl', dpr: number, faults: Engin
   const r = layout(given, ahemMeasurer);
   if (r.kind !== 'ok') throw new Error(JSON.stringify(r.unsupported));
   const widths = new Map(r.boxes.map((b) => [b.id, b.width]));
-  const ctx = { measurer: ahemMeasurer, devicePixelRatio: 1, faults, gridFaults: NO_GRID_FAULTS };
+  const ctx = { measurer: ahemMeasurer, devicePixelRatio: 1, faults, gridFaults: NO_GRID_FAULTS, ifcs: new Map() };
   const out: Record<string, string[]> = {};
   const walk = (b: LayoutBox): void => {
     const leaf = b.children.find((k): k is TextLeaf => k.kind === 'text');

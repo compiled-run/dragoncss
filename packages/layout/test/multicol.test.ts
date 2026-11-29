@@ -8,7 +8,7 @@ import { balanceColumns, columnGeometry, columnOffsets, usedColumnCount } from '
 import { box, neutralEnvironment, pct, px, span, text } from './helpers.ts';
 
 const L = 640;
-const ctx = { measurer: ahemMeasurer, devicePixelRatio: 1, faults: NO_ENGINE_FAULTS, gridFaults: NO_GRID_FAULTS };
+const ctx = { measurer: ahemMeasurer, devicePixelRatio: 1, faults: NO_ENGINE_FAULTS, gridFaults: NO_GRID_FAULTS, ifcs: new Map() };
 const cols = (count: number, width: MulticolStyle['width'] = { kind: 'auto' }): Partial<LayoutStyle> => ({ multicol: { count, width } });
 const lu = (raw: number): LU => fromRaw(raw);
 
