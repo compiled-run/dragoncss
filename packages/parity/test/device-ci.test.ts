@@ -12,7 +12,7 @@ import { allRunFailures } from '../src/device-lanes.ts';
 import { lanesFile, laneSources, checkLaneParity } from '../src/lanes.ts';
 import { nativeTargets } from '../src/targets.ts';
 import type { DeviceEvidence } from '../src/device-evidence.ts';
-import { androidImage, DEVICE_MATRIX, IOS_RUNTIME, memoryReserve, MEMORY_RESERVE, pickIosRuntime, type RuntimeImage, runtimeMountPending, type SimRuntime } from '../src/device-run.ts';
+import { androidImage, deletesOtherRuntimes, DEVICE_MATRIX, IOS_RUNTIME, memoryReserve, MEMORY_RESERVE, pickIosRuntime, type RuntimeImage, runtimeMountPending, runtimesToDelete, runtimesUnsettled, type SimRuntime } from '../src/device-run.ts';
 
 const GIB = 1024 ** 3;
 const rt = (version: string, build: string, isAvailable = true): SimRuntime => ({ identifier: `com.apple.CoreSimulator.SimRuntime.iOS-${version.replace('.', '-')}`, version, buildversion: build, isAvailable, name: `iOS ${version}` });
@@ -33,9 +33,9 @@ describe('pinned iOS runtime', () => {
 describe('the pinned runtime mount', () => {
   // The states device-lanes run 46233872005 recorded for 23F77 (simctl runtime list -j), before and after simdiskimaged's swap.
   const kind = 'Patchable Cryptex Disk Image';
-  const plain: RuntimeImage = { build: '23F77', kind, state: 'Ready', mountPath: '/Library/Developer/CoreSimulator/Volumes/iOS_23F77' };
-  const cryptex: RuntimeImage = { build: '23F77', kind, state: 'Ready', mountPath: '/private/var/run/com.apple.security.cryptexd/mnt/iOS_23F77' };
-  const newer: RuntimeImage = { build: '24B8117', kind, state: 'Ready', mountPath: '/private/var/run/com.apple.security.cryptexd/mnt/com.apple.iPhoneOS.SimulatorRuntime-v24.2.8117.0.7s23x3' };
+  const plain: RuntimeImage = { identifier: 'A', build: '23F77', kind, state: 'Ready', mountPath: '/Library/Developer/CoreSimulator/Volumes/iOS_23F77' };
+  const cryptex: RuntimeImage = { identifier: 'B', build: '23F77', kind, state: 'Ready', mountPath: '/private/var/run/com.apple.security.cryptexd/mnt/iOS_23F77' };
+  const newer: RuntimeImage = { identifier: 'C', build: '24B8117', kind, state: 'Ready', mountPath: '/private/var/run/com.apple.security.cryptexd/mnt/com.apple.iPhoneOS.SimulatorRuntime-v24.2.8117.0.7s23x3' };
   it('is pending while the cryptex image is on its fallback disk-image mount, which simdiskimaged later unmounts', () => {
     expect(runtimeMountPending([newer, plain])).toBe('the 23F77 cryptex image is mounted at /Library/Developer/CoreSimulator/Volumes/iOS_23F77, not yet as a cryptex');
   });
@@ -48,6 +48,30 @@ describe('the pinned runtime mount', () => {
   it('is pending while an image of the build is listed but none is Ready, and leaves a missing build to pickIosRuntime', () => {
     expect(runtimeMountPending([newer, { ...plain, state: 'Copying' }])).toBe('no 23F77 runtime image is Ready (Copying)');
     expect(runtimeMountPending([newer])).toBeNull();
+  });
+});
+
+describe('the settled runtime images', () => {
+  // The images device-lanes run 46269568643 listed on a hosted runner while its own watchOS and tvOS installs were still churning.
+  const kind = 'Patchable Cryptex Disk Image';
+  const ios: RuntimeImage = { identifier: 'I', build: '23F77', kind, state: 'Ready', mountPath: '/private/var/run/com.apple.security.cryptexd/mnt/iOS_23F77' };
+  const watch: RuntimeImage = { identifier: 'W', build: '24R362', kind, state: 'Ready', mountPath: '/Library/Developer/CoreSimulator/Volumes/watchOS_24R362' };
+  const tv: RuntimeImage = { identifier: 'T', build: '24J360', kind, state: 'Deleting', mountPath: '/private/var/run/com.apple.security.cryptexd/mnt/tvOS_24J360' };
+  it('is unsettled while another build is listed, in any state, and deletes only those not already being deleted', () => {
+    expect(runtimesUnsettled([ios, watch, tv])).toBe('2 other runtime images are still listed (24R362 Ready, 24J360 Deleting)');
+    expect(runtimesToDelete([ios, watch, tv])).toEqual(['W']);
+    expect(runtimesUnsettled([ios, tv])).toBe('1 other runtime image is still listed (24J360 Deleting)');
+  });
+  it('is settled once only the pinned build remains on its final mount, and still waits on that mount', () => {
+    expect(runtimesUnsettled([ios])).toBeNull();
+    expect(runtimesToDelete([ios])).toEqual([]);
+    expect(runtimesUnsettled([{ ...ios, state: 'Copying' }])).toBe('no 23F77 runtime image is Ready (Copying)');
+  });
+  it('deletes other builds only when DRAGON_DELETE_OTHER_RUNTIMES is 1', () => {
+    expect(deletesOtherRuntimes({})).toBe(false);
+    expect(deletesOtherRuntimes({ DRAGON_DELETE_OTHER_RUNTIMES: '0' })).toBe(false);
+    expect(deletesOtherRuntimes({ DRAGON_DELETE_OTHER_RUNTIMES: '1' })).toBe(true);
+    for (const bad of ['', 'yes', '2']) expect(() => deletesOtherRuntimes({ DRAGON_DELETE_OTHER_RUNTIMES: bad })).toThrow('DRAGON_DELETE_OTHER_RUNTIMES must be 0 or 1');
   });
 });
 
