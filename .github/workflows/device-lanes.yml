@@ -153,8 +153,8 @@ jobs:
           echo $$ > /tmp/dragon-device.lock/pid
           slug=$(echo "$DEVICE" | tr -c 'A-Za-z0-9-' '_')-$(echo "$PARTS" | tr ',' '+')
           start=$(date +%s)
-          # Evidence only: the 7 GiB runner's memory and disk every 30 s, beside the run (a simulator lost mid-run is read against it).
-          ( while :; do date -u +%FT%TZ; vm_stat; memory_pressure -Q | tail -1; df -h / | tail -1; sleep 30; done ) > "$RUNNER_TEMP/out/ios-$slug.memory.log" 2>&1 &
+          # Evidence only: the 7 GiB runner's memory and disk, and where the pinned runtime is mounted, every 30 s beside the run.
+          ( while :; do date -u +%FT%TZ; vm_stat; memory_pressure -Q | tail -1; df -h / | tail -1; xcrun simctl runtime list -j | jq -c '[.[] | select(.build == "23F77") | {state, mountPath}]'; sleep 30; done ) > "$RUNNER_TEMP/out/ios-$slug.memory.log" 2>&1 &
           sampler=$!
           set +e
           node --conditions=dragon-internal packages/parity/src/cli/device-ci.ts one ios "$DEVICE" "$RUNNER_TEMP/out/ios-$slug.json" --parts "$PARTS" 2>&1 | tee "$RUNNER_TEMP/out/ios-$slug.log"
@@ -173,10 +173,10 @@ jobs:
         run: |
           echo "::error::the device tooling blocked $DEVICE (a boot, settle or install fault; the Device run log says which), so this job judged nothing of the tree"
           exit 1
-      # Evidence only, after a failed device run: what CoreSimulator, launchd_sim and the kernel's memory killer logged, the runtimes
-      # and devices simctl lists, and the crash reports, to name why a simulator shut down or a runtime went missing mid-run.
+      # Evidence only, after a failed or timed-out device run: what CoreSimulator, launchd_sim and the kernel's memory killer logged,
+      # the runtimes and devices simctl lists, the processes still running, and the crash reports.
       - name: Simulator evidence
-        if: ${{ failure() && !inputs.plant }}
+        if: ${{ (failure() || cancelled()) && !inputs.plant }}
         run: |
           d="$RUNNER_TEMP/out/simulator-evidence"
           mkdir -p "$d"
@@ -185,6 +185,7 @@ jobs:
           xcrun simctl runtime list -j > "$d/runtime-images.json" 2>&1 || true
           vm_stat > "$d/vm_stat.txt" 2>&1 || true
           df -h > "$d/df.txt" 2>&1 || true
+          ps -axo pid,ppid,etime,state,command > "$d/ps.txt" 2>&1 || true
           log show --last 90m --style compact --predicate 'subsystem BEGINSWITH "com.apple.CoreSimulator" OR process == "launchd_sim" OR process == "simdiskimaged" OR process == "CoreSimulatorService" OR eventMessage CONTAINS[c] "jetsam" OR eventMessage CONTAINS[c] "memorystatus"' > "$d/log-show.txt" 2>&1 || true
           ls -la ~/Library/Logs/DiagnosticReports /Library/Logs/DiagnosticReports > "$d/diagnostic-reports.txt" 2>&1 || true
           cp -R ~/Library/Logs/CoreSimulator "$d/CoreSimulator-logs" 2>/dev/null || true

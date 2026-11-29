@@ -357,6 +357,46 @@ export function iosRuntime(): { readonly identifier: string; readonly version: s
   return pickIosRuntime(simctlJson<{ runtimes: SimRuntime[] }>(['runtimes']).runtimes);
 }
 
+/** One entry of `simctl runtime list -j`: a runtime disk image and where simdiskimaged mounted it. */
+export type RuntimeImage = { readonly build: string; readonly kind: string; readonly state: string; readonly mountPath?: string };
+
+const CRYPTEX_KINDS: ReadonlySet<string> = new Set(['Cryptex Disk Image', 'Patchable Cryptex Disk Image']);
+const CRYPTEX_MOUNT_ROOT = '/private/var/run/com.apple.security.cryptexd/mnt/';
+
+/**
+ * Null when the pinned build's runtime is on its final mount, else why not. A cryptex image whose cryptex mount fails at first
+ * (its Image4 manifest is still empty) is mounted as a plain disk image under CoreSimulator/Volumes, and simctl lists it as
+ * available; once the cryptex mount succeeds simdiskimaged prefers it and unmounts the plain one, which shuts down every simulator
+ * booted on it (device-lanes run 46233872005: 23 minutes after the download, "a path is on an unmounting volume").
+ */
+export function runtimeMountPending(images: readonly RuntimeImage[], build: string = IOS_RUNTIME.build): string | null {
+  const listed = images.filter((i) => i.build === build);
+  // Nothing to wait for: pickIosRuntime names the missing runtime.
+  if (listed.length === 0) return null;
+  const ready = listed.filter((i) => i.state === 'Ready');
+  if (ready.length === 0) return `no ${build} runtime image is Ready (${listed.map((i) => i.state).join(', ')})`;
+  if (ready.some((i) => !CRYPTEX_KINDS.has(i.kind) || i.mountPath?.startsWith(CRYPTEX_MOUNT_ROOT))) return null;
+  return `the ${build} cryptex image is mounted at ${ready.map((i) => i.mountPath ?? 'no mount path').join(', ')}, not yet as a cryptex`;
+}
+
+const RUNTIME_MOUNT_WAIT_MS = 40 * 60_000;
+
+const runtimeImages = (): RuntimeImage[] => Object.values(JSON.parse(exec('xcrun', ['simctl', 'runtime', 'list', '-j']).stdout) as Record<string, RuntimeImage>);
+
+/** Waits until the pinned runtime is on its final mount (runtimeMountPending), so no simulator boots on a mount about to go. */
+export async function awaitRuntimeMount(): Promise<void> {
+  const started = performance.now();
+  let pending = runtimeMountPending(runtimeImages());
+  if (pending === null) return;
+  console.log(`device-run: waiting for the iOS runtime's cryptex mount: ${pending}`);
+  while (pending !== null) {
+    if (performance.now() - started > RUNTIME_MOUNT_WAIT_MS) throw new Error(`the iOS runtime was not mounted as a cryptex within ${RUNTIME_MOUNT_WAIT_MS / 60_000} min: ${pending} (tooling fault)`);
+    await sleep(10_000);
+    pending = runtimeMountPending(runtimeImages());
+  }
+  console.log(`device-run: the iOS runtime is mounted as a cryptex after ${Math.round((performance.now() - started) / 1000)} s`);
+}
+
 /** The device type profile scale (capabilities.plist ArtworkDeviceScaleFactor), independent of the app. */
 export function iosProfileScale(name: string): number {
   const types = simctlJson<{ devicetypes: { name: string; bundlePath: string; identifier: string }[] }>(['devicetypes']).devicetypes;
@@ -634,6 +674,7 @@ export async function bootIos(spec: IosDeviceSpec): Promise<DeviceHandle> {
 }
 
 async function bootIosHeld(spec: IosDeviceSpec): Promise<DeviceHandle> {
+  await awaitRuntimeMount();
   const { udid } = provisionIos(spec.name);
   const was = simState(udid);
   try {

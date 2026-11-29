@@ -12,7 +12,7 @@ import { allRunFailures } from '../src/device-lanes.ts';
 import { lanesFile, laneSources, checkLaneParity } from '../src/lanes.ts';
 import { nativeTargets } from '../src/targets.ts';
 import type { DeviceEvidence } from '../src/device-evidence.ts';
-import { androidImage, DEVICE_MATRIX, IOS_RUNTIME, memoryReserve, MEMORY_RESERVE, pickIosRuntime, type SimRuntime } from '../src/device-run.ts';
+import { androidImage, DEVICE_MATRIX, IOS_RUNTIME, memoryReserve, MEMORY_RESERVE, pickIosRuntime, type RuntimeImage, runtimeMountPending, type SimRuntime } from '../src/device-run.ts';
 
 const GIB = 1024 ** 3;
 const rt = (version: string, build: string, isAvailable = true): SimRuntime => ({ identifier: `com.apple.CoreSimulator.SimRuntime.iOS-${version.replace('.', '-')}`, version, buildversion: build, isAvailable, name: `iOS ${version}` });
@@ -27,6 +27,27 @@ describe('pinned iOS runtime', () => {
     expect(() => pickIosRuntime([rt('27.0', '24A100'), rt('26.5', '23F77', false)])).toThrow('the pinned iOS 26.5 (23F77) simulator runtime is listed but unavailable (simctl gives no reason); available: 27.0 (24A100) (tooling fault)');
     expect(() => pickIosRuntime([{ ...rt('26.5', '23F77', false), availabilityError: 'The runtime disk image is not mounted' }])).toThrow('runtime is listed but unavailable (The runtime disk image is not mounted); available: none (tooling fault)');
     expect(() => pickIosRuntime([rt('26.6', '23F77')])).toThrow('reports version 26.6, not the pinned 26.5');
+  });
+});
+
+describe('the pinned runtime mount', () => {
+  // The states device-lanes run 46233872005 recorded for 23F77 (simctl runtime list -j), before and after simdiskimaged's swap.
+  const kind = 'Patchable Cryptex Disk Image';
+  const plain: RuntimeImage = { build: '23F77', kind, state: 'Ready', mountPath: '/Library/Developer/CoreSimulator/Volumes/iOS_23F77' };
+  const cryptex: RuntimeImage = { build: '23F77', kind, state: 'Ready', mountPath: '/private/var/run/com.apple.security.cryptexd/mnt/iOS_23F77' };
+  const newer: RuntimeImage = { build: '24B8117', kind, state: 'Ready', mountPath: '/private/var/run/com.apple.security.cryptexd/mnt/com.apple.iPhoneOS.SimulatorRuntime-v24.2.8117.0.7s23x3' };
+  it('is pending while the cryptex image is on its fallback disk-image mount, which simdiskimaged later unmounts', () => {
+    expect(runtimeMountPending([newer, plain])).toBe('the 23F77 cryptex image is mounted at /Library/Developer/CoreSimulator/Volumes/iOS_23F77, not yet as a cryptex');
+  });
+  it('is final once the cryptex mount is Ready, even beside the unusable fallback', () => {
+    expect(runtimeMountPending([{ ...plain, state: 'Unusable' }, cryptex, newer])).toBeNull();
+  });
+  it('does not wait on an image kind that is never a cryptex', () => {
+    expect(runtimeMountPending([{ ...plain, kind: 'Disk Image' }])).toBeNull();
+  });
+  it('is pending while an image of the build is listed but none is Ready, and leaves a missing build to pickIosRuntime', () => {
+    expect(runtimeMountPending([newer, { ...plain, state: 'Copying' }])).toBe('no 23F77 runtime image is Ready (Copying)');
+    expect(runtimeMountPending([newer])).toBeNull();
   });
 });
 
