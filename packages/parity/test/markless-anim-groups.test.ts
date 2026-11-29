@@ -39,6 +39,42 @@ describe('transitions on a Markless page whose states are in groups', () => {
     const input = JSON.parse(readFileSync(repoPath(GROUPS), 'utf8')) as { css: string };
     return marklessStyleExport(JSON.stringify({ ...input, css: CSS }), GROUPS, undefined, 'system', undefined, true).exported;
   };
+  it('refuses a state that changes only an animation, which leaves no group owning the node it animates (PR #785 review)', () => {
+    const input = JSON.parse(readFileSync(repoPath(GROUPS), 'utf8')) as { css: string };
+    // Pressing changes the button's animation and nothing of its static style.
+    const css = [
+      '.page.mk-g { display: flex; flex-direction: column; gap: 6px; padding: 8px; }',
+      '.t.mk-g { font-family: inherit; font-size: 16px; padding: 8px 12px; border: 2px solid #22223b; background-color: #ffffff; color: #22223b; }',
+      '@keyframes pulse { to { color: #ff0000; } }',
+      '.t.mk-g[aria-pressed="true"] { animation: pulse 1s infinite; }',
+    ].join('\n');
+    expect(() => marklessStyleExport(JSON.stringify({ ...input, css }), GROUPS, undefined, 'system', undefined, true)).toThrow(/changes the animations of h1, which its group does not own/);
+  });
+
+  it('takes a node\'s slot from its owner when its transitioned value differs between bands, and a band change runs it (PR #785 review)', () => {
+    const input = JSON.parse(readFileSync(repoPath(GROUPS), 'utf8')) as { css: string };
+    const css = CSS.replace('transition: background-color 200ms linear;', 'transition: padding-left 200ms linear;');
+    const x = marklessStyleExport(JSON.stringify({ ...input, css }), GROUPS, undefined, 'system', undefined, true).exported.targets.ios;
+    const { anim, plan, product } = x ?? {};
+    if (x === undefined || anim === undefined || plan === undefined || product === undefined) throw new Error('the export is not factored with animator tables');
+    expect(anim.slots.map((s) => [s.node, s.property]).sort()).toEqual([['h1', 'padding-left'], ['h3', 'padding-left']]);
+    const groups = x.groups as readonly ExportGroup[];
+    const valueIn = (c: number, key: string): unknown => {
+      const tuple = product.assignments[c] as readonly number[];
+      const k = key === BAND_KEY ? -1 : groups.findIndex((g) => g.groupStates.includes(key));
+      return ((k < 0 ? x.assignments[tuple[0] as number] : groups[k]?.assignments[tuple[k + 1] as number]) as ExportAssignment).values[key];
+    };
+    const from = product.initial;
+    const keys = ['state:a', 'state:b', 'branch-site:0'];
+    const to = product.assignments.findIndex((_, c) => valueIn(c, BAND_KEY) !== valueIn(from, BAND_KEY) && keys.every((key) => valueIn(c, key) === valueIn(from, key)));
+    expect(to).toBeGreaterThanOrEqual(0);
+    const answer = JSON.parse(runMarklessAnimation(JSON.stringify({ dpr: x.dpr, viewport: x.viewport, plan, anim, initial: from, steps: [['event', to], ['advance', 100]], combinations: product.assignments }))) as unknown[];
+    expect(answer[0]).toBe('ok');
+    // 12px and 16px, halfway at 100 ms of a linear 200 ms, on both buttons.
+    const lengths = (answer[4] as [string, string, string, string, string][]).filter((l) => l[1] === 'padding-left').map((l) => [l[0], hexBits(l[3])]);
+    expect(lengths.sort()).toEqual([['h1', 14], ['h3', 14]]);
+  });
+
   for (const t of ['ios', 'android'] as const) {
     it(`${t}: one set of animator tables over the product; each button's transition runs alone and beside the other's, in each band`, () => {
       const x = exported().targets[t];
