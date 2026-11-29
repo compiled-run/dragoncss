@@ -1,0 +1,29 @@
+<!DOCTYPE html>
+<html data-dragon-id="html">
+<head>
+<style>
+/* Absolutely positioned children of block containers that also hold text, each with block-level boxes as its nearest in-flow
+   siblings, so it stays block-level at its block-flow static position: a select's popup list under its trigger (left: 0; right: 0),
+   one between two blocks, one first before a block, two in a row, one with only a top inset, and a fixed one. */
+body { margin: 0; font-family: Ahem; font-size: 10px; }
+.picker { position: relative; width: 120px; padding-bottom: 6px; margin-bottom: 30px; background-color: #eee; }
+.current { margin: 2px 0 4px; }
+.trigger { display: flex; justify-content: space-between; height: 16px; border: 1px solid #888; }
+.list { position: absolute; z-index: 5; left: 0; right: 0; padding: 3px; border: 1px solid #888; background-color: #fff; }
+.item { height: 10px; margin-bottom: 2px; background-color: #36c; }
+.p { position: relative; width: 100px; margin-top: 4px; background-color: #eef; }
+.b { height: 8px; background-color: #999; }
+.a { position: absolute; width: 8px; height: 6px; background-color: #c33; }
+.mb { margin-bottom: 5px; }
+.top { top: 3px; }
+.f { position: fixed; width: 6px; height: 4px; background-color: #3a3; }
+</style>
+</head>
+<body data-dragon-id="body">
+<div data-dragon-id="picker" class="picker">Site<p data-dragon-id="current" class="current">North</p><div data-dragon-id="trigger" class="trigger">Go<span data-dragon-id="caret">v</span></div><div data-dragon-id="list" class="list"><div data-dragon-id="i1" class="item"></div><div data-dragon-id="i2" class="item"></div></div></div>
+<div data-dragon-id="p1" class="p">AB<div data-dragon-id="b1" class="b mb"></div><div data-dragon-id="a1" class="a"></div><div data-dragon-id="b2" class="b"></div></div>
+<div data-dragon-id="p2" class="p"><div data-dragon-id="a2" class="a"></div><div data-dragon-id="b3" class="b"></div>AB CD</div>
+<div data-dragon-id="p3" class="p">AB<div data-dragon-id="b4" class="b"></div><div data-dragon-id="a3" class="a"></div><div data-dragon-id="a4" class="a top"></div></div>
+<div data-dragon-id="p4" class="p">AB<div data-dragon-id="b5" class="b"></div><div data-dragon-id="f1" class="f"></div></div>
+</body>
+</html>
