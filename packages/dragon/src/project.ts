@@ -1791,7 +1791,7 @@ function analyze<K extends string>(config: { projectId: string; targets: object;
       // MQ-R1: per-band transition and animation lists are refused on native until MQ-Rt, as on web until ANIM-mq.
       refuseBandedNativeAnimations(rules, inEveryBand, nativeTargets, diagnostics);
       refuseCrossAssignmentAnimations(bandCases.map((r, k) => ({ analysis: bandAnimations[k] as AnimationAnalysis, roots: r.cases.flatMap((c) => (c.resolved === null ? [] : [c.resolved])) })), nativeTargets, diagnostics);
-      refuseInteractionAnimations(bandCases.map((r, k) => ({ analysis: bandAnimations[k] as AnimationAnalysis, cases: r.cases.flatMap((c) => (c.resolved === null ? [] : [{ resolved: c.resolved, interaction: c.interaction }])) })), nativeTargets, diagnostics);
+      refuseInteractionAnimations(bandCases.map((r, k) => ({ analysis: bandAnimations[k] as AnimationAnalysis, cases: r.cases.flatMap((c) => (c.resolved === null ? [] : [{ resolved: c.resolved, interaction: c.interaction.map((i) => ({ value: i.value, resolved: i.native, forcedOnly: i.native !== i.resolved })) }])) })), nativeTargets, diagnostics);
       // ZOOM: native carries animated lengths unzoomed, so a zoomed element's transitions and animations are refused there.
       const zoomAnimReported = new Set<string>();
       bandCases.forEach((r, k) => refuseZoomedAnimations(bandAnimations[k] as AnimationAnalysis, r.cases, nativeTargets, diagnostics, zoomAnimReported));
@@ -1811,9 +1811,7 @@ function analyze<K extends string>(config: { projectId: string; targets: object;
       const fxReported = new Set<string>();
       const pixelatedReported = new Set<string>();
       const shadowUnderReported = new Set<string>();
-      bandCases.forEach((r, k) => {
-        const roots = r.cases.flatMap((c) => (c.resolved === null ? [] : [c.resolved]));
-        const a = bandAnimations[k] as AnimationAnalysis;
+      const checkPaint = (a: AnimationAnalysis, roots: readonly ResolvedElement[]): void => {
         refuseAnimatedGradients(a, roots, nativeTargets, diagnostics, gradientsReported);
         refuseAnimatedRoundedDoubles(a, roots, nativeTargets, diagnostics, doublesReported);
         refuseAnimatedTranslucentPaint(a, roots, nativeTargets, diagnostics, translucentReported);
@@ -1826,6 +1824,12 @@ function analyze<K extends string>(config: { projectId: string; targets: object;
         refuseAnimatedFx(a, roots, nativeTargets, diagnostics, fxReported);
         refuseAnimatedPixelated(a, roots, nativeTargets, diagnostics, pixelatedReported, options.faults);
         refuseAnimatedShadowUnders(a, roots, nativeTargets, diagnostics, shadowUnderReported);
+      };
+      // ANIM-i: a host shows an interaction state's tree under its case's animations, so each state's tree is checked in its case's place.
+      bandCases.forEach((r, k) => {
+        const resolvedCases = r.cases.filter((c) => c.resolved !== null);
+        const states = Math.max(0, ...resolvedCases.map((c) => c.interaction.length));
+        for (let s = -1; s < states; s++) checkPaint(bandAnimations[k] as AnimationAnalysis, resolvedCases.map((c) => (s < 0 ? null : c.interaction[s]?.native) ?? (c.resolved as ResolvedElement)));
       });
       // TXT-FX: a state program's text records carry no stroke, so native refuses a drawn stroke wherever the output is one.
       const animated = bandAnimations.some((a) => a.cases.some((c) => [...c.elements.values()].some((e) => e.declared || e.animations.some((x) => x.name !== 'none'))));

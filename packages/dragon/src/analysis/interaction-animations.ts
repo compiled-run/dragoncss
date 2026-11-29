@@ -6,7 +6,7 @@
 import type { Longhand } from '../css/properties.ts';
 import { authored, diagnostic } from '../diagnostics/catalogue.ts';
 import type { Diagnostic, Span } from '../types.ts';
-import type { AnimationAnalysis } from './animations.ts';
+import { fontPx, keyframeEndpointOf, type AnimationAnalysis } from './animations.ts';
 import type { ResolvedValue } from './computed.ts';
 import type { ResolvedElement } from './resolve.ts';
 
@@ -68,6 +68,13 @@ export function refuseInteractionAnimations(bands: readonly { readonly analysis:
         if (transitioned.length === 0 && animations.length === 0) continue;
         const keyframed = animations.flatMap((a) => (analysis.keyframes.get(a.name)?.blocks ?? []).flatMap((b) => b.values.map((v) => v.property)));
         const colored = transitioned.includes('color') || keyframed.includes('color');
+        // The keyframes as lowerAnimProgram resolves them in a tree: em and rem from the element's and the root's font size.
+        const frames = (n: Node | undefined, root: ResolvedElement): string => {
+          if (n === undefined) return '';
+          const fontSize = fontPx((n.el.props.get('font-size') as ResolvedValue).value);
+          const rootSize = fontPx((root.props.get('font-size') as ResolvedValue).value);
+          return JSON.stringify(animations.map((a) => (analysis.keyframes.get(a.name)?.blocks ?? []).map((b) => b.values.map((v) => keyframeEndpointOf(v.property, v.value, fontSize, rootSize)))));
+        };
         const declaration = ea.declarations[0];
         if (declaration === undefined) continue;
         for (const state of c.interaction) {
@@ -79,6 +86,7 @@ export function refuseInteractionAnimations(bands: readonly { readonly analysis:
             (was?.rendered ?? false) !== (now?.rendered ?? false) ? 'whether it is rendered'
             : transitioned.find((p) => valueText(was, p) !== valueText(now, p))
             ?? keyframed.find((p) => valueText(was, p) !== valueText(now, p))
+            ?? (animations.length > 0 && frames(was, c.resolved) !== frames(now, state.resolved) ? 'the font size its keyframes resolve against' : undefined)
             ?? (valueText(was, 'transform-origin') !== valueText(now, 'transform-origin') ? 'transform-origin' : undefined)
             ?? (colored && closureOf(was) !== closureOf(now) ? 'what inherits its color' : undefined);
           if (changed === undefined) continue;

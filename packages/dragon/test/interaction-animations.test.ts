@@ -2,6 +2,7 @@
 // animator over the assignment beneath the state; web runs Chrome's own transitions.
 import { describe, expect, it } from 'vitest';
 import { createProject } from '../src/index.ts';
+import { createProjectWith, NO_FAULTS } from '../src/internal.ts';
 import { div, expectCatalogued, inputFor, spanTextOf } from './helpers.ts';
 
 const FONT = 'body { margin: 0; font-family: Ahem; font-size: 10px; }';
@@ -37,5 +38,28 @@ describe('ANIM-i: interaction states beside transitions and animations on native
       expect(refused.map((d) => d.target), css).toEqual(['ios', 'android']);
       expect(refused[0]?.message, css).toContain(says);
     }
+  });
+
+  it('refuses a state that changes the font size an em keyframe resolves against', () => {
+    const { refused } = compile('.a { height: 10px; animation: k 1s infinite; } @keyframes k { to { width: 2em; } } .a:hover { font-size: 20px; }');
+    expect(refused.map((d) => d.target)).toEqual(['ios', 'android']);
+    expect(refused[0]?.message).toContain('changes the font size its keyframes resolve against there');
+  });
+
+  it('checks each interaction state\'s tree for a paint the animator cannot follow, as it checks the case\'s', () => {
+    const paint = (css: string) => compile(css).c.diagnostics.filter((d) => d.target === 'ios' && d.message.includes('currentcolor')).map((d) => d.message);
+    const resting = paint('.a { height: 10px; outline: 2px dotted currentcolor; animation: k 1s infinite; } @keyframes k { to { color: #ff0000; } }');
+    expect(resting.length).toBeGreaterThan(0);
+    expect(paint('.a { height: 10px; animation: k 1s infinite; } @keyframes k { to { color: #ff0000; } } .a:hover { outline: 2px dotted currentcolor; }')).toEqual(resting);
+  });
+
+  it('skips a focus state a host that never forces does not reach', () => {
+    const css = '.a { height: 10px; transition: color 1s; } .a:focus { color: #ff0000; }';
+    const refusedWith = (hostUnforced: boolean) => {
+      const i = inputFor(`${FONT} ${css}`, (r) => [div(r, 'a', ['a'], [div(r, 'b', ['b'])])]);
+      return createProjectWith({ projectId: 'test', targets: TARGETS }, { faults: NO_FAULTS, profiles: 'derive', direction: 'ltr', rootFont: 'ahem', interactionLanes: true, hostUnforced }).compile(i).diagnostics.filter((d) => d.message.includes('(package ANIM-i)'));
+    };
+    expect(refusedWith(false).length).toBeGreaterThan(0);
+    expect(refusedWith(true)).toEqual([]);
   });
 });

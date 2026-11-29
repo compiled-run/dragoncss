@@ -288,6 +288,11 @@ export function endpointOf(p: Longhand, v: CssValue, fontSize: number | null = n
   return animationKind(p).kind === 'transform' ? transformValueOf(v, fontSize, rootFontSize) : animValueOf(v);
 }
 
+/** A keyframe's value of longhand p on one element, as the animator's tables hold it: em and rem take its and the root's font size. */
+export function keyframeEndpointOf(p: Longhand, v: CssValue, fontSize: number, rootFontSize: number): AnimValue {
+  return animationKind(p).kind === 'transform' ? transformValueOf(v, fontSize, rootFontSize) : keyframeValueOf(v, fontSize, rootFontSize);
+}
+
 const TRANSFORM_FAMILY = (f: TransformFnDecl): string => f.kind;
 const ANIM_M = 'mismatched transform functions need matrix interpolation (package ANIM-m)';
 
