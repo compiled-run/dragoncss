@@ -927,8 +927,8 @@ function checkPosition(el: ResolvedElement, isRoot: boolean, targets: readonly s
   if (isRoot && (own === 'absolute' || own === 'fixed')) refuse(el, `position: ${own} on the root element ${el.element.address} is not supported in milestone 1`);
   const display = keywordOf(el.props.get('display') as ResolvedValue);
   if (display === 'flex' || display === 'grid') return;
-  // Blink (LayoutBlockFlow::AddChild, GetInlineRun) puts an out-of-flow box in an anonymous block's inline run only when its nearest
-  // in-flow sibling on either side is inline-level; otherwise it stays block-level, at its block-flow static position.
+  // Blink (LayoutBlockFlow::AddChild, GetInlineRun) puts an out-of-flow box in an inline run only beside inline-level content, which
+  // side depending on insertion order, so either side is refused; between block-level siblings it keeps its block-flow static position.
   const kids = boxKids(el);
   const outOfFlow = (c: ResolvedElement | ResolvedText): boolean => c.kind === 'element' && (displayKeyword(c) === 'none' || ['absolute', 'fixed'].includes(keywordOf(c.props.get('position') as ResolvedValue)) || keywordOf(c.props.get('float') as ResolvedValue) !== 'none');
   const inlineBeside = (from: number, step: number): boolean => {
