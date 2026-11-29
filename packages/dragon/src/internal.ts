@@ -15,6 +15,7 @@ import type { TextLonghand } from './css/properties.ts';
 import { TEXT_LONGHANDS } from './css/properties.ts';
 import type { ElementColors, NativeBackend, NativeProgram } from './lower/native-program.ts';
 import { colorChannels, lowerNativeProgram, lowerNativePrograms, movingTransforms, ProgramError, usedColors } from './lower/native-program.ts';
+import { sharedProgram } from './lower/shared-boxes.ts';
 import { isSymbolMarker, rootFontSizeOf } from './lower/ios-layout.ts';
 import type { InteractionPartition, InteractionValue } from './analysis/interaction.ts';
 import { pointerFocusVisible } from './analysis/interaction.ts';
@@ -729,7 +730,7 @@ import type { InteractionLevelInput as LevelInput } from './lower/interaction-pr
 export function interactionLevelInput(compiled: object, assignment: Assignment, backend: NativeBackend): LevelInput | string {
   const c = caseOf(compiled, assignment);
   if (typeof c === 'string') return c;
-  return levelInputOf(c.partition, c.resolved, c.interaction, (key) => nativePrograms(compiled, assignment, key), backend);
+  return levelInputOf(c.partition, c.resolved, c.interaction, (key) => nativePrograms(compiled, assignment, key), () => nativePrograms(compiled, assignment), backend);
 }
 
 /** interactionLevelInput in one @media band: the band's own partition and each state's lowering in that band. */
@@ -740,20 +741,23 @@ export function interactionLevelInputIn(compiled: object, assignment: Assignment
   const key = keyOfAssignment(assignment);
   const c = record.bands.cases[band]?.find((x) => x.key === key);
   if (c === undefined) return `no reachable case for the assignment ${JSON.stringify(assignment)} in band ${band}`;
-  const lower = (state: string): NativePrograms => {
-    const i = c.interaction.find((x) => x.value.key === state);
-    if (i === undefined || i.nativeLowered === null) return { kind: 'blocked', reason: `interaction state ${state} has no native lowering in band ${band}` };
+  const lowered = (tree: import('@dragon/layout').LayoutBox | null, resolved: ResolvedElement | null, what: string): NativePrograms => {
+    if (tree === null || resolved === null) return { kind: 'blocked', reason: `${what} has no native lowering in band ${band}` };
     try {
-      return { kind: 'ready', programs: lowerNativePrograms(i.nativeLowered, i.resolved, record.images, movingOf(record), record.textPlants, record.hostImages) };
+      return { kind: 'ready', programs: lowerNativePrograms(tree, resolved, record.images, movingOf(record), record.textPlants, record.hostImages) };
     } catch (e) {
       if (e instanceof ProgramError) return { kind: 'blocked', reason: e.message };
       throw e;
     }
   };
-  return levelInputOf(c.partition, c.resolved, c.interaction, lower, backend);
+  const lower = (state: string): NativePrograms => {
+    const i = c.interaction.find((x) => x.value.key === state);
+    return i === undefined ? { kind: 'blocked', reason: `interaction state ${state} has no native lowering in band ${band}` } : lowered(i.nativeLowered, i.resolved, `interaction state ${state}`);
+  };
+  return levelInputOf(c.partition, c.resolved, c.interaction, lower, () => lowered(c.nativeLowered, c.resolved, 'the case'), backend);
 }
 
-function levelInputOf(partition: InteractionPartition | null, resolved: ResolvedElement | null, interaction: readonly { readonly value: InteractionValue }[], lower: (state: string) => NativePrograms, backend: NativeBackend): LevelInput | string {
+function levelInputOf(partition: InteractionPartition | null, resolved: ResolvedElement | null, interaction: readonly { readonly value: InteractionValue }[], lower: (state: string) => NativePrograms, caseLowered: () => NativePrograms, backend: NativeBackend): LevelInput | string {
   if (partition === null || resolved === null) return 'the case did not resolve';
   const elements = new Map<string, ResolvedElement>();
   const walk = (el: ResolvedElement): void => {
@@ -762,10 +766,12 @@ function levelInputOf(partition: InteractionPartition | null, resolved: Resolved
   };
   walk(resolved);
   const programs: NativeProgram[] = [];
+  // Each state's program shares what it does not change with the case's own (shared-boxes.ts).
+  const own = interaction.length === 0 ? null : caseLowered();
   for (const i of interaction) {
     const p = lower(i.value.key);
     if (p.kind === 'blocked') return `interaction state ${i.value.key}: ${p.reason}`;
-    programs.push(p.programs[backend]);
+    programs.push(own?.kind === 'ready' ? sharedProgram(own.programs[backend], p.programs[backend]) : p.programs[backend]);
   }
   const typeOf = (address: string): string | null => {
     const el = elements.get(address)?.element;

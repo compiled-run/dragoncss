@@ -94,6 +94,7 @@ import type { CompilerFaults } from './faults.ts';
 import { NO_FAULTS } from './faults.ts';
 import type { EngineFace } from './lower/ios-layout.ts';
 import { LoweringError, lowerTree, rootFontSizeOf, textFontProblem } from './lower/ios-layout.ts';
+import { sharedWith } from './lower/shared-boxes.ts';
 import { undecidedScrollContainers } from './lower/scroll-decidable.ts';
 import { PROGRAM_VERSIONS } from './lower/native-program.ts';
 import type { TextPlants } from './lower/native-program.ts';
@@ -1968,7 +1969,7 @@ function analyze<K extends string>(config: { projectId: string; targets: object;
     for (const k of order) {
       const lowered = loweredByBand[k] as Map<string, LayoutBox>;
       // SELD-R2: each case's interaction variants are lowered beside it, in every band.
-      const lowerings = (bandCases[k] as { cases: CaseResult[] }).cases.flatMap((c) => (c.resolved === null ? [] : [{ key: c.key, resolved: c.resolved }, ...c.interaction.map((i) => ({ key: interactionKey(c.key, i.value), resolved: i.native }))]));
+      const lowerings = (bandCases[k] as { cases: CaseResult[] }).cases.flatMap((c) => (c.resolved === null ? [] : [{ key: c.key, resolved: c.resolved, base: null }, ...c.interaction.map((i) => ({ key: interactionKey(c.key, i.value), resolved: i.native, base: c.key }))]));
       for (const c of lowerings) {
         try {
           // On by default (InternalOptions.nativeRealFaces); turned off, every non-Ahem face is refused natively; an element's own
@@ -1978,7 +1979,9 @@ function analyze<K extends string>(config: { projectId: string; targets: object;
           const real = options.nativeRealFaces && !userOutput ? realFacesOf(c.resolved, fonts, options.ua, options.systemFonts) : new Map<string, EngineFace>();
           const refused = options.nativeRealFaces && !userOutput ? 'resolves to no real bundled face' : 'is a real face, which native targets refuse until a ready output ships the bundled faces and the shim';
           for (const f of real.values()) if (f.kind === 'face' && f.fallback !== undefined) fontFallbacks.set(f.id, fontFallbacks.has(f.id) && fontFallbacks.get(f.id) !== f.fallback ? '' : f.fallback);
-          const tree = lowerTree(c.resolved, options.faults, environmentOf(c.resolved).ua, images === null ? new Map() : images.naturals, { kind: 'native', faceOf: (address) => real.get(address) ?? { kind: 'refused', reason: `${address} ${refused}` } });
+          const own = lowerTree(c.resolved, options.faults, environmentOf(c.resolved).ua, images === null ? new Map() : images.naturals, { kind: 'native', faceOf: (address) => real.get(address) ?? { kind: 'refused', reason: `${address} ${refused}` } });
+          const base = c.base === null ? undefined : lowered.get(c.base);
+          const tree = base === undefined ? own : sharedWith(base, own);
           lowered.set(c.key, tree);
           runtimeTrees.push({ tree, rootFontSize: rootFontSizeOf(c.resolved), band: (bandCases[k] as { band: Band | null }).band, resolved: c.resolved });
           // OVFL-B: a native scroll view clamps to the engine's scroll range on the device, so a container whose range the engine
