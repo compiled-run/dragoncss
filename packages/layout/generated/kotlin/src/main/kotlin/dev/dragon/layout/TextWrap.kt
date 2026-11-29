@@ -66,12 +66,12 @@ fun textWrap_scoreBreakPoints(candidates: JsArray<WrapCandidate>, availableToFit
       // ts: packages/layout/src/text-wrap.ts:62
       run {
         var start: Double = active
-        loop56@ while ((start < end)) {
-          loop56_body@ do {
+        loop58@ while ((start < end)) {
+          loop58_body@ do {
             val startScore: Double = jsUnwrap(jsAt(scores, start))
             // ts: packages/layout/src/text-wrap.ts:64
             if ((jsFround((startScore + bestHope)) >= best)) {
-              break@loop56_body
+              break@loop58_body
             }
             val delta: Double = jsFround((jsFround(jsUnwrap(jsAt(candidates, start)).posNoBreak) - startEdge))
             var widthScore: Double = 0.0
