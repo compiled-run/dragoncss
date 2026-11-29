@@ -4,7 +4,7 @@ import { describe, expect, it } from 'vitest';
 import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import { blockedExit, TOOLING_EXIT, VERDICT_EXIT } from '../src/device-ci.ts';
+import { blockedExit, evidenceApart, TOOLING_EXIT, VERDICT_EXIT } from '../src/device-ci.ts';
 import { afterRelease, BLOCK_REASONS, type BlockReason, runOneDevice } from '../src/device-lanes.ts';
 import { MatrixMismatch } from '../src/device-run.ts';
 import { caseDumpHashes, ciOutcomeText, type CiOutcome, compareWithCommitted, comparisonText, diffCaseHashes, mergeCiOutcomes, OUTCOME_SCHEMA, parseCaseHashes, parseCiOutcome, producerLabel, rawDumpHash } from '../src/device-ci.ts';
@@ -23,7 +23,9 @@ describe('pinned iOS runtime', () => {
     expect(pickIosRuntime([rt('27.0', '24A100'), rt('26.5', '23F77'), rt('26.4', '23E244')])).toEqual({ identifier: 'com.apple.CoreSimulator.SimRuntime.iOS-26-5', version: '26.5', build: '23F77' });
   });
   it('refuses a host without it, naming what is installed, and a runtime whose version is not the pin', () => {
-    expect(() => pickIosRuntime([rt('27.0', '24A100'), rt('26.5', '23F77', false)])).toThrow('the pinned iOS 26.5 (23F77) simulator runtime is not installed; available: 27.0 (24A100) (tooling fault)');
+    expect(() => pickIosRuntime([rt('27.0', '24A100'), rt('26.4', '23E244', false)])).toThrow('the pinned iOS 26.5 (23F77) simulator runtime is not installed; available: 27.0 (24A100) (tooling fault)');
+    expect(() => pickIosRuntime([rt('27.0', '24A100'), rt('26.5', '23F77', false)])).toThrow('the pinned iOS 26.5 (23F77) simulator runtime is listed but unavailable (simctl gives no reason); available: 27.0 (24A100) (tooling fault)');
+    expect(() => pickIosRuntime([{ ...rt('26.5', '23F77', false), availabilityError: 'The runtime disk image is not mounted' }])).toThrow('runtime is listed but unavailable (The runtime disk image is not mounted); available: none (tooling fault)');
     expect(() => pickIosRuntime([rt('26.6', '23F77')])).toThrow('reports version 26.6, not the pinned 26.5');
   });
 });
@@ -46,6 +48,22 @@ describe('the device memory reserve', () => {
 });
 
 const stamp = (c: string): DeviceEvidence => ({ laneCode: c.repeat(64), referenceData: 'b'.repeat(64), app: 'c'.repeat(64) });
+
+describe('the evidence stamp taken in a child process', () => {
+  it('returns the stamp the child wrote, asking it for the named target', () => {
+    const asked: string[] = [];
+    const got = evidenceApart('android', (t) => (asked.push(t), { status: 0, stderr: '', written: `${JSON.stringify(stamp('a'))}\n` }));
+    expect(got).toEqual(stamp('a'));
+    expect(asked).toEqual(['android']);
+  });
+  it('fails naming the exit and stderr of a child that failed, and refuses a missing stamp or one that is not a stamp', () => {
+    expect(() => evidenceApart('ios', () => ({ status: 1, stderr: 'Error: no native programs', written: null }))).toThrow(/ios evidence stamp's child process exited 1: Error: no native programs/);
+    expect(() => evidenceApart('ios', () => ({ status: null, stderr: '', written: null }))).toThrow(/exited on a signal/);
+    expect(() => evidenceApart('ios', () => ({ status: 0, stderr: '', written: null }))).toThrow(/exited 0 but wrote no stamp/);
+    expect(() => evidenceApart('ios', () => ({ status: 0, stderr: '', written: 'warning\n' }))).toThrow(/wrote no JSON: warning/);
+    expect(() => evidenceApart('ios', () => ({ status: 0, stderr: '', written: JSON.stringify({ ...stamp('a'), app: 'zz' }) }))).toThrow(/evidence is not a stamp of three sha256 digests/);
+  });
+});
 const CI = 'GitHub Actions Linux X64 (ubuntu24) run https://github.com/o/r/actions/runs/1';
 const MAC = 'local darwin-arm64';
 const outcomeOf = (target: 'ios' | 'android', device: string, evidence = stamp('a')): CiOutcome => ({ schema: OUTCOME_SCHEMA, target, device, evidence, producedOn: CI, outcome: { device, set: null, trust: null, vectors: null, blocked: `${device} blocked` } });

@@ -153,9 +153,13 @@ jobs:
           echo $$ > /tmp/dragon-device.lock/pid
           slug=$(echo "$DEVICE" | tr -c 'A-Za-z0-9-' '_')-$(echo "$PARTS" | tr ',' '+')
           start=$(date +%s)
+          # Evidence only: the 7 GiB runner's memory and disk every 30 s, beside the run (a simulator lost mid-run is read against it).
+          ( while :; do date -u +%FT%TZ; vm_stat; memory_pressure -Q | tail -1; df -h / | tail -1; sleep 30; done ) > "$RUNNER_TEMP/out/ios-$slug.memory.log" 2>&1 &
+          sampler=$!
           set +e
           node --conditions=dragon-internal packages/parity/src/cli/device-ci.ts one ios "$DEVICE" "$RUNNER_TEMP/out/ios-$slug.json" --parts "$PARTS" 2>&1 | tee "$RUNNER_TEMP/out/ios-$slug.log"
           code=${PIPESTATUS[0]}
+          kill "$sampler"
           set -e
           echo "ios $DEVICE ($PARTS): exit $code in $(( $(date +%s) - start )) s" | tee -a "$GITHUB_STEP_SUMMARY"
           # device-ci.ts TOOLING_EXIT: the tooling blocked the device (boot, settle, install); Device tooling fails the job instead.
@@ -169,6 +173,22 @@ jobs:
         run: |
           echo "::error::the device tooling blocked $DEVICE (a boot, settle or install fault; the Device run log says which), so this job judged nothing of the tree"
           exit 1
+      # Evidence only, after a failed device run: what CoreSimulator, launchd_sim and the kernel's memory killer logged, the runtimes
+      # and devices simctl lists, and the crash reports, to name why a simulator shut down or a runtime went missing mid-run.
+      - name: Simulator evidence
+        if: ${{ failure() && !inputs.plant }}
+        run: |
+          d="$RUNNER_TEMP/out/simulator-evidence"
+          mkdir -p "$d"
+          xcrun simctl list runtimes -j > "$d/runtimes.json" 2>&1 || true
+          xcrun simctl list devices -j > "$d/devices.json" 2>&1 || true
+          xcrun simctl runtime list -j > "$d/runtime-images.json" 2>&1 || true
+          vm_stat > "$d/vm_stat.txt" 2>&1 || true
+          df -h > "$d/df.txt" 2>&1 || true
+          log show --last 90m --style compact --predicate 'subsystem BEGINSWITH "com.apple.CoreSimulator" OR process == "launchd_sim" OR process == "simdiskimaged" OR process == "CoreSimulatorService" OR eventMessage CONTAINS[c] "jetsam" OR eventMessage CONTAINS[c] "memorystatus"' > "$d/log-show.txt" 2>&1 || true
+          ls -la ~/Library/Logs/DiagnosticReports /Library/Logs/DiagnosticReports > "$d/diagnostic-reports.txt" 2>&1 || true
+          cp -R ~/Library/Logs/CoreSimulator "$d/CoreSimulator-logs" 2>/dev/null || true
+          wc -l "$d/log-show.txt"
       # Not a verdict step (land-devices-ci.ts VERDICT_STEP): a plant run judges the plant, never the lanes, and writes no outcome.
       - name: Plant ${{ inputs.plant }} on the ios plant device
         if: ${{ inputs.plant }}

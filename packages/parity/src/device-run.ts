@@ -337,13 +337,17 @@ function simctlJson<T>(args: readonly string[]): T {
  */
 export const IOS_RUNTIME = { version: '26.5', build: '23F77' } as const;
 
-export type SimRuntime = { readonly identifier: string; readonly version: string; readonly buildversion: string; readonly isAvailable: boolean; readonly name: string };
+export type SimRuntime = { readonly identifier: string; readonly version: string; readonly buildversion: string; readonly isAvailable: boolean; readonly name: string; readonly availabilityError?: string };
 
 /** The available iOS runtime with the pinned build, or an error naming the available ones. */
 export function pickIosRuntime(rts: readonly SimRuntime[], pin: { readonly version: string; readonly build: string } = IOS_RUNTIME): { readonly identifier: string; readonly version: string; readonly build: string } {
   const ios = rts.filter((r) => r.isAvailable && r.name.startsWith('iOS'));
   const hit = ios.find((r) => r.buildversion === pin.build);
-  if (hit === undefined) throw new Error(`the pinned iOS ${pin.version} (${pin.build}) simulator runtime is not installed; available: ${ios.map((r) => `${r.version} (${r.buildversion})`).join(', ') || 'none'} (tooling fault)`);
+  if (hit === undefined) {
+    const listed = rts.find((r) => !r.isAvailable && r.buildversion === pin.build);
+    const why = listed === undefined ? 'is not installed' : `is listed but unavailable (${listed.availabilityError ?? 'simctl gives no reason'})`;
+    throw new Error(`the pinned iOS ${pin.version} (${pin.build}) simulator runtime ${why}; available: ${ios.map((r) => `${r.version} (${r.buildversion})`).join(', ') || 'none'} (tooling fault)`);
+  }
   if (hit.version !== pin.version) throw new Error(`the iOS runtime with build ${pin.build} reports version ${hit.version}, not the pinned ${pin.version} (tooling fault)`);
   return { identifier: hit.identifier, version: hit.version, build: hit.buildversion };
 }

@@ -125,8 +125,6 @@ const CHUNK_BYTES = 16 * 1024 * 1024;
  */
 export async function runDeviceVectors(h: DeviceHandle, target: TargetConfig, host: HostRun | null | Promise<HostRun | null>): Promise<HostRun & { readonly device: string }> {
   const t = await translate();
-  const p1 = t.buildCorpus();
-  const x = t.buildExtendedCorpus();
   let exec: Exec;
   let toolchain: string;
   if ('udid' in h) {
@@ -188,8 +186,14 @@ export async function runDeviceVectors(h: DeviceHandle, target: TargetConfig, ho
     toolchain = `${t.kotlinTool()?.version ?? 'kotlinc'}; d8 --min-api ${NATIVE_CONFIG.android.minSdk}; ART app_process on ${h.spec.name} (Android ${rel}, ${abi})`;
   }
   const tag = `device-${target.target}`;
-  const results = [...t.runSuites(p1, exec, `${tag}-p1`).map((r) => ({ ...r, corpus: 'p1' as const })), ...t.runSuites(x, exec, `${tag}-extended`).map((r) => ({ ...r, corpus: 'extended' as const }))];
-  return { ...judgeDeviceVectors(target, results, { p1: p1.digest, extended: x.digest }, await host), toolchain, device: h.spec.name };
+  // One corpus at a time: holding both through the suites peaked at 2.5 GB of live heap, one at a time at 1.9 GB.
+  const run1 = <C extends 'p1' | 'extended'>(corpus: C, build: () => Corpus): { readonly digest: string; readonly results: DeviceSuiteResult[] } => {
+    const c = build();
+    return { digest: c.digest, results: t.runSuites(c, exec, `${tag}-${corpus}`).map((r) => ({ ...r, corpus })) };
+  };
+  const p1 = run1('p1', t.buildCorpus);
+  const x = run1('extended', t.buildExtendedCorpus);
+  return { ...judgeDeviceVectors(target, [...p1.results, ...x.results], { p1: p1.digest, extended: x.digest }, await host), toolchain, device: h.spec.name };
 }
 
 export type DeviceSuiteResult = { readonly corpus: 'p1' | 'extended'; readonly name: string; readonly total: number; readonly pass: number; readonly cause: string | null; readonly mismatches: readonly { index: number; expected: string; got: string }[] };
