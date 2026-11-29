@@ -13,7 +13,7 @@ import { isReplacedTag } from '../elements/replaced.ts';
 import type { ResolvedElement } from '../resolve.ts';
 import { opacityOf, zIndexOf } from '../../css/properties/effects.ts';
 import { stackingOf } from '../../lower/paint/stacking.ts';
-import { stackingContextOf } from '../text-shadow.ts';
+import { stackingContextOf, stackingContextsOf } from '../text-shadow.ts';
 import { resolvedStackTree } from './stacking.ts';
 import { elementTransform, elementWillChange, hasPerspective } from './transform.ts';
 import type { PaintCheck, PaintValueContext, PaintValues } from './types.ts';
@@ -105,21 +105,23 @@ function unheldPainter(el: ResolvedElement): string | null {
   const v = (el.props.get('opacity') as ResolvedValue | undefined)?.value;
   const o = v === undefined ? 1 : opacityOf(v);
   if (o !== null && o < 1) return `opacity ${o}`;
-  const sc = stackingContextOf(el);
-  if (sc !== null) return sc;
+  const sc = stackingContextsOf(el);
+  // The backdrop holds a clip-path box's fills unclipped, which matters only when it or a box inside it paints a background.
+  const first = sc[0];
+  if (first !== undefined && !(sc.every((r) => r.property === 'clip-path') && !paintsBackground(el) && !paintsBackgroundBelow(el))) return first.text;
   // The backdrop leaves out what a clipping box holds, which matters only when a box inside it paints a background.
   const clip = ['overflow-x', 'overflow-y'].map((p) => keywordOf(el, p) ?? 'visible').find((k) => k !== 'visible');
   return clip === undefined || !paintsBackgroundBelow(el) ? null : `overflow ${clip}`;
 }
 
+function paintsBackground(el: ResolvedElement): boolean {
+  const bg = (el.props.get('background-color') as ResolvedValue | undefined)?.value;
+  const clear = bg === undefined || (bg.kind === 'color' && bg.value.alpha === 0) || (bg.kind === 'keyword' && bg.value === 'transparent');
+  return !clear || (keywordOf(el, 'background-image') ?? 'none') !== 'none';
+}
+
 function paintsBackgroundBelow(el: ResolvedElement): boolean {
-  return el.children.some((c) => {
-    if (c.kind !== 'element' || keyword(c, 'display') === 'none') return false;
-    const bg = (c.props.get('background-color') as ResolvedValue | undefined)?.value;
-    const clear = bg === undefined || (bg.kind === 'color' && bg.value.alpha === 0) || (bg.kind === 'keyword' && bg.value === 'transparent');
-    const filled = !clear || (keywordOf(c, 'background-image') ?? 'none') !== 'none';
-    return filled || paintsBackgroundBelow(c);
-  });
+  return el.children.some((c) => c.kind === 'element' && keyword(c, 'display') !== 'none' && (paintsBackground(c) || paintsBackgroundBelow(c)));
 }
 
 /** What makes a shadowed box a layer item Chrome paints after its context's flow content: a transform or a position; or null. */
