@@ -42,17 +42,31 @@ export function isAbsolutelyPositioned(box: LayoutNode): boolean {
  * (CSS2 §9.2.1.1: it does not end the run), which Dragon does not lay out, so a block container holding both is refused.
  */
 export function checkOutOfFlowSiblings(ctx: Ctx, box: LayoutBox): void {
-  const oof = box.children.find((k): k is LayoutBox => k.kind === 'box' && isOutOfFlow(ctx, k));
   for (const k of box.children) {
     if (k.kind === 'replaced' && isOutOfFlow(ctx, k)) unsupported('replaced-out-of-flow', k.id, 'CSS 2.2 §10.3.8, §10.6.5', `absolutely positioned replaced ${k.id} is not supported`);
     if (k.kind === 'control' && isOutOfFlow(ctx, k)) unsupported('control-out-of-flow', k.id, 'CSS2 §10.3.7, §10.6.4', `absolutely positioned form control ${k.id} is not supported`);
   }
-  if (oof === undefined) return;
   // css-flexbox-1 §4.1, css-grid-2 §9.2: in a flex or grid container text is an anonymous item and the box's static position ignores it.
   if (box.style.display === 'flex' || box.style.display === 'grid') return;
-  if (box.children.some((k) => (k.kind !== 'box' && k.kind !== 'control' && k.kind !== 'replaced') || (k.kind === 'box' && k.boxType === 'anonymous'))) {
-    unsupported('abspos-in-inline', oof.id, 'CSS2 §9.2.1.1, §10.3.7', `absolutely positioned ${oof.id} beside text in ${box.id} would take a static position in its inline formatting context`);
+  // Between block-level siblings the box stays block-level (Blink GetInlineRun); next to an inline run it would join that run.
+  for (let i = 0; i < box.children.length; i++) {
+    const oof = box.children[i] as LayoutBox['children'][number];
+    if (oof.kind !== 'box' || !isOutOfFlow(ctx, oof)) continue;
+    if (inlineRunBeside(ctx, box, i, -1) || inlineRunBeside(ctx, box, i, 1)) {
+      unsupported('abspos-in-inline', oof.id, 'CSS2 §9.2.1.1, §10.3.7', `absolutely positioned ${oof.id} beside text in ${box.id} would take a static position in its inline formatting context`);
+    }
   }
+}
+
+/** Whether the nearest in-flow sibling of box's child at index, stepping by step, is inline content or the anonymous block holding it. */
+function inlineRunBeside(ctx: Ctx, box: LayoutBox, index: number, step: number): boolean {
+  for (let i = index + step; i >= 0 && i < box.children.length; i += step) {
+    const k = box.children[i] as LayoutBox['children'][number];
+    if (k.kind === 'box' && (isOutOfFlow(ctx, k) || k.style.float !== 'none')) continue;
+    if (k.kind !== 'box' && k.kind !== 'control' && k.kind !== 'replaced') return true;
+    return k.kind === 'box' && k.boxType === 'anonymous';
+  }
+  return false;
 }
 
 function inset(v: InsetValue, basis: LU, faults: EngineFaults): LU | null {

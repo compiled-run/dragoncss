@@ -255,6 +255,18 @@ describe('absolutely positioned boxes leave the in-flow layout (fixtures positio
     const r = layoutWithFaults({ viewport: { width: 400, height: 300 }, devicePixelRatio: 1, ...neutralEnvironment({ width: 400, height: 300 }), root: box('html', {}, [box('p', {}, [anon('p:anon0', {}, [text('t', 'XX')]), box('a', absolute)])]) }, ahemMeasurer, NO_ENGINE_FAULTS);
     expect(r.kind === 'unsupported' && r.unsupported).toMatchObject({ code: 'abspos-in-inline', nodeId: 'a' });
   });
+  it('an absolutely positioned child between block-level siblings of a box that also holds text takes its block-flow static position', () => {
+    const a = box('a', { ...absolute, width: px(10), height: px(6) });
+    const r = run([box('p', rel, [anon('p:anon0', {}, [text('t', 'XX')]), box('b', { height: px(20) }), a, box('c', { height: px(5) })])]);
+    const [, by, , bh] = at(r, 'b') as [number, number, number, number];
+    expect(at(r, 'a')).toEqual([at(r, 'p')[0], by + bh, 10 * 64, 6 * 64]);
+    expect(at(r, 'c')[1]).toBe(by + bh);
+  });
+  it('an absolutely positioned child with text after it, past another positioned child, is refused (abspos-in-inline)', () => {
+    const tree = box('html', {}, [box('p', {}, [box('b', { height: px(20) }), box('a', absolute), box('a2', absolute), anon('p:anon0', {}, [text('t', 'XX')])])]);
+    const r = layoutWithFaults({ viewport: { width: 400, height: 300 }, devicePixelRatio: 1, ...neutralEnvironment({ width: 400, height: 300 }), root: tree }, ahemMeasurer, NO_ENGINE_FAULTS);
+    expect(r.kind === 'unsupported' && r.unsupported).toMatchObject({ code: 'abspos-in-inline', nodeId: 'a' });
+  });
   it('an absolutely positioned child beside text in a flex container takes its static position as the sole flex item', () => {
     const c = (kids: Parameters<typeof box>[2]) => [box('c', { display: 'flex', ...rel, width: px(100), height: px(40), justifyContent: 'center', alignItems: 'center' }, kids)];
     const a = box('a', { ...absolute, width: px(10), height: px(6) });

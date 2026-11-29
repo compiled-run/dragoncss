@@ -925,16 +925,27 @@ function checkPosition(el: ResolvedElement, isRoot: boolean, targets: readonly s
   };
   const own = keywordOf(el.props.get('position') as ResolvedValue);
   if (isRoot && (own === 'absolute' || own === 'fixed')) refuse(el, `position: ${own} on the root element ${el.element.address} is not supported in milestone 1`);
-  // Inline content: text, or an inline box (INL1a), beside which the box would take a static position in the formatting context.
-  if (!el.children.some((c) => c.kind === 'text' || displayKeyword(c) === 'inline' || isAtomic(c))) return;
   const display = keywordOf(el.props.get('display') as ResolvedValue);
   if (display === 'flex' || display === 'grid') return;
-  for (const c of el.children) {
-    if (c.kind !== 'element' || keywordOf(c.props.get('display') as ResolvedValue) === 'none') continue;
+  // Blink (LayoutBlockFlow::AddChild, GetInlineRun) puts an out-of-flow box in an anonymous block's inline run only when its nearest
+  // in-flow sibling on either side is inline-level; otherwise it stays block-level, at its block-flow static position.
+  const kids = boxKids(el);
+  const outOfFlow = (c: ResolvedElement | ResolvedText): boolean => c.kind === 'element' && (displayKeyword(c) === 'none' || ['absolute', 'fixed'].includes(keywordOf(c.props.get('position') as ResolvedValue)) || keywordOf(c.props.get('float') as ResolvedValue) !== 'none');
+  const inlineBeside = (from: number, step: number): boolean => {
+    for (let i = from + step; i >= 0 && i < kids.length; i += step) {
+      const k = kids[i] as ResolvedElement | ResolvedText;
+      if (outOfFlow(k)) continue;
+      return k.kind === 'text' || isInlineBox(k) || isAtomic(k);
+    }
+    return false;
+  };
+  kids.forEach((c, i) => {
+    if (c.kind !== 'element' || displayKeyword(c) === 'none') return;
     const pos = keywordOf(c.props.get('position') as ResolvedValue);
-    if (pos !== 'absolute' && pos !== 'fixed') continue;
+    if (pos !== 'absolute' && pos !== 'fixed') return;
+    if (!inlineBeside(i, -1) && !inlineBeside(i, 1)) return;
     refuse(c, `position: ${pos} on ${c.element.address} beside text in ${el.element.address} would place it in the text's inline formatting context (CSS2 §9.2.1.1), which milestone 1 does not lay out (POSX-IFC)`);
-  }
+  });
 }
 
 // FLT (CSS2 §9.5): the engine places a float beside the floats before it in its container and counts it in its block formatting
