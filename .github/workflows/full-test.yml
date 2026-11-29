@@ -21,6 +21,11 @@
 #   `github.event_name == 'workflow_dispatch' && inputs.runner == 'mini' && 'dragon-mini' || <hosted image>`; resolve refuses
 #   a mini run whose sha no branch of this repository contains; and each slot's job-started hook, outside the repository,
 #   fails before any step every job that is not a workflow_dispatch of this repository's full-test.yml or regen-on-ci.yml.
+# markless-apps (workflow_dispatch only, beside the shards): the real Markless apps (compiled-run/markless main, resolved once
+#   in resolve) built against this commit: notes, check-in and shop pages that compile with their styles (measure.ts --styles),
+#   and the notes and shop whole-app builds, by packages/mobile/apps/guard.ts. The summary fails an app with fewer such pages, or
+#   a whole-app build that passed and now fails, than scripts/markless-apps.json records, as rows of full-test-results. It is
+#   a job of this workflow because the slot hook admits no other.
 name: full-test
 run-name: full test of ${{ inputs.sha || github.event.pull_request.head.sha }}
 on:
@@ -58,6 +63,7 @@ jobs:
       sha: ${{ steps.r.outputs.sha }}
       chrome_count: ${{ steps.r.outputs.chrome_count }}
       chrome_shards: ${{ steps.r.outputs.chrome_shards }}
+      markless: ${{ steps.r.outputs.markless }}
     steps:
       - id: r
         env:
@@ -77,10 +83,14 @@ jobs:
             echo "$SHA is on branch $on" >> "$GITHUB_STEP_SUMMARY"
             count=$MINI_CHROME_SHARDS
           fi
+          markless=$(git ls-remote https://github.com/compiled-run/markless.git refs/heads/main | cut -f1)
+          [[ "$markless" =~ ^[0-9a-f]{40}$ ]] || { echo "::error::could not resolve compiled-run/markless main"; exit 1; }
+          echo "markless=$markless" >> "$GITHUB_OUTPUT"
           echo "sha=$SHA" >> "$GITHUB_OUTPUT"
           echo "chrome_count=$count" >> "$GITHUB_OUTPUT"
           echo "chrome_shards=$(jq -cn --argjson n "$count" '[range(1; $n + 1)]')" >> "$GITHUB_OUTPUT"
           echo "full test of $SHA, $count chrome shards on ${{ inputs.runner || 'hosted' }}" >> "$GITHUB_STEP_SUMMARY"
+          echo "Markless apps at compiled-run/markless main $markless" >> "$GITHUB_STEP_SUMMARY"
 
   platform-free:
     needs: resolve
@@ -186,6 +196,68 @@ jobs:
           name: report-native-${{ matrix.shard }}
           path: ${{ runner.temp }}/report
 
+  # Two slots at two workers each, needing only resolve so they start with the shards. Measured on mini-1 at b8895d06384 with an
+  # empty cache: the pages 29 min; the shop whole-app build 50.5 min, the longest job of the run.
+  markless-apps:
+    needs: resolve
+    if: github.event_name == 'workflow_dispatch'
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { name: pages, pages: 'notes,checkin,shop', whole: 'notes' }
+          - { name: whole-shop, pages: '', whole: 'shop' }
+    runs-on: ${{ github.event_name == 'workflow_dispatch' && inputs.runner == 'mini' && 'dragon-mini' || 'macos-26' }}
+    timeout-minutes: 90
+    steps:
+      # Full history (blobs on demand): Markless refuses a Dragon checkout that does not contain its pinned commit.
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ needs.resolve.outputs.sha }}
+          path: dragon
+          fetch-depth: 0
+          filter: blob:none
+          persist-credentials: false
+      - uses: actions/checkout@v4
+        with:
+          repository: compiled-run/markless
+          ref: ${{ needs.resolve.outputs.markless }}
+          path: markless
+          persist-credentials: false
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 10.33.2
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24.15.0'
+      - run: pnpm install --frozen-lockfile
+        working-directory: dragon
+      - run: pnpm install --frozen-lockfile
+        working-directory: markless
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - name: The Android system image the system fonts are read from
+        working-directory: dragon
+        run: bash scripts/android-system-image.sh
+      - name: Markless apps (${{ matrix.name }})
+        working-directory: markless
+        env:
+          MARKLESS_DRAGON_DIR: ${{ github.workspace }}/dragon
+          MARKLESS_PROOF_CACHE: ${{ runner.temp }}/markless-proof
+          # Two workers per slot, as the shards' vitest: one export at a time, each with two plan workers (else one per core of the mini).
+          HEAVY_WORKERS: '1'
+          DRAGON_PLAN_WORKERS: '2'
+        run: |
+          mkdir -p "$RUNNER_TEMP/report"
+          node packages/mobile/apps/guard.ts measure --pages '${{ matrix.pages }}' --whole '${{ matrix.whole }}' --out "$RUNNER_TEMP/report/markless-${{ matrix.name }}.json"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: report-markless-${{ matrix.name }}
+          path: ${{ runner.temp }}/report
+
   chrome:
     needs: resolve
     strategy:
@@ -257,7 +329,7 @@ jobs:
           path: ${{ runner.temp }}/report
 
   summary:
-    needs: [resolve, platform-free, native, chrome]
+    needs: [resolve, platform-free, native, chrome, markless-apps]
     if: always() && needs.resolve.result == 'success'
     runs-on: ubuntu-latest
     steps:
@@ -273,9 +345,27 @@ jobs:
           pattern: report-*
           path: ${{ runner.temp }}/reports
           merge-multiple: true
+      - if: github.event_name == 'workflow_dispatch'
+        uses: actions/checkout@v4
+        with:
+          repository: compiled-run/markless
+          ref: ${{ needs.resolve.outputs.markless }}
+          path: markless
+          persist-credentials: false
+          sparse-checkout: packages/mobile/apps/guard.ts
+          sparse-checkout-cone-mode: false
+      # guard.ts check imports only node: modules. Its result is read by the next step; a check that did not run is a failure there.
+      - name: The Markless apps against scripts/markless-apps.json
+        if: github.event_name == 'workflow_dispatch'
+        run: |
+          shopt -s nullglob
+          reports=("$RUNNER_TEMP"/reports/markless-*.json)
+          [ "${#reports[@]}" -gt 0 ] || { echo "::error::no Markless app report"; exit 0; }
+          node markless/packages/mobile/apps/guard.ts check --record scripts/markless-apps.json --out "$RUNNER_TEMP/markless-apps.json" "${reports[@]}" | tee -a "$GITHUB_STEP_SUMMARY" || true
       - name: Every test's state, and the failures
         env:
           CHROME_COUNT: ${{ needs.resolve.outputs.chrome_count }}
+          APPS: ${{ github.event_name == 'workflow_dispatch' }}
         run: |
           EXPECT="platform-free.json native-1.json native-2.json native-3.json native-4.json$(seq -f ' chrome-%g.json' 1 "$CHROME_COUNT" | tr -d '\n')"
           export EXPECT
@@ -302,9 +392,17 @@ jobs:
           const notRun = all.filter((f) => !shardsOf.has(f));
           const twice = [...shardsOf].filter(([, s]) => s.size > 1).map(([f]) => f);
           const stray = [...shardsOf.keys()].filter((f) => !all.includes(f));
-          writeFileSync(`${process.env.RUNNER_TEMP}/full-test-results.json`, `${JSON.stringify(rows.map(({ file, test, state }) => ({ file, test, state })), null, 1)}\n`);
+          // The Markless app guard's failures are failed rows too, so the landing driver's failure message names them.
+          const appRows = [];
+          if (process.env.APPS === 'true') {
+            const result = `${process.env.RUNNER_TEMP}/markless-apps.json`;
+            const failures = existsSync(result) ? JSON.parse(readFileSync(result, 'utf8')).failures : ['the guard check did not run (no Markless app report, or guard.ts failed)'];
+            for (const test of failures) appRows.push({ file: 'markless-apps (scripts/markless-apps.json)', test, state: 'failed', shard: 'markless-apps' });
+          }
+          const results = [...rows, ...appRows];
+          writeFileSync(`${process.env.RUNNER_TEMP}/full-test-results.json`, `${JSON.stringify(results.map(({ file, test, state }) => ({ file, test, state })), null, 1)}\n`);
           const count = (s) => rows.filter((r) => r.state === s).length;
-          const failed = rows.filter((r) => r.state === 'failed');
+          const failed = results.filter((r) => r.state === 'failed');
           const files = new Set(rows.map((r) => r.file)).size;
           const out = [`${files} of ${all.length} files, ${rows.length} tests: ${count('passed')} passed, ${failed.length} failed, ${count('skipped') + count('pending') + count('todo')} skipped`, ...missing.map((m) => `MISSING report ${m}`), ...notRun.map((f) => `NOT RUN ${f}`), ...twice.map((f) => `RUN TWICE ${f}`), ...stray.map((f) => `NOT A TEST FILE ${f}`), ...failed.map((r) => `FAILED ${r.file} > ${r.test} (${r.shard})`)].join('\n');
           console.log(out);

@@ -1,0 +1,9 @@
+{
+  "pages": { "notes": 4, "checkin": 4, "shop": 7 },
+  "whole": { "notes": false, "shop": true },
+  "measured": {
+    "dragon": "b8895d06384d6dd64410043c8af387f6a2c8b269",
+    "markless": "b02b4b9ebae98c5e53ec579175576c6558997e8b",
+    "note": "notes is 4 of 6 since #765 (batch 35, h4::editor unstable paint), so its whole-app build fails; raise both when the fix lands"
+  }
+}
