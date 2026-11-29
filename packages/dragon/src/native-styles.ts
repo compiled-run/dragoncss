@@ -275,7 +275,6 @@ function targetOutput(compiled: Compiled<NativeStyleTarget>, t: NativeStyleTarge
   if (animated && !hostAnimates) return { kind: 'blocked', reason: `the ${t} output has transitions or animations, which this entry point does not emit yet` };
   const backend = BACKEND[t];
   const bands = nativeBands(compiled);
-  if (animated && bands !== null) return { kind: 'blocked', reason: `the ${t} output has transitions or animations under @media, which a host does not run yet` };
   const count = bands === null ? 1 : bands.table.bands.length;
   const all = compiledCases(compiled);
   const groups = stateGroupsIn(compiled);

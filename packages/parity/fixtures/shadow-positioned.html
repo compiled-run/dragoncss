@@ -1,0 +1,30 @@
+<!DOCTYPE html>
+<html data-dragon-id="html">
+<head>
+<style>
+/* Outer shadows of positioned boxes, which Chrome paints after the in-flow content of their stacking context: a select's popup list
+   (absolute, z-index 5, left: 0; right: 0) whose shadow falls over the later cards and their text, a relatively offset card at
+   z-index auto, and an absolute badge over an earlier plain positioned box. */
+body { margin: 0; font-family: Ahem; font-size: 10px; }
+.page { padding: 12px; background-color: #f4f6f3; }
+.card { height: 30px; margin-bottom: 10px; border: 1px solid #d9e0d6; border-radius: 14px; background-color: #ffffff; }
+.picker { position: relative; padding-bottom: 6px; }
+.trigger { height: 24px; border: 1px solid #d9e0d6; border-radius: 10px; background-color: #f4f6f3; }
+.list { position: absolute; z-index: 5; right: 0; left: 0; height: 44px; padding: 6px; border: 1px solid #d9e0d6; border-radius: 10px; background-color: #ffffff; box-shadow: 0 1px 2px rgb(0 0 0 / 0.06), 0 4px 14px rgb(0 0 0 / 0.05), 0 6px 10px rgba(0, 0, 0, 0.3); }
+.item { height: 14px; border-radius: 8px; background-color: #d9e0d6; }
+.lifted { position: relative; top: 4px; left: 6px; width: 120px; height: 20px; border-radius: 6px; background-color: #dbeafe; box-shadow: 0 3px 6px rgba(0, 0, 0, 0.4); }
+.stage { position: relative; height: 40px; }
+.plate { position: absolute; top: 4px; left: 4px; width: 80px; height: 30px; background-color: #fde68a; }
+.badge { position: absolute; top: 12px; left: 50px; width: 40px; height: 16px; border-radius: 8px; background-color: #c33; box-shadow: 2px 4px 6px rgba(0, 0, 0, 0.5); }
+</style>
+</head>
+<body data-dragon-id="body">
+<div data-dragon-id="page" class="page">
+<div data-dragon-id="picker" class="picker"><div data-dragon-id="trigger" class="trigger"></div><div data-dragon-id="list" class="list"><div data-dragon-id="item" class="item"></div></div></div>
+<div data-dragon-id="c1" class="card">AB CD</div>
+<div data-dragon-id="c2" class="card"></div>
+<div data-dragon-id="lifted" class="lifted"></div>
+<div data-dragon-id="stage" class="stage"><div data-dragon-id="plate" class="plate"></div><div data-dragon-id="badge" class="badge"></div></div>
+</div>
+</body>
+</html>

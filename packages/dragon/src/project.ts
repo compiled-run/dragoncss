@@ -40,7 +40,7 @@ import type { InteractionState } from './analysis/match.ts';
 import { assignmentKey, groupReachOf, linkDocument } from './analysis/link.ts';
 import type { ResolvedElement, ResolvedText, ResolvedValue, RootFont } from './analysis/resolve.ts';
 import type { AnimationAnalysis } from './analysis/animations.ts';
-import { analyzeAnimations, gateAnimationFeatures, refuseAnimatedSafeAreaInsets, refuseBandedAnimations } from './analysis/animations.ts';
+import { analyzeAnimations, gateAnimationFeatures, refuseAnimatedSafeAreaInsets, refuseBandedAnimations, refuseCrossAssignmentAnimations } from './analysis/animations.ts';
 import { refuseZoomedAnimations } from './analysis/zoom.ts';
 import { refuseAnimatedCurrentColorPaint } from './analysis/paint-values/current-color-paint.ts';
 import { refuseAnimatedFx } from './analysis/fx.ts';
@@ -265,6 +265,8 @@ export type InternalBands = {
   readonly cases: readonly (readonly InternalBandCase[])[];
   /** CQ: whether @container rules apply in the bands (their profile row is at-rule:@container). */
   readonly container: boolean;
+  /** T065: each band's transitions and animations, by band; empty when the analysis did not run. */
+  readonly animations: readonly AnimationAnalysis[];
 };
 
 /** @internal One case in one band. */
@@ -1596,6 +1598,7 @@ function analyze<K extends string>(config: { projectId: string; targets: object;
   let bandCases: { readonly band: Band | null; readonly cases: CaseResult[] }[] = [];
   let groupBandClasses: readonly (readonly number[])[] | null = null;
   let animation: AnimationAnalysis | null = null;
+  let bandAnimationAnalyses: readonly AnimationAnalysis[] = [];
   let laneOnlyNative: ('ios' | 'android')[] = [];
   let focusable = true;
   let bands: Bands | null = null;
@@ -1779,12 +1782,14 @@ function analyze<K extends string>(config: { projectId: string; targets: object;
         for (const d of own) if (!seen.has(JSON.stringify(d))) diagnostics.push(d);
         return a;
       });
+      bandAnimationAnalyses = bandAnimations;
       if (options.profiles === 'enforce') gateAnimationFeatures(animation, targets, (t) => profileFor(profiles, t as KnownTarget), diagnostics);
       const inEveryBand = (r: Rule): boolean => bandRules.every((set) => set.has(r));
       if ((targets as readonly string[]).includes('web')) refuseBandedAnimations(rules, inEveryBand, diagnostics);
       const nativeTargets = NATIVE_TARGETS.filter((t) => targets.includes(t));
       // MQ-R1: per-band transition and animation lists are refused on native until MQ-Rt, as on web until ANIM-mq.
       refuseBandedNativeAnimations(rules, inEveryBand, nativeTargets, diagnostics);
+      refuseCrossAssignmentAnimations(bandCases.map((r, k) => ({ analysis: bandAnimations[k] as AnimationAnalysis, roots: r.cases.flatMap((c) => (c.resolved === null ? [] : [c.resolved])) })), nativeTargets, diagnostics);
       // ZOOM: native carries animated lengths unzoomed, so a zoomed element's transitions and animations are refused there.
       const zoomAnimReported = new Set<string>();
       bandCases.forEach((r, k) => refuseZoomedAnimations(bandAnimations[k] as AnimationAnalysis, r.cases, nativeTargets, diagnostics, zoomAnimReported));
@@ -2071,6 +2076,7 @@ function analyze<K extends string>(config: { projectId: string; targets: object;
         conditions: bands.partition.bands.map((b) => b.condition),
         initial: nativeBand,
         container: containerQueries,
+        animations: bandAnimationAnalyses,
         cases: bandCases.map((r, k) => r.cases.map((c) => {
           const band = loweredByBand[k] as Map<string, LayoutBox>;
           return { key: c.key, resolved: c.resolved, nativeLowered: nativeChecked ? (band.get(c.key) ?? null) : null, partition: c.partition, interaction: c.interaction.map((i) => ({ value: i.value, resolved: i.native, forcedOnly: i.native !== i.resolved, nativeLowered: nativeChecked ? (band.get(interactionKey(c.key, i.value)) ?? null) : null })) };

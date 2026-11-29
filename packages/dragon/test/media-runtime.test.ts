@@ -106,6 +106,27 @@ describe('the native refusals MQ-R1 adds beside R8 (PR #140 review)', () => {
     const c = derive('.a { width: 10px; height: 5px; } @keyframes k { to { flex-grow: 2; } } @media (max-width: 300px) { .a { animation: k 1s; } }');
     expect(c.diagnostics.some((d) => d.message.startsWith('flex-grow in @keyframes k cannot be animated yet'))).toBe(true);
   });
+  it('one @keyframes that resolves to different values in two bands is refused on ios and android (ANIM-v), as within a band (PR #780 review)', () => {
+    const { i, c } = publicCompile('.a { height: 5px; animation: grow 1s; } @keyframes grow { to { width: 2em; } } @media (max-width: 300px) { .a { font-size: 20px; } }');
+    const r = c.diagnostics.filter((d) => d.message.includes('(package ANIM-v)'));
+    expect(r.map((d) => [d.code, d.target, spanTextOf(i, d)])).toEqual(['ios', 'android'].map((t) => ['DRAGON_UNSUPPORTED_VALUE', t, '2em']));
+    expect(c.outputs.web.kind).toBe('ready');
+    expect(publicCompile('.a { height: 5px; animation: grow 1s; } @keyframes grow { to { width: 2em; } } @media (max-width: 300px) { .a { height: 6px; } }').c.diagnostics.filter((d) => d.message.includes('(package ANIM-v)'))).toEqual([]);
+    expectCatalogued(c.diagnostics);
+  });
+  it('an animated colour whose inheriting descendants differ between bands is refused on ios and android: the closure is one set for every assignment (PR #780 review)', () => {
+    const nested = (css: string) => {
+      const i = inputFor(`${FONT} ${css}`, (r) => [div(r, 'a', ['a'], [div(r, 'b', ['b'])])]);
+      return { i, c: createProject({ projectId: 'test', targets: { ...NATIVE, web: {} } }).compile(i) };
+    };
+    const R9 = /^an animation of color on a: color on b follows it in some reachable states or @media bands and not in others, .* \(R9\)$/;
+    const { i, c } = nested('.a { height: 5px; animation: fade 1s infinite; } .b { height: 5px; } @keyframes fade { to { color: red; } } @media (max-width: 300px) { .b { color: green; } }');
+    expect(c.diagnostics.filter((d) => R9.test(d.message)).map((d) => [d.code, d.target, spanTextOf(i, d)])).toEqual(['ios', 'android'].map((t) => ['DRAGON_UNSUPPORTED_VALUE', t, 'fade 1s infinite']));
+    expect(c.outputs.web.kind).toBe('ready');
+    expect(nested('.a { height: 5px; animation: fade 1s infinite; } .b { height: 5px; color: green; } @keyframes fade { to { color: red; } } @media (max-width: 300px) { .b { height: 6px; } }').c.diagnostics.filter((d) => R9.test(d.message))).toEqual([]);
+    expect(nested('.a { height: 5px; animation: fade 1s infinite; } .b { height: 5px; } @keyframes fade { to { color: red; } } @media (max-width: 300px) { .b { height: 6px; } }').c.diagnostics.filter((d) => R9.test(d.message))).toEqual([]);
+    expectCatalogued(c.diagnostics);
+  });
   it('thresholds within 1/64 px are accepted natively: MQ-R0\'s partition holds every combination Chrome\'s slack gives, so the lookup finds a band', () => {
     const { c } = publicCompile('.a { width: 10px; height: 5px; } @media (width <= 400px) { .a { width: 20px; } } @media (width > 400px) { .a { width: 30px; } }');
     expect(c.diagnostics.filter((d) => d.code === 'DRAGON_UNSUPPORTED_AT_RULE')).toEqual([]);

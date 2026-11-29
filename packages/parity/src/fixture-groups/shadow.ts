@@ -3,7 +3,8 @@
 // shadows (square, rounded, bordered, offset, full-cover), the cascade (em, rem, mm and pt lengths, currentcolor, var(), a list,
 // none, inherit, and an inherited currentcolor shadow that paints in the inheriting element's color), the -webkit-box-shadow alias
 // (alone, a list with inset, both orders with box-shadow, none, !important and inherit; no rounded box, which the hit lane refuses
-// by name), the outer shadows of scaled and translated cards (Chrome draws them under the box's transform), and the calibration set the
+// by name), the outer shadows of scaled and translated cards (Chrome draws them under the box's transform), the outer shadows of positioned
+// boxes (a popup list over later cards and text, a relative card, a badge over an earlier positioned box), and the calibration set the
 // shadow allowance is measured on (blurs 1 to 16 px, rounded, oval and inset shapes, five colours over a light and a dark
 // backdrop), in both environment directions. A calculation or a viewport unit in a shadow is refused.
 import type { FixtureSpec } from '../fixtures.ts';
@@ -17,6 +18,7 @@ export const SHADOW: readonly FixtureSpec[] = [
   both('shadow-webkit-alias'),
   both('shadow-transform'),
   both('shadow-transform-order'),
+  both('shadow-positioned'),
   both('calib-shadow-blur'),
   both('calib-shadow-colors'),
   reject('reject-shadow-calc', 'DRAGON_UNSUPPORTED_VALUE', 'calc(1px + 1px)', 'box-shadow: calc(1px + 1px) is unsupported: a calculation in a shadow is not supported'),

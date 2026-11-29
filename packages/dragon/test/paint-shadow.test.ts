@@ -87,14 +87,15 @@ describe('box-shadow: native refusals of what the companion view and the backdro
   };
   const shadowRefusals = (c: { diagnostics: readonly Diagnostic[] }) => c.diagnostics.filter((d) => d.code === 'DRAGON_UNSUPPORTED_VALUE' && d.message.includes('box-shadow'));
 
-  it('refuses on ios and android, never on web, at the box-shadow value: html, body, a replaced element, an inline box, a positioned box, a transform and a compositing will-change', () => {
+  it('refuses on ios and android, never on web, at the box-shadow value: html, body, a replaced element, an inline box, a fixed, sticky or negative z-index box, a transform and a compositing will-change', () => {
     const cases: [string, string | null, string][] = [
       [`html { box-shadow: ${SHADOW}; }`, null, 'paints the canvas'],
       [`body { box-shadow: ${SHADOW}; }`, null, 'paints the canvas'],
       [`.b { width: 20px; height: 20px; box-shadow: ${SHADOW}; }`, 'img', 'shadows of replaced elements'],
       [`.b { display: inline; box-shadow: ${SHADOW}; }`, 'span', 'until INL1b'],
-      [`.b { position: relative; box-shadow: ${SHADOW}; }`, null, 'position: relative'],
-      [`.b { position: absolute; box-shadow: ${SHADOW}; } .a { position: relative; }`, null, 'position: absolute'],
+      [`.b { position: fixed; box-shadow: ${SHADOW}; }`, null, 'position: fixed'],
+      [`.b { position: sticky; top: 0; box-shadow: ${SHADOW}; }`, null, 'position: sticky'],
+      [`.b { position: absolute; z-index: -1; box-shadow: ${SHADOW}; } .a { position: relative; z-index: 0; }`, null, 'a negative z-index'],
       [`.b { transform: rotate(10deg); box-shadow: ${SHADOW}; }`, null, 'and the transform function rotate(10deg)'],
       [`.b { transform: scale(0.98) rotate(1deg); box-shadow: ${SHADOW}; }`, null, 'and the transform function rotate(1deg)'],
       [`.b { rotate: 5deg; box-shadow: ${SHADOW}; }`, null, 'and the transform function'],
@@ -115,6 +116,29 @@ describe('box-shadow: native refusals of what the companion view and the backdro
       }
       expectCatalogued(refused);
     }
+  });
+
+  it('compiles a relatively or absolutely positioned shadowed box, at any z-index of 0 or more, as a layer item over its backdrop', () => {
+    for (const css of [`.b { position: relative; box-shadow: ${SHADOW}; }`, `.b { position: absolute; z-index: 5; left: 0; right: 0; box-shadow: ${SHADOW}; } .a { position: relative; }`, `.b { position: relative; z-index: 0; box-shadow: ${SHADOW}; }`]) {
+      expect(shadowRefusals(compileTree(css, null).c), css).toEqual([]);
+    }
+  });
+
+  it('refuses a positioned shadowed box over an earlier box of its stacking context that its backdrop cannot hold, naming the position', () => {
+    const input = inputFor(`body { margin: 0; } .o { opacity: 0.5; height: 10px; } .b { position: absolute; box-shadow: ${SHADOW}; }`, (r) => [div(r, 'o', ['o']), div(r, 'b', ['b'])]);
+    const refused = shadowRefusals(createProjectWith({ projectId: 'test', targets: ALL }, { faults: NO_FAULTS, profiles: 'derive', direction: 'ltr' }).compile(input));
+    expect(refused.map((d) => d.target).sort()).toEqual(['android', 'ios']);
+    for (const d of refused) expect(d.message).toContain('b has a box-shadow and position: absolute, so Chrome paints it after o, whose opacity 0.5');
+    expectCatalogued(refused);
+  });
+
+  it('judges a later box by paint order: a later layer item paints over the shadow, later flow content under it', () => {
+    const compile = (o: string) => shadowRefusals(createProjectWith({ projectId: 'test', targets: ALL }, { faults: NO_FAULTS, profiles: 'derive', direction: 'ltr' }).compile(inputFor(`body { margin: 0; } .b { position: relative; box-shadow: ${SHADOW}; } .o { height: 10px; ${o} } .i { height: 4px; background-color: #c33; }`, (r) => [div(r, 'b', ['b']), div(r, 'o', ['o'], [div(r, 'i', ['i'])])])));
+    expect(compile('opacity: 0.5;')).toEqual([]);
+    expect(compile('position: relative; z-index: 1; opacity: 0.5;')).toEqual([]);
+    const under = compile('overflow: hidden;');
+    expect(under.map((d) => d.target).sort()).toEqual(['android', 'ios']);
+    for (const d of under) expect(d.message).toContain('b has a box-shadow and position: relative, so Chrome paints it after o, whose overflow hidden');
   });
 
   it('refuses a shadow inside a transformed or compositing ancestor on ios and android, once per shadow, naming the ancestor', () => {

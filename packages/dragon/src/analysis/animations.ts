@@ -94,7 +94,11 @@ export type AnimationAnalysis = {
   readonly keyframes: ReadonlyMap<string, KeyframesRule>;
   /** Every feature with each span that uses it, for the support gate. */
   readonly features: readonly { readonly feature: string; readonly span: Span }[];
+  /** ANIM-v: each keyframe value's resolution (by @keyframes name, value span and property), from the first element that uses it. */
+  readonly resolutions: ReadonlyMap<string, KeyframeResolution>;
 };
+
+export type KeyframeResolution = { readonly address: string; readonly text: string; readonly span: Span; readonly property: Longhand; readonly valueText: string };
 
 type Winner = { readonly list: AnimList; readonly declaration: Declaration; readonly specificity: readonly [number, number, number] };
 
@@ -463,7 +467,7 @@ export function analyzeAnimations(input: AnimationInput, diagnostics: Diagnostic
 
   // Per element and case: names without keyframes (M14), and R12, ANIM-cc and ANIM-v for the keyframes each animation uses.
   const animated = new Set<string>();
-  const resolutions = new Map<string, { address: string; text: string }>();
+  const resolutions = new Map<string, KeyframeResolution>();
   cases.forEach((c, ci) => {
     const tree = trees[ci] as Map<string, ResolvedElement>;
     const rootEl = [...tree.values()][0] as ResolvedElement;
@@ -523,7 +527,7 @@ export function analyzeAnimations(input: AnimationInput, diagnostics: Diagnostic
             const id = `${a.name}|${v.span.start}|${v.property}`;
             const text = JSON.stringify(value);
             const prev = resolutions.get(id);
-            if (prev === undefined) resolutions.set(id, { address: ea.address, text });
+            if (prev === undefined) resolutions.set(id, { address: ea.address, text, span: v.valueSpan, property: v.property, valueText: v.text });
             else if (prev.text !== text) once(`kfv|${id}`, refuse(v.valueSpan, `${v.property}: ${v.text} is unsupported: one @keyframes resolves to different values on ${prev.address} and ${ea.address} (package ANIM-v)`));
           }
         }
@@ -619,7 +623,7 @@ export function analyzeAnimations(input: AnimationInput, diagnostics: Diagnostic
   // R8: the slot table per program.
   const slots = new Set([...animated].filter((k) => k.endsWith('|transition')));
   if (slots.size > MAX_TRANSITION_SLOTS) diagnostics.push(diagnostic('DRAGON_UNSUPPORTED_VALUE', { origin: authored((features[0] as { span: Span }).span), message: `the transitions of this document need ${slots.size} (element, property) slots, more than the ${MAX_TRANSITION_SLOTS} a program holds` }));
-  return { cases, keyframes, features };
+  return { cases, keyframes, features, resolutions };
 }
 
 /**
@@ -675,6 +679,75 @@ export function refuseAnimatedSafeAreaInsets(analysis: AnimationAnalysis, roots:
           reported.add(id);
           diagnostics.push(diagnostic('DRAGON_UNSUPPORTED_VALUE', { origin: authored(d.valueSpan), target: t, message: `${what} of ${p} on ${ea.address}, whose value reads env(safe-area-inset-*): the native animator holds absolute endpoints, so a change of the measured insets (rotation, status bar) would snap or jump where Chrome animates it (ENV-SAFE)`, manual: `Remove the ${longhand === 'animation-name' ? 'animation' : 'transition'} of ${p}, or give ${p} a value without env().` }));
         }
+      }
+    }
+  }
+}
+
+/**
+ * Native runs every @media band from one set of animator tables (lower/anim-program.ts), so what holds within one band's analysis must
+ * hold across them. bands are each band's analysis with the resolved roots of its cases, in the analysis's order. Refused on native:
+ * ANIM-v, one keyframe value resolving differently in two bands (the tables hold one resolution); and R9, an animated colour that a
+ * descendant inherits in some reachable states or bands and not in others (the closure is one set of writes for every assignment,
+ * so it would paint over the descendant's own colour).
+ */
+const CLOSURE_BORDERS: readonly Longhand[] = ['border-top-color', 'border-right-color', 'border-bottom-color', 'border-left-color'];
+
+export function refuseCrossAssignmentAnimations(bands: readonly { readonly analysis: AnimationAnalysis; readonly roots: readonly ResolvedElement[] }[], nativeTargets: readonly string[], diagnostics: Diagnostic[]): void {
+  if (nativeTargets.length === 0) return;
+  const push = (span: Span, message: string, manual: string): void => {
+    for (const target of nativeTargets) diagnostics.push(diagnostic('DRAGON_UNSUPPORTED_VALUE', { origin: authored(span), target, message, manual }));
+  };
+  const first = new Map<string, KeyframeResolution>();
+  for (const { analysis } of bands) {
+    for (const [id, r] of analysis.resolutions) {
+      const prev = first.get(id);
+      if (prev === undefined) first.set(id, r);
+      else if (prev.text !== r.text) {
+        push(r.span, `${r.property}: ${r.valueText} is unsupported: one @keyframes resolves to different values on ${prev.address} and ${r.address} in different @media bands, and the native animator holds one resolution (package ANIM-v)`, 'Write the keyframe in px, or give the element the same font size in every band.');
+        first.set(id, r);
+      }
+    }
+  }
+  const trees = bands.flatMap((b) => b.roots.map(byAddress));
+  // The writes the closure of an animated colour on address holds in one tree (lowerAnimProgram's walk), or null where it is absent.
+  type Write = { readonly node: string; readonly property: Longhand };
+  const reach = (t: ReadonlyMap<string, ResolvedElement>, address: string): Map<string, Write> | null => {
+    const at = t.get(address);
+    if (at === undefined) return null;
+    const out = new Map<string, Write>();
+    const add = (node: string, property: Longhand): void => void out.set(`${node}|${property}`, { node, property });
+    const walk = (el: ResolvedElement, self: boolean): void => {
+      if (!self && (el.props.get('color') as ResolvedValue).origin !== 'inherited') return;
+      if (!self) add(el.element.address, 'color');
+      for (const p of CLOSURE_BORDERS) {
+        const v = (el.props.get(p) as ResolvedValue).value;
+        if (v.kind === 'keyword' && v.value === 'currentcolor') add(el.element.address, p);
+      }
+      for (const c of el.children) if (c.kind === 'element') walk(c, false);
+    };
+    walk(at, true);
+    return out;
+  };
+  const resting = (address: string): Set<string> => new Set(trees.flatMap((t) => { const el = t.get(address); return el === undefined ? [] : [JSON.stringify((el.props.get('color') as ResolvedValue).value)]; }));
+  const reported = new Set<string>();
+  for (const { analysis } of bands) {
+    for (const c of analysis.cases) {
+      for (const ea of c.elements.values()) {
+        if (reported.has(ea.address)) continue;
+        const keyframed = ea.animations.some((a) => a.hasKeyframes && (analysis.keyframes.get(a.name)?.blocks ?? []).some((b) => b.values.some((v) => v.property === 'color')));
+        const l = ea.listings.get('color');
+        const transitioned = l !== undefined && l.mode === 'listed' && l.delay + l.duration > 0 && resting(ea.address).size > 1;
+        if (!keyframed && !transitioned) continue;
+        const sets = trees.flatMap((t) => { const s = reach(t, ea.address); return s === null ? [] : [s]; });
+        const varies = sets.flatMap((s) => [...s]).find(([k]) => sets.some((s) => !s.has(k)))?.[1];
+        if (varies === undefined) continue;
+        const longhand: AnimLonghand = keyframed ? 'animation-name' : 'transition-property';
+        const d = ea.declarations.find((x) => x.animation?.longhands.has(longhand) === true) ?? ea.declarations[0];
+        if (d === undefined) continue;
+        reported.add(ea.address);
+        const what = keyframed ? 'an animation' : 'a transition';
+        push(d.valueSpan, `${what} of color on ${ea.address}: ${varies.property} on ${varies.node} follows it in some reachable states or @media bands and not in others, and the native animator's colour closure holds one set of writes for every assignment, so it would paint over that ${varies.property} mid-flight (R9)`, `Give ${varies.property} on ${varies.node} the same source in every state and band, or remove the ${keyframed ? 'animation' : 'transition'}.`);
       }
     }
   }
