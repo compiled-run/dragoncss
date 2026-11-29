@@ -354,8 +354,6 @@ function targetOutput(compiled: Compiled<NativeStyleTarget>, t: NativeStyleTarge
       factored = animated ? built.map((g) => ({ ...g, anim: animProgramOf(compiled, g.program.assignments.map((a) => a.assignment)) as AnimProgram })) : built;
     }
     const anim = animated ? animProgramOf(compiled, program.assignments.map((a) => a.assignment)) : null;
-    // The animator's tables cover the program's assignments only, so a state would run with no tables for it.
-    if (interactive && animated) return { kind: 'blocked', reason: `the ${t} output has transitions or animations and interaction states together, which a host does not run yet` };
     const pageInputs = !interactive ? null : (pageInputsFirst ?? interactionInputsOf(compiled, program, backend));
     if (typeof pageInputs === 'string') return { kind: 'blocked', reason: pageInputs };
     const interaction = pageInputs === null ? null : interactionProgramOf(program, pageInputs, unstable);
