@@ -21,7 +21,8 @@
 #   `github.event_name == 'workflow_dispatch' && inputs.runner == 'mini' && 'dragon-mini' || <hosted image>`; resolve refuses
 #   a mini run whose sha no branch of this repository contains; and each slot's job-started hook, outside the repository,
 #   fails before any step every job that is not a workflow_dispatch of this repository's full-test.yml or regen-on-ci.yml.
-# markless-apps (workflow_dispatch only, beside the shards): the real Markless apps (compiled-run/markless main, resolved once
+# markless-apps (workflow_dispatch with markless_apps, which is off by default, beside the shards; a landing runs the same guard
+#   on mini-1 during its regeneration and full test instead, as dragoncss#642 says): the real Markless apps (compiled-run/markless main, resolved once
 #   in resolve) built against this commit: notes, check-in and shop pages that compile with their styles (measure.ts --styles),
 #   and the notes and shop whole-app builds, by packages/mobile/apps/guard.ts. The summary fails an app with fewer such pages, or
 #   a whole-app build that passed and now fails, than scripts/markless-apps.json records, as rows of full-test-results. It is
@@ -46,6 +47,11 @@ on:
         default: mini
         type: choice
         options: [hosted, mini]
+      markless_apps:
+        description: Also build the real Markless apps against this commit (markless-apps, 2 slots, up to 72 min); off for landings, which run the guard on mini-1
+        required: false
+        default: false
+        type: boolean
   pull_request:
     types: [labeled]
 permissions:
@@ -71,6 +77,7 @@ jobs:
           MINI: ${{ github.event_name == 'workflow_dispatch' && inputs.runner == 'mini' }}
           REPO: ${{ github.repository }}
           MINI_CHROME_SHARDS: 12
+          APPS: ${{ github.event_name == 'workflow_dispatch' && inputs.markless_apps }}
         run: |
           [[ "$SHA" =~ ^[0-9a-f]{40}$ ]] || { echo "::error::not a full commit sha: $SHA"; exit 1; }
           count=4
@@ -83,14 +90,16 @@ jobs:
             echo "$SHA is on branch $on" >> "$GITHUB_STEP_SUMMARY"
             count=$MINI_CHROME_SHARDS
           fi
-          markless=$(git ls-remote https://github.com/compiled-run/markless.git refs/heads/main | cut -f1)
-          [[ "$markless" =~ ^[0-9a-f]{40}$ ]] || { echo "::error::could not resolve compiled-run/markless main"; exit 1; }
-          echo "markless=$markless" >> "$GITHUB_OUTPUT"
+          if [ "$APPS" = true ]; then
+            markless=$(git ls-remote https://github.com/compiled-run/markless.git refs/heads/main | cut -f1)
+            [[ "$markless" =~ ^[0-9a-f]{40}$ ]] || { echo "::error::could not resolve compiled-run/markless main"; exit 1; }
+            echo "markless=$markless" >> "$GITHUB_OUTPUT"
+            echo "Markless apps at compiled-run/markless main $markless" >> "$GITHUB_STEP_SUMMARY"
+          fi
           echo "sha=$SHA" >> "$GITHUB_OUTPUT"
           echo "chrome_count=$count" >> "$GITHUB_OUTPUT"
           echo "chrome_shards=$(jq -cn --argjson n "$count" '[range(1; $n + 1)]')" >> "$GITHUB_OUTPUT"
           echo "full test of $SHA, $count chrome shards on ${{ inputs.runner || 'hosted' }}" >> "$GITHUB_STEP_SUMMARY"
-          echo "Markless apps at compiled-run/markless main $markless" >> "$GITHUB_STEP_SUMMARY"
 
   platform-free:
     needs: resolve
@@ -196,11 +205,11 @@ jobs:
           name: report-native-${{ matrix.shard }}
           path: ${{ runner.temp }}/report
 
-  # Two slots at two workers each, needing only resolve so they start with the shards. Measured on mini-1 at b8895d06384 with an
-  # empty cache: the pages 29 min; the shop whole-app build 50.5 min, the longest job of the run.
+  # Two slots at two workers each, needing only resolve so they start with the shards. Measured on mini-1 at 4da1d4b0632 with an
+  # empty cache, the two side by side: the pages 63 min; the shop whole-app build 72 min, the longest job of the run.
   markless-apps:
     needs: resolve
-    if: github.event_name == 'workflow_dispatch'
+    if: github.event_name == 'workflow_dispatch' && inputs.markless_apps
     strategy:
       fail-fast: false
       matrix:
@@ -345,7 +354,7 @@ jobs:
           pattern: report-*
           path: ${{ runner.temp }}/reports
           merge-multiple: true
-      - if: github.event_name == 'workflow_dispatch'
+      - if: github.event_name == 'workflow_dispatch' && inputs.markless_apps
         uses: actions/checkout@v4
         with:
           repository: compiled-run/markless
@@ -356,7 +365,7 @@ jobs:
           sparse-checkout-cone-mode: false
       # guard.ts check imports only node: modules. Its result is read by the next step; a check that did not run is a failure there.
       - name: The Markless apps against scripts/markless-apps.json
-        if: github.event_name == 'workflow_dispatch'
+        if: github.event_name == 'workflow_dispatch' && inputs.markless_apps
         run: |
           shopt -s nullglob
           reports=("$RUNNER_TEMP"/reports/markless-*.json)
@@ -365,7 +374,7 @@ jobs:
       - name: Every test's state, and the failures
         env:
           CHROME_COUNT: ${{ needs.resolve.outputs.chrome_count }}
-          APPS: ${{ github.event_name == 'workflow_dispatch' }}
+          APPS: ${{ github.event_name == 'workflow_dispatch' && inputs.markless_apps }}
         run: |
           EXPECT="platform-free.json native-1.json native-2.json native-3.json native-4.json$(seq -f ' chrome-%g.json' 1 "$CHROME_COUNT" | tr -d '\n')"
           export EXPECT
