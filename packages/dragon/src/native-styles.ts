@@ -10,6 +10,8 @@ import type { InteractionLevel, InteractionLevelInput, InteractionProgram } from
 import type { InteractionValue } from './analysis/interaction.ts';
 import { deriveInteractionProgram, interactionProgramAt } from './lower/interaction-program.ts';
 import type { AnimProgram } from './lower/anim-program.ts';
+import { AnimProgramError } from './lower/anim-program.ts';
+import { MAX_CLOSURE_WRITES, MAX_TRANSITION_SLOTS } from './analysis/animations.ts';
 import type { rtBand } from '@dragon/layout';
 import type { RuntimeImageLayout } from './images/runtime.ts';
 import { BandProgramError, bandStateProgram } from './lower/band-program.ts';
@@ -352,8 +354,11 @@ function targetOutput(compiled: Compiled<NativeStyleTarget>, t: NativeStyleTarge
       if (typeof built === 'string') return { kind: 'blocked', reason: built };
       // Each table's animator tables over its own assignments; the export composes them over the product (parity state-groups.ts).
       factored = animated ? built.map((g) => ({ ...g, anim: animProgramOf(compiled, g.program.assignments.map((a) => a.assignment)) as AnimProgram })) : built;
-      const stray = animated ? strayAnimation(factored, animProgramOf(compiled, program.assignments.map((a) => a.assignment)), (g) => animListingsOf(compiled, g.program.assignments.map((a) => a.assignment)) ?? []) : null;
+      const pageAnim = animated ? animProgramOf(compiled, program.assignments.map((a) => a.assignment)) : null;
+      const stray = animated ? strayAnimation(factored, pageAnim, (g) => animListingsOf(compiled, g.program.assignments.map((a) => a.assignment)) ?? []) : null;
       if (stray !== null) return { kind: 'blocked', reason: `the ${t} output has ${stray}, which its group does not own: a group owns what its states change in the style program, so the export would take the animations from another table` };
+      const over = animated ? composedOverLimit(factored, pageAnim) : null;
+      if (over !== null) return { kind: 'blocked', reason: `the ${t} output's transitions: ${over}` };
     }
     const anim = animated ? animProgramOf(compiled, program.assignments.map((a) => a.assignment)) : null;
     // The animator's tables cover the program's assignments only, so a state would run with no tables for it.
@@ -370,7 +375,7 @@ function targetOutput(compiled: Compiled<NativeStyleTarget>, t: NativeStyleTarge
     if (file === undefined) throw new Error(`compileNativeStyles: the ${backend} state emitter wrote no ${path}`);
     return { kind: 'emitted', backend, program, files: [file], readiness: compiled.outputs[t], bands, schemes };
   } catch (e) {
-    if (e instanceof StateProgramError || e instanceof StateEmitError || e instanceof BandProgramError) return { kind: 'blocked', reason: e.message };
+    if (e instanceof StateProgramError || e instanceof StateEmitError || e instanceof BandProgramError || e instanceof AnimProgramError) return { kind: 'blocked', reason: e.message };
     throw e;
   }
 }
@@ -402,6 +407,19 @@ function strayAnimation(groups: readonly NativeStateGroup[], page: AnimProgram |
     if (shown !== undefined) return `a state (${states}) that changes whether the animated ${shown.node} is rendered`;
   }
   return null;
+}
+
+/** Why the composed tables (each node's rows from its owner, as composedAnim takes them) are over a program's limits, or null. */
+function composedOverLimit(groups: readonly NativeStateGroup[], page: AnimProgram | null): string | null {
+  const owner = new Map<string, number>();
+  groups.forEach((g, k) => {
+    for (const o of g.owned) if (o.startsWith('node:')) owner.set(o.slice('node:'.length), k + 1);
+  });
+  const tables = [page, ...groups.map((g) => g.anim ?? null)];
+  const slots = tables.reduce((n, a, k) => n + (a?.slots ?? []).filter((s) => (owner.get(s.node) ?? 0) === k).length, 0);
+  if (slots > MAX_TRANSITION_SLOTS) return `${slots} transition slots over the product exceed the ${MAX_TRANSITION_SLOTS} a program holds`;
+  const writes = tables.reduce((n, a, k) => n + (a?.closure ?? []).filter((c) => (owner.get(c.source.node) ?? 0) === k).reduce((m, c) => m + c.writes.length, 0), 0);
+  return writes > MAX_CLOSURE_WRITES ? `${writes} closure writes per frame over the product exceed the ${MAX_CLOSURE_WRITES} a program holds` : null;
 }
 
 function groupTables(tables:readonly { readonly program: StateProgram; readonly schemes: NativeStyleOutput['schemes']; readonly interaction: { readonly program: InteractionProgram; readonly values: readonly (readonly InteractionValue[])[] } | null; readonly bandClasses: readonly number[] | null }[], page: StateProgram): NativeStateGroup[] | string {
