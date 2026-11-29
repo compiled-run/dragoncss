@@ -5,8 +5,10 @@
 // every device of both targets ran exactly once on this tree's evidence, merges in matrix order as a local run does
 // (mergeOutcomes), and writes the same lanes.json and device-failures-<target>.json records, each device lane naming the hosts
 // that produced it (producedOn).
+import { spawnSync } from 'node:child_process';
 import { createHash } from 'node:crypto';
-import { existsSync, readdirSync, readFileSync } from 'node:fs';
+import { existsSync, mkdtempSync, readdirSync, readFileSync, rmSync } from 'node:fs';
+import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import type { DeviceEvidence } from './device-evidence.ts';
 import { parseOutcome } from './device-jobs.ts';
@@ -16,6 +18,7 @@ import type { DeviceSpec } from './device-run.ts';
 import { DEVICE_MATRIX, VECTOR_DEVICES } from './device-run.ts';
 import type { DeviceRun } from './lanes.ts';
 import { nativeOut } from './native-host.ts';
+import { repoPath } from './paths.ts';
 import type { NativeTarget } from './targets.ts';
 
 export const OUTCOME_SCHEMA = 'dragon.device-outcome/2';
@@ -97,6 +100,39 @@ const HEX64 = /^[0-9a-f]{64}$/;
 function parseEvidence(ev: unknown, file: string): DeviceEvidence {
   if (!isObj(ev) || !['laneCode', 'referenceData', 'app'].every((k) => typeof ev[k] === 'string' && HEX64.test(ev[k] as string))) throw new Error(`${file}: evidence is not a stamp of three sha256 digests`);
   return { laneCode: ev['laneCode'] as string, referenceData: ev['referenceData'] as string, app: ev['app'] as string };
+}
+
+/** A child process's run: its exit status (null when a signal ended it), stderr, and the file it was asked to write (null if none). */
+export type ChildRun = { readonly status: number | null; readonly stderr: string; readonly written: string | null };
+
+// The stamp goes through a file, not stdout: the child inherits this process's node flags, and some (--trace-gc) print to stdout.
+const runEvidenceChild = (target: NativeTarget): ChildRun => {
+  const dir = mkdtempSync(join(tmpdir(), 'dragon-evidence-'));
+  try {
+    const out = join(dir, 'evidence.json');
+    const r = spawnSync(process.execPath, [...process.execArgv, repoPath('packages/parity/src/cli/device-evidence.ts'), target, out], { encoding: 'utf8', stdio: ['ignore', 'inherit', 'pipe'] });
+    return { status: r.status, stderr: r.error === undefined ? (r.stderr ?? '') : r.error.message, written: existsSync(out) ? readFileSync(out, 'utf8') : null };
+  } finally {
+    rmSync(dir, { recursive: true, force: true });
+  }
+};
+
+/**
+ * The evidence stamp taken in a child process (cli/device-evidence.ts). The stamp builds every device case, and those stay cached
+ * for the life of the process: 1.7 GiB of heap that a run which never launches the app (the vectors part) would hold beside both
+ * vector corpora, which overran node's 4 GiB on the Android vectors job and kept a 7 GiB macOS runner from admitting the simulator.
+ */
+export function evidenceApart(target: NativeTarget, run: (target: NativeTarget) => ChildRun = runEvidenceChild): DeviceEvidence {
+  const r = run(target);
+  if (r.status !== 0) throw new Error(`the ${target} evidence stamp's child process exited ${r.status ?? 'on a signal'}: ${r.stderr.slice(-600)}`);
+  if (r.written === null) throw new Error(`the ${target} evidence stamp's child process exited 0 but wrote no stamp`);
+  let parsed: unknown;
+  try {
+    parsed = JSON.parse(r.written);
+  } catch {
+    throw new Error(`the ${target} evidence stamp's child process wrote no JSON: ${r.written.slice(0, 200)}`);
+  }
+  return parseEvidence(parsed, `the ${target} evidence stamp's child process`);
 }
 
 function parseProducer(v: unknown, file: string): string {

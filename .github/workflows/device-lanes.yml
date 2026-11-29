@@ -2,7 +2,7 @@
 # matrix device's run on its own booted device (device-ci.ts one --parts: cases, anim, vectors), so no job runs a whole device:
 # Android, whose runners are plentiful, runs every part in its own job; iOS, limited to 5 macOS jobs across the account, runs the
 # iPhone's vectors lane apart and the rest of each device together. iOS simulators run on xcode-27 (Xcode 27.2, scripts/select-xcode27.sh)
-# with the pinned iOS 26.5 (23F77) runtime; Android emulators run on ubuntu-latest with KVM and the x86_64 android-36 image
+# with the pinned iOS 26.5 (23F77) runtime; Android emulators run on ubuntu-24.04 with KVM and the x86_64 android-36 image
 # (device-run.ts androidImage). Each job writes its part outcome with the evidence stamp and host it ran on; the merge job makes
 # each device's outcome from its parts (device-ci.ts combine), uploaded together as device-outcomes. Every lane runs here, android
 # layout-vectors-device too (a NaN matches any NaN in the corpus comparison, #147). The merge job writes the lane records
@@ -153,9 +153,13 @@ jobs:
           echo $$ > /tmp/dragon-device.lock/pid
           slug=$(echo "$DEVICE" | tr -c 'A-Za-z0-9-' '_')-$(echo "$PARTS" | tr ',' '+')
           start=$(date +%s)
+          # Evidence only: the 7 GiB runner's memory and disk every 30 s, beside the run (a simulator lost mid-run is read against it).
+          ( while :; do date -u +%FT%TZ; vm_stat; memory_pressure -Q | tail -1; df -h / | tail -1; sleep 30; done ) > "$RUNNER_TEMP/out/ios-$slug.memory.log" 2>&1 &
+          sampler=$!
           set +e
           node --conditions=dragon-internal packages/parity/src/cli/device-ci.ts one ios "$DEVICE" "$RUNNER_TEMP/out/ios-$slug.json" --parts "$PARTS" 2>&1 | tee "$RUNNER_TEMP/out/ios-$slug.log"
           code=${PIPESTATUS[0]}
+          kill "$sampler"
           set -e
           echo "ios $DEVICE ($PARTS): exit $code in $(( $(date +%s) - start )) s" | tee -a "$GITHUB_STEP_SUMMARY"
           # device-ci.ts TOOLING_EXIT: the tooling blocked the device (boot, settle, install); Device tooling fails the job instead.
@@ -169,6 +173,22 @@ jobs:
         run: |
           echo "::error::the device tooling blocked $DEVICE (a boot, settle or install fault; the Device run log says which), so this job judged nothing of the tree"
           exit 1
+      # Evidence only, after a failed device run: what CoreSimulator, launchd_sim and the kernel's memory killer logged, the runtimes
+      # and devices simctl lists, and the crash reports, to name why a simulator shut down or a runtime went missing mid-run.
+      - name: Simulator evidence
+        if: ${{ failure() && !inputs.plant }}
+        run: |
+          d="$RUNNER_TEMP/out/simulator-evidence"
+          mkdir -p "$d"
+          xcrun simctl list runtimes -j > "$d/runtimes.json" 2>&1 || true
+          xcrun simctl list devices -j > "$d/devices.json" 2>&1 || true
+          xcrun simctl runtime list -j > "$d/runtime-images.json" 2>&1 || true
+          vm_stat > "$d/vm_stat.txt" 2>&1 || true
+          df -h > "$d/df.txt" 2>&1 || true
+          log show --last 90m --style compact --predicate 'subsystem BEGINSWITH "com.apple.CoreSimulator" OR process == "launchd_sim" OR process == "simdiskimaged" OR process == "CoreSimulatorService" OR eventMessage CONTAINS[c] "jetsam" OR eventMessage CONTAINS[c] "memorystatus"' > "$d/log-show.txt" 2>&1 || true
+          ls -la ~/Library/Logs/DiagnosticReports /Library/Logs/DiagnosticReports > "$d/diagnostic-reports.txt" 2>&1 || true
+          cp -R ~/Library/Logs/CoreSimulator "$d/CoreSimulator-logs" 2>/dev/null || true
+          wc -l "$d/log-show.txt"
       # Not a verdict step (land-devices-ci.ts VERDICT_STEP): a plant run judges the plant, never the lanes, and writes no outcome.
       - name: Plant ${{ inputs.plant }} on the ios plant device
         if: ${{ inputs.plant }}
@@ -214,7 +234,8 @@ jobs:
         # A plant dispatch runs on the plant device's runner only (device-run.ts PLANT_DEVICES). Every part of every device in its
         # own job: cases and anim of each device, and the vectors lane of dragon-smoke.
         include: ${{ fromJSON(inputs.plant && '[{"device":"dragon-smoke","parts":"plant"}]' || '[{"device":"dragon-320","parts":"cases"},{"device":"dragon-320","parts":"anim"},{"device":"dragon-smoke","parts":"cases"},{"device":"dragon-smoke","parts":"anim"},{"device":"dragon-smoke","parts":"vectors"},{"device":"dragon-480","parts":"cases"},{"device":"dragon-480","parts":"anim"}]') }}
-    runs-on: ubuntu-latest
+    # Pinned: ubuntu-latest is Ubuntu 26.04, which Playwright 1.58.2 has no Chromium for, so the band oracle's install fails.
+    runs-on: ubuntu-24.04
     # As the iOS jobs': above setup, build and boot plus the longest launch limit.
     timeout-minutes: 80
     env:

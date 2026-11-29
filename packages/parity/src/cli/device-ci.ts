@@ -13,7 +13,7 @@
 import { existsSync, mkdirSync, readdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import type { CaseDumpHashes, CiOutcome } from '../device-ci.ts';
-import { caseDumpHashes, ciOutcomeText, combineParts, diffCaseHashes, parseCaseHashes, parseParts, parsePartOutcome, partOutcomeText, compareWithCommitted, comparisonText, mergeCiOutcomes, OUTCOME_SCHEMA, PART_SCHEMA, parseCiOutcome, producerLabel, blockedExit } from '../device-ci.ts';
+import { caseDumpHashes, ciOutcomeText, combineParts, evidenceApart, diffCaseHashes, parseCaseHashes, parseParts, parsePartOutcome, partOutcomeText, compareWithCommitted, comparisonText, mergeCiOutcomes, OUTCOME_SCHEMA, PART_SCHEMA, parseCiOutcome, producerLabel, blockedExit } from '../device-ci.ts';
 import { deviceEvidence } from '../device-evidence.ts';
 import type { DevicePart } from '../device-lanes.ts';
 import { ALL_PARTS, allRunFailures, deviceFailuresText, failuresByKind, runOneDevice } from '../device-lanes.ts';
@@ -52,10 +52,10 @@ if (mode === 'one' && (rest.length === 3 || (rest.length === 5 && rest[3] === '-
   const run: ReadonlySet<DevicePart> = parts === null ? ALL_PARTS : new Set(parts);
   requireDeviceLease();
   const log = (l: string): void => console.log(`device-ci ${t.target} ${spec.name}${parts === null ? '' : ` (${parts.join(',')})`}: ${l}`);
-  // Stamped before any device work, as runTargetOnDevices does.
-  const evidence = deviceEvidence(t.target);
   // Only the cases and anim parts launch the app; the vectors part runs the generated harness alone.
   const needApp = run.has('cases') || run.has('anim');
+  // Stamped before any device work, as runTargetOnDevices does; a part that never reads the device cases stamps in a child process.
+  const evidence = needApp ? deviceEvidence(t.target) : evidenceApart(t.target);
   // The app builds before the boot: on a 3-core macOS runner a simulator booting beside swiftc made the build 4 times slower
   // (run 38508725677: 878 s against 212 s).
   let artifact = '';
