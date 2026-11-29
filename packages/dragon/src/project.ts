@@ -1791,7 +1791,7 @@ function analyze<K extends string>(config: { projectId: string; targets: object;
       // MQ-R1: per-band transition and animation lists are refused on native until MQ-Rt, as on web until ANIM-mq.
       refuseBandedNativeAnimations(rules, inEveryBand, nativeTargets, diagnostics);
       refuseCrossAssignmentAnimations(bandCases.map((r, k) => ({ analysis: bandAnimations[k] as AnimationAnalysis, roots: r.cases.flatMap((c) => (c.resolved === null ? [] : [c.resolved])) })), nativeTargets, diagnostics);
-      refuseInteractionAnimations(bandCases.map((r, k) => ({ analysis: bandAnimations[k] as AnimationAnalysis, cases: r.cases.flatMap((c) => (c.resolved === null ? [] : [{ resolved: c.resolved, interaction: c.interaction }])) })), rules, nativeTargets, diagnostics);
+      refuseInteractionAnimations(bandCases.map((r, k) => ({ analysis: bandAnimations[k] as AnimationAnalysis, cases: r.cases.flatMap((c) => (c.resolved === null ? [] : [{ resolved: c.resolved, interaction: c.interaction }])) })), nativeTargets, diagnostics);
       // ZOOM: native carries animated lengths unzoomed, so a zoomed element's transitions and animations are refused there.
       const zoomAnimReported = new Set<string>();
       bandCases.forEach((r, k) => refuseZoomedAnimations(bandAnimations[k] as AnimationAnalysis, r.cases, nativeTargets, diagnostics, zoomAnimReported));

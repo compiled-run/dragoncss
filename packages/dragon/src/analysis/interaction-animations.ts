@@ -4,16 +4,14 @@
 // animated box's rendering or an animated colour's closure changes the frames. Refused on the native targets until the tables
 // cover interaction states.
 import type { Longhand } from '../css/properties.ts';
-import type { Rule } from '../css/stylesheet.ts';
 import { authored, diagnostic } from '../diagnostics/catalogue.ts';
 import type { Diagnostic, Span } from '../types.ts';
 import type { AnimationAnalysis } from './animations.ts';
 import type { ResolvedValue } from './computed.ts';
-import { ruleIsInteractive } from './interaction.ts';
 import type { ResolvedElement } from './resolve.ts';
 
 /** One analysed case: its resolved root and its interaction states (forcedOnly: one a host that never forces does not reach). */
-export type InteractionCase = { readonly resolved: ResolvedElement; readonly interaction: readonly { readonly value: { readonly key: string }; readonly resolved: ResolvedElement; readonly forcedOnly: boolean }[] };
+export type InteractionCase = { readonly resolved: ResolvedElement; readonly interaction: readonly { readonly value: { readonly key: string }; readonly resolved: ResolvedElement; readonly forcedOnly?: boolean }[] };
 
 type Node = { readonly el: ResolvedElement; readonly rendered: boolean };
 
@@ -46,10 +44,11 @@ function closureOf(n: Node | undefined): string {
 }
 
 /**
- * bands: each band's animation analysis with its cases, in the analysis's order (the cases that resolved); rules: every rule of the
- * sheet. Each refusal is reported once per target, at the animating declaration (or the interactive rule's).
+ * bands: each band's animation analysis with its cases, in the analysis's order (the cases that resolved). A transition or animation
+ * declared in an interactive rule is refused on every target already (DRAGON_UNSUPPORTED_SELECTOR), so the lists are the base's.
+ * Each refusal is reported once per target, at the element's first animating declaration.
  */
-export function refuseInteractionAnimations(bands: readonly { readonly analysis: AnimationAnalysis; readonly cases: readonly InteractionCase[] }[], rules: readonly Rule[], nativeTargets: readonly string[], diagnostics: Diagnostic[]): void {
+export function refuseInteractionAnimations(bands: readonly { readonly analysis: AnimationAnalysis; readonly cases: readonly InteractionCase[] }[], nativeTargets: readonly string[], diagnostics: Diagnostic[]): void {
   if (nativeTargets.length === 0) return;
   const reported = new Set<string>();
   const push = (id: string, span: Span, message: string, manual: string): void => {
@@ -57,13 +56,6 @@ export function refuseInteractionAnimations(bands: readonly { readonly analysis:
     reported.add(id);
     for (const target of nativeTargets) diagnostics.push(diagnostic('DRAGON_UNSUPPORTED_VALUE', { origin: authored(span), target, message, manual }));
   };
-  for (const rule of rules) {
-    if (!ruleIsInteractive(rule)) continue;
-    for (const d of rule.declarations) {
-      if (d.animation === undefined) continue;
-      push(`rule|${d.valueSpan.source.uri}|${d.valueSpan.start}`, d.valueSpan, `${d.property} in a rule that applies only in an interaction state (:hover, :active, :focus) is unsupported on native: the animator's tables do not cover interaction states yet (package ANIM-i)`, 'Declare the transition or animation in a rule that applies in every interaction state.');
-    }
-  }
   for (const { analysis, cases } of bands) {
     analysis.cases.forEach((ac, ci) => {
       const c = cases[ci];

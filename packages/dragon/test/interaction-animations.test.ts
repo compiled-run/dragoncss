@@ -27,11 +27,6 @@ describe('ANIM-i: interaction states beside transitions and animations on native
     expect(compile('.a { height: 10px; transition: background-color 0s; } .a:hover { background-color: #264653; }').refused).toEqual([]);
   });
 
-  it('refuses a transition or animation declared in a rule that applies only in an interaction state', () => {
-    const { i, refused } = compile('.a { height: 10px; } .a:hover { transition: width 1s; }');
-    expect(refused.map((d) => [d.target, spanTextOf(i, d)])).toEqual([['ios', 'width 1s'], ['android', 'width 1s']]);
-  });
-
   it('refuses a state that changes a keyframed property\'s base, an animated box\'s rendering or an animated colour\'s closure', () => {
     for (const [css, says] of [
       ['.a { height: 10px; animation: k 1s infinite; } @keyframes k { to { opacity: 0.5; } } .a:hover { opacity: 0.8; }', 'changes opacity there'],
