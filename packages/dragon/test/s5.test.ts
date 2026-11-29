@@ -266,6 +266,16 @@ describe('T039 M3: absolutely positioned boxes beside text in block flow are ref
       expect(c.diagnostics.filter((d) => d.code === 'DRAGON_UNSUPPORTED_VALUE')).toEqual([]);
     });
   }
+  it('in a block parent the box compiles when its nearest in-flow siblings are block-level, text before them', () => {
+    const input = inputFor(`${FONT} .p { position: relative; } .a { position: absolute; }`, (r) => [div(r, 'p', ['p'], [text(r, 't', 'XX'), div(r, 'b', []), div(r, 'a', ['a']), div(r, 'c', [])])]);
+    const c = createProjectWith({ projectId: 'test', targets: { ios: { minimum: '15.0' }, web: {} } }, { faults: NO_FAULTS, profiles: 'derive', direction: 'ltr' }).compile(input);
+    expect(c.diagnostics.filter((d) => d.code === 'DRAGON_UNSUPPORTED_VALUE')).toEqual([]);
+  });
+  it('in a block parent it stays refused with text after it, past a floated sibling', () => {
+    const input = inputFor(`${FONT} .p { position: relative; } .a { position: absolute; } .f { float: left; }`, (r) => [div(r, 'p', ['p'], [div(r, 'b', []), div(r, 'a', ['a']), div(r, 'f', ['f']), text(r, 't', 'XX')])]);
+    const c = createProjectWith({ projectId: 'test', targets: { ios: { minimum: '15.0' }, web: {} } }, { faults: NO_FAULTS, profiles: 'derive', direction: 'ltr' }).compile(input);
+    expect(c.diagnostics.filter((d) => d.code === 'DRAGON_UNSUPPORTED_VALUE' && /POSX-IFC/.test(d.message)).map((d) => d.target).sort()).toEqual(['ios', 'web']);
+  });
   it('in an inline-flex parent it stays refused', () => {
     expect(refusal('inline-flex').map((d) => d.target).sort()).toEqual(['ios', 'web']);
   });
