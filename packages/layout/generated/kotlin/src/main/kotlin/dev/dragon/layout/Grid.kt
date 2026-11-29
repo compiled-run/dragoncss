@@ -1146,8 +1146,8 @@ fun grid_moveCursorToFitGridSpan(list: GridPlacedList, c: GridCursor, majorSpan:
   }
   // ts: packages/layout/src/grid.ts:832
   run {
-    loop54@ while (true) {
-      loop54_body@ do {
+    loop56@ while (true) {
+      loop56_body@ do {
         grid_updateItemsOverlappingMajorLine(list, c)
         nextMinor = c.current.minor
         // ts: packages/layout/src/grid.ts:835
@@ -1170,7 +1170,7 @@ fun grid_moveCursorToFitGridSpan(list: GridPlacedList, c: GridCursor, majorSpan:
         }
         // ts: packages/layout/src/grid.ts:842
         if ((!fits())) {
-          break@loop54_body
+          break@loop56_body
         }
         var upcoming: Double = c.next
         // ts: packages/layout/src/grid.ts:844

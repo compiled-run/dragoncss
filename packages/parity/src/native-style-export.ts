@@ -18,7 +18,7 @@ import { viewportDirectionOf } from './scroll-metrics.ts';
 import { registerFace } from './text-shaper-host.ts';
 import { repoPath } from './paths.ts';
 import { systemMeasurer } from './system-fonts/measurer.ts';
-import type { MarklessPlan, PlanDensity } from './markless-plan.ts';
+import type { MarklessPlan, PlanAssignment, PlanDensity } from './markless-plan.ts';
 import type { GroupProduct } from './state-groups.ts';
 import { heightDependence, marklessPlan, mergedPlan, PLAN_DENSITIES, planInteractionAssignments, planStateProgram, planWidths, recordDensity } from './markless-plan.ts';
 import { byteBudget, exportByteBound, traceStage } from './export-trace.ts';
@@ -549,15 +549,69 @@ const isRecord = (v: unknown): v is Record<string, unknown> => typeof v === 'obj
 const isNumber = (v: unknown): v is number => typeof v === 'number' && Number.isFinite(v);
 
 /**
+ * A target without groups, with a plan: the interaction states that give the same plan entry and names share one, which their
+ * levels' `planAssignments` name, as a factored target's do (state-groups.ts pooled). The assignments keep their own entries.
+ */
+function sharedPlanEntries(x: ExportTarget): ExportTarget {
+  const plan = x.plan;
+  if (plan === undefined || x.interaction === undefined) return x;
+  const own = x.assignments.length;
+  const entries = plan.assignments.slice(0, own);
+  const names = (x.planNames ?? []).slice(0, own);
+  const seen = new Map<string, number>();
+  const shared = (e: number): number => {
+    const entry = plan.assignments[e] as PlanAssignment;
+    const renamed = x.planNames?.[e] ?? [];
+    const key = JSON.stringify([entry, renamed]);
+    let k = seen.get(key);
+    if (k === undefined) {
+      k = entries.push(entry) - 1;
+      names.push(renamed);
+      seen.set(key, k);
+    }
+    return k;
+  };
+  const levels = x.interaction.levels.map((l) => (l.planAssignments === undefined ? l : { ...l, planAssignments: l.planAssignments.map(shared) }));
+  return { ...x, plan: { ...plan, assignments: entries }, ...(x.planNames === undefined ? {} : { planNames: names }), interaction: { ...x.interaction, levels } };
+}
+
+/** A target as sharedPlanEntries wrote it, with a plan entry and names again for each interaction state, after the assignments'. */
+function unsharedPlanEntries(x: Record<string, unknown>, fail: (what: string) => never): Record<string, unknown> {
+  const plan = x['plan'] as { assignments?: unknown } | undefined;
+  const interaction = x['interaction'] as { levels?: unknown } | undefined;
+  if (x['groups'] !== undefined || !isRecord(plan) || !isRecord(interaction) || !Array.isArray(plan.assignments) || !Array.isArray(interaction.levels) || !Array.isArray(x['assignments'])) return x;
+  const entries = plan.assignments as unknown[];
+  const names = x['planNames'] as unknown[] | undefined;
+  const own = (x['assignments'] as unknown[]).length;
+  const full = entries.slice(0, own);
+  const fullNames = names?.slice(0, own);
+  const levels = (interaction.levels as unknown[]).map((l, i) => {
+    if (!isRecord(l) || l['planAssignments'] === undefined) return l;
+    if (!Array.isArray(l['planAssignments'])) fail(`level ${i}'s planAssignments is not a list`);
+    return {
+      ...l,
+      planAssignments: (l['planAssignments'] as unknown[]).map((k) => {
+        if (typeof k !== 'number' || !Number.isInteger(k) || k < own || k >= entries.length) fail(`level ${i} names plan entry ${String(k)}, which is no interaction state's entry`);
+        fullNames?.push(names?.[k as number]);
+        return full.push(entries[k as number]) - 1;
+      }),
+    };
+  });
+  return { ...x, plan: { ...plan, assignments: full }, ...(fullNames === undefined ? {} : { planNames: fullNames }), interaction: { ...interaction, levels } };
+}
+
+/**
  * An export as its file holds it. A target without groups writes each distinct node of its interaction states once, in
  * `interactionNodes`, and each state's `nodes` as indices into it: a state repeats most of its assignment's nodes, and a page with
- * many states and elements written whole passes any string a reader can hold. A target with groups is already slim. Throws, with
- * the stack, when the JSON passes exportByteBound.
+ * many states and elements written whole passes any string a reader can hold. Its states share plan entries (sharedPlanEntries).
+ * A target with groups is already slim. Throws, with the stack, when the JSON passes exportByteBound.
  */
 export function serializeNativeStyleExport(e: NativeStyleExport, space?: number): string {
   const budget = byteBudget(e.component);
-  const targets = Object.fromEntries(Object.entries(e.targets).map(([t, x]) => {
-    if (x === undefined || x.groups !== undefined || x.interaction === undefined) return [t, x];
+  const targets = Object.fromEntries(Object.entries(e.targets).map(([t, whole]) => {
+    if (whole === undefined || whole.groups !== undefined || whole.interaction === undefined) return [t, whole];
+    const x = sharedPlanEntries(whole);
+    if (x.interaction === undefined) return [t, x];
     const pool: ExportNode[] = [];
     const at = new Map<string, number>();
     const indexOf = (n: ExportNode, label: string): number => {
@@ -598,7 +652,7 @@ export function parseNativeStyleExport(text: string): NativeStyleExport {
     throw new Error(`native style export: ${what}`);
   };
   const read: unknown = JSON.parse(text);
-  const v: unknown = isRecord(read) && isRecord(read['targets']) ? { ...read, targets: Object.fromEntries(Object.entries(read['targets']).map(([t, x]) => [t, isRecord(x) ? expandedTarget(x, fail) : x])) } : read;
+  const v: unknown = isRecord(read) && isRecord(read['targets']) ? { ...read, targets: Object.fromEntries(Object.entries(read['targets']).map(([t, x]) => [t, isRecord(x) ? unsharedPlanEntries(expandedTarget(x, fail), fail) : x])) } : read;
   if (!isRecord(v) || (v['schema'] !== NATIVE_STYLE_EXPORT_SCHEMA && v['schema'] !== NATIVE_STYLE_EXPORT_SCHEMA_GROUPS)) fail(`not ${NATIVE_STYLE_EXPORT_SCHEMA} or ${NATIVE_STYLE_EXPORT_SCHEMA_GROUPS}`);
   const grouped = (v as Record<string, unknown>)['schema'] === NATIVE_STYLE_EXPORT_SCHEMA_GROUPS;
   const o = v as Record<string, unknown>;

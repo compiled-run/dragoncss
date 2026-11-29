@@ -1,0 +1,15 @@
+{
+  "case": "block-abspos-beside-text-rtl",
+  "chrome": "145.0.7632.6",
+  "dpr": 2,
+  "texts": [
+    {"id":"picker:text0","data":"Site","lines":1,"units":[0,0,0,0],"blank":[]},
+    {"id":"current:text0","data":"North","lines":1,"units":[0,0,0,0,0],"blank":[]},
+    {"id":"trigger:text0","data":"Go","lines":1,"units":[0,0],"blank":[]},
+    {"id":"caret:text0","data":"v","lines":1,"units":[0],"blank":[]},
+    {"id":"p1:text0","data":"AB","lines":1,"units":[0,0],"blank":[]},
+    {"id":"p2:text0","data":"AB CD","lines":1,"units":[0,0,0,0,0],"blank":[]},
+    {"id":"p3:text0","data":"AB","lines":1,"units":[0,0],"blank":[]},
+    {"id":"p4:text0","data":"AB","lines":1,"units":[0,0],"blank":[]}
+  ]
+}
