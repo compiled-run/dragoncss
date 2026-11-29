@@ -943,7 +943,8 @@ function checkPosition(el: ResolvedElement, isRoot: boolean, targets: readonly s
     if (c.kind !== 'element' || displayKeyword(c) === 'none') return;
     const pos = keywordOf(c.props.get('position') as ResolvedValue);
     if (pos !== 'absolute' && pos !== 'fixed') return;
-    if (!inlineBeside(i, -1) && !inlineBeside(i, 1)) return;
+    // A box left unblockified (CSS Display §2.7) is itself inline-level, so it is in the inline run whatever its siblings are.
+    if (!isInlineBox(c) && !isAtomic(c) && !inlineBeside(i, -1) && !inlineBeside(i, 1)) return;
     refuse(c, `position: ${pos} on ${c.element.address} beside text in ${el.element.address} would place it in the text's inline formatting context (CSS2 §9.2.1.1), which milestone 1 does not lay out (POSX-IFC)`);
   });
 }
