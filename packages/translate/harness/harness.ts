@@ -4174,11 +4174,16 @@ export function runMarklessSticky(line: string): string {
  * `initial` through `steps` (["event", assignment] for a style change, ["advance", ms] for time), as rtAnimatorResult runs them.
  * The answer is ["ok", events, colours, transforms, lengths, busy]: each CSS animation event as [step, type, node, name,
  * elapsedTime] (step -1 for the first style), then the frame now: the colour writes the device draws, the transform writes its
- * views take, each animated length as [node, property, kind, px, percent], and whether the animator still runs.
+ * views take, each animated length as [node, property, kind, px, percent], and whether the animator still runs. A factored page's
+ * tables run over its product: "combinations" lists each one's page entry then its entry in each group (the product's assignments),
+ * and an assignment is a combination, laid out as runMarklessLayout lays out an assignment with groups.
  */
 export function runMarklessAnimation(line: string): string {
   try {
-    return marklessAnimation(obj(parseJson(line), ['dpr', 'viewport', 'plan', 'anim', 'initial', 'steps'], '$'));
+    const parsed = parseJson(line);
+    const keys: string[] = ['dpr', 'viewport', 'plan', 'anim', 'initial', 'steps'];
+    if (parsed.kind === 'obj' && parsed.values.has('combinations')) keys.push('combinations');
+    return marklessAnimation(obj(parsed, keys, '$'));
   } catch (e) {
     if (e instanceof HarnessError) return `["harness-error",${q(e.detail)}]`;
     return '["threw"]';
@@ -4207,12 +4212,21 @@ function marklessAnimation(o: JsonObj): string {
   const measurer = planMeasurer(faces, density, null);
   const viewport = decodeViewport(field(o, 'viewport', '$'), '$.viewport');
   const t = anTables(field(o, 'anim', '$'), '$.anim');
-  const count = arr(field(plan, 'assignments', '$.plan'), '$.plan.assignments').length;
-  if (t.assignments !== count) fail(`$.anim: the tables hold ${t.assignments} assignments, the plan ${count}`);
+  const combinations: readonly JsonValue[] | null =o.values.has('combinations') ? arr(field(o, 'combinations', '$'), '$.combinations') : null;
+  const count = combinations === null ? arr(field(plan, 'assignments', '$.plan'), '$.plan.assignments').length : combinations.length;
+  if (t.assignments !== count) fail(`$.anim: the tables hold ${t.assignments} assignments, the ${combinations === null ? 'plan' : 'combinations'} ${count}`);
   // Every assignment's engine input at DPR 1, where length endpoints come from (anim-cases.ts resolvedInputs).
   const inputs: LayoutInput[] = [];
   for (let k = 0; k < count; k++) {
-    const v = planVariant(plan, planAssignment(plan, k).variant);
+    let v: PlanVariant;
+    if (combinations === null) v = planVariant(plan, planAssignment(plan, k).variant);
+    else {
+      const at = `$.combinations[${k}]`;
+      const tuple = arr(combinations[k] as JsonValue, at);
+      const entries: JsonValue[] = [];
+      for (let gi = 1; gi < tuple.length; gi++) entries.push(item(tuple, gi, at));
+      v = groupedVariant(plan, planAssignment(plan, num(item(tuple, 0, at), at)), { kind: 'arr', items: entries });
+    }
     inputs.push(resolvedInput({ viewport: viewport, devicePixelRatio: 1, viewportUnits: { small: viewport, large: viewport, dynamic: viewport }, safeArea: { top: 0, right: 0, bottom: 0, left: 0 }, rootFontSize: v.rootFontSize, root: v.root }, measurer, NO_ENGINE_FAULTS));
   }
   const initial = numField(o, 'initial', '$');

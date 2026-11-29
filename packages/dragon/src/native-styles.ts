@@ -144,6 +144,8 @@ export type NativeStateGroup = {
   readonly schemes: NativeStyleOutput['schemes'];
   readonly interaction?: InteractionProgram;
   readonly interactionValues?: readonly (readonly InteractionValue[])[];
+  /** With support 'lanes' only: the transitions and animations of the group's assignments, in its program's order (see NativeStyleOutput). */
+  readonly anim?: AnimProgram;
   /**
    * When two @media bands, but not all, share the group's rows: per band, the band whose rows it reads, the only values its band
    * state takes; the band state of a combined page takes that band's value in this group.
@@ -278,7 +280,6 @@ function targetOutput(compiled: Compiled<NativeStyleTarget>, t: NativeStyleTarge
   const count = bands === null ? 1 : bands.table.bands.length;
   const all = compiledCases(compiled);
   const groups = stateGroupsIn(compiled);
-  if (groups !== null && animated) return { kind: 'blocked', reason: `the ${t} output has transitions or animations and states in groups, which a host does not run yet` };
   let interactive = false;
   // One table's per-case programs over the given cases in the bands it holds: every band, or a group's band classes (analysis
   // bandClasses), the band each class reads; a group whose elements style alike in every band is laid out in the initial band alone,
@@ -349,7 +350,8 @@ function targetOutput(compiled: Compiled<NativeStyleTarget>, t: NativeStyleTarge
       });
       const built = groupTables(tables.map(({ table, interaction }, k) => ({ ...table, interaction, bandClasses: (groups[k] as { readonly bandClasses: readonly number[] | null }).bandClasses })), program);
       if (typeof built === 'string') return { kind: 'blocked', reason: built };
-      factored = built;
+      // Each table's animator tables over its own assignments; the export composes them over the product (parity state-groups.ts).
+      factored = animated ? built.map((g) => ({ ...g, anim: animProgramOf(compiled, g.program.assignments.map((a) => a.assignment)) as AnimProgram })) : built;
     }
     const anim = animated ? animProgramOf(compiled, program.assignments.map((a) => a.assignment)) : null;
     // The animator's tables cover the program's assignments only, so a state would run with no tables for it.

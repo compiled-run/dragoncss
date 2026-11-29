@@ -158,6 +158,8 @@ export type ExportGroup = Pick<ExportTarget, 'states' | 'initial' | 'assignments
    * product maps the page's band through it (state-groups.ts); slimTarget writes the product instead, so a host never reads it.
    */
   readonly bandClasses?: readonly number[];
+  /** The animator tables over the group's assignments; slimTarget composes every table's over the product, so a host never reads it. */
+  readonly anim?: AnimTables;
 };
 
 export type NativeStyleExport = {
@@ -516,7 +518,7 @@ export function nativeStyleExport(styles: NativeStyles, component: string, sourc
         // A group's interaction states lay out as plan assignments after its own entries, which follow the tables before it.
         const first = merged?.groups?.[k]?.first ?? 0;
         const interaction = table.interaction === undefined ? {} : { interaction: { levels: table.interaction.levels.map((l) => (l.planAssignments === undefined ? l : { ...l, planAssignments: l.planAssignments.map((x) => x + first) })) } };
-        return { groupStates: g.states, owned: g.owned, ...table, ...interaction, ...(g.bandClasses === undefined ? {} : { bandClasses: g.bandClasses }) };
+        return { groupStates: g.states, owned: g.owned, ...table, ...interaction, ...(g.bandClasses === undefined ? {} : { bandClasses: g.bandClasses }), ...(plan && g.anim !== undefined ? { anim: animTablesOf(g.anim) } : {}) };
       }),
     };
     const { interaction: pageInteraction, ...own } = page;

@@ -1,0 +1,86 @@
+// Transitions on a Markless page whose states Dragon factors into groups: the export composes every table's animator tables over
+// the product's combinations (state-groups.ts composedAnim), and the animator the hosts call runs them with each combination laid
+// out from its tables' entries. Each button's background transition belongs to the group of its own state, in every @media band.
+import { readFileSync } from 'node:fs';
+import { afterAll, beforeAll, describe, expect, it } from 'vitest';
+import { BAND_KEY } from 'dragon';
+import { marklessStyleExport } from '../src/markless-style-input.ts';
+import type { ExportAssignment, ExportGroup } from '../src/native-style-export.ts';
+import { repoPath } from '../src/paths.ts';
+
+const { runMarklessAnimation } = (await import(new URL('../../translate/harness/harness.ts', import.meta.url).href)) as { runMarklessAnimation(line: string): string };
+const { hexBits } = (await import(new URL('../../translate/harness/host.ts', import.meta.url).href)) as { hexBits(s: string): number };
+
+const GROUPS = 'examples/markless-styles/input/groups.native-style-input.json';
+const CSS = [
+  '.page.mk-g { display: flex; flex-direction: column; gap: 6px; padding: 8px; }',
+  '.t.mk-g { font-family: inherit; font-size: 16px; padding: 8px 12px; border: 2px solid #22223b; background-color: #ffffff; color: #22223b; transition: background-color 200ms linear; }',
+  '.t.mk-g[aria-pressed="true"] { background-color: #264653; }',
+  '.panel.mk-g { margin: 4px 0; padding: 6px; background-color: #f4e9cd; }',
+  '.note.mk-g { margin: 0; color: #444444; }',
+  '.other.mk-g { color: #aa2222; }',
+  '@media (min-width: 500px) { .t.mk-g { padding: 12px 16px; } }',
+].join('\n');
+
+type Answer = { readonly colors: readonly (readonly [string, string, number, number, number, number])[]; readonly busy: boolean };
+const HALF = [Math.round((255 + 0x26) / 2), Math.round((255 + 0x46) / 2), Math.round((255 + 0x53) / 2), 255];
+
+describe('transitions on a Markless page whose states are in groups', () => {
+  let was: string | undefined;
+  beforeAll(() => {
+    was = process.env['DRAGON_STATE_GROUPS'];
+    process.env['DRAGON_STATE_GROUPS'] = 'always';
+  });
+  afterAll(() => {
+    if (was === undefined) delete process.env['DRAGON_STATE_GROUPS'];
+    else process.env['DRAGON_STATE_GROUPS'] = was;
+  });
+  const exported = () => {
+    const input = JSON.parse(readFileSync(repoPath(GROUPS), 'utf8')) as { css: string };
+    return marklessStyleExport(JSON.stringify({ ...input, css: CSS }), GROUPS, undefined, 'system', undefined, true).exported;
+  };
+  for (const t of ['ios', 'android'] as const) {
+    it(`${t}: one set of animator tables over the product; each button's transition runs alone and beside the other's, in each band`, () => {
+      const x = exported().targets[t];
+      if (x === undefined) throw new Error(`no ${t} target`);
+      const { anim, plan, product } = x;
+      const groups = x.groups as readonly ExportGroup[] | undefined;
+      if (anim === undefined || plan === undefined || product === undefined || groups === undefined) throw new Error(`${t}: the export is not factored with animator tables and a plan`);
+      // state:a, state:b and the example's branch each have their own group.
+      expect(groups.length).toBe(3);
+      expect(anim.slots.map((s) => s.node).sort()).toEqual(['h1', 'h3']);
+      expect(groups.every((g) => (g as { anim?: unknown }).anim === undefined)).toBe(true);
+      expect(anim.assignments).toBe(product.assignments.length);
+      // The combination with each state's value in the given band.
+      const valueIn = (tuple: readonly number[], key: string): unknown => {
+        const k = groups.findIndex((g) => g.groupStates.includes(key));
+        return ((k < 0 ? x.assignments[tuple[0] as number] : groups[k]?.assignments[tuple[k + 1] as number]) as ExportAssignment).values[key];
+      };
+      const combo = (a: boolean, b: boolean, band: number): number => {
+        const c = product.assignments.findIndex((tuple) => valueIn(tuple, 'state:a') === a && valueIn(tuple, 'state:b') === b && valueIn(tuple, 'branch-site:0') === '0' && (x.assignments[tuple[0] as number] as ExportAssignment).values[BAND_KEY] === band);
+        if (c < 0) throw new Error(`${t}: no combination a=${a} b=${b} band ${band}`);
+        return c;
+      };
+      const run = (initial: number, steps: readonly (readonly [string, number])[]): Answer => {
+        const answer = JSON.parse(runMarklessAnimation(JSON.stringify({ dpr: x.dpr, viewport: x.viewport, plan, anim, initial, steps, combinations: product.assignments }))) as unknown[];
+        if (answer[0] !== 'ok') throw new Error(`${t}: the animator answered ${JSON.stringify(answer).slice(0, 300)}`);
+        const colors = (answer[2] as [string, string, string, string, string, string][]).map(([n, p, r, g, b, al]) => [n, p, hexBits(r), hexBits(g), hexBits(b), hexBits(al)] as const);
+        return { colors, busy: answer[5] as boolean };
+      };
+      const backgrounds = (a: Answer) => a.colors.filter((c) => c[1] === 'background-color');
+      for (const band of [0, 1]) {
+        const alone = backgrounds(run(combo(false, false, band), [['event', combo(true, false, band)], ['advance', 100]]));
+        expect(alone.length, `band ${band}`).toBe(1);
+        expect(alone[0]?.slice(2), `band ${band}`).toEqual(HALF);
+        const other = backgrounds(run(combo(false, false, band), [['event', combo(false, true, band)], ['advance', 100]]));
+        expect(other.length, `band ${band}`).toBe(1);
+        expect(other[0]?.[0], `band ${band}`).not.toBe(alone[0]?.[0]);
+        // b starts halfway through a's: a is done at 200 ms, b halfway.
+        const both = run(combo(false, false, band), [['event', combo(true, false, band)], ['advance', 100], ['event', combo(true, true, band)], ['advance', 100]]);
+        expect(backgrounds(both).map((c) => [c[0], ...c.slice(2)]), `band ${band}`).toEqual([[other[0]?.[0], ...HALF]]);
+        expect(both.busy, `band ${band}`).toBe(true);
+        expect(run(combo(false, false, band), [['event', combo(true, true, band)], ['advance', 200]])).toEqual({ colors: [], busy: false });
+      }
+    });
+  }
+});
