@@ -10,7 +10,7 @@ import { box, text } from './helpers.ts';
 const covered: number[] = [];
 for (let cp = 0x20; cp <= 0x7e; cp++) covered.push(cp);
 for (let cp = 0xa0; cp <= 0xff; cp++) covered.push(cp);
-covered.push(0x2010, 0x2011, 0x2012, 0x2013, 0x2014, 0x2018, 0x2019, 0x201c, 0x201d, 0x2026, 0x200b, 0x2212);
+covered.push(0x2010, 0x2011, 0x2012, 0x2013, 0x2014, 0x2018, 0x2019, 0x201c, 0x201d, 0x2026, 0x200b, 0x2212, 0x2039, 0x203a);
 
 // latinBreakClass's local codes, in its order, as the UCD classes (AI resolves to AL by LB1).
 const UCD = [LB_AL, LB_SP, LB_EX, LB_QU, LB_QU_PI, LB_QU_PF, LB_PR, LB_PO, LB_OP, LB_CP, LB_CL, LB_IS, LB_HY, LB_SY, LB_NU, LB_BA, LB_BB, LB_GL, LB_B2, LB_IN, LB_ZW];

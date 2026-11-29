@@ -967,8 +967,8 @@ export function latinBreakClass(cp: number): number {
   if (cp === 0x2010 || cp === 0x2012 || cp === 0x2013) return LC_BA;
   if (cp === 0x2011) return LC_GL;
   if (cp === 0x2014) return LC_B2;
-  if (cp === 0x2018 || cp === 0x201c) return LC_QU_PI;
-  if (cp === 0x2019 || cp === 0x201d) return LC_QU_PF;
+  if (cp === 0x2018 || cp === 0x201c || cp === 0x2039) return LC_QU_PI;
+  if (cp === 0x2019 || cp === 0x201d || cp === 0x203a) return LC_QU_PF;
   if (cp === 0x2026) return LC_IN;
   if (cp === 0x2212) return LC_PR;
   if (cp === ZWSP) return LC_ZW;
