@@ -52,6 +52,30 @@ describe('factored states', { timeout: 600_000 }, () => {
     }
   });
 
+  it("names, as unstable paint another group shows before it, a search field's editor that this state does not show", () => {
+    // h8 is a search field shown only while branch-site:1 shows it; its user-agent editor box h8::editor is earlier paint of h1's opacity group.
+    const text = variant((v) => {
+      v.branches.push({ id: 'branch-site:1', domain: ['0', '1'], initial: '1' });
+      v.nodes.splice(1, 0,
+        { kind: 'element', id: 'h8', element: 'input', parent: 'h0', attributes: { class: 'note mk-g', type: 'search', placeholder: 'Search notes' }, arm: { branch: 'branch-site:1', index: 0 } },
+      );
+      v.css += '\n.note.mk-g { width: 200px; height: 40px; border: 1px solid #222222; border-radius: 6px; appearance: none; font-family: inherit; font-size: 16px; }\n.t.mk-g:active { opacity: 0.85; }\n';
+    });
+    for (const grouped of [false, true]) {
+      const unstable = new Set<string>();
+      const collect = (v: unknown): void => {
+        if (Array.isArray(v)) v.forEach(collect);
+        else if (v !== null && typeof v === 'object') {
+          const o = v as Record<string, unknown>;
+          if (o['kind'] === 'opacity-group' && Array.isArray(o['unstable'])) for (const id of o['unstable'] as string[]) unstable.add(id);
+          Object.values(o).forEach(collect);
+        }
+      };
+      collect(exportOf(text, grouped, false).targets.ios);
+      expect([...unstable], `${grouped}`).toContain('h8::editor');
+    }
+  });
+
   it("gives a select's shown option the states of every option", () => {
     const text = variant((v) => {
       v.nodes.push(
