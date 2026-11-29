@@ -1028,7 +1028,7 @@ function exportMarkless(parsed: MarklessStyleInput, inputText: string, inputPath
     }
     return [...named].sort();
   };
-  if (Object.values(raw.targets).some((x) => x?.groups !== undefined) && ((parsed.repeats ?? []).length > 0 || (parsed.slots ?? []).length > 0)) fail(`${parsed.component} has states in groups and @for rows or slots, which a phone does not combine yet`);
+  if (Object.values(raw.targets).some((x) => x?.groups !== undefined) && (parsed.slots ?? []).length > 0) fail(`${parsed.component} has states in groups and slots, which a phone does not combine yet`);
   const exported: NativeStyleExport = {
     ...raw,
     targets: Object.fromEntries(Object.entries(raw.targets).map(([t, x]) => {
