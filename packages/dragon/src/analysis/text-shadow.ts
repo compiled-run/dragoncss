@@ -249,24 +249,30 @@ const STACKING_WILL_CHANGE = ['opacity', 'transform', 'translate', 'rotate', 'sc
  * a blend mode, will-change naming one of them, or layout or paint containment (contain, a size container, content-visibility).
  */
 export function stackingContextOf(el: ResolvedElement): string | null {
+  return stackingContextsOf(el)[0]?.text ?? null;
+}
+
+/** A reason a box creates a stacking context: the property that makes it (group for a compositing group) and its wording. */
+export type StackingReason = { readonly property: string; readonly text: string };
+
+/** Every reason stackingContextOf finds, in its order: empty where the box creates no stacking context without positioning. */
+export function stackingContextsOf(el: ResolvedElement): StackingReason[] {
+  const out: StackingReason[] = [];
   const group = groupOf(el);
-  if (group !== null) return group;
-  const not = (p: string, initial: string): string | null => {
-    const v = valueOf(el, p);
-    return v === null || v === initial ? null : `${p}: ${v}`;
-  };
+  if (group !== null) out.push({ property: 'group', text: group });
   for (const [p, initial] of [['translate', 'none'], ['rotate', 'none'], ['scale', 'none'], ['perspective', 'none'], ['filter', 'none'], ['backdrop-filter', 'none'], ['clip-path', 'none'], ['mask-image', 'none'], ['isolation', 'auto'], ['mix-blend-mode', 'normal']] as const) {
-    const why = not(p, initial);
-    if (why !== null) return why;
+    const v = valueOf(el, p);
+    if (v !== null && v !== initial) out.push({ property: p, text: `${p}: ${v}` });
   }
   const will = elementWillChange(el).find((w) => STACKING_WILL_CHANGE.includes(w));
-  if (will !== undefined) return `will-change: ${will}`;
+  if (will !== undefined) out.push({ property: 'will-change', text: `will-change: ${will}` });
   const contain = valueOf(el, 'contain') ?? 'none';
-  if (/\b(layout|paint|strict|content)\b/.test(contain)) return `contain: ${contain}`;
+  if (/\b(layout|paint|strict|content)\b/.test(contain)) out.push({ property: 'contain', text: `contain: ${contain}` });
   const container = valueOf(el, 'container-type') ?? 'normal';
-  if (container !== 'normal') return `container-type: ${container}`;
+  if (container !== 'normal') out.push({ property: 'container-type', text: `container-type: ${container}` });
   const visibility = valueOf(el, 'content-visibility') ?? 'visible';
-  return visibility === 'visible' ? null : `content-visibility: ${visibility}`;
+  if (visibility !== 'visible') out.push({ property: 'content-visibility', text: `content-visibility: ${visibility}` });
+  return out;
 }
 
 /** Every text's ink and reach, and the parents of the tree's elements, for the check that no two texts' shadows meet. */
