@@ -358,7 +358,7 @@ export function iosRuntime(): { readonly identifier: string; readonly version: s
 }
 
 /** One entry of `simctl runtime list -j`: a runtime disk image and where simdiskimaged mounted it. */
-export type RuntimeImage = { readonly build: string; readonly kind: string; readonly state: string; readonly mountPath?: string };
+export type RuntimeImage = { readonly identifier: string; readonly build: string; readonly kind: string; readonly state: string; readonly mountPath?: string };
 
 const CRYPTEX_KINDS: ReadonlySet<string> = new Set(['Cryptex Disk Image', 'Patchable Cryptex Disk Image']);
 const CRYPTEX_MOUNT_ROOT = '/private/var/run/com.apple.security.cryptexd/mnt/';
@@ -379,22 +379,56 @@ export function runtimeMountPending(images: readonly RuntimeImage[], build: stri
   return `the ${build} cryptex image is mounted at ${ready.map((i) => i.mountPath ?? 'no mount path').join(', ')}, not yet as a cryptex`;
 }
 
-const RUNTIME_MOUNT_WAIT_MS = 40 * 60_000;
+/**
+ * Null when the host's runtime images are settled for a boot, else why not: only the pinned build's images remain, none is mid-copy
+ * or mid-delete, and the pinned one is on its final mount (runtimeMountPending). A hosted runner is still installing its own watchOS
+ * and tvOS images when the job starts; each of simdiskimaged's mount and teardown bursts over them (about every 10 min) invalidated
+ * CoreSimulator's launch hosts, which dropped 23F77 from simctl or shut down the booted simulator (device-lanes run 46269568643).
+ */
+export function runtimesUnsettled(images: readonly RuntimeImage[], build: string = IOS_RUNTIME.build): string | null {
+  const others = images.filter((i) => i.build !== build);
+  if (others.length > 0) return `${others.length} other runtime image${others.length === 1 ? ' is' : 's are'} still listed (${others.map((i) => `${i.build} ${i.state}`).join(', ')})`;
+  return runtimeMountPending(images, build);
+}
+
+/** The runtime images to delete before a boot: every image of another build that is not already being deleted. */
+export function runtimesToDelete(images: readonly RuntimeImage[], build: string = IOS_RUNTIME.build): readonly string[] {
+  return images.filter((i) => i.build !== build && i.state !== 'Deleting').map((i) => i.identifier);
+}
+
+/** True when DRAGON_DELETE_OTHER_RUNTIMES is 1: the run owns the host's simulator runtimes (a hosted runner), so it may delete them. */
+export function deletesOtherRuntimes(env: Readonly<Record<string, string | undefined>> = process.env): boolean {
+  const v = env['DRAGON_DELETE_OTHER_RUNTIMES'];
+  if (v === undefined || v === '0') return false;
+  if (v === '1') return true;
+  throw new Error(`DRAGON_DELETE_OTHER_RUNTIMES must be 0 or 1, not ${JSON.stringify(v)}`);
+}
+
+const RUNTIME_SETTLE_WAIT_MS = 40 * 60_000;
 
 const runtimeImages = (): RuntimeImage[] => Object.values(JSON.parse(exec('xcrun', ['simctl', 'runtime', 'list', '-j']).stdout) as Record<string, RuntimeImage>);
 
-/** Waits until the pinned runtime is on its final mount (runtimeMountPending), so no simulator boots on a mount about to go. */
-export async function awaitRuntimeMount(): Promise<void> {
+/**
+ * Waits until the runtime images are settled (runtimesUnsettled), so no simulator boots while simdiskimaged is still mounting or
+ * tearing down images under CoreSimulator. With deletesOtherRuntimes it first deletes every other build's image; without it, other
+ * builds are left alone and only the pinned mount is awaited.
+ */
+export async function awaitRuntimesSettled(): Promise<void> {
+  const owned = deletesOtherRuntimes();
+  const pending = (images: readonly RuntimeImage[]): string | null => (owned ? runtimesUnsettled(images) : runtimeMountPending(images));
   const started = performance.now();
-  let pending = runtimeMountPending(runtimeImages());
-  if (pending === null) return;
-  console.log(`device-run: waiting for the iOS runtime's cryptex mount: ${pending}`);
-  while (pending !== null) {
-    if (performance.now() - started > RUNTIME_MOUNT_WAIT_MS) throw new Error(`the iOS runtime was not mounted as a cryptex within ${RUNTIME_MOUNT_WAIT_MS / 60_000} min: ${pending} (tooling fault)`);
+  let images = runtimeImages();
+  let why = pending(images);
+  if (why === null) return;
+  console.log(`device-run: waiting for the simulator runtimes to settle: ${why}`);
+  while (why !== null) {
+    if (performance.now() - started > RUNTIME_SETTLE_WAIT_MS) throw new Error(`the simulator runtimes did not settle within ${RUNTIME_SETTLE_WAIT_MS / 60_000} min: ${why} (tooling fault)`);
+    if (owned) for (const id of runtimesToDelete(images)) exec('xcrun', ['simctl', 'runtime', 'delete', id], { allowFailure: 'an image simdiskimaged cannot delete yet stays listed, and the wait names it' });
     await sleep(10_000);
-    pending = runtimeMountPending(runtimeImages());
+    images = runtimeImages();
+    why = pending(images);
   }
-  console.log(`device-run: the iOS runtime is mounted as a cryptex after ${Math.round((performance.now() - started) / 1000)} s`);
+  console.log(`device-run: the simulator runtimes settled after ${Math.round((performance.now() - started) / 1000)} s`);
 }
 
 /** The device type profile scale (capabilities.plist ArtworkDeviceScaleFactor), independent of the app. */
@@ -674,7 +708,7 @@ export async function bootIos(spec: IosDeviceSpec): Promise<DeviceHandle> {
 }
 
 async function bootIosHeld(spec: IosDeviceSpec): Promise<DeviceHandle> {
-  await awaitRuntimeMount();
+  await awaitRuntimesSettled();
   const { udid } = provisionIos(spec.name);
   const was = simState(udid);
   try {
