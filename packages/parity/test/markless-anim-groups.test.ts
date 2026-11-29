@@ -51,6 +51,18 @@ describe('transitions on a Markless page whose states are in groups', () => {
     expect(() => marklessStyleExport(JSON.stringify({ ...input, css }), GROUPS, undefined, 'system', undefined, true)).toThrow(/changes the animations of h1, which its group does not own/);
   });
 
+  it('refuses a state that changes only the transition listing of a node another table owns (PR #785 review)', () => {
+    const input = JSON.parse(readFileSync(repoPath(GROUPS), 'utf8')) as { css: string };
+    // The page owns h1 (only the band changes its padding); pressing it (state:a) changes only its transition duration.
+    const css = [
+      '.page.mk-g { display: flex; flex-direction: column; gap: 6px; padding: 8px; }',
+      '.t.mk-g { font-family: inherit; font-size: 16px; padding: 8px 12px; border: 2px solid #22223b; background-color: #ffffff; color: #22223b; transition: padding-left 200ms linear; }',
+      '.t.mk-g[aria-pressed="true"] { transition-duration: 1s; }',
+      '@media (min-width: 500px) { .t.mk-g { padding: 12px 16px; } }',
+    ].join('\n');
+    expect(() => marklessStyleExport(JSON.stringify({ ...input, css }), GROUPS, undefined, 'system', undefined, true)).toThrow(/changes the transition of padding-left on h1, which its group does not own/);
+  });
+
   it('takes a node\'s slot from its owner when its transitioned value differs between bands, and a band change runs it (PR #785 review)', () => {
     const input = JSON.parse(readFileSync(repoPath(GROUPS), 'utf8')) as { css: string };
     const css = CSS.replace('transition: background-color 200ms linear;', 'transition: padding-left 200ms linear;');

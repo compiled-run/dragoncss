@@ -523,7 +523,8 @@ export function listItemMarkersOf(compiled: object, assignment: Assignment, faul
 export type { AnimationAnalysis, AnimValue } from './analysis/animations.ts';
 export type { AnimProgram, SlotListing, TransitionSlot } from './lower/anim-program.ts';
 export { ANIM_PROGRAM_VERSION, animTablesOf } from './lower/anim-program.ts';
-import { lowerAnimProgram } from './lower/anim-program.ts';
+import { listingRows, lowerAnimProgram } from './lower/anim-program.ts';
+import type { AnimationAnalysis as AnimationAnalysisOf } from './analysis/animations.ts';
 export { lowerAnimProgram };
 // T065: the TypeScript reference animator (packages/parity/src/anim-cases.ts) reads these.
 export type { EasingValue } from './css/properties/animation.ts';
@@ -536,8 +537,20 @@ export { animationKind } from './css/animation-kinds.ts';
 export function animProgramOf(compiled: object, assignments: readonly Assignment[]): import('./lower/anim-program.ts').AnimProgram | null {
   const record = internalRecord(compiled);
   if (record === undefined || record.animation === null) return null;
+  return lowerAnimProgram(record.animation, programCases(compiled, record, assignments));
+}
+
+/** Every (node, property) a transition lists in the assignments, with its listing per assignment (lower/anim-program.ts listingRows). */
+export function animListingsOf(compiled: object, assignments: readonly Assignment[]): ReturnType<typeof listingRows> | null {
+  const record = internalRecord(compiled);
+  if (record === undefined || record.animation === null) return null;
+  return listingRows(record.animation, programCases(compiled, record, assignments));
+}
+
+/** The resolved case of each assignment, with its band's animation analysis where it names a band. */
+function programCases(compiled: object, record: NonNullable<ReturnType<typeof internalRecord>>, assignments: readonly Assignment[]): { key: string; resolved: ResolvedElement; analysis?: AnimationAnalysisOf }[] {
   const isBand = (x: Assignment[number]): boolean => x.state.instance === BAND_ATOM_INSTANCE && x.state.state === BAND_ATOM_STATE;
-  const cases = assignments.map((a) => {
+  return assignments.map((a) => {
     const band = a.find(isBand)?.value;
     if (band !== undefined) {
       const bands = record.bands;
@@ -552,7 +565,6 @@ export function animProgramOf(compiled: object, assignments: readonly Assignment
     if (typeof c === 'string' || c.resolved === null) throw new Error(`no resolved case for the assignment ${JSON.stringify(a)}`);
     return { key: c.key, resolved: c.resolved };
   });
-  return lowerAnimProgram(record.animation, cases);
 }
 
 /** The animation features a compile uses (the support gate's keys in the animation context), sorted. */
