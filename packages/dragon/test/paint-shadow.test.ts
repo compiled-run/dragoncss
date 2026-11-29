@@ -145,7 +145,7 @@ describe('box-shadow: native refusals of what the companion view and the backdro
     const compile = (o: string, i: string) => shadowRefusals(createProjectWith({ projectId: 'test', targets: ALL }, { faults: NO_FAULTS, profiles: 'derive', direction: 'ltr' }).compile(inputFor(`body { margin: 0; } .b { position: relative; height: 10px; box-shadow: ${SHADOW}; } .o { position: absolute; width: 1px; height: 1px; clip-path: inset(50%); ${o} } .i { height: 4px; ${i} }`, (r) => [div(r, 'o', ['o'], [div(r, 'i', ['i'])]), div(r, 'b', ['b'])])));
     expect(compile('', '')).toEqual([]);
     expect(compile('overflow: hidden; white-space: nowrap;', '')).toEqual([]);
-    for (const [o, i] of [['background-color: #c33;', ''], ['', 'background-color: #c33;'], ['isolation: isolate;', '']] as const) {
+    for (const [o, i] of [['background-color: #c33;', ''], ['', 'background-color: #c33;'], ['isolation: isolate;', ''], ['background-image: linear-gradient(#c33, #33c);', ''], ['', 'background-image: linear-gradient(#c33, #33c);']] as const) {
       const refused = compile(o, i);
       expect(refused.map((d) => d.target).sort(), o + i).toEqual(['android', 'ios']);
       for (const d of refused) expect(d.message, o + i).toContain('b has a box-shadow and position: relative, so Chrome paints it after o, whose clip-path: inset(50%)');

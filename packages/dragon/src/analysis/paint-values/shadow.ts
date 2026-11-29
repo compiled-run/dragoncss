@@ -117,7 +117,8 @@ function unheldPainter(el: ResolvedElement): string | null {
 function paintsBackground(el: ResolvedElement): boolean {
   const bg = (el.props.get('background-color') as ResolvedValue | undefined)?.value;
   const clear = bg === undefined || (bg.kind === 'color' && bg.value.alpha === 0) || (bg.kind === 'keyword' && bg.value === 'transparent');
-  return !clear || (keywordOf(el, 'background-image') ?? 'none') !== 'none';
+  const image = (el.props.get('background-image') as ResolvedValue | undefined)?.value;
+  return !clear || (image !== undefined && !(image.kind === 'keyword' && image.value === 'none'));
 }
 
 function paintsBackgroundBelow(el: ResolvedElement): boolean {
