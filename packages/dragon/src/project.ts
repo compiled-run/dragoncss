@@ -265,6 +265,8 @@ export type InternalBands = {
   readonly cases: readonly (readonly InternalBandCase[])[];
   /** CQ: whether @container rules apply in the bands (their profile row is at-rule:@container). */
   readonly container: boolean;
+  /** T065: each band's transitions and animations, by band; empty when the analysis did not run. */
+  readonly animations: readonly AnimationAnalysis[];
 };
 
 /** @internal One case in one band. */
@@ -1596,6 +1598,7 @@ function analyze<K extends string>(config: { projectId: string; targets: object;
   let bandCases: { readonly band: Band | null; readonly cases: CaseResult[] }[] = [];
   let groupBandClasses: readonly (readonly number[])[] | null = null;
   let animation: AnimationAnalysis | null = null;
+  let bandAnimationAnalyses: readonly AnimationAnalysis[] = [];
   let laneOnlyNative: ('ios' | 'android')[] = [];
   let focusable = true;
   let bands: Bands | null = null;
@@ -1779,6 +1782,7 @@ function analyze<K extends string>(config: { projectId: string; targets: object;
         for (const d of own) if (!seen.has(JSON.stringify(d))) diagnostics.push(d);
         return a;
       });
+      bandAnimationAnalyses = bandAnimations;
       if (options.profiles === 'enforce') gateAnimationFeatures(animation, targets, (t) => profileFor(profiles, t as KnownTarget), diagnostics);
       const inEveryBand = (r: Rule): boolean => bandRules.every((set) => set.has(r));
       if ((targets as readonly string[]).includes('web')) refuseBandedAnimations(rules, inEveryBand, diagnostics);
@@ -2071,6 +2075,7 @@ function analyze<K extends string>(config: { projectId: string; targets: object;
         conditions: bands.partition.bands.map((b) => b.condition),
         initial: nativeBand,
         container: containerQueries,
+        animations: bandAnimationAnalyses,
         cases: bandCases.map((r, k) => r.cases.map((c) => {
           const band = loweredByBand[k] as Map<string, LayoutBox>;
           return { key: c.key, resolved: c.resolved, nativeLowered: nativeChecked ? (band.get(c.key) ?? null) : null, partition: c.partition, interaction: c.interaction.map((i) => ({ value: i.value, resolved: i.native, forcedOnly: i.native !== i.resolved, nativeLowered: nativeChecked ? (band.get(interactionKey(c.key, i.value)) ?? null) : null })) };

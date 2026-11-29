@@ -77,12 +77,22 @@ function index(root: ResolvedElement): Map<string, { el: ResolvedElement; parent
 const same = (a: AnimValue | null, b: AnimValue | null): boolean => JSON.stringify(a) === JSON.stringify(b);
 const keywordIs = (v: ResolvedValue, k: string): boolean => v.value.kind === 'keyword' && v.value.value === k;
 
-/** Lowers the analysis of one program's cases (their resolved trees, in the program's assignment order). */
-export function lowerAnimProgram(analysis: AnimationAnalysis, cases: readonly { readonly key: string; readonly resolved: ResolvedElement }[]): AnimProgram {
-  const byKey = new Map(analysis.cases.map((c) => [c.key, c]));
+/**
+ * Lowers the analysis of one program's cases (their resolved trees, in the program's assignment order). A case of an @media band
+ * carries its band's analysis, whose case keys repeat the other bands'.
+ */
+export function lowerAnimProgram(analysis: AnimationAnalysis, cases: readonly { readonly key: string; readonly resolved: ResolvedElement; readonly analysis?: AnimationAnalysis }[]): AnimProgram {
+  const byKey = new Map<AnimationAnalysis, Map<string, AnimationAnalysis['cases'][number]>>();
+  const keyed = (a: AnimationAnalysis): Map<string, AnimationAnalysis['cases'][number]> => {
+    const known = byKey.get(a);
+    if (known !== undefined) return known;
+    const made = new Map(a.cases.map((c) => [c.key, c]));
+    byKey.set(a, made);
+    return made;
+  };
   const trees = cases.map((c) => index(c.resolved));
   const anims = cases.map((c) => {
-    const a = byKey.get(c.key);
+    const a = keyed(c.analysis ?? analysis).get(c.key);
     if (a === undefined) throw new AnimProgramError(`case ${c.key} has no animation analysis`);
     return a;
   });
