@@ -970,6 +970,7 @@ export function latinBreakClass(cp: number): number {
   if (cp === 0x2018 || cp === 0x201c) return LC_QU_PI;
   if (cp === 0x2019 || cp === 0x201d) return LC_QU_PF;
   if (cp === 0x2026) return LC_IN;
+  if (cp === 0x2212) return LC_PR;
   if (cp === ZWSP) return LC_ZW;
   // Geometric Shapes (U+25A0..U+25FF) are AL or AI, and U+2713 CHECK MARK is AL: icons a page draws in a fallback face.
   if ((cp >= 0x25a0 && cp <= 0x25ff) || cp === 0x2713) return LC_AL;
