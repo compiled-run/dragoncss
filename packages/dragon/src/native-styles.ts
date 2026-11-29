@@ -5,11 +5,13 @@ import type { CompilerFaults } from './faults.ts';
 import { NO_FAULTS } from './faults.ts';
 import type { StateEmit } from './emit/runtime/state.ts';
 import { emitStatePrograms, StateEmitError } from './emit/runtime/state.ts';
-import { animProgramOf, BAND_STATE, compiledCases, ENV_INSTANCE, forcedOnlyStatesIn, interactionLevelInputIn, interactionPartitionIn, nativeBandProgramFor, nativeBands, stateGroupsIn, usedSchemeOf } from './internal.ts';
+import { animListingsOf, animProgramOf, BAND_STATE, compiledCases, ENV_INSTANCE, forcedOnlyStatesIn, interactionLevelInputIn, interactionPartitionIn, nativeBandProgramFor, nativeBands, stateGroupsIn, usedSchemeOf } from './internal.ts';
 import type { InteractionLevel, InteractionLevelInput, InteractionProgram } from './lower/interaction-program.ts';
 import type { InteractionValue } from './analysis/interaction.ts';
 import { deriveInteractionProgram, interactionProgramAt } from './lower/interaction-program.ts';
 import type { AnimProgram } from './lower/anim-program.ts';
+import { AnimProgramError } from './lower/anim-program.ts';
+import { MAX_CLOSURE_WRITES, MAX_TRANSITION_SLOTS } from './analysis/animations.ts';
 import type { rtBand } from '@dragon/layout';
 import type { RuntimeImageLayout } from './images/runtime.ts';
 import { BandProgramError, bandStateProgram } from './lower/band-program.ts';
@@ -144,6 +146,8 @@ export type NativeStateGroup = {
   readonly schemes: NativeStyleOutput['schemes'];
   readonly interaction?: InteractionProgram;
   readonly interactionValues?: readonly (readonly InteractionValue[])[];
+  /** With support 'lanes' only: the transitions and animations of the group's assignments, in its program's order (see NativeStyleOutput). */
+  readonly anim?: AnimProgram;
   /**
    * When two @media bands, but not all, share the group's rows: per band, the band whose rows it reads, the only values its band
    * state takes; the band state of a combined page takes that band's value in this group.
@@ -278,7 +282,6 @@ function targetOutput(compiled: Compiled<NativeStyleTarget>, t: NativeStyleTarge
   const count = bands === null ? 1 : bands.table.bands.length;
   const all = compiledCases(compiled);
   const groups = stateGroupsIn(compiled);
-  if (groups !== null && animated) return { kind: 'blocked', reason: `the ${t} output has transitions or animations and states in groups, which a host does not run yet` };
   let interactive = false;
   // One table's per-case programs over the given cases in the bands it holds: every band, or a group's band classes (analysis
   // bandClasses), the band each class reads; a group whose elements style alike in every band is laid out in the initial band alone,
@@ -349,7 +352,13 @@ function targetOutput(compiled: Compiled<NativeStyleTarget>, t: NativeStyleTarge
       });
       const built = groupTables(tables.map(({ table, interaction }, k) => ({ ...table, interaction, bandClasses: (groups[k] as { readonly bandClasses: readonly number[] | null }).bandClasses })), program);
       if (typeof built === 'string') return { kind: 'blocked', reason: built };
-      factored = built;
+      // Each table's animator tables over its own assignments; the export composes them over the product (parity state-groups.ts).
+      factored = animated ? built.map((g) => ({ ...g, anim: animProgramOf(compiled, g.program.assignments.map((a) => a.assignment)) as AnimProgram })) : built;
+      const pageAnim = animated ? animProgramOf(compiled, program.assignments.map((a) => a.assignment)) : null;
+      const stray = animated ? strayAnimation(factored, pageAnim, (g) => animListingsOf(compiled, g.program.assignments.map((a) => a.assignment)) ?? []) : null;
+      if (stray !== null) return { kind: 'blocked', reason: `the ${t} output has ${stray}, which its group does not own: a group owns what its states change in the style program, so the export would take the animations from another table` };
+      const over = animated ? composedOverLimit(factored, pageAnim) : null;
+      if (over !== null) return { kind: 'blocked', reason: `the ${t} output's transitions: ${over}` };
     }
     const anim = animated ? animProgramOf(compiled, program.assignments.map((a) => a.assignment)) : null;
     // The animator's tables cover the program's assignments only, so a state would run with no tables for it.
@@ -366,7 +375,7 @@ function targetOutput(compiled: Compiled<NativeStyleTarget>, t: NativeStyleTarge
     if (file === undefined) throw new Error(`compileNativeStyles: the ${backend} state emitter wrote no ${path}`);
     return { kind: 'emitted', backend, program, files: [file], readiness: compiled.outputs[t], bands, schemes };
   } catch (e) {
-    if (e instanceof StateProgramError || e instanceof StateEmitError || e instanceof BandProgramError) return { kind: 'blocked', reason: e.message };
+    if (e instanceof StateProgramError || e instanceof StateEmitError || e instanceof BandProgramError || e instanceof AnimProgramError) return { kind: 'blocked', reason: e.message };
     throw e;
   }
 }
@@ -376,7 +385,44 @@ function targetOutput(compiled: Compiled<NativeStyleTarget>, t: NativeStyleTarge
  * initial assignment in the same band. An id two groups change, or a paragraph two groups' texts share, is the analysis's error
  * (analysis/link.ts groups states that read one element), reported as the reason.
  */
-function groupTables(tables: readonly { readonly program: StateProgram; readonly schemes: NativeStyleOutput['schemes']; readonly interaction: { readonly program: InteractionProgram; readonly values: readonly (readonly InteractionValue[])[] } | null; readonly bandClasses: readonly number[] | null }[], page: StateProgram): NativeStateGroup[] | string {
+/**
+ * A group's animator row that varies over its assignments for a node it does not own, described, or null: an animation list or a
+ * transition listing a state changes alone, or the rendering of an animated node. The export takes each node's rows from its owner
+ * (composedAnim). listingsOf gives a group's transition listings per assignment.
+ */
+function strayAnimation(groups: readonly NativeStateGroup[], page: AnimProgram | null, listingsOf: (g: NativeStateGroup) => readonly { readonly node: string; readonly property: string; readonly listings: readonly unknown[] }[]): string | null {
+  const tables = [page, ...groups.map((g) => g.anim ?? null)];
+  const animated = new Set(tables.flatMap((a) => [...(a?.slots ?? []).map((s) => s.node), ...(a?.animations ?? []).filter((m) => m.lists.some((l) => l !== null && l.length > 0)).map((m) => m.node)]));
+  for (const g of groups) {
+    // Rows of a node the group does not own may follow the @media band, as its owner's do; only a change within a band is the group's.
+    const bandOf = g.program.assignments.map(({ assignment }) => JSON.stringify(assignment.find((x) => stateKey(x.state.instance, x.state.state) === BAND_KEY)?.value ?? null));
+    const varies = (values: readonly unknown[]): boolean => values.some((v, i) => values.some((w, j) => bandOf[i] === bandOf[j] && JSON.stringify(v) !== JSON.stringify(w)));
+    const owns = new Set(g.owned.flatMap((o) => (o.startsWith('node:') ? [o.slice('node:'.length)] : [])));
+    const states = g.states.join(', ');
+    const list = g.anim?.animations.find((m) => !owns.has(m.node) && varies(m.lists));
+    if (list !== undefined) return `a state (${states}) that changes the animations of ${list.node}`;
+    const listing = listingsOf(g).find((r) => animated.has(r.node) && !owns.has(r.node) && varies(r.listings));
+    if (listing !== undefined) return `a state (${states}) that changes the transition of ${listing.property} on ${listing.node}`;
+    const shown = g.anim?.rendered.find((r) => animated.has(r.node) && !owns.has(r.node) && varies(r.values));
+    if (shown !== undefined) return `a state (${states}) that changes whether the animated ${shown.node} is rendered`;
+  }
+  return null;
+}
+
+/** Why the composed tables (each node's rows from its owner, as composedAnim takes them) are over a program's limits, or null. */
+function composedOverLimit(groups: readonly NativeStateGroup[], page: AnimProgram | null): string | null {
+  const owner = new Map<string, number>();
+  groups.forEach((g, k) => {
+    for (const o of g.owned) if (o.startsWith('node:')) owner.set(o.slice('node:'.length), k + 1);
+  });
+  const tables = [page, ...groups.map((g) => g.anim ?? null)];
+  const slots = tables.reduce((n, a, k) => n + (a?.slots ?? []).filter((s) => (owner.get(s.node) ?? 0) === k).length, 0);
+  if (slots > MAX_TRANSITION_SLOTS) return `${slots} transition slots over the product exceed the ${MAX_TRANSITION_SLOTS} a program holds`;
+  const writes = tables.reduce((n, a, k) => n + (a?.closure ?? []).filter((c) => (owner.get(c.source.node) ?? 0) === k).reduce((m, c) => m + c.writes.length, 0), 0);
+  return writes > MAX_CLOSURE_WRITES ? `${writes} closure writes per frame over the product exceed the ${MAX_CLOSURE_WRITES} a program holds` : null;
+}
+
+function groupTables(tables:readonly { readonly program: StateProgram; readonly schemes: NativeStyleOutput['schemes']; readonly interaction: { readonly program: InteractionProgram; readonly values: readonly (readonly InteractionValue[])[] } | null; readonly bandClasses: readonly number[] | null }[], page: StateProgram): NativeStateGroup[] | string {
   const owner = new Map<string, number>();
   const out: NativeStateGroup[] = [];
   const pageInitial = page.assignments[page.initial]?.assignment ?? [];

@@ -81,7 +81,10 @@ const keywordIs = (v: ResolvedValue, k: string): boolean => v.value.kind === 'ke
  * Lowers the analysis of one program's cases (their resolved trees, in the program's assignment order). A case of an @media band
  * carries its band's analysis, whose case keys repeat the other bands'.
  */
-export function lowerAnimProgram(analysis: AnimationAnalysis, cases: readonly { readonly key: string; readonly resolved: ResolvedElement; readonly analysis?: AnimationAnalysis }[]): AnimProgram {
+type ProgramCase = { readonly key: string; readonly resolved: ResolvedElement; readonly analysis?: AnimationAnalysis };
+
+/** Each case's animation analysis, from its band's analysis when it has one. */
+function caseAnimations(analysis: AnimationAnalysis, cases: readonly ProgramCase[]): AnimationAnalysis['cases'][number][] {
   const byKey = new Map<AnimationAnalysis, Map<string, AnimationAnalysis['cases'][number]>>();
   const keyed = (a: AnimationAnalysis): Map<string, AnimationAnalysis['cases'][number]> => {
     const known = byKey.get(a);
@@ -90,12 +93,33 @@ export function lowerAnimProgram(analysis: AnimationAnalysis, cases: readonly { 
     byKey.set(a, made);
     return made;
   };
-  const trees = cases.map((c) => index(c.resolved));
-  const anims = cases.map((c) => {
+  return cases.map((c) => {
     const a = keyed(c.analysis ?? analysis).get(c.key);
     if (a === undefined) throw new AnimProgramError(`case ${c.key} has no animation analysis`);
     return a;
   });
+}
+
+/**
+ * Every (node, property) some case lists a transition for, with its listing per case: the listing, the mode its element gives an
+ * unlisted property ('unlisted' or 'initial'), or null where the node is absent.
+ */
+export function listingRows(analysis: AnimationAnalysis, cases: readonly ProgramCase[]): { readonly node: string; readonly property: Longhand; readonly listings: readonly (Listing | Listing['mode'] | null)[] }[] {
+  const anims = caseAnimations(analysis, cases);
+  const nodes = [...new Set(anims.flatMap((a) => [...a.elements.keys()]))];
+  return nodes.flatMap((node) => [...new Set(anims.flatMap((a) => [...(a.elements.get(node)?.listings.keys() ?? [])]))].map((property) => ({
+    node,
+    property,
+    listings: anims.map((a) => {
+      const ea = a.elements.get(node);
+      return ea === undefined ? null : (ea.listings.get(property) ?? ea.otherwise);
+    }),
+  })));
+}
+
+export function lowerAnimProgram(analysis: AnimationAnalysis, cases: readonly ProgramCase[]): AnimProgram {
+  const trees = cases.map((c) => index(c.resolved));
+  const anims = caseAnimations(analysis, cases);
   const nodes = [...new Set(trees.flatMap((t) => [...t.keys()]))];
 
   const slots: TransitionSlot[] = [];
