@@ -1,0 +1,14 @@
+{
+  "case": "block-abspos-beside-text-rtl",
+  "dpr": 2,
+  "texts": [
+    {"id":"picker:text0","lines":[[0,4]]},
+    {"id":"current:text0","lines":[[0,5]]},
+    {"id":"trigger:text0","lines":[[0,2]]},
+    {"id":"caret:text0","lines":[[0,1]]},
+    {"id":"p1:text0","lines":[[0,2]]},
+    {"id":"p2:text0","lines":[[0,5]]},
+    {"id":"p3:text0","lines":[[0,2]]},
+    {"id":"p4:text0","lines":[[0,2]]}
+  ]
+}
