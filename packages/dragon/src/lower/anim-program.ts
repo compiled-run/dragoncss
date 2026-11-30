@@ -4,7 +4,7 @@
 // resolution per name); and the closure of writes an animated colour reaches each frame (R9: inheriting descendants and
 // currentcolor users). Records are per animation and slot, never per assignment pair (R20).
 import type { AnimationAnalysis, AnimationEntry, AnimValue, Listing } from '../analysis/animations.ts';
-import { endpointOf, fontPx, keyframeValueOf, MAX_CLOSURE_WRITES, MAX_TRANSITION_SLOTS, transformValueOf, translateAlone } from '../analysis/animations.ts';
+import { endpointOf, fontPx, keyframeEndpointOf, MAX_CLOSURE_WRITES, MAX_TRANSITION_SLOTS, translateAlone } from '../analysis/animations.ts';
 import { elementTransformOrigin } from '../analysis/paint-values/transform.ts';
 import type { ResolvedValue } from '../analysis/computed.ts';
 import type { ResolvedElement } from '../analysis/resolve.ts';
@@ -170,7 +170,7 @@ export function lowerAnimProgram(analysis: AnimationAnalysis, cases: readonly Pr
       blocks: rule.blocks.map((b) => ({
         offsets: b.offsets,
         easing: b.easing,
-        values: b.values.filter((v) => admitted(animationKind(v.property))).map((v) => ({ property: v.property, value: animationKind(v.property).kind === 'transform' ? transformValueOf(v.value, fontSize, rootSize) : keyframeValueOf(v.value, fontSize, rootSize) })),
+        values: b.values.filter((v) => admitted(animationKind(v.property))).map((v) => ({ property: v.property, value: keyframeEndpointOf(v.property, v.value, fontSize, rootSize) })),
       })),
     };
   });
