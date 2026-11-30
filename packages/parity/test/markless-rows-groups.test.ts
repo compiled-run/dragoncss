@@ -16,9 +16,20 @@ const BRANCH = 'branch-site:0';
 const TITLE = 'h6:text0';
 const BITS = ['0', '1'] as const;
 
-/** The rows example with a page state beside the row's: "Add note" widens, which no element of the list reads. */
-function inputText(): string {
-  const input = JSON.parse(readFileSync(repoPath(PATH), 'utf8')) as { css: string; states: object[]; nodes: { id: string; attributes?: Record<string, string>; classByState?: object[] }[] };
+/**
+ * The rows example with a page state beside the row's: "Add note" widens, which no element of the list reads. Split, the list is
+ * outside any branch and each row has a second top node whose class follows the page state, so a row's nodes are in two groups.
+ */
+function inputText(split = false): string {
+  type Node = { id: string; kind: string; parent: string | null; arm?: unknown; row?: string; element?: string; attributes?: Record<string, string>; classByState?: object[] };
+  const input = JSON.parse(readFileSync(repoPath(PATH), 'utf8')) as { css: string; states: object[]; repeats: { arm?: unknown }[]; nodes: Node[] };
+  if (split) {
+    for (const r of input.repeats) delete r.arm;
+    input.nodes = input.nodes.filter((n) => n.id !== 'h3' && n.parent !== 'h3');
+    for (const n of input.nodes) delete n.arm;
+    const second: Node = { kind: 'element', id: 'h5b', element: 'li', parent: 'h4', row: 'repeat:0', attributes: {}, classByState: BITS.flatMap((r) => BITS.map((p) => ({ when: { [ROW]: r, [PAGE]: p }, value: p === '0' ? 'note mk-1gmxfth' : 'note pinned mk-1gmxfth' }))) };
+    input.nodes.splice(input.nodes.findIndex((n) => n.id === 'h7'), 0, second);
+  }
   for (const n of input.nodes) {
     if (n.id === 'h7') {
       delete n.attributes?.['class'];
@@ -43,11 +54,16 @@ describe('rows on a page whose states are in groups', () => {
     if (was === undefined) delete process.env['DRAGON_STATE_GROUPS'];
     else process.env['DRAGON_STATE_GROUPS'] = was;
   });
-  const exportWith = (groups: 'always' | null) => {
+  const exportWith = (groups: 'always' | null, split = false) => {
     if (groups === null) delete process.env['DRAGON_STATE_GROUPS'];
     else process.env['DRAGON_STATE_GROUPS'] = groups;
-    return marklessStyleExport(inputText(), repoPath(PATH), undefined, 'system', undefined, true).exported;
+    return marklessStyleExport(inputText(split), repoPath(PATH), undefined, 'system', undefined, true).exported;
   };
+
+  it("refuses a list whose rows hold nodes of two groups, since a row is laid out from one group's entry", () => {
+    expect(() => exportWith('always', true)).toThrow(/the rows of repeat:0 hold nodes whose states are in 2 different groups/);
+    expect(exportWith(null, true).targets.ios?.planRepeats).toHaveLength(1);
+  });
 
   it("exports the list's rows with the group that owns them, and lays them out as the page without groups does", () => {
     const factored = exportWith('always');

@@ -1054,6 +1054,19 @@ function exportMarkless(parsed: MarklessStyleInput, inputText: string, inputPath
     const row = animated.find((node) => inRows.has(node));
     if (row !== undefined) fail(`${t}: ${inRows.get(row)} has a transition or animation inside a @for row, which a phone runs only for the page, not per row, yet`);
   }
+  // A row is laid out from one group's plan entry, which holds every other group's states at their initial values.
+  const laidRows = planRepeats(parsed, dragonIds);
+  for (const [t, x] of Object.entries(raw.targets)) {
+    if (x?.groups === undefined) continue;
+    const groupOf = new Map(x.groups.flatMap((g, k) => g.owned.flatMap((o) => (o.startsWith('node:') ? [[o.slice('node:'.length), k] as const] : []))));
+    for (const r of laidRows) {
+      const owners = new Set(parsed.nodes.flatMap((n) => {
+        const k = n.row === r.id ? groupOf.get(dragonIds.get(n.id) as string) : undefined;
+        return k === undefined ? [] : [k];
+      }));
+      if (owners.size > 1) fail(`${t}: the rows of ${r.id} hold nodes whose states are in ${owners.size} different groups, and a phone lays a row out from one group's plan entry yet`);
+    }
+  }
   // Named with no frame: an element a hidden attribute (fixed or by state) or a style state another assignment shows it in hides here, and its contents.
   const boxless = (a: ExportAssignment, shown: ReadonlySet<string>): ExportAssignment => {
     const have = new Set(a.nodes.map((n) => n.id));
