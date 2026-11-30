@@ -10,7 +10,7 @@ const require = createRequire(path.resolve('packages/parity/package.json'));
 const { chromium } = require('playwright');
 const [executablePath, output] = process.argv.slice(2);
 const set = [...Array.from({ length: 0x7f - 0x21 }, (_, i) => 0x21 + i).filter((c) => c !== 0x27), ...Array.from({ length: 0x60 }, (_, i) => 0xa0 + i),
-  0x2010, 0x2011, 0x2012, 0x2013, 0x2014, 0x2018, 0x2019, 0x201c, 0x201d, 0x2026, 0x200b, 0x27];
+  0x2010, 0x2011, 0x2012, 0x2013, 0x2014, 0x2018, 0x2019, 0x201c, 0x201d, 0x2026, 0x2039, 0x203a, 0x2212, 0x200b, 0x27];
 const chars = set.map((c) => String.fromCodePoint(c));
 const pairs = chars.flatMap((a) => chars.map((b) => a + b));
 // A seeded generator, so the runs are the same on every capture.
