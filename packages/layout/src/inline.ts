@@ -976,9 +976,10 @@ export function latinBreakClass(cp: number): number {
   if (cp === 0x2010 || cp === 0x2012 || cp === 0x2013) return LC_BA;
   if (cp === 0x2011) return LC_GL;
   if (cp === 0x2014) return LC_B2;
-  if (cp === 0x2018 || cp === 0x201c) return LC_QU_PI;
-  if (cp === 0x2019 || cp === 0x201d) return LC_QU_PF;
+  if (cp === 0x2018 || cp === 0x201c || cp === 0x2039) return LC_QU_PI;
+  if (cp === 0x2019 || cp === 0x201d || cp === 0x203a) return LC_QU_PF;
   if (cp === 0x2026) return LC_IN;
+  if (cp === 0x2212) return LC_PR;
   if (cp === ZWSP) return LC_ZW;
   // Geometric Shapes (U+25A0..U+25FF) are AL or AI, and U+2713 CHECK MARK is AL: icons a page draws in a fallback face.
   if ((cp >= 0x25a0 && cp <= 0x25ff) || cp === 0x2713) return LC_AL;
@@ -1200,9 +1201,9 @@ const BREAK_ALL_COL_LATIN1: readonly number[] = [
   13, 13, 13, 13, 13, 13, 13, 13, 13, 13, 13, 13, 13, 13, 13, 13, 13, 13, 13, 13, 13, 13, 13, 13,
 ];
 /** The other code points of the Latin set, with their break-all row and column classes. */
-const BREAK_ALL_EXTRA: readonly number[] = [0x2010, 0x2011, 0x2012, 0x2013, 0x2014, 0x2018, 0x2019, 0x201c, 0x201d, 0x2026, 0x200b];
-const BREAK_ALL_ROW_EXTRA: readonly number[] = [12, 4, 12, 12, 13, 4, 4, 4, 4, 14, 15];
-const BREAK_ALL_COL_EXTRA: readonly number[] = [15, 10, 15, 15, 16, 0, 0, 0, 0, 0, 17];
+const BREAK_ALL_EXTRA: readonly number[] = [0x2010, 0x2011, 0x2012, 0x2013, 0x2014, 0x2018, 0x2019, 0x201c, 0x201d, 0x2026, 0x2039, 0x203a, 0x2212, 0x200b];
+const BREAK_ALL_ROW_EXTRA: readonly number[] = [12, 4, 12, 12, 13, 4, 4, 4, 4, 14, 4, 4, 10, 15];
+const BREAK_ALL_COL_EXTRA: readonly number[] = [15, 10, 15, 15, 16, 0, 0, 0, 0, 0, 0, 0, 11, 17];
 /** Whether a break-all line may break between a code point of row class r and one of column class c: BREAK_ALL[r * 18 + c]. */
 const BREAK_ALL: readonly number[] = [
   0, 0, 1, 1, 1, 1, 1, 1, 1, 1, 0, 1, 1, 1, 1, 1, 1, 0,
