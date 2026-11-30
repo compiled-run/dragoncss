@@ -12,7 +12,7 @@ import { allRunFailures } from '../src/device-lanes.ts';
 import { lanesFile, laneSources, checkLaneParity } from '../src/lanes.ts';
 import { nativeTargets } from '../src/targets.ts';
 import type { DeviceEvidence } from '../src/device-evidence.ts';
-import { androidImage, deletesOtherRuntimes, DEVICE_MATRIX, hostCrashReports, iosHostCrash, IOS_RUNTIME, memoryReserve, MEMORY_RESERVE, pickIosRuntime, type RuntimeImage, runtimeMountPending, runtimesToDelete, runtimesUnsettled, runtimeUnlisted, type SimRuntime } from '../src/device-run.ts';
+import { androidImage, deletesOtherRuntimes, DEVICE_MATRIX, hostCrashReports, iosHostCrash, IOS_RUNTIME, memoryReserve, MEMORY_RESERVE, pickIosRuntime, type RuntimeImage, runtimeListedElsewhere, runtimeMountPending, runtimesToDelete, runtimesUnsettled, runtimeUnlisted, type SimRuntime } from '../src/device-run.ts';
 
 const GIB = 1024 ** 3;
 const rt = (version: string, build: string, isAvailable = true): SimRuntime => ({ identifier: `com.apple.CoreSimulator.SimRuntime.iOS-${version.replace('.', '-')}`, version, buildversion: build, isAvailable, name: `iOS ${version}` });
@@ -48,6 +48,12 @@ describe('the pinned runtime mount', () => {
   it('is pending while an image of the build is listed but none is Ready, and leaves a missing build to pickIosRuntime', () => {
     expect(runtimeMountPending([newer, { ...plain, state: 'Copying' }])).toBe('no 23F77 runtime image is Ready (Copying)');
     expect(runtimeMountPending([newer])).toBeNull();
+  });
+  it('is pending while a second image of the build is Copying, Ready or Deleting beside the cryptex, as after the deletes', () => {
+    const second = '2 23F77 runtime images are usable, not one';
+    expect(runtimeMountPending([cryptex, { identifier: 'D', build: '23F77', kind, state: 'Copying' }])).toBe(`${second} (Ready at ${cryptex.mountPath}, Copying at no mount path)`);
+    expect(runtimeMountPending([cryptex, plain])).toBe(`${second} (Ready at ${cryptex.mountPath}, Ready at ${plain.mountPath})`);
+    expect(runtimeMountPending([cryptex, { ...plain, state: 'Deleting' }])).toBe(`${second} (Ready at ${cryptex.mountPath}, Deleting at ${plain.mountPath})`);
   });
 });
 
@@ -105,6 +111,18 @@ describe('the pinned runtime as CoreSimulator lists it', () => {
   it('is unlisted while simctl lists no runtime, as just after the deletes, and listed once it is available', () => {
     expect(runtimeUnlisted([])).toMatch(/simulator runtime is not installed; available: none/);
     expect(runtimeUnlisted([rt(IOS_RUNTIME.build)])).toBeNull();
+  });
+  it("is listed elsewhere while CoreSimulator's bundle is not the one Ready image's, as on the plain copy", () => {
+    const bundle = (mount: string) => `${mount}/Library/Developer/CoreSimulator/Profiles/Runtimes/iOS 26.5.simruntime`;
+    const cryptexMount = '/private/var/run/com.apple.security.cryptexd/mnt/iOS_23F77';
+    const plainMount = '/Library/Developer/CoreSimulator/Volumes/iOS_23F77';
+    const images: RuntimeImage[] = [
+      { identifier: 'B', build: IOS_RUNTIME.build, kind: 'Patchable Cryptex Disk Image', state: 'Ready', mountPath: cryptexMount, runtimeBundlePath: bundle(cryptexMount) },
+      { identifier: 'A', build: IOS_RUNTIME.build, kind: 'Patchable Cryptex Disk Image', state: 'Unusable', mountPath: plainMount, runtimeBundlePath: bundle(plainMount) },
+    ];
+    expect(runtimeListedElsewhere([{ ...rt(IOS_RUNTIME.build), bundlePath: bundle(plainMount) }], images)).toBe(`CoreSimulator lists the 23F77 runtime at ${bundle(plainMount)}, not at its image's ${bundle(cryptexMount)}`);
+    expect(runtimeListedElsewhere([{ ...rt(IOS_RUNTIME.build), bundlePath: bundle(cryptexMount) }], images)).toBeNull();
+    expect(runtimeListedElsewhere([], images)).toMatch(/simulator runtime is not installed/);
   });
 });
 
