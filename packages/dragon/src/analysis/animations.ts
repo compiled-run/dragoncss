@@ -239,7 +239,7 @@ export function animValueOf(v: CssValue): AnimValue {
 }
 
 /** An ex, ch or cap length (css/units.ts FONT_METRIC_LAYOUT_UNITS), which only the layout lowering resolves. */
-const fontMetric = (v: CssValue): boolean => v.kind === 'length' && FONT_METRIC_LAYOUT_UNITS.has(v.unit);
+export const fontMetric = (v: CssValue): boolean => v.kind === 'length' && FONT_METRIC_LAYOUT_UNITS.has(v.unit);
 const sameValue = (a: AnimValue, b: AnimValue): boolean => JSON.stringify(a) === JSON.stringify(b);
 // color.cc Color::GetColorInterpolationSpace: Chrome animates a colour outside the legacy spaces, or one with a none component, in oklab.
 const oklabColor = (v: CssValue): boolean => v.kind === 'color' && v.oklab === true;
@@ -286,6 +286,11 @@ export function transformValueOf(v: CssValue, fontSize: number | null, rootFontS
 /** A longhand's value as the runtime interpolates it: transform through transformValueOf, every other longhand animValueOf. */
 export function endpointOf(p: Longhand, v: CssValue, fontSize: number | null = null, rootFontSize: number | null = null): AnimValue {
   return animationKind(p).kind === 'transform' ? transformValueOf(v, fontSize, rootFontSize) : animValueOf(v);
+}
+
+/** A keyframe's value of longhand p on one element, as the animator's tables hold it: em and rem take its and the root's font size. */
+export function keyframeEndpointOf(p: Longhand, v: CssValue, fontSize: number | null, rootFontSize: number | null): AnimValue {
+  return animationKind(p).kind === 'transform' ? transformValueOf(v, fontSize, rootFontSize) : keyframeValueOf(v, fontSize ?? Number.NaN, rootFontSize ?? Number.NaN);
 }
 
 const TRANSFORM_FAMILY = (f: TransformFnDecl): string => f.kind;

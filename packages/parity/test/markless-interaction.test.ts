@@ -140,8 +140,11 @@ describe('interaction states in the Markless style export', () => {
     expect(exported.targets.ios!.plan!.transformed?.length).toBeGreaterThan(0);
   });
 
-  it('refuses interaction states together with transitions, whose tables cover only the assignments', () => {
-    expect(() => marklessStyleExport(withCss('.cell { transition: background-color 200ms; } .cell:active { background: #2a9d8f; }'), FLUID, undefined, 'system', undefined, true)).toThrow(/transitions or animations and interaction states together, which a host does not run yet/);
+  it('refuses an interaction state that changes a transitioned value, and exports one beside a transition it leaves alone', () => {
+    expect(() => marklessStyleExport(withCss('.cell { transition: background-color 200ms; } .cell:active { background: #2a9d8f; }'), FLUID, undefined, 'system', undefined, true)).toThrow(/the interaction state .* changes background-color there: .*\(package ANIM-i\)/);
+    const { exported } = marklessStyleExport(withCss('.cell { transition: background-color 200ms; } .cell:active { color: #2a9d8f; }'), FLUID, undefined, 'system', undefined, true);
+    expect(exported.targets.ios?.anim).toBeDefined();
+    expect(exported.targets.ios?.interaction).toBeDefined();
   });
 
   it("names a pressed node inside a list row as its row's template, so a phone presses the copy the touch is in", () => {
