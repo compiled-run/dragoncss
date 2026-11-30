@@ -6,7 +6,7 @@
 import type { Longhand } from '../css/properties.ts';
 import { authored, diagnostic } from '../diagnostics/catalogue.ts';
 import type { Diagnostic, Span } from '../types.ts';
-import { keyframeEndpointOf, translateAlone, type AnimationAnalysis } from './animations.ts';
+import { fontMetric, keyframeEndpointOf, translateAlone, type AnimationAnalysis } from './animations.ts';
 import type { ResolvedValue } from './computed.ts';
 import type { ResolvedElement } from './resolve.ts';
 
@@ -93,6 +93,8 @@ export function refuseInteractionAnimations(bands: readonly { readonly analysis:
           const changed: string | undefined =
             (was?.rendered ?? false) !== (now?.rendered ?? false) ? 'whether it is rendered'
             : transitioned.find((p) => valueText(was, p) !== valueText(now, p))
+            // An ex, ch or cap length that reads the same still moves when the font size changes (analyzeAnimations' metricMoves).
+            ?? (transitioned.some((p) => [was, now].some((n) => { const v = n?.el.props.get(p) as ResolvedValue | undefined; return v !== undefined && fontMetric(v.value); })) && valueText(was, 'font-size') !== valueText(now, 'font-size') ? 'the font size its ex, ch or cap length resolves against' : undefined)
             ?? keyframed.find((p) => valueText(was, p) !== valueText(now, p))
             ?? (animations.length > 0 && frames(was, c.resolved) !== frames(now, state.resolved) ? 'the font size its keyframes resolve against' : undefined)
             ?? (writesTransform(was) ? TRANSFORM_INPUTS.find((p) => valueText(was, p) !== valueText(now, p)) : undefined)

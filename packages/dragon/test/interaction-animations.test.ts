@@ -53,6 +53,13 @@ describe('ANIM-i: interaction states beside transitions and animations on native
     expect(refused[0]?.message).toContain('changes the font size its keyframes resolve against there');
   });
 
+  it('refuses a state that changes the font size a transitioned ch length resolves against', () => {
+    const { refused } = compile('.a { height: 10px; width: 4ch; transition: width 1s; } .a:hover { font-size: 20px; }');
+    expect(refused.map((d) => d.target)).toEqual(['ios', 'android']);
+    expect(refused[0]?.message).toContain('changes the font size its ex, ch or cap length resolves against there');
+    expect(compile('.a { height: 10px; width: 40px; transition: width 1s; } .a:hover { font-size: 20px; }').refused).toEqual([]);
+  });
+
   it('refuses a state that changes a transform the animator writes, from a riding translate or a transform', () => {
     for (const [css, says] of [
       ['.a { height: 10px; translate: 0px; transition: translate 1s; } .a:hover { transform: rotate(10deg); }', 'changes transform there'],

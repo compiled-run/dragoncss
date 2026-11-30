@@ -239,7 +239,7 @@ export function animValueOf(v: CssValue): AnimValue {
 }
 
 /** An ex, ch or cap length (css/units.ts FONT_METRIC_LAYOUT_UNITS), which only the layout lowering resolves. */
-const fontMetric = (v: CssValue): boolean => v.kind === 'length' && FONT_METRIC_LAYOUT_UNITS.has(v.unit);
+export const fontMetric = (v: CssValue): boolean => v.kind === 'length' && FONT_METRIC_LAYOUT_UNITS.has(v.unit);
 const sameValue = (a: AnimValue, b: AnimValue): boolean => JSON.stringify(a) === JSON.stringify(b);
 // color.cc Color::GetColorInterpolationSpace: Chrome animates a colour outside the legacy spaces, or one with a none component, in oklab.
 const oklabColor = (v: CssValue): boolean => v.kind === 'color' && v.oklab === true;
