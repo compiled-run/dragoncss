@@ -23,7 +23,8 @@ import { ENVIRONMENT, FIXTURE_GROUPS } from '../src/fixtures.ts';
 import type { RgbaImage } from '../src/native-compare.ts';
 import { NATIVE_CONFIG, nativeCompile } from '../src/native-host.ts';
 import { REFERENCE_PLATFORM } from '../src/platform.ts';
-import { shadowedLines } from '../src/paint-samples/text-shadow.ts';
+import type { ShadowedLine } from '../src/paint-samples/text-shadow.ts';
+import { shadowedLines, textShadowAlpha } from '../src/paint-samples/text-shadow.ts';
 import { caseBoxes, casePoints, decodePng, glyphLines, rasterSize } from '../src/pixel-reference.ts';
 import type { Box, Rgba } from './paint-model.ts';
 import { boxes, modelAt } from './paint-model.ts';
@@ -75,6 +76,14 @@ function backdropOf(list: readonly Box[], container: string): BackdropFill[] {
   });
 }
 
+/** On a mismatch: the line's reference recomputed from the same inputs, and the shadow alpha at the pixel in each layer, so a reference that changed between two computations shows. */
+function referenceRecheck(w: { readonly l: ShadowedLine; readonly over: ShadowLayer; readonly x: number; readonly y: number }, dpr: number, list: readonly Box[]): string {
+  const { l, over, x, y } = w;
+  const again = textShadowLayerOver(l.cps, l.xs, l.size, l.baseline, l.shadows, dpr, NO_SHADOW_FAULTS, backdropOf(list, l.container));
+  const same = again.left === over.left && again.top === over.top && again.right === over.right && again.bottom === over.bottom && again.rgba.length === over.rgba.length && again.rgba.every((v, i) => v === over.rgba[i]);
+  return `reference alpha ${textShadowAlpha(over, x, y)}, recomputed ${textShadowAlpha(again, x, y)} (reference ${JSON.stringify(platformOver(again, x, y, modelAt(list, x, y)))}, layer ${same ? 'identical' : 'differs'}), clean-pixel layer ${textShadowAlpha(l.layer, x, y)}`;
+}
+
 const at = (img: RgbaImage, x: number, y: number): number[] => [0, 1, 2].map((k) => img.data[(y * img.width + x) * 4 + k] as number);
 
 /** Glyph interior pixels of a program at a DPR that are not the text's black in Chrome, and how many were judged. */
@@ -120,7 +129,9 @@ describe('TXT-FX text-shadow on wrapped lines: each line\'s layer against Chrome
         const points = casePoints(p, viewport, dpr).filter((q) => q.rule.startsWith('text-shadow:'));
         let max = 0;
         let worst = '';
+        let worstAt: { readonly l: ShadowedLine; readonly over: ShadowLayer; readonly x: number; readonly y: number } | null = null;
         let pixels = 0;
+        let mismatched = 0;
         for (const l of lines) {
           if (l.clean.length === 0) problems.push(`${c.id}@${dpr}: ${l.id} has no clean shadow pixel`);
           if (!points.some((q) => q.rule.startsWith(`text-shadow:${l.id}:`))) problems.push(`${c.id}@${dpr}: ${l.id} has no text-shadow point`);
@@ -130,14 +141,16 @@ describe('TXT-FX text-shadow on wrapped lines: each line\'s layer against Chrome
             const want = platformOver(over, x, y, modelAt(list, x, y));
             const d = Math.max(...want.map((v, k) => Math.abs(v - (got[k] as number))));
             pixels++;
+            if (d > GATE_CHANNEL_DELTA) mismatched++;
             if (d > max) {
               max = d;
               worst = `${l.id} ${x},${y} Chrome ${JSON.stringify(got)} reference ${JSON.stringify(want)}`;
+              worstAt = { l, over, x, y };
             }
           }
         }
         console.log(`text-shadow-wrap ${c.id}@${dpr}: ${lines.length} lines, ${pixels} clean pixels, max channel difference ${max}${max > 0 ? ` (${worst})` : ''}`);
-        if (max > GATE_CHANNEL_DELTA) problems.push(`${c.id}@${dpr}: ${max} > ${GATE_CHANNEL_DELTA} at ${worst}`);
+        if (max > GATE_CHANNEL_DELTA) problems.push(`${c.id}@${dpr}: ${max} > ${GATE_CHANNEL_DELTA} at ${worst}; ${mismatched} of ${pixels} clean pixels differ${worstAt === null ? '' : `; ${referenceRecheck(worstAt, dpr, list)}`}`);
         const g = glyphMismatches(chrome, p, viewport, dpr);
         if (g.bad.length > 0) problems.push(`${c.id}@${dpr}: ${g.bad.length} glyph pixels are not black, first ${g.bad.slice(0, 3).join('; ')}`);
         if (g.judged < 1000 * dpr * dpr) problems.push(`${c.id}@${dpr}: only ${g.judged} glyph pixels judged`);
