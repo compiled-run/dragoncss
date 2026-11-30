@@ -190,6 +190,10 @@ jobs:
           ps -axo pid,ppid,etime,state,command > "$d/ps.txt" 2>&1 || true
           log show --last 90m --style compact --predicate 'subsystem BEGINSWITH "com.apple.CoreSimulator" OR process == "launchd_sim" OR process == "simdiskimaged" OR process == "CoreSimulatorService" OR eventMessage CONTAINS[c] "jetsam" OR eventMessage CONTAINS[c] "memorystatus"' > "$d/log-show.txt" 2>&1 || true
           ls -la ~/Library/Logs/DiagnosticReports /Library/Logs/DiagnosticReports > "$d/diagnostic-reports.txt" 2>&1 || true
+          # The host app's crash reports and the jetsam reports beside them (root-owned, so read through sudo).
+          mkdir -p "$d/crash-reports"
+          cp ~/Library/Logs/DiagnosticReports/DragonHost-*.ips "$d/crash-reports/" 2>/dev/null || true
+          sudo sh -c 'cp /Library/Logs/DiagnosticReports/JetsamEvent-*.ips "$1"/ 2>/dev/null; chown -R "$2" "$1"' sh "$d/crash-reports" "$(id -u)" || true
           cp -R ~/Library/Logs/CoreSimulator "$d/CoreSimulator-logs" 2>/dev/null || true
           wc -l "$d/log-show.txt"
       # Not a verdict step (land-devices-ci.ts VERDICT_STEP): a plant run judges the plant, never the lanes, and writes no outcome.

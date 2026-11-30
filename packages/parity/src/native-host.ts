@@ -43,6 +43,8 @@ export const ANDROID_TARGET_SDK = 36;
 export const ANDROID_BUILD_TOOLS = '36.0.0';
 export const IOS_TARGET = 'arm64-apple-ios15.0-simulator';
 export const HOST_BUNDLE = 'dev.dragon.host';
+/** The iOS host app's executable, which names its crash reports (DragonHost-<date>.ips). */
+export const IOS_HOST_EXECUTABLE = 'DragonHost';
 
 export const nativeOut = (target: NativeTarget): string => repoPath(`packages/parity/out/native/${target}`);
 
@@ -530,8 +532,8 @@ function iosInfoPlist(): string {
 <plist version="1.0">
 <dict>
   <key>CFBundleIdentifier</key><string>${HOST_BUNDLE}</string>
-  <key>CFBundleExecutable</key><string>DragonHost</string>
-  <key>CFBundleName</key><string>DragonHost</string>
+  <key>CFBundleExecutable</key><string>${IOS_HOST_EXECUTABLE}</string>
+  <key>CFBundleName</key><string>${IOS_HOST_EXECUTABLE}</string>
   <key>CFBundlePackageType</key><string>APPL</string>
   <key>CFBundleVersion</key><string>1</string>
   <key>CFBundleShortVersionString</key><string>1.0</string>

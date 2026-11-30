@@ -12,7 +12,7 @@ import { allRunFailures } from '../src/device-lanes.ts';
 import { lanesFile, laneSources, checkLaneParity } from '../src/lanes.ts';
 import { nativeTargets } from '../src/targets.ts';
 import type { DeviceEvidence } from '../src/device-evidence.ts';
-import { androidImage, deletesOtherRuntimes, DEVICE_MATRIX, IOS_RUNTIME, memoryReserve, MEMORY_RESERVE, pickIosRuntime, type RuntimeImage, runtimeMountPending, runtimesToDelete, runtimesUnsettled, type SimRuntime } from '../src/device-run.ts';
+import { androidImage, deletesOtherRuntimes, DEVICE_MATRIX, hostCrashReports, iosHostCrash, IOS_RUNTIME, memoryReserve, MEMORY_RESERVE, pickIosRuntime, type RuntimeImage, runtimeMountPending, runtimesToDelete, runtimesUnsettled, runtimeUnlisted, type SimRuntime } from '../src/device-run.ts';
 
 const GIB = 1024 ** 3;
 const rt = (version: string, build: string, isAvailable = true): SimRuntime => ({ identifier: `com.apple.CoreSimulator.SimRuntime.iOS-${version.replace('.', '-')}`, version, buildversion: build, isAvailable, name: `iOS ${version}` });
@@ -72,6 +72,39 @@ describe('the settled runtime images', () => {
     expect(deletesOtherRuntimes({ DRAGON_DELETE_OTHER_RUNTIMES: '0' })).toBe(false);
     expect(deletesOtherRuntimes({ DRAGON_DELETE_OTHER_RUNTIMES: '1' })).toBe(true);
     for (const bad of ['', 'yes', '2']) expect(() => deletesOtherRuntimes({ DRAGON_DELETE_OTHER_RUNTIMES: bad })).toThrow('DRAGON_DELETE_OTHER_RUNTIMES must be 0 or 1');
+  });
+});
+
+describe('the iOS host crash', () => {
+  const udid = '53C12350-0A7A-4BED-BA70-3FA702AEE37C';
+  const ips = (procPath: string, body: Record<string, unknown> = {}) => `${JSON.stringify({ app_name: 'DragonHost', bug_type: '309' })}\n${JSON.stringify({ procPath, ...body })}`;
+  const onDevice = `/Users/runner/Library/Developer/CoreSimulator/Devices/${udid}/data/Containers/Bundle/Application/X/DragonHost.app/DragonHost`;
+  it('summarizes a report of the host on this simulator, its exception and termination', () => {
+    const r = ips(onDevice, { exception: { type: 'EXC_RESOURCE', signal: 'SIGKILL', subtype: 'MEMORY' }, termination: { namespace: 'JETSAM', code: 1, indicator: 'per-process-limit' } });
+    expect(iosHostCrash(r, udid)).toBe('EXC_RESOURCE SIGKILL MEMORY; terminated JETSAM 1: per-process-limit');
+    expect(iosHostCrash(ips(onDevice), udid)).toBe('no exception; terminated no termination reason');
+  });
+  it('ignores a report of the host on another simulator, and one not yet whole', () => {
+    expect(iosHostCrash(ips(onDevice.replace(udid, 'OTHER')), udid)).toBeNull();
+    expect(iosHostCrash(ips(onDevice).slice(0, -5), udid)).toBeNull();
+  });
+  it('lists only the host reports written since the launch, oldest first', () => {
+    const entries = [
+      { name: 'DragonHost-2026-11-30-000941.ips', mtimeMs: 300 },
+      { name: 'DragonHost-2026-11-30-000739.ips', mtimeMs: 200 },
+      { name: 'DragonHost-2026-11-29-235000.ips', mtimeMs: 50 },
+      { name: 'SimLaunchHost.arm64-2026-11-30-000033.ips', mtimeMs: 250 },
+      { name: 'DragonHost-2026-11-30-000800.diag', mtimeMs: 260 },
+    ];
+    expect(hostCrashReports(entries, 100)).toEqual(['DragonHost-2026-11-30-000739.ips', 'DragonHost-2026-11-30-000941.ips']);
+  });
+});
+
+describe('the pinned runtime as CoreSimulator lists it', () => {
+  const rt = (buildversion: string, isAvailable = true): SimRuntime => ({ identifier: `com.apple.CoreSimulator.SimRuntime.iOS-${buildversion}`, version: buildversion === IOS_RUNTIME.build ? IOS_RUNTIME.version : '27.2', buildversion, isAvailable, name: 'iOS x' });
+  it('is unlisted while simctl lists no runtime, as just after the deletes, and listed once it is available', () => {
+    expect(runtimeUnlisted([])).toMatch(/simulator runtime is not installed; available: none/);
+    expect(runtimeUnlisted([rt(IOS_RUNTIME.build)])).toBeNull();
   });
 });
 

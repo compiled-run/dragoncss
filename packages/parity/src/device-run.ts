@@ -4,13 +4,13 @@
 // from the device profile and from the app, the window and stage in device px, the text scale), the root-fits-window check, and
 // the OS screenshots of the capture-trust probe. Devices boot only under the device lease, within one in-memory budget.
 import { createHash } from 'node:crypto';
-import { closeSync, existsSync, fstatSync, mkdirSync, openSync, readdirSync, readFileSync, readSync, rmSync, writeFileSync } from 'node:fs';
+import { closeSync, existsSync, fstatSync, mkdirSync, openSync, readdirSync, readFileSync, readSync, rmSync, statSync, writeFileSync } from 'node:fs';
 import { freemem, homedir, tmpdir, totalmem } from 'node:os';
 import { dirname, join } from 'node:path';
 import type { SupportPlant } from 'dragon';
 import type { GlyphPosition } from './native-compare.ts';
 import type { AndroidTools } from './native-host.ts';
-import { androidTools, HOST_BUNDLE } from './native-host.ts';
+import { androidTools, HOST_BUNDLE, IOS_HOST_EXECUTABLE } from './native-host.ts';
 import type { ExecResult } from './device-exec.ts';
 import { exec, execAsync, execBytes, spawnChild } from './device-exec.ts';
 import type { NativeTarget } from './targets.ts';
@@ -413,9 +413,23 @@ const runtimeImages = (): RuntimeImage[] => Object.values(JSON.parse(exec('xcrun
  * tearing down images under CoreSimulator. With deletesOtherRuntimes it first deletes every other build's image; without it, other
  * builds are left alone and only the pinned mount is awaited.
  */
+/**
+ * Null when CoreSimulator lists the pinned runtime as available, else pickIosRuntime's reason. After simdiskimaged deletes images,
+ * simctl lists no runtime at all until CoreSimulator rescans, though the pinned image is Ready (device-lanes run 46324447300).
+ */
+export function runtimeUnlisted(rts: readonly SimRuntime[]): string | null {
+  try {
+    pickIosRuntime(rts);
+    return null;
+  } catch (e) {
+    return e instanceof Error ? e.message : String(e);
+  }
+}
+
 export async function awaitRuntimesSettled(): Promise<void> {
   const owned = deletesOtherRuntimes();
-  const pending = (images: readonly RuntimeImage[]): string | null => (owned ? runtimesUnsettled(images) : runtimeMountPending(images));
+  const listed = (): string | null => runtimeUnlisted(simctlJson<{ runtimes: SimRuntime[] }>(['runtimes']).runtimes);
+  const pending = (images: readonly RuntimeImage[]): string | null => (owned ? runtimesUnsettled(images) ?? listed() : runtimeMountPending(images));
   const started = performance.now();
   let images = runtimeImages();
   let why = pending(images);
@@ -1444,6 +1458,47 @@ export function crashSummary(log: string, app: string = HOST_BUNDLE): string {
 }
 
 /** Installs the app, hands it the run file, launches it once for every case in the file, waits and pulls the dumps. */
+/** Where macOS writes the crash reports of the user's processes, a simulator app's included. */
+export const USER_CRASH_REPORTS = join(homedir(), 'Library', 'Logs', 'DiagnosticReports');
+
+/**
+ * The summary of an iOS host crash report (.ips: a JSON header line, then a JSON body) when it is the host app on simulator udid,
+ * else null: a report of the host on another simulator (devices of a target run at once) is not this run's, and one not yet
+ * whole is read again later.
+ */
+export function iosHostCrash(ips: string, udid: string): string | null {
+  const nl = ips.indexOf('\n');
+  let parsed: unknown;
+  try {
+    parsed = JSON.parse(ips.slice(nl + 1));
+  } catch {
+    // A report still being written is read again on the next poll.
+    return null;
+  }
+  const body = parsed as { procPath?: string; exception?: { type?: string; signal?: string; subtype?: string }; termination?: { namespace?: string; indicator?: string; code?: number }; vmSummary?: string };
+  if (body.procPath === undefined || !body.procPath.includes(`/Devices/${udid}/`)) return null;
+  const ex = body.exception === undefined ? 'no exception' : [body.exception.type, body.exception.signal, body.exception.subtype].filter((x) => x !== undefined).join(' ');
+  const term = body.termination === undefined ? 'no termination reason' : `${body.termination.namespace ?? '?'} ${body.termination.code ?? '?'}: ${body.termination.indicator ?? 'no indicator'}`;
+  return `${ex}; terminated ${term}`;
+}
+
+/** The host's crash reports written since sinceMs: the names in USER_CRASH_REPORTS of IOS_HOST_EXECUTABLE-*.ips files, oldest first. */
+export function hostCrashReports(entries: readonly { readonly name: string; readonly mtimeMs: number }[], sinceMs: number): readonly string[] {
+  return entries.filter((e) => e.name.startsWith(`${IOS_HOST_EXECUTABLE}-`) && e.name.endsWith('.ips') && e.mtimeMs >= sinceMs).sort((a, b) => a.mtimeMs - b.mtimeMs).map((e) => e.name);
+}
+
+/** The first crash of the host on simulator udid reported since sinceMs, as "<summary> (<report path>)", or null. */
+function newIosHostCrash(udid: string, sinceMs: number): string | null {
+  if (!existsSync(USER_CRASH_REPORTS)) return null;
+  const entries = readdirSync(USER_CRASH_REPORTS).map((name) => ({ name, mtimeMs: statSync(join(USER_CRASH_REPORTS, name)).mtimeMs }));
+  for (const name of hostCrashReports(entries, sinceMs)) {
+    const path = join(USER_CRASH_REPORTS, name);
+    const summary = iosHostCrash(readFileSync(path, 'utf8'), udid);
+    if (summary !== null) return `${summary} (${path})`;
+  }
+  return null;
+}
+
 export async function runApp(h: DeviceHandle, artifact: string, opts: RunOptions): Promise<AppRun> {
   rmSync(opts.outDir, { recursive: true, force: true });
   mkdirSync(opts.outDir, { recursive: true });
@@ -1456,11 +1511,16 @@ export async function runApp(h: DeviceHandle, artifact: string, opts: RunOptions
     mkdirSync(docs, { recursive: true });
     writeFileSync(join(docs, 'dragon-run.tsv'), opts.runFile);
     const env = { ...process.env, SIMCTL_CHILD_DRAGON_OUT: opts.outDir };
+    // A second before the launch: a report's mtime may be truncated to the second.
+    const launched = Date.now() - 1000;
     exec('xcrun', ['simctl', 'launch', '--terminate-running-process', h.udid, HOST_BUNDLE], { env });
     const shot = (id: string) => (): Promise<Buffer> => stableScreenshot(h, join(opts.outDir, `screen-${id}.png`));
     const held = new Set<string>();
     try {
       await poll('the iOS host to finish', timeout, async () => {
+        // The app that crashes writes no done file; without this the wait runs out launchLimitMs, past the job's limit (run 46324447300).
+        const crash = newIosHostCrash(h.udid, launched);
+        if (crash !== null) throw new Error(`the iOS host crashed: ${crash}`);
         if (opts.onHold !== undefined) {
           for (const id of pendingHolds(opts.outDir, held)) {
             await opts.onHold(id, shot(id));
