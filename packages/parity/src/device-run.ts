@@ -1487,6 +1487,16 @@ export function hostCrashReports(entries: readonly { readonly name: string; read
   return entries.filter((e) => e.name.startsWith(`${IOS_HOST_EXECUTABLE}-`) && e.name.endsWith('.ips') && e.mtimeMs >= sinceMs).sort((a, b) => a.mtimeMs - b.mtimeMs).map((e) => e.name);
 }
 
+/** The iOS host's stderr, kept beside its dumps: a Swift fatalError's message is there and not in the crash report (run 46424896778). */
+export const IOS_HOST_STDERR = 'host-stderr.txt';
+
+/** The last non-empty line of a host's stderr, cut to 500 characters, or null when it wrote nothing. */
+export function lastHostLine(text: string): string | null {
+  const lines = text.split('\n').map((l) => l.trim()).filter((l) => l !== '');
+  const last = lines.at(-1);
+  return last === undefined ? null : last.slice(0, 500);
+}
+
 /** The first crash of the host on simulator udid reported since sinceMs, as its summary and report path, or null. */
 function newIosHostCrash(udid: string, sinceMs: number): { readonly summary: string; readonly path: string } | null {
   if (!existsSync(USER_CRASH_REPORTS)) return null;
@@ -1513,7 +1523,8 @@ export async function runApp(h: DeviceHandle, artifact: string, opts: RunOptions
     const env = { ...process.env, SIMCTL_CHILD_DRAGON_OUT: opts.outDir };
     // A second before the launch: a report's mtime may be truncated to the second.
     const launched = Date.now() - 1000;
-    exec('xcrun', ['simctl', 'launch', '--terminate-running-process', h.udid, HOST_BUNDLE], { env });
+    const stderr = join(opts.outDir, IOS_HOST_STDERR);
+    exec('xcrun', ['simctl', 'launch', '--terminate-running-process', `--stderr=${stderr}`, h.udid, HOST_BUNDLE], { env });
     const shot = (id: string) => (): Promise<Buffer> => stableScreenshot(h, join(opts.outDir, `screen-${id}.png`));
     const held = new Set<string>();
     try {
@@ -1523,7 +1534,8 @@ export async function runApp(h: DeviceHandle, artifact: string, opts: RunOptions
         if (crash !== null) {
           // Beside the dumps, so the run's dumps artifact carries the faulting thread; the job itself can pass with a crashed host.
           copyFileSync(crash.path, join(opts.outDir, basename(crash.path)));
-          throw new Error(`the iOS host crashed: ${crash.summary} (${crash.path})`);
+          const said = existsSync(stderr) ? lastHostLine(readFileSync(stderr, 'utf8')) : null;
+          throw new Error(`the iOS host crashed: ${crash.summary} (${crash.path})${said === null ? '' : `; its last stderr line: ${said}`}`);
         }
         if (opts.onHold !== undefined) {
           for (const id of pendingHolds(opts.outDir, held)) {
