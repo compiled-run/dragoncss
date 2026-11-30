@@ -4,9 +4,9 @@
 // from the device profile and from the app, the window and stage in device px, the text scale), the root-fits-window check, and
 // the OS screenshots of the capture-trust probe. Devices boot only under the device lease, within one in-memory budget.
 import { createHash } from 'node:crypto';
-import { closeSync, existsSync, fstatSync, mkdirSync, openSync, readdirSync, readFileSync, readSync, rmSync, statSync, writeFileSync } from 'node:fs';
+import { closeSync, copyFileSync, existsSync, fstatSync, mkdirSync, openSync, readdirSync, readFileSync, readSync, rmSync, statSync, writeFileSync } from 'node:fs';
 import { freemem, homedir, tmpdir, totalmem } from 'node:os';
-import { dirname, join } from 'node:path';
+import { basename, dirname, join } from 'node:path';
 import type { SupportPlant } from 'dragon';
 import type { GlyphPosition } from './native-compare.ts';
 import type { AndroidTools } from './native-host.ts';
@@ -1487,14 +1487,14 @@ export function hostCrashReports(entries: readonly { readonly name: string; read
   return entries.filter((e) => e.name.startsWith(`${IOS_HOST_EXECUTABLE}-`) && e.name.endsWith('.ips') && e.mtimeMs >= sinceMs).sort((a, b) => a.mtimeMs - b.mtimeMs).map((e) => e.name);
 }
 
-/** The first crash of the host on simulator udid reported since sinceMs, as "<summary> (<report path>)", or null. */
-function newIosHostCrash(udid: string, sinceMs: number): string | null {
+/** The first crash of the host on simulator udid reported since sinceMs, as its summary and report path, or null. */
+function newIosHostCrash(udid: string, sinceMs: number): { readonly summary: string; readonly path: string } | null {
   if (!existsSync(USER_CRASH_REPORTS)) return null;
   const entries = readdirSync(USER_CRASH_REPORTS).map((name) => ({ name, mtimeMs: statSync(join(USER_CRASH_REPORTS, name)).mtimeMs }));
   for (const name of hostCrashReports(entries, sinceMs)) {
     const path = join(USER_CRASH_REPORTS, name);
     const summary = iosHostCrash(readFileSync(path, 'utf8'), udid);
-    if (summary !== null) return `${summary} (${path})`;
+    if (summary !== null) return { summary, path };
   }
   return null;
 }
@@ -1520,7 +1520,11 @@ export async function runApp(h: DeviceHandle, artifact: string, opts: RunOptions
       await poll('the iOS host to finish', timeout, async () => {
         // The app that crashes writes no done file; without this the wait runs out launchLimitMs, past the job's limit (run 46324447300).
         const crash = newIosHostCrash(h.udid, launched);
-        if (crash !== null) throw new Error(`the iOS host crashed: ${crash}`);
+        if (crash !== null) {
+          // Beside the dumps, so the run's dumps artifact carries the faulting thread; the job itself can pass with a crashed host.
+          copyFileSync(crash.path, join(opts.outDir, basename(crash.path)));
+          throw new Error(`the iOS host crashed: ${crash.summary} (${crash.path})`);
+        }
         if (opts.onHold !== undefined) {
           for (const id of pendingHolds(opts.outDir, held)) {
             await opts.onHold(id, shot(id));
