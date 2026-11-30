@@ -9,7 +9,7 @@ import { ahemFont, box, br, neutralEnvironment, px, span, text } from './helpers
 const LH2: LineHeightValue = { kind: 'number', value: 2 };
 const BOTH: TextBoxTrim = { start: true, end: true, alphabetic: false };
 const t = (id: string, value: string, lineHeight: LineHeightValue = LH2, size = 10) => text(id, value, { font: ahemFont(size), lineHeight });
-const ctx = (faults: EngineFaults = NO_ENGINE_FAULTS) => ({ measurer: ahemMeasurer, devicePixelRatio: 1, faults, gridFaults: NO_GRID_FAULTS, ifcs: new Map() });
+const ctx = (faults: EngineFaults = NO_ENGINE_FAULTS) => ({ measurer: ahemMeasurer, devicePixelRatio: 1, faults, gridFaults: NO_GRID_FAULTS, ifcs: new Map(), widthDependence: [] });
 const trimmed = (id: string, trim: TextBoxTrim, kids: Parameters<typeof box>[2], style: Partial<LayoutStyle> = {}): LayoutBox => box(id, { width: px(55), textBoxTrim: trim, ...style }, kids);
 
 function run(root: LayoutBox, faults: EngineFaults = NO_ENGINE_FAULTS): LayoutResult {

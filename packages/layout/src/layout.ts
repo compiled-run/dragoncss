@@ -7,7 +7,7 @@ import { add, fromCssPx, max, min, sub, ZERO } from './units.ts';
 import type { Edges, Frag, OutOfFlow, StaticAxis } from './box.ts';
 import { containsAbsolute, hasPercent, isScrollContainer, NO_STRETCH, resolveBorder, resolveLength, resolveMarginWith, resolvePaddingWith } from './box.ts';
 import type { EnvironmentDependencies } from './environment.ts';
-import { applyEnvironment, environmentDependencies, resolveEnvironment } from './environment.ts';
+import { applyEnvironment, environmentDependencies, textReadsViewport, resolveEnvironment } from './environment.ts';
 import type { Ctx, EngineFaults } from './block.ts';
 import { blockLevelInlineSize, directionOf, layoutContents, NO_ENGINE_FAULTS } from './block.ts';
 import type { GridFaults } from './grid.ts';
@@ -26,7 +26,7 @@ export type LayoutRect = { readonly id: string; readonly parent: string | null; 
 
 /** dependencies: the environment inputs the input reads (environment.ts), so a host re-lays out only when one of them changes. */
 export type LayoutResult =
-  | { readonly kind: 'ok'; readonly boxes: readonly LayoutRect[]; readonly dependencies: EnvironmentDependencies }
+  | { readonly kind: 'ok'; readonly boxes: readonly LayoutRect[]; readonly dependencies: EnvironmentDependencies; readonly widthDependence: string | null }
   | { readonly kind: 'unsupported'; readonly unsupported: LayoutUnsupported };
 
 // CSS2 §10.1 and §10.3.3: the root box is block-level in the initial containing block (the viewport), whose direction is the
@@ -91,7 +91,7 @@ export function layoutWithInflow(given: LayoutInput, measurer: TextMeasurer, fau
     const root = input.root;
     const icbWidth = fromCssPx(input.viewport.width);
     const icbHeight = fromCssPx(input.viewport.height);
-    const ctx: Ctx = { measurer: m, devicePixelRatio: input.devicePixelRatio, faults, gridFaults, ifcs: new Map() };
+    const ctx: Ctx = { measurer: m, devicePixelRatio: input.devicePixelRatio, faults, gridFaults, ifcs: new Map(), widthDependence: [] };
     const icbDirection = directionOf(ctx, root);
     // The root element establishes a block formatting context in the initial containing block.
     const inline = blockLevelInlineSize(ctx, root, icbWidth, icbDirection, { bfcLineOffset: ZERO, borderBoxWidth: icbWidth, lineLeft: ZERO, newFormattingContext: true, textAlign: 'start' });
@@ -112,7 +112,7 @@ export function layoutWithInflow(given: LayoutInput, measurer: TextMeasurer, fau
     const out: Placement = { boxes: [], absolute: new Map(), pending: [], inflow: [], sticky: { ctx, boxes: sticky, width: icbWidth, height: icbHeight }, constraints: [], textAreas: [] };
     flatten(r.frag, null, add(inline.x, offset.dx), add(inline.marginTop, offset.dy), ZERO, ZERO, out);
     placeOutOfFlow(ctx, input, out, { x: ZERO, y: ZERO, width: icbWidth, height: icbHeight, direction: icbDirection });
-    return { result: { kind: 'ok', boxes: out.boxes, dependencies: environmentDependencies(given) }, inflow: out.inflow, sticky: out.constraints, textAreas: out.textAreas };
+    return { result: { kind: 'ok', boxes: out.boxes, dependencies: environmentDependencies(given), widthDependence: ctx.widthDependence.length > 0 ? (ctx.widthDependence[0] as string) : textReadsViewport(given) ? 'a font size or text spacing reads the viewport' : null }, inflow: out.inflow, sticky: out.constraints, textAreas: out.textAreas };
   } catch (e) {
     if (e instanceof UnsupportedSignal) return { result: { kind: 'unsupported', unsupported: e.unsupported }, inflow: [], sticky: [], textAreas: [] };
     throw e;

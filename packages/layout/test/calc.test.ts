@@ -136,7 +136,7 @@ describe('length helpers (box.ts) and the environment pass (environment.ts)', ()
     const resolved = zoomInput(g.input, NO_ENGINE_FAULTS);
     expect(resolved).not.toBe(g.input);
     expect(JSON.stringify(resolved)).not.toContain('"kind":"clamp","min":{"kind":"px"');
-    expect(layout(g.input, measurer())).toEqual({ kind: 'ok', boxes: g.output, dependencies: environmentDependencies(g.input) });
+    expect(layout(g.input, measurer())).toEqual({ kind: 'ok', boxes: g.output, dependencies: environmentDependencies(g.input), widthDependence: null });
   });
 });
 

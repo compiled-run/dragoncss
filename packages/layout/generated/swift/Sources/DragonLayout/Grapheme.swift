@@ -70,12 +70,12 @@ public func grapheme_pictographicZwjBefore(_ cps: JsArray<Double>, _ i: Double) 
   // ts: packages/layout/src/grapheme.ts:54
   do {
     var j: Double = (i - 2.0)
-    loop66: while (j >= 0.0) {
-      loop66_body: do {
+    loop67: while (j >= 0.0) {
+      loop67_body: do {
         let cp: Double = try jsUnwrap(jsAt(cps, j))
         // ts: packages/layout/src/grapheme.ts:56
         if try (grapheme_graphemeBreakProperty(cp) == graphemeData_GCB_EXTEND) {
-          break loop66_body
+          break loop67_body
         }
         return try grapheme_isPictographic(cp)
       }
@@ -92,14 +92,14 @@ public func grapheme_graphemeBreaksWith(_ cps: JsArray<Double>, _ codePoints: Bo
   // ts: packages/layout/src/grapheme.ts:70
   do {
     var i: Double = 0.0
-    loop60: while (i < jsLength(cps)) {
-      loop60_body: do {
+    loop61: while (i < jsLength(cps)) {
+      loop61_body: do {
         let c: Double = try grapheme_graphemeBreakProperty(jsUnwrap(jsAt(cps, i)))
         // ts: packages/layout/src/grapheme.ts:72
         if ((i == 0.0) || codePoints) {
           _ = jsPush(out, true)
           riOdd = (c == graphemeData_GCB_REGIONAL_INDICATOR)
-          break loop60_body
+          break loop61_body
         }
         let p: Double = try grapheme_graphemeBreakProperty(jsUnwrap(jsAt(cps, (i - 1.0))))
         var brk: Bool = true

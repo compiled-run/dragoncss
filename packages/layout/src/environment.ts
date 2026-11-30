@@ -1253,3 +1253,29 @@ export function environmentDependencies(input: LayoutInput): EnvironmentDependen
   boxDependencies(input.root, out);
   return { smallViewport: out.small, largeViewport: out.large, dynamicViewport: out.dynamic, safeArea: out.safeArea, rootFontSize: out.rootFontSize };
 }
+
+/** Whether a font size or text spacing in the input reads the viewport, so the text a layout measures can change with its width. */
+export function textReadsViewport(input: LayoutInput): boolean {
+  const out: DependencyFlags = { small: false, large: false, dynamic: false, safeArea: false, rootFontSize: false };
+  textDependencies(input.root, out);
+  return out.small || out.large || out.dynamic;
+}
+
+function textDependencies(b: LayoutBox | ControlBox, out: DependencyFlags): void {
+  if (b.strut !== null) calcDependencies(b.strut.font.specifiedSize, out);
+  if (b.kind === 'box' && b.marker !== null) calcDependencies(b.marker.font.specifiedSize, out);
+  for (const c of b.children) {
+    if (c.kind === 'box' || c.kind === 'control') textDependencies(c, out);
+    else if (c.kind !== 'replaced') inlineTextDependencies(c, out);
+  }
+}
+
+function inlineTextDependencies(c: InlineChild, out: DependencyFlags): void {
+  calcDependencies(c.font.specifiedSize, out);
+  if (c.kind === 'text') {
+    calcDependencies(c.letterSpacing, out);
+    calcDependencies(c.wordSpacing, out);
+  }
+  if (c.kind !== 'inline') return;
+  for (const k of c.children) inlineTextDependencies(k, out);
+}

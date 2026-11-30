@@ -843,7 +843,7 @@ public func grid_fixedValue(_ b: any U_Auto_Fr_LengthCalc_MaxContent_MinContent_
   if (((b.kind == S.s_px) || ((b as! any U_Auto_Fr_LengthCalc_MaxContent_MinContent_Percent).kind == S.s_percent)) || ((b as! any U_Auto_Fr_LengthCalc_MaxContent_MinContent).kind == S.s_calc)) {
     return try grid_breadthValue((b as! any U_LengthCalc_Percent_Px), available, faults)
   }
-  throw JsError(message: jsConcat(S.s580, (b as! any U_Auto_Fr_MaxContent_MinContent).kind, S.s30))
+  throw JsError(message: jsConcat(S.s583, (b as! any U_Auto_Fr_MaxContent_MinContent).kind, S.s30))
 }
 
 // ts: packages/layout/src/grid.ts:474
@@ -896,14 +896,14 @@ public func grid_repeaterSize(_ sizes: JsArray<any U_TrackSize_breadth_TrackSize
   var size: Double = units_ZERO
   // ts: packages/layout/src/grid.ts:519
   do {
-    let _a55 = sizes
-    var _i55 = 0
-    while _i55 < _a55.items.count {
-      let t: any U_TrackSize_breadth_TrackSize_fitContent_TrackSize_minmax = _a55.items[_i55]
-      _i55 += 1
+    let _a57 = sizes
+    var _i57 = 0
+    while _i57 < _a57.items.count {
+      let t: any U_TrackSize_breadth_TrackSize_fitContent_TrackSize_minmax = _a57.items[_i57]
+      _i57 += 1
       // ts: packages/layout/src/grid.ts:520
       if try grid_definitionIntrinsic(t) {
-        throw JsError(message: S.s628)
+        throw JsError(message: S.s635)
       }
       let min: (any U_LengthCalc_Percent_Px)? = try grid_fixedMinOf(t)
       let max: (any U_LengthCalc_Percent_Px)? = try grid_fixedMaxOf(t)
@@ -939,11 +939,11 @@ public func grid_autoRepetitions(_ template: JsArray<TrackRepeater>, _ auto: Gri
   var nonAuto: Double = units_ZERO
   // ts: packages/layout/src/grid.ts:543
   do {
-    let _a56 = template
-    var _i56 = 0
-    while _i56 < _a56.items.count {
-      let r: TrackRepeater = _a56.items[_i56]
-      _i56 += 1
+    let _a58 = template
+    var _i58 = 0
+    while _i58 < _a58.items.count {
+      let r: TrackRepeater = _a58.items[_i58]
+      _i58 += 1
       try nonAuto = units_add(nonAuto, units_mulInt(grid_repeaterSize(r.sizes, false, gutter, size, engineFaults), r.count))
     }
   }
@@ -984,11 +984,11 @@ public func grid_axisTracks(_ box: LayoutBox, _ g: GridContainerStyle, _ axis: J
   if (auto == nil) {
     // ts: packages/layout/src/grid.ts:569
     do {
-      let _a57 = template
-      var _i57 = 0
-      while _i57 < _a57.items.count {
-        let r: TrackRepeater = _a57.items[_i57]
-        _i57 += 1
+      let _a59 = template
+      var _i59 = 0
+      while _i59 < _a59.items.count {
+        let r: TrackRepeater = _a59.items[_i59]
+        _i59 += 1
         _ = jsPush(repeaters, GridRepeater(r.count, r.sizes, false))
       }
     }
@@ -1027,7 +1027,7 @@ public func grid_namedLinesOf(_ a: GridAxisTracks, _ id: Double, _ faults: GridF
   let auto: GridAutoRepeat? = a.auto
   // ts: packages/layout/src/grid.ts:595
   if (auto == nil) {
-    throw JsError(message: S.s589)
+    throw JsError(message: S.s593)
   }
   return try GridNamedLines(jsUnwrap(jsAt(jsUnwrap(auto).lineNames, id)), a.explicitCount, a.insertion, a.autoTotal, jsLength(jsUnwrap(auto).sizes), faults.repeatEndNameMissed)
 }
@@ -1191,7 +1191,7 @@ public func grid_resolveLinePosition(_ a: GridAxisTracks, _ pos: any U_GridLine_
     }
     return (last + 1.0)
   }
-  throw JsError(message: jsConcat(S.s580, (pos as! any U_GridLine_auto_GridLine_namedSpan_GridLine_span).kind, S.s180))
+  throw JsError(message: jsConcat(S.s583, (pos as! any U_GridLine_auto_GridLine_namedSpan_GridLine_span).kind, S.s180))
 }
 
 // ts: packages/layout/src/grid.ts:688
@@ -1223,7 +1223,7 @@ public func grid_resolveAgainstOpposite(_ a: GridAxisTracks, _ opposite: Double,
   if ((pos as! any U_GridLine_area_GridLine_line_GridLine_namedLine_GridLine_span).kind == S.s_span) {
     return (start ? (GridSpan_definite(S.s_definite, (opposite - (pos as! GridLine_span).n), opposite) as any U_GridSpan_auto_GridSpan_definite_GridSpan_endLine_GridSpan_lines_GridSpan_startLine) : (GridSpan_definite(S.s_definite, opposite, (opposite + (pos as! GridLine_span).n)) as any U_GridSpan_auto_GridSpan_definite_GridSpan_endLine_GridSpan_lines_GridSpan_startLine))
   }
-  throw JsError(message: S.s1021)
+  throw JsError(message: S.s1028)
 }
 
 // ts: packages/layout/src/grid.ts:709
@@ -1309,11 +1309,11 @@ public func grid_frontOverlapping(_ list: GridPlacedList, _ c: GridCursor) throw
   var best: Double = -1.0
   // ts: packages/layout/src/grid.ts:768
   do {
-    let _a58 = c.overlapping
-    var _i58 = 0
-    while _i58 < _a58.items.count {
-      let i: Double = _a58.items[_i58]
-      _i58 += 1
+    let _a60 = c.overlapping
+    var _i60 = 0
+    while _i60 < _a60.items.count {
+      let i: Double = _a60.items[_i60]
+      _i60 += 1
       // ts: packages/layout/src/grid.ts:769
       if (best < 0.0) {
         best = i
@@ -1422,17 +1422,17 @@ public func grid_moveCursorToFitGridSpan(_ list: GridPlacedList, _ c: GridCursor
   }
   // ts: packages/layout/src/grid.ts:832
   do {
-    loop54: while true {
-      loop54_body: do {
+    loop55: while true {
+      loop55_body: do {
         try grid_updateItemsOverlappingMajorLine(list, c)
         nextMinor = c.current.minor
         // ts: packages/layout/src/grid.ts:835
         do {
-          let _a59 = c.overlapping
-          var _i59 = 0
-          while _i59 < _a59.items.count {
-            let i: Double = _a59.items[_i59]
-            _i59 += 1
+          let _a61 = c.overlapping
+          var _i61 = 0
+          while _i61 < _a61.items.count {
+            let i: Double = _a61.items[_i61]
+            _i61 += 1
             let p: GridPlacedItem = try jsUnwrap(jsAt(list.items, i))
             // ts: packages/layout/src/grid.ts:837
             if ((nextMinor < p.minorEnd) && (p.minorStart < (nextMinor + minorSpan))) {
@@ -1446,7 +1446,7 @@ public func grid_moveCursorToFitGridSpan(_ list: GridPlacedList, _ c: GridCursor
         }
         // ts: packages/layout/src/grid.ts:842
         if try (!fits()) {
-          break loop54_body
+          break loop55_body
         }
         var upcoming: Double = c.next
         // ts: packages/layout/src/grid.ts:844
@@ -1507,11 +1507,11 @@ public func grid_newCursor(_ list: GridPlacedList) throws -> GridCursor {
 public func grid_clampSpan(_ s: any U_GridSpan_auto_GridSpan_definite_GridSpan_endLine_GridSpan_lines_GridSpan_startLine) throws -> GridAxisPosition {
   // ts: packages/layout/src/grid.ts:882
   if (s.kind == S.s_lines) {
-    throw JsError(message: S.s847)
+    throw JsError(message: S.s854)
   }
   // ts: packages/layout/src/grid.ts:883
   if (((s as! any U_GridSpan_auto_GridSpan_definite_GridSpan_endLine_GridSpan_startLine).kind == S.s_start_line) || ((s as! any U_GridSpan_auto_GridSpan_definite_GridSpan_endLine).kind == S.s_end_line)) {
-    throw JsError(message: jsConcat(S.s580, (s as! any U_GridSpan_endLine_GridSpan_startLine).kind, S.s179))
+    throw JsError(message: jsConcat(S.s583, (s as! any U_GridSpan_endLine_GridSpan_startLine).kind, S.s179))
   }
   // ts: packages/layout/src/grid.ts:884
   if ((s as! any U_GridSpan_auto_GridSpan_definite).kind == S.s_auto) {
@@ -1533,11 +1533,11 @@ public func grid_runPlacement(_ g: GridContainerStyle, _ boxes: JsArray<any U_Co
   var rowStartOffset: Double = 0.0
   // ts: packages/layout/src/grid.ts:903
   do {
-    let _a60 = boxes
-    var _i60 = 0
-    while _i60 < _a60.items.count {
-      let b: any U_ControlBox_LayoutBox_ReplacedLeaf = _a60.items[_i60]
-      _i60 += 1
+    let _a62 = boxes
+    var _i62 = 0
+    while _i62 < _a62.items.count {
+      let b: any U_ControlBox_LayoutBox_ReplacedLeaf = _a62.items[_i62]
+      _i62 += 1
       let gi: GridItemStyle? = b.style.gridItem
       // ts: packages/layout/src/grid.ts:905
       if (gi == nil) {
@@ -1547,7 +1547,7 @@ public func grid_runPlacement(_ g: GridContainerStyle, _ boxes: JsArray<any U_Co
       let rs: any U_GridSpan_auto_GridSpan_definite_GridSpan_endLine_GridSpan_lines_GridSpan_startLine = try grid_itemSpan(rowTracks, jsUnwrap(gi).row, ctx.gridFaults)
       // ts: packages/layout/src/grid.ts:909
       if ((((cs.kind == S.s_start_line) || ((cs as! any U_GridSpan_auto_GridSpan_definite_GridSpan_endLine_GridSpan_lines).kind == S.s_end_line)) || (rs.kind == S.s_start_line)) || ((rs as! any U_GridSpan_auto_GridSpan_definite_GridSpan_endLine_GridSpan_lines).kind == S.s_end_line)) {
-        try unsupported_unsupported(S.s_abspos_grid_lines, b.id, S.s731, jsConcat(b.id, S.s80))
+        try unsupported_unsupported(S.s_abspos_grid_lines, b.id, S.s738, jsConcat(b.id, S.s80))
       }
       let c: GridAxisPosition = try grid_clampSpan(((cs as! any U_GridSpan_auto_GridSpan_definite_GridSpan_lines) as! any U_GridSpan_auto_GridSpan_definite_GridSpan_endLine_GridSpan_lines_GridSpan_startLine))
       let r: GridAxisPosition = try grid_clampSpan(((rs as! any U_GridSpan_auto_GridSpan_definite_GridSpan_lines) as! any U_GridSpan_auto_GridSpan_definite_GridSpan_endLine_GridSpan_lines_GridSpan_startLine))
@@ -1615,11 +1615,11 @@ public func grid_runPlacement(_ g: GridContainerStyle, _ boxes: JsArray<any U_Co
 })
     // ts: packages/layout/src/grid.ts:946
     do {
-      let _a61 = ordered
-      var _i61 = 0
-      while _i61 < _a61.items.count {
-        let o: GridIndexedPlaced = _a61.items[_i61]
-        _i61 += 1
+      let _a63 = ordered
+      var _i63 = 0
+      while _i63 < _a63.items.count {
+        let o: GridIndexedPlaced = _a63.items[_i63]
+        _i63 += 1
         let index: Double = jsLength(list.items)
         o.p.prev = list.tail
         _ = jsPush(list.items, o.p)
@@ -1636,11 +1636,11 @@ public func grid_runPlacement(_ g: GridContainerStyle, _ boxes: JsArray<any U_Co
     let minorCursors: JsArray<GridMinorCursor> = JsArray<GridMinorCursor>([])
     // ts: packages/layout/src/grid.ts:959
     do {
-      let _a62 = locked
-      var _i62 = 0
-      while _i62 < _a62.items.count {
-        let i: Double = _a62.items[_i62]
-        _i62 += 1
+      let _a64 = locked
+      var _i64 = 0
+      while _i64 < _a64.items.count {
+        let i: Double = _a64.items[_i64]
+        _i64 += 1
         let major: GridAxisPosition = try jsUnwrap(jsAt(majors, i))
         let minor: GridAxisPosition = try jsUnwrap(jsAt(minors, i))
         let c: GridCursor = try grid_newCursor(list)
@@ -1677,11 +1677,11 @@ public func grid_runPlacement(_ g: GridContainerStyle, _ boxes: JsArray<any U_Co
     var cursor: GridCursor = try grid_newCursor(list)
     // ts: packages/layout/src/grid.ts:981
     do {
-      let _a63 = notLocked
-      var _i63 = 0
-      while _i63 < _a63.items.count {
-        let i: Double = _a63.items[_i63]
-        _i63 += 1
+      let _a65 = notLocked
+      var _i65 = 0
+      while _i65 < _a65.items.count {
+        let i: Double = _a65.items[_i65]
+        _i65 += 1
         let major: GridAxisPosition = try jsUnwrap(jsAt(majors, i))
         let minor: GridAxisPosition = try jsUnwrap(jsAt(minors, i))
         // ts: packages/layout/src/grid.ts:984
@@ -1726,11 +1726,11 @@ public func grid_buildRanges(_ explicit: JsArray<GridRepeater>, _ implicitSize: 
   var cur: Double = startOffset
   // ts: packages/layout/src/grid.ts:1026
   do {
-    let _a64 = explicit
-    var _i64 = 0
-    while _i64 < _a64.items.count {
-      let r: GridRepeater = _a64.items[_i64]
-      _i64 += 1
+    let _a66 = explicit
+    var _i66 = 0
+    while _i66 < _a66.items.count {
+      let r: GridRepeater = _a66.items[_i66]
+      _i66 += 1
       _ = jsPush(starts, cur)
       try cur += grid_repeaterTrackCount(r)
       _ = jsPush(ends, cur)
@@ -1745,11 +1745,11 @@ public func grid_buildRanges(_ explicit: JsArray<GridRepeater>, _ implicitSize: 
   }
   // ts: packages/layout/src/grid.ts:1038
   do {
-    let _a65 = spans
-    var _i65 = 0
-    while _i65 < _a65.items.count {
-      let s: GridLines = _a65.items[_i65]
-      _i65 += 1
+    let _a67 = spans
+    var _i67 = 0
+    while _i67 < _a67.items.count {
+      let s: GridLines = _a67.items[_i67]
+      _i67 += 1
       _ = jsPush(starts, s.start)
       _ = jsPush(ends, s.end)
     }
@@ -1830,11 +1830,11 @@ public func grid_newCollection(_ axis: JsString, _ explicit: JsArray<GridRepeate
   var tracks: Double = 0.0
   // ts: packages/layout/src/grid.ts:1105
   do {
-    let _a66 = ranges
-    var _i66 = 0
-    while _i66 < _a66.items.count {
-      let r: GridRange = _a66.items[_i66]
-      _i66 += 1
+    let _a68 = ranges
+    var _i68 = 0
+    while _i68 < _a68.items.count {
+      let r: GridRange = _a68.items[_i68]
+      _i68 += 1
       // ts: packages/layout/src/grid.ts:1105
       if (!r.collapsed) {
         tracks += r.trackCount
@@ -1920,11 +1920,11 @@ public func grid_buildSets(_ grid: GridState, _ c: GridCollection, _ available: 
   var all: GridProps = try grid_NO_PROPS()
   // ts: packages/layout/src/grid.ts:1163
   do {
-    let _a67 = c.ranges
-    var _i67 = 0
-    while _i67 < _a67.items.count {
-      let range: GridRange = _a67.items[_i67]
-      _i67 += 1
+    let _a69 = c.ranges
+    var _i69 = 0
+    while _i69 < _a69.items.count {
+      let range: GridRange = _a69.items[_i69]
+      _i69 += 1
       var props: GridProps = try grid_NO_PROPS()
       // ts: packages/layout/src/grid.ts:1165
       if range.collapsed {
@@ -1982,11 +1982,11 @@ public func grid_buildSets(_ grid: GridState, _ c: GridCollection, _ available: 
   c.props = all
   // ts: packages/layout/src/grid.ts:1193
   do {
-    let _a68 = c.sets
-    var _i68 = 0
-    while _i68 < _a68.items.count {
-      let s: GridSet = _a68.items[_i68]
-      _i68 += 1
+    let _a70 = c.sets
+    var _i70 = 0
+    while _i70 < _a70.items.count {
+      let s: GridSet = _a70.items[_i70]
+      _i70 += 1
       let t: GridTrack = s.track
       // ts: packages/layout/src/grid.ts:1195
       if (t.fitContent && (t.limit != nil)) {
@@ -2032,11 +2032,11 @@ public func grid_totalTrackSize(_ c: GridCollection) throws -> Double {
   var total: Double = units_ZERO
   // ts: packages/layout/src/grid.ts:1223
   do {
-    let _a69 = c.sets
-    var _i69 = 0
-    while _i69 < _a69.items.count {
-      let s: GridSet = _a69.items[_i69]
-      _i69 += 1
+    let _a71 = c.sets
+    var _i71 = 0
+    while _i71 < _a71.items.count {
+      let s: GridSet = _a71.items[_i71]
+      _i71 += 1
       try total = units_add(total, units_add(s.baseSize, units_mulInt(c.gutter, s.trackCount)))
     }
   }
@@ -2050,11 +2050,11 @@ public func grid_cacheInitializedGeometry(_ c: GridCollection, _ first: Double) 
   var offset: Double = first
   // ts: packages/layout/src/grid.ts:1231
   do {
-    let _a70 = c.sets
-    var _i70 = 0
-    while _i70 < _a70.items.count {
-      let s: GridSet = _a70.items[_i70]
-      _i70 += 1
+    let _a72 = c.sets
+    var _i72 = 0
+    while _i72 < _a72.items.count {
+      let s: GridSet = _a72.items[_i72]
+      _i72 += 1
       // ts: packages/layout/src/grid.ts:1232
       if (s.growthLimit == grid_INDEFINITE) {
         _ = jsPush(lastIndefinite, (jsLength(lastIndefinite) - 1.0))
@@ -2077,11 +2077,11 @@ public func grid_finalizeGeometry(_ c: GridCollection, _ first: Double, _ gutter
   var offset: Double = first
   // ts: packages/layout/src/grid.ts:1248
   do {
-    let _a71 = c.sets
-    var _i71 = 0
-    while _i71 < _a71.items.count {
-      let s: GridSet = _a71.items[_i71]
-      _i71 += 1
+    let _a73 = c.sets
+    var _i73 = 0
+    while _i73 < _a73.items.count {
+      let s: GridSet = _a73.items[_i73]
+      _i73 += 1
       try offset = units_add(offset, units_add(s.baseSize, units_mulInt(gutter, s.trackCount)))
       _ = jsPush(geometry, GridSetGeometry(offset, s.trackCount))
     }
@@ -2292,11 +2292,11 @@ public func grid_distributeExtraSpace(_ ctx: Ctx, _ extraSpace: Double, _ flexSu
   if (extra == grid_INDEFINITE) {
     // ts: packages/layout/src/grid.ts:1401
     do {
-      let _a72 = toGrow
-      var _i72 = 0
-      while _i72 < _a72.items.count {
-        let s: GridSet = _a72.items[_i72]
-        _i72 += 1
+      let _a74 = toGrow
+      var _i74 = 0
+      while _i74 < _a74.items.count {
+        let s: GridSet = _a74.items[_i74]
+        _i74 += 1
         try s.itemIncurredIncrease = grid_growthPotential(s, type, true)
       }
     }
@@ -2305,11 +2305,11 @@ public func grid_distributeExtraSpace(_ ctx: Ctx, _ extraSpace: Double, _ flexSu
   var growable: Double = 0.0
   // ts: packages/layout/src/grid.ts:1405
   do {
-    let _a73 = toGrow
-    var _i73 = 0
-    while _i73 < _a73.items.count {
-      let s: GridSet = _a73.items[_i73]
-      _i73 += 1
+    let _a75 = toGrow
+    var _i75 = 0
+    while _i75 < _a75.items.count {
+      let s: GridSet = _a75.items[_i75]
+      _i75 += 1
       s.itemIncurredIncrease = units_ZERO
       // ts: packages/layout/src/grid.ts:1407
       if try (grid_growthPotential(s, type, true) != units_ZERO) {
@@ -2375,11 +2375,11 @@ public func grid_distributeExtraSpace(_ ctx: Ctx, _ extraSpace: Double, _ flexSu
   }
   // ts: packages/layout/src/grid.ts:1444
   do {
-    let _a74 = sets
-    var _i74 = 0
-    while _i74 < _a74.items.count {
-      let s: GridSet = _a74.items[_i74]
-      _i74 += 1
+    let _a76 = sets
+    var _i76 = 0
+    while _i76 < _a76.items.count {
+      let s: GridSet = _a76.items[_i76]
+      _i76 += 1
       // ts: packages/layout/src/grid.ts:1445
       if (growable == 0.0) {
         break
@@ -2397,11 +2397,11 @@ public func grid_distributeExtraSpace(_ ctx: Ctx, _ extraSpace: Double, _ flexSu
     growable = 0.0
     // ts: packages/layout/src/grid.ts:1452
     do {
-      let _a75 = beyondSets
-      var _i75 = 0
-      while _i75 < _a75.items.count {
-        let s: GridSet = _a75.items[_i75]
-        _i75 += 1
+      let _a77 = beyondSets
+      var _i77 = 0
+      while _i77 < _a77.items.count {
+        let s: GridSet = _a77.items[_i77]
+        _i77 += 1
         // ts: packages/layout/src/grid.ts:1452
         if try (beyondPotential(s) != units_ZERO) {
           growable += s.trackCount
@@ -2411,11 +2411,11 @@ public func grid_distributeExtraSpace(_ ctx: Ctx, _ extraSpace: Double, _ flexSu
     ratioSum = growable
     // ts: packages/layout/src/grid.ts:1454
     do {
-      let _a76 = beyondSets
-      var _i76 = 0
-      while _i76 < _a76.items.count {
-        let s: GridSet = _a76.items[_i76]
-        _i76 += 1
+      let _a78 = beyondSets
+      var _i78 = 0
+      while _i78 < _a78.items.count {
+        let s: GridSet = _a78.items[_i78]
+        _i78 += 1
         // ts: packages/layout/src/grid.ts:1455
         if (growable == 0.0) {
           break
@@ -2467,21 +2467,21 @@ public func grid_itemSpanSize(_ item: GridItemData, _ axis: JsString) throws -> 
 public func grid_accommodateItems(_ ctx: Ctx, _ c: GridCollection, _ group: JsArray<GridItemData>, _ type: JsString, _ spansFlex: Bool, _ contribution: @escaping (JsString, GridItemData) throws -> Double) throws -> Void {
   // ts: packages/layout/src/grid.ts:1481
   do {
-    let _a77 = c.sets
-    var _i77 = 0
-    while _i77 < _a77.items.count {
-      let s: GridSet = _a77.items[_i77]
-      _i77 += 1
+    let _a79 = c.sets
+    var _i79 = 0
+    while _i79 < _a79.items.count {
+      let s: GridSet = _a79.items[_i79]
+      _i79 += 1
       s.plannedIncrease = grid_INDEFINITE
     }
   }
   // ts: packages/layout/src/grid.ts:1482
   do {
-    let _a78 = group
-    var _i78 = 0
-    while _i78 < _a78.items.count {
-      let item: GridItemData = _a78.items[_i78]
-      _i78 += 1
+    let _a80 = group
+    var _i80 = 0
+    while _i80 < _a80.items.count {
+      let item: GridItemData = _a80.items[_i80]
+      _i80 += 1
       let toGrow: JsArray<GridSet> = JsArray<GridSet>([])
       let beyond: JsArray<GridSet> = JsArray<GridSet>([])
       var flexSum: Double = 0.0
@@ -2492,11 +2492,11 @@ public func grid_accommodateItems(_ ctx: Ctx, _ c: GridCollection, _ group: JsAr
       }
       // ts: packages/layout/src/grid.ts:1488
       do {
-        let _a79 = try grid_setsOf(c, grid_itemSets(item, c.axis))
-        var _i79 = 0
-        while _i79 < _a79.items.count {
-          let s: GridSet = _a79.items[_i79]
-          _i79 += 1
+        let _a81 = try grid_setsOf(c, grid_itemSets(item, c.axis))
+        var _i81 = 0
+        while _i81 < _a81.items.count {
+          let s: GridSet = _a81.items[_i81]
+          _i81 += 1
           try spanned = units_add(spanned, grid_affectedSize(s, type))
           // ts: packages/layout/src/grid.ts:1490
           if try (spansFlex && (!grid_isFlex(s.track.max))) {
@@ -2537,11 +2537,11 @@ public func grid_accommodateItems(_ ctx: Ctx, _ c: GridCollection, _ group: JsAr
       }
       // ts: packages/layout/src/grid.ts:1503
       do {
-        let _a80 = toGrow
-        var _i80 = 0
-        while _i80 < _a80.items.count {
-          let s: GridSet = _a80.items[_i80]
-          _i80 += 1
+        let _a82 = toGrow
+        var _i82 = 0
+        while _i82 < _a82.items.count {
+          let s: GridSet = _a82.items[_i82]
+          _i82 += 1
           try s.plannedIncrease = grid_maxLu(s.itemIncurredIncrease, s.plannedIncrease)
         }
       }
@@ -2549,11 +2549,11 @@ public func grid_accommodateItems(_ ctx: Ctx, _ c: GridCollection, _ group: JsAr
   }
   // ts: packages/layout/src/grid.ts:1505
   do {
-    let _a81 = c.sets
-    var _i81 = 0
-    while _i81 < _a81.items.count {
-      let s: GridSet = _a81.items[_i81]
-      _i81 += 1
+    let _a83 = c.sets
+    var _i83 = 0
+    while _i83 < _a83.items.count {
+      let s: GridSet = _a83.items[_i83]
+      _i83 += 1
       try grid_growAffectedSize(type, s)
     }
   }
@@ -2665,21 +2665,21 @@ public func grid_maximizeTracks(_ ctx: Ctx, _ c: GridCollection, _ available: Gr
     var tracks: Double = 0.0
     // ts: packages/layout/src/grid.ts:1563
     do {
-      let _a82 = c.sets
-      var _i82 = 0
-      while _i82 < _a82.items.count {
-        let s: GridSet = _a82.items[_i82]
-        _i82 += 1
+      let _a84 = c.sets
+      var _i84 = 0
+      while _i84 < _a84.items.count {
+        let s: GridSet = _a84.items[_i84]
+        _i84 += 1
         tracks += s.trackCount
       }
     }
     // ts: packages/layout/src/grid.ts:1564
     do {
-      let _a83 = c.sets
-      var _i83 = 0
-      while _i83 < _a83.items.count {
-        let s: GridSet = _a83.items[_i83]
-        _i83 += 1
+      let _a85 = c.sets
+      var _i85 = 0
+      while _i85 < _a85.items.count {
+        let s: GridSet = _a85.items[_i85]
+        _i85 += 1
         try grid_increaseBaseSize(s, units_add(s.baseSize, units_equalShare(free, s.trackCount, tracks)))
       }
     }
@@ -2691,11 +2691,11 @@ public func grid_maximizeTracks(_ ctx: Ctx, _ c: GridCollection, _ available: Gr
   let sets: JsArray<GridSet> = try grid_distributeExtraSpace(ctx, free, 0.0, true, S.s_free_space, jsCopy(c.sets), nil, false)
   // ts: packages/layout/src/grid.ts:1569
   do {
-    let _a84 = sets
-    var _i84 = 0
-    while _i84 < _a84.items.count {
-      let s: GridSet = _a84.items[_i84]
-      _i84 += 1
+    let _a86 = sets
+    var _i86 = 0
+    while _i86 < _a86.items.count {
+      let s: GridSet = _a86.items[_i86]
+      _i86 += 1
       try grid_increaseBaseSize(s, units_add(s.baseSize, s.itemIncurredIncrease))
     }
   }
@@ -2712,11 +2712,11 @@ public func grid_maximizeTracks(_ ctx: Ctx, _ c: GridCollection, _ available: Gr
     let redone: JsArray<GridSet> = try grid_distributeExtraSpace(ctx, room, 0.0, true, S.s_free_space, jsCopy(c.sets), nil, false)
     // ts: packages/layout/src/grid.ts:1579
     do {
-      let _a85 = redone
-      var _i85 = 0
-      while _i85 < _a85.items.count {
-        let s: GridSet = _a85.items[_i85]
-        _i85 += 1
+      let _a87 = redone
+      var _i87 = 0
+      while _i87 < _a87.items.count {
+        let s: GridSet = _a87.items[_i87]
+        _i87 += 1
         try grid_increaseBaseSize(s, units_add(s.baseSize, s.itemIncurredIncrease))
       }
     }
@@ -2748,11 +2748,11 @@ public func grid_stretchAutoTracks(_ ctx: Ctx, _ grid: GridState, _ c: GridColle
   let sets: JsArray<GridSet> = try grid_distributeExtraSpace(ctx, free, 0.0, true, S.s_free_space, toGrow, toGrow, true)
   // ts: packages/layout/src/grid.ts:1592
   do {
-    let _a86 = sets
-    var _i86 = 0
-    while _i86 < _a86.items.count {
-      let s: GridSet = _a86.items[_i86]
-      _i86 += 1
+    let _a88 = sets
+    var _i88 = 0
+    while _i88 < _a88.items.count {
+      let s: GridSet = _a88.items[_i88]
+      _i88 += 1
       try grid_increaseBaseSize(s, units_add(s.baseSize, s.itemIncurredIncrease))
     }
   }
@@ -2766,11 +2766,11 @@ public func grid_findFrSize(_ ctx: Ctx, _ c: GridCollection, _ sets: JsArray<Gri
   let flexible: JsArray<GridSet> = JsArray<GridSet>([])
   // ts: packages/layout/src/grid.ts:1601
   do {
-    let _a87 = sets
-    var _i87 = 0
-    while _i87 < _a87.items.count {
-      let s: GridSet = _a87.items[_i87]
-      _i87 += 1
+    let _a89 = sets
+    var _i89 = 0
+    while _i89 < _a89.items.count {
+      let s: GridSet = _a89.items[_i89]
+      _i89 += 1
       // ts: packages/layout/src/grid.ts:1602
       if try (grid_isFlex(s.track.max) && (!units_floatNearlyEqual(grid_setFlex(s), 0.0))) {
         try flexSum = units_flexSumAdd(flexSum, grid_setFlex(s))
@@ -2843,11 +2843,11 @@ public func grid_expandFlexibleTracks(_ ctx: Ctx, _ c: GridCollection, _ items: 
   } else {
     // ts: packages/layout/src/grid.ts:1641
     do {
-      let _a88 = items
-      var _i88 = 0
-      while _i88 < _a88.items.count {
-        let item: GridItemData = _a88.items[_i88]
-        _i88 += 1
+      let _a90 = items
+      var _i90 = 0
+      while _i90 < _a90.items.count {
+        let item: GridItemData = _a90.items[_i90]
+        _i90 += 1
         // ts: packages/layout/src/grid.ts:1642
         if try (!grid_itemProps(item, c.axis).flexible) {
           continue
@@ -2862,11 +2862,11 @@ public func grid_expandFlexibleTracks(_ ctx: Ctx, _ c: GridCollection, _ items: 
     }
     // ts: packages/layout/src/grid.ts:1647
     do {
-      let _a89 = c.sets
-      var _i89 = 0
-      while _i89 < _a89.items.count {
-        let s: GridSet = _a89.items[_i89]
-        _i89 += 1
+      let _a91 = c.sets
+      var _i91 = 0
+      while _i91 < _a91.items.count {
+        let s: GridSet = _a91.items[_i91]
+        _i91 += 1
         // ts: packages/layout/src/grid.ts:1648
         if try (!grid_isFlex(s.track.max)) {
           continue
@@ -2883,11 +2883,11 @@ public func grid_expandFlexibleTracks(_ ctx: Ctx, _ c: GridCollection, _ items: 
   var leftover: Double = 0.0
   // ts: packages/layout/src/grid.ts:1655
   do {
-    let _a90 = c.sets
-    var _i90 = 0
-    while _i90 < _a90.items.count {
-      let s: GridSet = _a90.items[_i90]
-      _i90 += 1
+    let _a92 = c.sets
+    var _i92 = 0
+    while _i92 < _a92.items.count {
+      let s: GridSet = _a92.items[_i92]
+      _i92 += 1
       // ts: packages/layout/src/grid.ts:1656
       if try (!grid_isFlex(s.track.max)) {
         continue
@@ -2913,11 +2913,11 @@ public func grid_growthLimitsUnused(_ ctx: Ctx, _ grid: GridState, _ c: GridColl
   if (constraint == S.s_min_content) {
     // ts: packages/layout/src/grid.ts:1676
     do {
-      let _a91 = grid.items
-      var _i91 = 0
-      while _i91 < _a91.items.count {
-        let i: GridItemData = _a91.items[_i91]
-        _i91 += 1
+      let _a93 = grid.items
+      var _i93 = 0
+      while _i93 < _a93.items.count {
+        let i: GridItemData = _a93.items[_i93]
+        _i93 += 1
         // ts: packages/layout/src/grid.ts:1676
         if try (grid_itemProps(i, c.axis).intrinsic && (grid_itemSpanSize(i, c.axis) != 1.0)) {
           return false
@@ -2942,11 +2942,11 @@ public func grid_computeUsedTrackSizes(_ ctx: Ctx, _ grid: GridState, _ c: GridC
   }
   // ts: packages/layout/src/grid.ts:1687
   do {
-    let _a92 = c.sets
-    var _i92 = 0
-    while _i92 < _a92.items.count {
-      let s: GridSet = _a92.items[_i92]
-      _i92 += 1
+    let _a94 = c.sets
+    var _i94 = 0
+    while _i94 < _a94.items.count {
+      let s: GridSet = _a94.items[_i94]
+      _i94 += 1
       // ts: packages/layout/src/grid.ts:1687
       if (s.growthLimit == grid_INDEFINITE) {
         s.growthLimit = s.baseSize
@@ -2993,11 +2993,11 @@ public func grid_axisEdge(_ ctx: Ctx, _ grid: LayoutBox, _ box: any U_ControlBox
     return GridAlignment(S.s_start, false, true, S.s_none)
   }
   // ts: packages/layout/src/grid.ts:1721
-  if ((align == S.s_baseline) || ((align == S.s924) && ctx.gridFaults.lastBaselineAsFirst)) {
+  if ((align == S.s_baseline) || ((align == S.s931) && ctx.gridFaults.lastBaselineAsFirst)) {
     return GridAlignment(S.s_start, false, false, S.s_first)
   }
   // ts: packages/layout/src/grid.ts:1722
-  if (align == S.s924) {
+  if (align == S.s931) {
     return GridAlignment(S.s_end, false, false, S.s_last)
   }
   return try grid_selfEdge(ctx, grid, box, axis, align)
@@ -3034,7 +3034,7 @@ public func grid_selfEdge(_ ctx: Ctx, _ grid: LayoutBox, _ box: any U_ControlBox
     return GridAlignment((rtl ? S.s_start : S.s_end), false, false, S.s_none)
   case S.s_baseline:
     return GridAlignment(S.s_start, false, false, S.s_none)
-  case S.s924:
+  case S.s931:
     return GridAlignment(S.s_end, false, false, S.s_none)
   default:
     break
@@ -3241,7 +3241,7 @@ public func grid_itemBaseline(_ ctx: Ctx, _ box: any U_ControlBox_LayoutBox_Repl
 public func grid_lastBaselineOf(_ item: GridItemData, _ r: GridItemLayout) throws -> Double? {
   // ts: packages/layout/src/grid.ts:2005
   if (r.lastBaselineFlex != S.s0) {
-    try unsupported_unsupported(S.s_grid_last_baseline, item.box.id, S.s717, jsConcat(S.s1235, r.lastBaselineFlex, S.s215, item.box.id, S.s8))
+    try unsupported_unsupported(S.s_grid_last_baseline, item.box.id, S.s724, jsConcat(S.s1242, r.lastBaselineFlex, S.s215, item.box.id, S.s8))
   }
   let b: Double? = r.lastBaseline
   // ts: packages/layout/src/grid.ts:2007
@@ -3324,11 +3324,11 @@ public func grid_computeBaselines(_ ctx: Ctx, _ grid: GridState, _ axis: JsStrin
   try grid_resetBaselines(c)
   // ts: packages/layout/src/grid.ts:2086
   do {
-    let _a93 = grid.items
-    var _i93 = 0
-    while _i93 < _a93.items.count {
-      let item: GridItemData = _a93.items[_i93]
-      _i93 += 1
+    let _a95 = grid.items
+    var _i95 = 0
+    while _i95 < _a95.items.count {
+      let item: GridItemData = _a95.items[_i95]
+      _i95 += 1
       // ts: packages/layout/src/grid.ts:2087
       if try (grid_baselineKind(item, axis) == S.s_none) {
         continue
@@ -3384,7 +3384,7 @@ public func grid_baselineOffset(_ ctx: Ctx, _ grid: GridState, _ item: GridItemD
 public func grid_contributionFor(_ ctx: Ctx, _ grid: GridState, _ c: GridCollection, _ type: JsString, _ item: GridItemData) throws -> Double {
   // ts: packages/layout/src/grid.ts:2126
   if (type == S.s_free_space) {
-    throw JsError(message: S.s840)
+    throw JsError(message: S.s847)
   }
   let s: LayoutStyle = item.box.style
   let columns: Bool = (c.axis == S.s_columns)
@@ -3432,11 +3432,11 @@ public func grid_initializeTrackSizes(_ ctx: Ctx, _ grid: GridState, _ axis: JsS
   try grid_buildSets(grid, c, available)
   // ts: packages/layout/src/grid.ts:2172
   do {
-    let _a94 = grid.items
-    var _i94 = 0
-    while _i94 < _a94.items.count {
-      let item: GridItemData = _a94.items[_i94]
-      _i94 += 1
+    let _a96 = grid.items
+    var _i96 = 0
+    while _i96 < _a96.items.count {
+      let item: GridItemData = _a96.items[_i96]
+      _i96 += 1
       let span: GridLines = ((axis == S.s_columns) ? item.column : item.row)
       let sets: GridSetIndices = try grid_setIndicesOf(c, span)
       let props: GridProps = try grid_spanPropsOf(c, span)
@@ -3477,11 +3477,11 @@ public func grid_completeTrackSizing(_ ctx: Ctx, _ grid: GridState, _ axis: JsSt
   if (checkDependent && (axis == S.s_rows)) {
     // ts: packages/layout/src/grid.ts:2203
     do {
-      let _a95 = grid.items
-      var _i95 = 0
-      while _i95 < _a95.items.count {
-        let item: GridItemData = _a95.items[_i95]
-        _i95 += 1
+      let _a97 = grid.items
+      var _i97 = 0
+      while _i97 < _a97.items.count {
+        let item: GridItemData = _a97.items[_i97]
+        _i97 += 1
         // ts: packages/layout/src/grid.ts:2203
         if item.sizingDependsOnBlockSize {
           _ = try jsPush(dependent, GridDependentItem(item.rowSets, grid_setSpanSize(c, item.rowSets.begin, item.rowSets.end)))
@@ -3493,11 +3493,11 @@ public func grid_completeTrackSizing(_ ctx: Ctx, _ grid: GridState, _ axis: JsSt
   try grid_finalizeGeometry(c, first.start, first.gutter)
   // ts: packages/layout/src/grid.ts:2207
   do {
-    let _a96 = dependent
-    var _i96 = 0
-    while _i96 < _a96.items.count {
-      let d: GridDependentItem = _a96.items[_i96]
-      _i96 += 1
+    let _a98 = dependent
+    var _i98 = 0
+    while _i98 < _a98.items.count {
+      let d: GridDependentItem = _a98.items[_i98]
+      _i98 += 1
       // ts: packages/layout/src/grid.ts:2207
       if try (grid_setSpanSize(c, d.sets.begin, d.sets.end) != d.cached) {
         return true
@@ -3531,18 +3531,18 @@ public func grid_buildGrid(_ ctx: Ctx, _ box: LayoutBox, _ pad: Edges, _ bor: Ed
   let outOfFlow: JsArray<LayoutBox> = JsArray<LayoutBox>([])
   // ts: packages/layout/src/grid.ts:2230
   do {
-    let _a97 = box.children
-    var _i97 = 0
-    while _i97 < _a97.items.count {
-      let k: any U_ControlBox_InlineBox_LayoutBox_LineBreak_ReplacedLeaf_TextLeaf = _a97.items[_i97]
-      _i97 += 1
+    let _a99 = box.children
+    var _i99 = 0
+    while _i99 < _a99.items.count {
+      let k: any U_ControlBox_InlineBox_LayoutBox_LineBreak_ReplacedLeaf_TextLeaf = _a99.items[_i99]
+      _i99 += 1
       // ts: packages/layout/src/grid.ts:2231
       if (((k.kind != S.s_box) && ((k as! any U_ControlBox_InlineBox_LineBreak_ReplacedLeaf_TextLeaf).kind != S.s_replaced)) && ((k as! any U_ControlBox_InlineBox_LineBreak_TextLeaf).kind != S.s_control)) {
-        throw JsError(message: jsConcat((k as! any U_InlineBox_LineBreak_TextLeaf).id, S.s117, box.id, S.s326))
+        throw JsError(message: jsConcat((k as! any U_InlineBox_LineBreak_TextLeaf).id, S.s117, box.id, S.s328))
       }
       // ts: packages/layout/src/grid.ts:2232
       if try (((k as! any U_ControlBox_LayoutBox_ReplacedLeaf).kind == S.s_control) && (!grid_gridPlacesControl((k as! ControlBox)))) {
-        try unsupported_unsupported(S.s_grid_control, (k as! ControlBox).id, S.s730, jsConcat(S.s580, (k as! ControlBox).control.kind, S.s35))
+        try unsupported_unsupported(S.s_grid_control, (k as! ControlBox).id, S.s737, jsConcat(S.s583, (k as! ControlBox).control.kind, S.s35))
       }
       // ts: packages/layout/src/grid.ts:2234
       if try (!position_isOutOfFlow(ctx, (k as! any U_ControlBox_LayoutBox_ReplacedLeaf))) {
@@ -3550,9 +3550,9 @@ public func grid_buildGrid(_ ctx: Ctx, _ box: LayoutBox, _ pad: Edges, _ bor: Ed
       } else if ((k as! any U_ControlBox_LayoutBox_ReplacedLeaf).kind == S.s_box) {
         _ = jsPush(outOfFlow, (k as! LayoutBox))
       } else if ((k as! any U_ControlBox_ReplacedLeaf).kind == S.s_replaced) {
-        try unsupported_unsupported(S.s_replaced_out_of_flow, (k as! ReplacedLeaf).id, S.s351, jsConcat(S.s611, (k as! ReplacedLeaf).id, S.s136))
+        try unsupported_unsupported(S.s_replaced_out_of_flow, (k as! ReplacedLeaf).id, S.s353, jsConcat(S.s618, (k as! ReplacedLeaf).id, S.s136))
       } else {
-        try unsupported_unsupported(S.s_control_out_of_flow, (k as! ControlBox).id, S.s352, jsConcat(S.s610, (k as! ControlBox).id, S.s136))
+        try unsupported_unsupported(S.s_control_out_of_flow, (k as! ControlBox).id, S.s354, jsConcat(S.s617, (k as! ControlBox).id, S.s136))
       }
     }
   }
@@ -3572,7 +3572,7 @@ public func grid_buildGrid(_ ctx: Ctx, _ box: LayoutBox, _ pad: Edges, _ bor: Ed
     let rowAlign: GridAlignment = try grid_axisEdge(ctx, box, b, S.s_rows, grid_selfAlignOf(jsUnwrap(g), b, S.s_rows, s))
     // ts: packages/layout/src/grid.ts:2248
     if ((b.kind == S.s_replaced) && ((columnAlign.baseline != S.s_none) || (rowAlign.baseline != S.s_none))) {
-      try unsupported_unsupported(S.s_grid_replaced, (b as! ReplacedLeaf).id, S.s717, jsConcat(S.s1224, (b as! ReplacedLeaf).id, S.s8))
+      try unsupported_unsupported(S.s_grid_replaced, (b as! ReplacedLeaf).id, S.s724, jsConcat(S.s1231, (b as! ReplacedLeaf).id, S.s8))
     }
     return try GridItemData(b, i, jsUnwrap(jsAt(placement.columns, i)), jsUnwrap(jsAt(placement.rows, i)), GridSetIndices(0.0, 0.0), GridSetIndices(0.0, 0.0), grid_NO_PROPS(), grid_NO_PROPS(), columnAlign.edge, rowAlign.edge, columnAlign.safe, rowAlign.safe, columnAlign.stretch, rowAlign.stretch, columnAlign.baseline, rowAlign.baseline, false, false, false)
 })
@@ -3628,11 +3628,11 @@ public func grid_layoutGridContainer(_ ctx: Ctx, _ box: LayoutBox, _ a: GridArgs
     var ratioItem: JsString? = nil
     // ts: packages/layout/src/grid.ts:2334
     do {
-      let _a98 = grid.items
-      var _i98 = 0
-      while _i98 < _a98.items.count {
-        let i: GridItemData = _a98.items[_i98]
-        _i98 += 1
+      let _a100 = grid.items
+      var _i100 = 0
+      while _i100 < _a100.items.count {
+        let i: GridItemData = _a100.items[_i100]
+        _i100 += 1
         let f: JsString? = try replaced_followedImageUnder((i.box as! any U_ControlBox_InlineBox_LayoutBox_LineBreak_ReplacedLeaf_TextLeaf))
         // ts: packages/layout/src/grid.ts:2336
         if ((f != nil) && (followed == nil)) {
@@ -3646,7 +3646,7 @@ public func grid_layoutGridContainer(_ ctx: Ctx, _ box: LayoutBox, _ a: GridArgs
     }
     // ts: packages/layout/src/grid.ts:2339
     if ((followed != nil) && (ratioItem != nil)) {
-      try unsupported_unsupported(S.s_runtime_image_size, jsUnwrap(followed), S.s729, jsConcat(S.s846, box.id, S.s191, jsUnwrap(followed), S.s222, jsUnwrap(ratioItem), S.s118))
+      try unsupported_unsupported(S.s_runtime_image_size, jsUnwrap(followed), S.s736, jsConcat(S.s853, box.id, S.s191, jsUnwrap(followed), S.s222, jsUnwrap(ratioItem), S.s118))
     }
   }
   // ts: packages/layout/src/grid.ts:2341
@@ -3671,11 +3671,11 @@ public func grid_placeItems(_ ctx: Ctx, _ grid: GridState, _ a: GridArgs, _ intr
   var firstSet: Double = grid_NOT_FOUND
   // ts: packages/layout/src/grid.ts:2364
   do {
-    let _a99 = grid.items
-    var _i99 = 0
-    while _i99 < _a99.items.count {
-      let item: GridItemData = _a99.items[_i99]
-      _i99 += 1
+    let _a101 = grid.items
+    var _i101 = 0
+    while _i101 < _a101.items.count {
+      let item: GridItemData = _a101.items[_i101]
+      _i101 += 1
       let inlineOffset: Double = try grid_setOffset(grid.columns, item.columnSets.begin)
       let blockOffset: Double = try grid_setOffset(grid.rows, item.rowSets.begin)
       let areaInline: Double = try grid_areaSize(grid.columns, item.columnSets)
@@ -3773,11 +3773,11 @@ public func grid_checkInsetAlignment(_ box: LayoutBox) throws -> Void {
   let inline: JsString = try ((gi == nil) ? S.s_auto : jsUnwrap(gi).justifySelf)
   // ts: packages/layout/src/grid.ts:2454
   if ((((s.left.kind != S.s_auto) && (s.right.kind != S.s_auto)) && (inline != S.s_auto)) && (inline != S.s_normal)) {
-    try unsupported_unsupported(S.s_abspos_self_alignment, box.id, S.s739, jsConcat(S.s912, inline, S.s27))
+    try unsupported_unsupported(S.s_abspos_self_alignment, box.id, S.s746, jsConcat(S.s919, inline, S.s27))
   }
   // ts: packages/layout/src/grid.ts:2455
   if ((((s.top.kind != S.s_auto) && (s.bottom.kind != S.s_auto)) && (s.alignSelf != S.s_auto)) && (s.alignSelf != S.s_normal)) {
-    try unsupported_unsupported(S.s_abspos_self_alignment, box.id, S.s739, jsConcat(S.s622, s.alignSelf, S.s27))
+    try unsupported_unsupported(S.s_abspos_self_alignment, box.id, S.s746, jsConcat(S.s629, s.alignSelf, S.s27))
   }
 }
 
@@ -3855,7 +3855,7 @@ public func grid_outOfFlowLines(_ ctx: Ctx, _ span: any U_GridSpan_auto_GridSpan
   case S.s_end_line:
     return try GridLines(grid_NOT_FOUND, within(((span as! GridSpan_endLine).line + startOffset)))
   case S.s_lines:
-    throw JsError(message: S.s1025)
+    throw JsError(message: S.s1032)
   default:
     break
   }

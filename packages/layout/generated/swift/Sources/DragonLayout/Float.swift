@@ -60,7 +60,7 @@ public func float_layoutFloat(_ ctx: Ctx, _ node: any U_LayoutBox_ReplacedLeaf, 
   let s: LayoutStyle = node.style
   // ts: packages/layout/src/float.ts:68
   if (s.position != S.s_static) {
-    try unsupported_unsupported(S.s_float, node.id, S.s362, jsConcat(S.s580, s.position, S.s43, node.id))
+    try unsupported_unsupported(S.s_float, node.id, S.s364, jsConcat(S.s583, s.position, S.s43, node.id))
   }
   let marginLeft: Double = try box_resolveMarginWith(s.marginLeft, cbInline, ctx.faults).value
   let marginRight: Double = try box_resolveMarginWith(s.marginRight, cbInline, ctx.faults).value
@@ -68,7 +68,7 @@ public func float_layoutFloat(_ ctx: Ctx, _ node: any U_LayoutBox_ReplacedLeaf, 
   let marginBottom: Double = try box_resolveMarginWith(s.marginBottom, cbInline, ctx.faults).value
   // ts: packages/layout/src/float.ts:73
   if ((((marginLeft < 0.0) || (marginRight < 0.0)) || (marginTop < 0.0)) || (marginBottom < 0.0)) {
-    try unsupported_unsupported(S.s_float, node.id, S.s364, jsConcat(S.s592, node.id))
+    try unsupported_unsupported(S.s_float, node.id, S.s366, jsConcat(S.s598, node.id))
   }
   // ts: packages/layout/src/float.ts:74
   if (node.kind == S.s_replaced) {
@@ -76,7 +76,7 @@ public func float_layoutFloat(_ ctx: Ctx, _ node: any U_LayoutBox_ReplacedLeaf, 
   }
   // ts: packages/layout/src/float.ts:76
   if try (ratio_hasAspectRatio(s, ctx.faults) && (s.width.kind == S.s_auto)) {
-    try unsupported_unsupported(S.s_float, (node as! LayoutBox).id, S.s743, jsConcat(S.s651, (node as! LayoutBox).id))
+    try unsupported_unsupported(S.s_float, (node as! LayoutBox).id, S.s750, jsConcat(S.s658, (node as! LayoutBox).id))
   }
   let width: Double = try float_floatWidth(ctx, (node as! LayoutBox), cbInline, units_add(marginLeft, marginRight))
   let r: ContentsResult = try block_layoutContents(ctx, (node as! LayoutBox), ContentsArgs(cbInline, width, nil, false, basis, true, units_ZERO, box_NO_STRETCH))
@@ -88,11 +88,11 @@ public func float_placeFloat(_ floats: JsArray<FloatArea>, _ side: JsString, _ w
   var at: Double = top
   // ts: packages/layout/src/float.ts:99
   do {
-    let _a51 = floats
-    var _i51 = 0
-    while _i51 < _a51.items.count {
-      let f: FloatArea = _a51.items[_i51]
-      _i51 += 1
+    let _a53 = floats
+    var _i53 = 0
+    while _i53 < _a53.items.count {
+      let f: FloatArea = _a53.items[_i53]
+      _i53 += 1
       try at = units_max(at, f.y)
     }
   }
@@ -105,11 +105,11 @@ public func float_placeFloat(_ floats: JsArray<FloatArea>, _ side: JsString, _ w
       var next: Double? = nil
       // ts: packages/layout/src/float.ts:106
       do {
-        let _a52 = floats
-        var _i52 = 0
-        while _i52 < _a52.items.count {
-          let f: FloatArea = _a52.items[_i52]
-          _i52 += 1
+        let _a54 = floats
+        var _i54 = 0
+        while _i54 < _a54.items.count {
+          let f: FloatArea = _a54.items[_i54]
+          _i54 += 1
           let bottom: Double = try units_add(f.y, f.height)
           // ts: packages/layout/src/float.ts:110
           if ((bottom <= at) || (f.width <= 0.0)) {
@@ -144,11 +144,11 @@ public func float_floatsBottom(_ ctx: Ctx, _ box: LayoutBox, _ placed: JsArray<B
   var bottom: Double? = nil
   // ts: packages/layout/src/float.ts:133
   do {
-    let _a53 = box.children
-    var _i53 = 0
-    while _i53 < _a53.items.count {
-      let k: any U_ControlBox_InlineBox_LayoutBox_LineBreak_ReplacedLeaf_TextLeaf = _a53.items[_i53]
-      _i53 += 1
+    let _a55 = box.children
+    var _i55 = 0
+    while _i55 < _a55.items.count {
+      let k: any U_ControlBox_InlineBox_LayoutBox_LineBreak_ReplacedLeaf_TextLeaf = _a55.items[_i55]
+      _i55 += 1
       // ts: packages/layout/src/float.ts:134
       if ((k.kind != S.s_box) && ((k as! any U_ControlBox_InlineBox_LineBreak_ReplacedLeaf_TextLeaf).kind != S.s_replaced)) {
         continue
@@ -156,11 +156,11 @@ public func float_floatsBottom(_ ctx: Ctx, _ box: LayoutBox, _ placed: JsArray<B
       var p: Box_Placed? = nil
       // ts: packages/layout/src/float.ts:136
       do {
-        let _a54 = placed
-        var _i54 = 0
-        while _i54 < _a54.items.count {
-          let x: Box_Placed = _a54.items[_i54]
-          _i54 += 1
+        let _a56 = placed
+        var _i56 = 0
+        while _i56 < _a56.items.count {
+          let x: Box_Placed = _a56.items[_i56]
+          _i56 += 1
           // ts: packages/layout/src/float.ts:136
           if (x.frag.id == (k as! any U_LayoutBox_ReplacedLeaf).id) {
             p = x
@@ -184,7 +184,7 @@ public func float_floatsBottom(_ ctx: Ctx, _ box: LayoutBox, _ placed: JsArray<B
         if (inner != nil) {
           // ts: packages/layout/src/float.ts:147
           if (kb.style.position != S.s_static) {
-            try unsupported_unsupported(S.s_float, kb.id, S.s361, jsConcat(S.s1221, kb.style.position, S.s29, kb.id, S.s79))
+            try unsupported_unsupported(S.s_float, kb.id, S.s363, jsConcat(S.s1228, kb.style.position, S.s29, kb.id, S.s79))
           }
           try b = units_add(jsUnwrap(p).y, jsUnwrap(inner))
         }

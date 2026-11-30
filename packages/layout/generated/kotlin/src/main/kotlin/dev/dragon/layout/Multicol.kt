@@ -158,11 +158,11 @@ fun multicol_balanceColumns(heights: JsArray<Double>, count: Double): ColumnBrea
   var tallest: Double = units_ZERO
   // ts: packages/layout/src/multicol.ts:142
   run {
-    val _a189 = heights
-    var _i189 = 0
-    while (_i189 < _a189.size) {
-      val h: Double = _a189[_i189]
-      _i189++
+    val _a191 = heights
+    var _i191 = 0
+    while (_i191 < _a191.size) {
+      val h: Double = _a191[_i191]
+      _i191++
       content = units_add(content, h)
       tallest = units_max(tallest, h)
     }

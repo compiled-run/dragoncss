@@ -283,8 +283,13 @@ export function densityThrown(r: Extract<DensityResult, { readonly error: string
   return e;
 }
 
-/** One ratio's recording: every variant at every PLAN_WIDTHS root width, then checked at PLAN_HEIGHTS' heights. */
+/**
+ * One ratio's recording: every variant at every PLAN_WIDTHS root width, then checked at PLAN_HEIGHTS' heights. A layout whose
+ * measuring calls cannot change with the root width (layout's widthDependence) stands for every width. DRAGON_PLAN_WIDTHS=every
+ * lays out each width, the proof that it changes no byte; =first trusts every first layout, the planted fault that proof must catch.
+ */
 export function recordDensity(t: NativeStyleTarget, sp: StateProgram, system: SystemFonts, bundled: readonly string[], authorFiles: ReadonlyMap<string, Uint8Array>, dpr: number, height: number, checkHeights = true, familyFallbacks: Readonly<Record<string, string>> = {}): PlanDensity {
+  const widthsMode = process.env['DRAGON_PLAN_WIDTHS'];
   const calls = new Map<string, readonly unknown[]>();
   const fallbacks = new Map<string, readonly unknown[]>();
   const metrics = new Map<string, readonly unknown[]>();
@@ -303,18 +308,19 @@ export function recordDensity(t: NativeStyleTarget, sp: StateProgram, system: Sy
       lengths.set(`${family}@${size}`, [family, size, l.xHeight, l.capHeight, l.zeroWidth]);
     },
   };
-  const lay = (m: TextMeasurer, vi: number, width: number, h: number): void => {
+  const lay = (m: TextMeasurer, vi: number, width: number, h: number): boolean => {
     const v = sp.variants[vi] as StateProgram['variants'][number];
     const viewport = { width, height: h };
     const input: LayoutInput = { viewport, devicePixelRatio: dpr, viewportUnits: { small: viewport, large: viewport, dynamic: viewport }, safeArea: { top: 0, right: 0, bottom: 0, left: 0 }, rootFontSize: v.rootFontSize, root: v.root };
     const r = layout(input, m);
     recordingProgress.onLayout();
     if (r.kind !== 'ok') throw new Error(`${t}: the engine refused variant ${vi} at ${width} x ${h} css px and ${dpr}x: ${r.unsupported.code} at ${r.unsupported.nodeId}`);
+    return widthsMode === 'first' || (widthsMode !== 'every' && r.widthDependence === null);
   };
   const m = systemMeasurer(system, sp, bundled, dpr, authorFiles, recorder, familyFallbacks);
   const widths = planWidths(dpr);
   sp.variants.forEach((_, vi) => {
-    for (const width of widths) lay(m, vi, width, height);
+    for (const width of widths) if (lay(m, vi, width, height)) break;
   });
   if (!checkHeights) return { dpr, calls: [...calls.values()], ...(fallbacks.size === 0 ? {} : { fallbacks: [...fallbacks.values()] }), metrics: [...metrics.values()], lengths: [...lengths.values()] };
   const unrecorded: string[] = [];
@@ -335,8 +341,9 @@ export function recordDensity(t: NativeStyleTarget, sp: StateProgram, system: Sy
   const strict = systemMeasurer(system, sp, bundled, dpr, authorFiles, check, familyFallbacks);
   sp.variants.forEach((_, vi) => {
     for (const h of [PLAN_HEIGHTS.min, PLAN_HEIGHTS.max]) for (const width of widths) {
-      lay(strict, vi, width, h);
+      const whole = lay(strict, vi, width, h);
       if (unrecorded.length > 0) throw new Error(`${t}: variant ${vi} at ${width} x ${h} css px and ${dpr}x ${unrecorded[0]}, which it does not at height ${height}; the plan records text at one viewport height, so a page whose text depends on the height (a font size in vh, vmin or vmax, a text box sized by the height) has none`);
+      if (whole) break;
     }
   });
   return { dpr, calls: [...calls.values()], ...(fallbacks.size === 0 ? {} : { fallbacks: [...fallbacks.values()] }), metrics: [...metrics.values()], lengths: [...lengths.values()] };
