@@ -20,7 +20,7 @@ import { repoPath } from './paths.ts';
 import { systemMeasurer } from './system-fonts/measurer.ts';
 import type { MarklessPlan, PlanAssignment, PlanDensity } from './markless-plan.ts';
 import type { GroupProduct } from './state-groups.ts';
-import { heightDependence, marklessPlan, mergedPlan, PLAN_DENSITIES, planInteractionAssignments, planStateProgram, planWidths, recordDensity } from './markless-plan.ts';
+import { densityError, heightDependence, marklessPlan, mergedPlan, PLAN_DENSITIES, planInteractionAssignments, planStateProgram, planWidths, recordDensity } from './markless-plan.ts';
 import { byteBudget, exportByteBound, traceStage } from './export-trace.ts';
 import type { DensityJob, DensityResult } from './markless-plan-workers.ts';
 import { planWorkers, recordDensitiesInWorkers } from './markless-plan-workers.ts';
@@ -493,7 +493,7 @@ export function nativeStyleExport(styles: NativeStyles, component: string, sourc
         try {
           return { density: recordDensity(t, all, systemFonts(t, dpr), [...inputFaces.keys()], new Map(inputFonts.map((f) => [registerFace(f.bytes), f.bytes])), dpr, d.viewport.height, recordedHeights(o), o.fontFallbacks ?? {}) };
         } catch (e) {
-          return { error: (e as Error).message };
+          return densityError(e);
         }
       }));
     }

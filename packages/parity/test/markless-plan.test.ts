@@ -166,6 +166,29 @@ describe('the layout plan of a Markless export', () => {
     }
   });
 
+  it('throws what a plan worker\'s recording threw with the worker\'s own name and stack, so a defect names where it is', () => {
+    const before = { workers: process.env['DRAGON_PLAN_WORKERS'], fault: process.env['DRAGON_PLAN_WORKER_FAULT'] };
+    try {
+      process.env['DRAGON_PLAN_WORKERS'] = '2';
+      process.env['DRAGON_PLAN_WORKER_FAULT'] = 'type-error';
+      let thrown: unknown;
+      try {
+        marklessStyleExport(readFileSync(repoPath(FLUID), 'utf8'), FLUID, undefined, 'system', undefined, true);
+      } catch (e) {
+        thrown = e;
+      }
+      expect(thrown).toBeInstanceOf(Error);
+      expect((thrown as Error).name).toBe('TypeError');
+      expect((thrown as Error).message).toBe("Cannot read properties of undefined (reading 'map')");
+      expect((thrown as Error).stack).toMatch(/^TypeError: Cannot read properties of undefined \(reading 'map'\)\n\s+at .*markless-plan-workers\.ts/);
+    } finally {
+      for (const [k, v] of [['DRAGON_PLAN_WORKERS', before.workers], ['DRAGON_PLAN_WORKER_FAULT', before.fault]] as const) {
+        if (v === undefined) delete process.env[k];
+        else process.env[k] = v;
+      }
+    }
+  });
+
   it('fails, naming the recording, when Node stops a plan worker that runs out of memory, which runs no handler', () => {
     const keys = ['DRAGON_PLAN_WORKERS', 'DRAGON_PLAN_WORKER_FAULT', 'DRAGON_PLAN_STALL_MS'] as const;
     const before = keys.map((k) => process.env[k]);
