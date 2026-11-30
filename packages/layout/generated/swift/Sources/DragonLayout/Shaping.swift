@@ -1058,11 +1058,11 @@ public func shaping_refusalOf(_ units: JsArray<Double>) throws -> JsString {
       let textDefault: Bool = ((((((((((cp == 35.0) || (cp == 42.0)) || ((cp >= 48.0) && (cp <= 57.0))) || (cp == 169.0)) || (cp == 174.0)) || (cp == 8252.0)) || (cp == 8265.0)) || (cp == 8482.0)) || (cp == 8505.0)) || ((cp >= 8596.0) && (cp <= 8601.0)))
       // ts: packages/layout/src/shaping.ts:264
       if try (scriptData_isExtendedPictographic(cp) && (!textDefault)) {
-        return try jsConcat(S.s556, jsToUpperCase(jsToStringRadix16(cp)), S.s111)
+        return try jsConcat(S.s557, jsToUpperCase(jsToStringRadix16(cp)), S.s111)
       }
       // ts: packages/layout/src/shaping.ts:265
       if try ((cp > 255.0) && scriptData_isMark(cp)) {
-        return try jsConcat(S.s556, jsToUpperCase(jsToStringRadix16(cp)), S.s96)
+        return try jsConcat(S.s557, jsToUpperCase(jsToStringRadix16(cp)), S.s96)
       }
     }
   }
@@ -1171,7 +1171,7 @@ public func shaping_segmentText(_ text: JsString) throws -> any U_SegmentResult_
         }
         // ts: packages/layout/src/shaping.ts:319
         if try ((jsUnwrap(jsAt(next, 0.0)) == scriptData_USCRIPT_INHERITED) && (jsLength(next) > 1.0)) {
-          return try SegmentResult_okFalse(false, jsConcat(S.s556, jsToUpperCase(jsToStringRadix16(cp)), S.s115))
+          return try SegmentResult_okFalse(false, jsConcat(S.s557, jsToUpperCase(jsToStringRadix16(cp)), S.s115))
         }
         // ts: packages/layout/src/shaping.ts:320
         if try (!shaping_mergeSets(st, next)) {
@@ -1413,7 +1413,7 @@ public func shaping_makeItem(_ input: ItemInput) throws -> any U_ItemResult_okFa
         let drawn: Double = try text_smallCapsCodePoint(cp)
         // ts: packages/layout/src/shaping.ts:544
         if (drawn < 0.0) {
-          return try ItemResult_okFalse(false, jsConcat(S.s556, jsToUpperCase(jsToStringRadix16(cp)), S.s83))
+          return try ItemResult_okFalse(false, jsConcat(S.s557, jsToUpperCase(jsToStringRadix16(cp)), S.s83))
         }
         upper += ((drawn == cp) ? ch : jsToUpperCase(ch))
       }
@@ -2065,7 +2065,7 @@ public func shaping_missingIn(_ results: JsArray<ShapeResult>) throws -> Double 
 
 // ts: packages/layout/src/shaping.ts:911
 public func shaping_noGlyph(_ cp: Double) throws -> any U_LineResult_okFalse_LineResult_okTrue {
-  return try LineResult_okFalse(false, jsConcat(S.s556, jsToUpperCase(jsToStringRadix16(cp)), S.s59))
+  return try LineResult_okFalse(false, jsConcat(S.s557, jsToUpperCase(jsToStringRadix16(cp)), S.s59))
 }
 
 // ts: packages/layout/src/shaping.ts:920
@@ -2099,7 +2099,7 @@ public func shaping_hyphenWidth(_ item: ShapeItem) throws -> any U_LineResult_ok
     }
     return try shaping_shapeItem((made as! ItemResult_okTrue).item)
   }
-  var r: ShapeResult = try own(S.s1307)
+  var r: ShapeResult = try own(S.s1308)
   // ts: packages/layout/src/shaping.ts:940
   if ((r.missing >= 0.0) || (jsLength(r.runs) == 0.0)) {
     try r = own(S.s260)
@@ -2132,7 +2132,7 @@ public func shaping_lineView(_ item: ShapeItem, _ paragraph: ShapeResult, _ star
   if try (((start == rangeStart) && (available >= shaping_snapWidth(paragraph.width, faults))) && shaping_isStartSafe(paragraph)) {
     // ts: packages/layout/src/shaping.ts:959
     if (breakOffset != rangeEnd) {
-      return LineResult_okFalse(false, jsConcat(S.s1240, jsNumberToString(breakOffset)))
+      return LineResult_okFalse(false, jsConcat(S.s1241, jsNumberToString(breakOffset)))
     }
     return try LineResult_okTrue(true, rangeEnd, shaping_snapped(JsArray<ViewSegment>([ViewSegment(paragraph, rangeStart, rangeEnd)]), faults))
   }
@@ -2167,7 +2167,7 @@ public func shaping_lineView(_ item: ShapeItem, _ paragraph: ShapeResult, _ star
       candidate = adjusted
       // ts: packages/layout/src/shaping.ts:989
       if (breakOffset != adjusted) {
-        return LineResult_okFalse(false, jsConcat(S.s406, jsNumberToString(adjusted), S.s31, jsNumberToString(breakOffset)))
+        return LineResult_okFalse(false, jsConcat(S.s407, jsNumberToString(adjusted), S.s31, jsNumberToString(breakOffset)))
       }
       lineEnd = trimmed
       hasLineEnd = true
@@ -2178,7 +2178,7 @@ public func shaping_lineView(_ item: ShapeItem, _ paragraph: ShapeResult, _ star
   if (candidate >= rangeEnd) {
     // ts: packages/layout/src/shaping.ts:998
     if (breakOffset != rangeEnd) {
-      return LineResult_okFalse(false, jsConcat(S.s1250, jsNumberToString(breakOffset)))
+      return LineResult_okFalse(false, jsConcat(S.s1251, jsNumberToString(breakOffset)))
     }
     let missing: Double = try shaping_missingIn(JsArray<ShapeResult>([lineStart]))
     // ts: packages/layout/src/shaping.ts:1000
@@ -2665,19 +2665,19 @@ public func shaping_breakMayShape(_ items: JsArray<any U_BreakItem_br_BreakItem_
           }
           // ts: packages/layout/src/shaping.ts:1416
           if try ((o > r.start) && (jsUnwrap(jsAt(units, (o - 1.0))) == shaping_SOFT_HYPHEN)) {
-            return S.s609
+            return S.s610
           }
           // ts: packages/layout/src/shaping.ts:1417
           if try ((o < r.end) && shaping_maybeHanKerningClose(jsUnwrap(jsAt(units, o)))) {
-            return S.s405
+            return S.s406
           }
           // ts: packages/layout/src/shaping.ts:1418
           if try ((o > r.start) && shaping_maybeHanKerningClose(jsUnwrap(jsAt(units, (o - 1.0))))) {
-            return S.s405
+            return S.s406
           }
           // ts: packages/layout/src/shaping.ts:1419
           if try (((o < r.end) && (((it as! BreakItem_text).offset + o) != 0.0)) && (shaping_cachedNextSafeToBreakOffset(r, o) != o)) {
-            return S.s597
+            return S.s598
           }
           // ts: packages/layout/src/shaping.ts:1420
           if ((o <= r.start) || (o >= r.end)) {
@@ -2690,7 +2690,7 @@ public func shaping_breakMayShape(_ items: JsArray<any U_BreakItem_br_BreakItem_
           }
           // ts: packages/layout/src/shaping.ts:1423
           if try (((e == o) || accurateEnd) && (shaping_cachedPreviousSafeToBreakOffset(r, e) != e)) {
-            return S.s596
+            return S.s597
           }
           return nil
         }
@@ -2824,7 +2824,7 @@ public func shaping_breakText(_ b: LineBuild, _ r: MutableResult, _ availIn: Dou
   let it: any U_BreakItem_br_BreakItem_close_BreakItem_open_BreakItem_text = try jsUnwrap(jsAt(b.items, r.index))
   // ts: packages/layout/src/shaping.ts:1486
   if (it.kind != S.s_text) {
-    throw try BreakFailure(S.s688)
+    throw try BreakFailure(S.s689)
   }
   var avail: Double = availIn
   let wrapped: Bool = (((((it as! BreakItem_text).offset + r.start) != 0.0) && (((it as! BreakItem_text).offset + r.start) == b.lineStart)) && (!b.afterForced))
@@ -3032,7 +3032,7 @@ public func shaping_handleOverflow(_ b: LineBuild) throws -> Void {
           let minAvail: Double = (r.width - units_LU_PER_PX)
           // ts: packages/layout/src/shaping.ts:1630
           if (minAvail <= 0.0) {
-            throw try BreakFailure(S.s614)
+            throw try BreakFailure(S.s615)
           }
           let before: MutableResult = MutableResult(r.index, r.start, r.end, r.width, r.hyphen, r.view, r.canBreakAfter, r.mayBreakInside, r.hangs)
           _ = try shaping_breakText(b, r, ((itemAvail < minAvail) ? itemAvail : minAvail), itemAvail)
@@ -3085,7 +3085,7 @@ public func shaping_handleText(_ b: LineBuild) throws -> Void {
   let it: any U_BreakItem_br_BreakItem_close_BreakItem_open_BreakItem_text = try jsUnwrap(jsAt(b.items, b.curItem))
   // ts: packages/layout/src/shaping.ts:1676
   if (it.kind != S.s_text) {
-    throw try BreakFailure(S.s864)
+    throw try BreakFailure(S.s865)
   }
   // ts: packages/layout/src/shaping.ts:1677
   if (b.state == S.s_trailing) {
@@ -3294,7 +3294,7 @@ public func shaping_breakItemLines(_ items: JsArray<any U_BreakItem_br_BreakItem
       }
       // ts: packages/layout/src/shaping.ts:1825
       if ((line.nextItem == curItem) && (line.nextOffset == curOffset)) {
-        throw try BreakFailure(jsConcat(S.s1243, jsNumberToString(curItem)))
+        throw try BreakFailure(jsConcat(S.s1244, jsNumberToString(curItem)))
       }
       _ = jsPush(lines, line)
       curItem = line.nextItem
@@ -3351,11 +3351,11 @@ public func shaping_shapedText(_ faces: JsStringMap<ShapedFace>, _ shaper: Glyph
     var out: any U_ShapedItem_okFalse_ShapedItem_okTrue
     // ts: packages/layout/src/shaping.ts:1877
     if (f == nil) {
-      out = ShapedItem_okFalse(false, S.s_text_glyph, jsConcat(S.s993, face))
+      out = ShapedItem_okFalse(false, S.s_text_glyph, jsConcat(S.s994, face))
     } else if ((smallCapsSize >= 0.0) && (face != text_AHEM_FACE_ID)) {
-      out = ShapedItem_okFalse(false, S.s_text_glyph, jsConcat(S.s1157, face, S.s287))
+      out = ShapedItem_okFalse(false, S.s_text_glyph, jsConcat(S.s1158, face, S.s287))
     } else if ((smallCapsSize >= 0.0) && ((letterSpacing != 0.0) || (wordSpacing != 0.0))) {
-      out = ShapedItem_okFalse(false, S.s_text_glyph, S.s1161)
+      out = ShapedItem_okFalse(false, S.s_text_glyph, S.s1162)
     } else {
       let made: any U_ItemResult_okFalse_ItemResult_okTrue = try shaping_makeItem(ItemInput(shaper, jsUnwrap(f).id, size, text, language, jsUnwrap(f).hanKerning, letterSpacing, wordSpacing, smallCapsSize, variantNumeric, faults))
       // ts: packages/layout/src/shaping.ts:1883
@@ -3363,7 +3363,7 @@ public func shaping_shapedText(_ faces: JsStringMap<ShapedFace>, _ shaper: Glyph
         out = ShapedItem_okFalse(false, S.s_text_glyph, (made as! ItemResult_okFalse).reason)
       } else {
         let result: ShapeResult = try shaping_shapeItem((made as! ItemResult_okTrue).item)
-        try out = ((result.missing >= 0.0) ? (ShapedItem_okFalse(false, S.s_text_glyph, jsConcat(S.s556, jsToUpperCase(jsToStringRadix16(result.missing)), S.s59)) as any U_ShapedItem_okFalse_ShapedItem_okTrue) : (ShapedItem_okTrue(true, (made as! ItemResult_okTrue).item, result) as any U_ShapedItem_okFalse_ShapedItem_okTrue))
+        try out = ((result.missing >= 0.0) ? (ShapedItem_okFalse(false, S.s_text_glyph, jsConcat(S.s557, jsToUpperCase(jsToStringRadix16(result.missing)), S.s59)) as any U_ShapedItem_okFalse_ShapedItem_okTrue) : (ShapedItem_okTrue(true, (made as! ItemResult_okTrue).item, result) as any U_ShapedItem_okFalse_ShapedItem_okTrue))
       }
     }
     _ = try jsPush(jsUnwrap(cached), CachedItem(size, letterSpacing, wordSpacing, smallCapsSize, variantNumeric, out))
@@ -3385,7 +3385,7 @@ public func shaping_shapedText(_ faces: JsStringMap<ShapedFace>, _ shaper: Glyph
     let f: ShapedFace? = faces.get(font.family)
     // ts: packages/layout/src/shaping.ts:1901
     if (f == nil) {
-      throw JsError(message: jsConcat(S.s993, font.family, S.s325))
+      throw JsError(message: jsConcat(S.s994, font.family, S.s326))
     }
     let size: Double = try units_platformFontSize(font.size)
     let d: FontData = try jsUnwrap(f).data
@@ -3414,7 +3414,7 @@ public func shaping_shapedText(_ faces: JsStringMap<ShapedFace>, _ shaper: Glyph
     let f: ShapedFace? = faces.get(font.family)
     // ts: packages/layout/src/shaping.ts:1924
     if (f == nil) {
-      throw JsError(message: jsConcat(S.s993, font.family, S.s325))
+      throw JsError(message: jsConcat(S.s994, font.family, S.s326))
     }
     return try text_fontMetricLengths(jsUnwrap(f).data, units_platformFontSize(font.size))
 }, { (text: JsString, font: TextFont) throws -> any U_ShapedItem_okFalse_ShapedItem_okTrue in
@@ -3616,7 +3616,7 @@ public func shaping_firstOutsideLatinOf(_ text: JsString) throws -> Double {
 
 // ts: packages/layout/src/shaping.ts:2065
 public func shaping_outsideLatinReason(_ cp: Double) throws -> JsString {
-  return try jsConcat(S.s556, jsToUpperCase(jsToStringRadix16(cp)), S.s142)
+  return try jsConcat(S.s557, jsToUpperCase(jsToStringRadix16(cp)), S.s142)
 }
 
 // ts: packages/layout/src/shaping.ts:2069

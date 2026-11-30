@@ -2193,6 +2193,7 @@ function placeAtomicLines(ctx: Ctx, box: LayoutBox, ifc: Ifc, atoms: readonly At
   if (wrapStyle.kind !== 'auto') wrapStyleContext(ctx, box, ifc, indent, wrapStyle.kind);
   if (wrapStyle.kind !== 'auto') widthDepends(ctx, `${box.id}: text-wrap-style ${wrapStyle.kind}`);
   if (box.style.lineClamp !== 0 || (box.style.textOverflow === 'ellipsis' && (box.style.overflowX !== 'visible' || box.style.overflowY !== 'visible'))) widthDepends(ctx, `${box.id}: a line can be truncated`);
+  if (!ifc.shaped && ifc.leaves.length > 0) widthDepends(ctx, `${box.id}: lines are measured piece by piece`);
   const greedy = ifc.shaped ? breakShapedLines(ctx, box, ifc, available, indent, true) : breakLines(ctx, ifc, adv, available, indent);
   const broken = wrapStyle.kind === 'auto' ? greedy : wrapStyleLines(ctx, box, ifc, adv, available, greedy);
   const rtl = directionOf(ctx, box) === 'rtl';

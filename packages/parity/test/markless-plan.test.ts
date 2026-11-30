@@ -310,6 +310,7 @@ describe('the layout plan of a Markless export', () => {
       ['a soft hyphen', 'extra\u00adordinary circum\u00adstances con\u00adtinue', ''],
       ['a text-overflow ellipsis', 'a long line that the box cuts with an ellipsis', '.probe { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }'],
       ['a font size in vw', 'Field notes', '.probe { font-size: 4vw; }'],
+      ['Ahem text, whose lines are measured piece by piece', 'Milk and eggs and bread and a lot more for the week', '.probe { font-family: Ahem; }'],
     ];
     for (const [name, text, css] of CASES) {
       it(`narrows to each width for ${name}, and the planted fault that trusts one layout is caught`, () => {

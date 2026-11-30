@@ -90,11 +90,11 @@ public func position_checkOutOfFlowSiblings(_ ctx: Ctx, _ box: LayoutBox) throws
       _i249 += 1
       // ts: packages/layout/src/position.ts:46
       if try ((k.kind == S.s_replaced) && position_isOutOfFlow(ctx, (k as! ReplacedLeaf))) {
-        try unsupported_unsupported(S.s_replaced_out_of_flow, (k as! ReplacedLeaf).id, S.s353, jsConcat(S.s618, (k as! ReplacedLeaf).id, S.s136))
+        try unsupported_unsupported(S.s_replaced_out_of_flow, (k as! ReplacedLeaf).id, S.s354, jsConcat(S.s619, (k as! ReplacedLeaf).id, S.s136))
       }
       // ts: packages/layout/src/position.ts:47
       if try ((k.kind == S.s_control) && position_isOutOfFlow(ctx, (k as! ControlBox))) {
-        try unsupported_unsupported(S.s_control_out_of_flow, (k as! ControlBox).id, S.s354, jsConcat(S.s617, (k as! ControlBox).id, S.s136))
+        try unsupported_unsupported(S.s_control_out_of_flow, (k as! ControlBox).id, S.s355, jsConcat(S.s618, (k as! ControlBox).id, S.s136))
       }
     }
   }
@@ -114,7 +114,7 @@ public func position_checkOutOfFlowSiblings(_ ctx: Ctx, _ box: LayoutBox) throws
         }
         // ts: packages/layout/src/position.ts:55
         if try (position_inlineRunBeside(ctx, box, i, -1.0) || position_inlineRunBeside(ctx, box, i, 1.0)) {
-          try unsupported_unsupported(S.s_abspos_in_inline, (oof as! LayoutBox).id, S.s359, jsConcat(S.s616, (oof as! LayoutBox).id, S.s26, box.id, S.s216))
+          try unsupported_unsupported(S.s_abspos_in_inline, (oof as! LayoutBox).id, S.s360, jsConcat(S.s617, (oof as! LayoutBox).id, S.s26, box.id, S.s216))
         }
       }
       i += 1.0
@@ -170,7 +170,7 @@ public func position_checkControlSubtree(_ ctx: Ctx, _ box: LayoutBox) throws ->
       }
       // ts: packages/layout/src/position.ts:81
       if try position_isOutOfFlow(ctx, ((k as! any U_ControlBox_LayoutBox) as! any U_ControlBox_LayoutBox_ReplacedLeaf)) {
-        try unsupported_unsupported(S.s_control_out_of_flow, (k as! any U_ControlBox_LayoutBox).id, S.s354, jsConcat(S.s616, (k as! any U_ControlBox_LayoutBox).id, S.s88, box.id, S.s136))
+        try unsupported_unsupported(S.s_control_out_of_flow, (k as! any U_ControlBox_LayoutBox).id, S.s355, jsConcat(S.s617, (k as! any U_ControlBox_LayoutBox).id, S.s88, box.id, S.s136))
       }
       try position_checkControlSubtree(ctx, controls_plainBox((k as! any U_ControlBox_LayoutBox)))
     }
@@ -193,7 +193,7 @@ public func position_blockInset(_ box: any U_ControlBox_LayoutBox_ReplacedLeaf, 
   }
   // ts: packages/layout/src/position.ts:91
   if ((basis as! any U_HeightBasis_flexDependent_HeightBasis_indefinite).kind == S.s_flex_dependent) {
-    try unsupported_unsupported(S.s_percent_height_flex, box.id, S.s732, S.s1082)
+    try unsupported_unsupported(S.s_percent_height_flex, box.id, S.s733, S.s1083)
   }
   return try box_resolveLengthOrNull((v as! any U_LengthCalc_Percent_Px), nil, faults)
 }
@@ -317,11 +317,11 @@ public func position_layoutAbsolute(_ ctx: Ctx, _ box: LayoutBox, _ cb: Containi
   }
   // ts: packages/layout/src/position.ts:234
   if try (ratio_hasAspectRatio(s, ctx.faults) && (sizeKeyword(s.width.kind) || sizeKeyword(s.height.kind))) {
-    try unsupported_unsupported(S.s_intrinsic_size_keyword, box.id, S.s750, jsConcat(S.s639, box.id))
+    try unsupported_unsupported(S.s_intrinsic_size_keyword, box.id, S.s751, jsConcat(S.s640, box.id))
   }
   // ts: packages/layout/src/position.ts:235
   if (s.height.kind == S.s_stretch) {
-    try unsupported_unsupported(S.s_intrinsic_size_keyword, box.id, S.s749, jsConcat(S.s871, box.id))
+    try unsupported_unsupported(S.s_intrinsic_size_keyword, box.id, S.s750, jsConcat(S.s872, box.id))
   }
   let specified: Double? = try (sizeKeyword(s.width.kind) ? (nil as Double?) : (box_resolveInlineLengthWith(box_lengthWidth(box.id, s.width), cb.width, ctx.faults) as Double?))
   var width: Double

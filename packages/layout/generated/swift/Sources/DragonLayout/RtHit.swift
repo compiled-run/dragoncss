@@ -84,7 +84,7 @@ public final class HitError: JsError {
   public let detail: JsString
   public init(_ detail: JsString) throws {
     self.detail = detail
-    super.init(message: jsConcat(S.s875, detail))
+    super.init(message: jsConcat(S.s876, detail))
   }
 }
 
@@ -423,7 +423,7 @@ public func rtHit_qx(_ q: JsArray<Double>, _ i: Double) throws -> Double {
   let v: Double? = jsAt(q, (2.0 * i))
   // ts: packages/layout/src/rt-hit.ts:174
   if (v == nil) {
-    throw try HitError(jsConcat(S.s1005, jsNumberToString(i)))
+    throw try HitError(jsConcat(S.s1006, jsNumberToString(i)))
   }
   return try jsUnwrap(v)
 }
@@ -433,7 +433,7 @@ public func rtHit_qy(_ q: JsArray<Double>, _ i: Double) throws -> Double {
   let v: Double? = jsAt(q, ((2.0 * i) + 1.0))
   // ts: packages/layout/src/rt-hit.ts:180
   if (v == nil) {
-    throw try HitError(jsConcat(S.s1005, jsNumberToString(i)))
+    throw try HitError(jsConcat(S.s1006, jsNumberToString(i)))
   }
   return try jsUnwrap(v)
 }
@@ -583,7 +583,7 @@ public func rtHit_radiusAt(_ radii: JsArray<Double>, _ i: Double) throws -> Doub
   let v: Double? = jsAt(radii, i)
   // ts: packages/layout/src/rt-hit.ts:284
   if (v == nil) {
-    throw try HitError(jsConcat(S.s1006, jsNumberToString(i)))
+    throw try HitError(jsConcat(S.s1007, jsNumberToString(i)))
   }
   return try jsUnwrap(v)
 }
@@ -652,12 +652,12 @@ public func rtHit_locationOf(_ ctx: HitCtx, _ i: Double) throws -> HitLocation {
   let s: Double? = jsAt(ctx.spaces, i)
   // ts: packages/layout/src/rt-hit.ts:345
   if (s == nil) {
-    throw try HitError(jsConcat(S.s1009, jsNumberToString(i)))
+    throw try HitError(jsConcat(S.s1010, jsNumberToString(i)))
   }
   let l: HitLocation? = try jsAt(ctx.locations, jsUnwrap(s))
   // ts: packages/layout/src/rt-hit.ts:347
   if (l == nil) {
-    throw try HitError(jsConcat(S.s1003, jsNumberToString(jsUnwrap(s))))
+    throw try HitError(jsConcat(S.s1004, jsNumberToString(jsUnwrap(s))))
   }
   return try jsUnwrap(l)
 }
@@ -672,7 +672,7 @@ public func rtHit_node(_ ctx: HitCtx, _ i: Double) throws -> HitNode {
   let n: HitNode? = jsAt(ctx.nodes, i)
   // ts: packages/layout/src/rt-hit.ts:358
   if (n == nil) {
-    throw try HitError(jsConcat(S.s999, jsNumberToString(i)))
+    throw try HitError(jsConcat(S.s1000, jsNumberToString(i)))
   }
   return try jsUnwrap(n)
 }
@@ -743,7 +743,7 @@ public func rtHit_reversedChildren(_ ctx: HitCtx, _ i: Double) throws -> JsArray
   let own: JsArray<Double>? = jsAt(ctx.children, i)
   // ts: packages/layout/src/rt-hit.ts:415
   if (own == nil) {
-    throw try HitError(jsConcat(S.s994, jsNumberToString(i)))
+    throw try HitError(jsConcat(S.s995, jsNumberToString(i)))
   }
   return try jsUnwrap(own)
 }
@@ -800,7 +800,7 @@ public func rtHit_lineHit(_ ctx: HitCtx, _ block: HitNode, _ line: HitNode, _ at
   let own: JsArray<Double>? = jsAt(ctx.lineTexts, at)
   // ts: packages/layout/src/rt-hit.ts:454
   if (own == nil) {
-    throw try HitError(jsConcat(S.s1011, jsNumberToString(at)))
+    throw try HitError(jsConcat(S.s1012, jsNumberToString(at)))
   }
   // ts: packages/layout/src/rt-hit.ts:455
   do {
@@ -948,7 +948,7 @@ public func rtHit_containingParent(_ ctx: HitCtx, _ i: Double) throws -> Double 
       while (up >= 0.0) {
         // ts: packages/layout/src/rt-hit.ts:523
         if try rtHit_node(ctx, up).transformed {
-          throw try HitError(jsConcat(S.s874, jsNumberToString(i), S.s112))
+          throw try HitError(jsConcat(S.s875, jsNumberToString(i), S.s112))
         }
         try up = rtHit_node(ctx, up).parent
       }
@@ -991,7 +991,7 @@ public func rtHit_hitSpaces(_ nodes: JsArray<HitNode>) throws -> HitSpaces {
     let up: Double? = ((i == 0.0) ? (0.0 as Double?) : (jsAt(of, n.parent) as Double?))
     // ts: packages/layout/src/rt-hit.ts:564
     if (up == nil) {
-      throw try HitError(jsConcat(S.s874, jsNumberToString(i), S.s63, jsNumberToString(n.parent), S.s237))
+      throw try HitError(jsConcat(S.s875, jsNumberToString(i), S.s63, jsNumberToString(n.parent), S.s237))
     }
     // ts: packages/layout/src/rt-hit.ts:565
     if (!n.transformed) {
@@ -1000,11 +1000,11 @@ public func rtHit_hitSpaces(_ nodes: JsArray<HitNode>) throws -> HitSpaces {
     }
     // ts: packages/layout/src/rt-hit.ts:569
     if ((i == 0.0) || (n.kind != S.s_box)) {
-      throw try HitError(jsConcat(S.s874, jsNumberToString(i), S.s152))
+      throw try HitError(jsConcat(S.s875, jsNumberToString(i), S.s152))
     }
     // ts: packages/layout/src/rt-hit.ts:570
     if (!n.context) {
-      throw try HitError(jsConcat(S.s874, jsNumberToString(i), S.s151))
+      throw try HitError(jsConcat(S.s875, jsNumberToString(i), S.s151))
     }
     _ = jsPush(boxes, i)
     _ = try jsPush(containers, jsUnwrap(up))
@@ -1017,7 +1017,7 @@ public func rtHit_hitSpaces(_ nodes: JsArray<HitNode>) throws -> HitSpaces {
 public func rtHit_prepareHit(_ nodes: JsArray<HitNode>, _ faults: HitFaults) throws -> HitPrepared {
   // ts: packages/layout/src/rt-hit.ts:581
   if (jsLength(nodes) == 0.0) {
-    throw try HitError(S.s595)
+    throw try HitError(S.s596)
   }
   let children: JsArray<JsArray<Double>> = try jsMap(nodes, { (_unused0: HitNode) throws -> JsArray<Double> in
     return JsArray<Double>([])
@@ -1027,25 +1027,25 @@ public func rtHit_prepareHit(_ nodes: JsArray<HitNode>, _ faults: HitFaults) thr
     if (i == 0.0) {
       // ts: packages/layout/src/rt-hit.ts:585
       if ((n.parent != -1.0) || (n.kind != S.s_box)) {
-        throw try HitError(S.s1016)
+        throw try HitError(S.s1017)
       }
       return
     }
     // ts: packages/layout/src/rt-hit.ts:588
     if ((n.parent < 0.0) || (n.parent >= i)) {
-      throw try HitError(jsConcat(S.s874, jsNumberToString(i), S.s63, jsNumberToString(n.parent), S.s237))
+      throw try HitError(jsConcat(S.s875, jsNumberToString(i), S.s63, jsNumberToString(n.parent), S.s237))
     }
     // ts: packages/layout/src/rt-hit.ts:589
     if ((n.target < 0.0) || (n.target >= jsLength(nodes))) {
-      throw try HitError(jsConcat(S.s874, jsNumberToString(i), S.s69, jsNumberToString(n.target)))
+      throw try HitError(jsConcat(S.s875, jsNumberToString(i), S.s69, jsNumberToString(n.target)))
     }
     // ts: packages/layout/src/rt-hit.ts:590
     if ((n.kind != S.s_box) && (!((jsIsInteger(n.line) && (n.line >= 0.0)) && (n.line < jsLength(nodes))))) {
-      throw try HitError(jsConcat(S.s874, jsNumberToString(i), S.s53, jsNumberToString(n.line)))
+      throw try HitError(jsConcat(S.s875, jsNumberToString(i), S.s53, jsNumberToString(n.line)))
     }
     // ts: packages/layout/src/rt-hit.ts:591
     if ((!(jsIsInteger(n.z) && (n.z >= 0.0))) || ((n.z > 0.0) && (!((n.kind == S.s_box) && n.context)))) {
-      throw try HitError(jsConcat(S.s874, jsNumberToString(i), S.s76, jsNumberToString(n.z), S.s321))
+      throw try HitError(jsConcat(S.s875, jsNumberToString(i), S.s76, jsNumberToString(n.z), S.s322))
     }
     _ = try jsPush(jsUnwrap(jsAt(children, n.parent)), i)
 })
@@ -1054,7 +1054,7 @@ public func rtHit_prepareHit(_ nodes: JsArray<HitNode>, _ faults: HitFaults) thr
     let n: HitNode? = jsAt(nodes, i)
     // ts: packages/layout/src/rt-hit.ts:596
     if (n == nil) {
-      throw try HitError(jsConcat(S.s999, jsNumberToString(i)))
+      throw try HitError(jsConcat(S.s1000, jsNumberToString(i)))
     }
     return try jsUnwrap(n)
   }
@@ -1074,7 +1074,7 @@ public func rtHit_prepareHit(_ nodes: JsArray<HitNode>, _ faults: HitFaults) thr
     let own: JsArray<Double>? = jsAt(layerOrdered, i)
     // ts: packages/layout/src/rt-hit.ts:608
     if (own == nil) {
-      throw try HitError(jsConcat(S.s994, jsNumberToString(i)))
+      throw try HitError(jsConcat(S.s995, jsNumberToString(i)))
     }
     // ts: packages/layout/src/rt-hit.ts:609
     do {
@@ -1212,7 +1212,7 @@ public func rtHit_locationsAt(_ prepared: HitPrepared, _ px: Double, _ py: Doubl
     let n: HitNode? = jsAt(prepared.nodes, b)
     // ts: packages/layout/src/rt-hit.ts:679
     if ((from == nil) || (n == nil)) {
-      throw try HitError(jsConcat(S.s995, jsNumberToString(b)))
+      throw try HitError(jsConcat(S.s996, jsNumberToString(b)))
     }
     _ = try jsPush(out, rtHit_mappedLocation(jsUnwrap(from), jsUnwrap(n)))
 })
@@ -1266,7 +1266,7 @@ public func rtHit_activationTarget(_ nodes: JsArray<HitNode>, _ activation: JsAr
     let n: HitNode? = jsAt(nodes, at)
     // ts: packages/layout/src/rt-hit.ts:713
     if (n == nil) {
-      throw try HitError(jsConcat(S.s999, jsNumberToString(at)))
+      throw try HitError(jsConcat(S.s1000, jsNumberToString(at)))
     }
     try at = jsUnwrap(n).parent
   }
@@ -1377,7 +1377,7 @@ public func rtHit_rectOf(_ s: TableState, _ id: JsString) throws -> LayoutRect {
   let r: LayoutRect? = s.abs.get(id)
   // ts: packages/layout/src/rt-hit.ts:835
   if (r == nil) {
-    throw try HitError(jsConcat(S.s1236, id))
+    throw try HitError(jsConcat(S.s1237, id))
   }
   return try jsUnwrap(r)
 }
@@ -1387,7 +1387,7 @@ public func rtHit_zoomedBox(_ s: TableState, _ id: JsString) throws -> LayoutBox
   let b: LayoutBox? = s.zoomed.get(id)
   // ts: packages/layout/src/rt-hit.ts:841
   if (b == nil) {
-    throw try HitError(jsConcat(S.s1013, id))
+    throw try HitError(jsConcat(S.s1014, id))
   }
   return try jsUnwrap(b)
 }
@@ -1624,7 +1624,7 @@ public func rtHit_inlineNodes(_ s: TableState, _ b: LayoutBox, _ parent: Double,
   let first: TextLeaf? = jsAt(zLeaves, 0.0)
   // ts: packages/layout/src/rt-hit.ts:980
   if (first == nil) {
-    throw try HitError(jsConcat(b.id, S.s310))
+    throw try HitError(jsConcat(b.id, S.s311))
   }
   let size: Double = try jsUnwrap(first).font.size
   // ts: packages/layout/src/rt-hit.ts:982
@@ -1636,7 +1636,7 @@ public func rtHit_inlineNodes(_ s: TableState, _ b: LayoutBox, _ parent: Double,
       _i317 += 1
       // ts: packages/layout/src/rt-hit.ts:983
       if (l.font.size != size) {
-        throw try HitError(jsConcat(b.id, S.s312))
+        throw try HitError(jsConcat(b.id, S.s313))
       }
     }
   }
@@ -1651,8 +1651,8 @@ public func rtHit_inlineNodes(_ s: TableState, _ b: LayoutBox, _ parent: Double,
       let full: Bool = try rtHit_inkAbove(leaf)
       var j: Double = 0.0
       // ts: packages/layout/src/rt-hit.ts:990
-      while s.abs.has(jsConcat(leaf.id, S.s316, jsNumberToString(j))) {
-        _ = try jsPush(pieces, HitPiece(rtHit_rectOf(s, jsConcat(leaf.id, S.s316, jsNumberToString(j))), full))
+      while s.abs.has(jsConcat(leaf.id, S.s317, jsNumberToString(j))) {
+        _ = try jsPush(pieces, HitPiece(rtHit_rectOf(s, jsConcat(leaf.id, S.s317, jsNumberToString(j))), full))
         j += 1.0
       }
       // ts: packages/layout/src/rt-hit.ts:994
@@ -1671,7 +1671,7 @@ public func rtHit_inlineNodes(_ s: TableState, _ b: LayoutBox, _ parent: Double,
     let head: HitPiece? = jsAt(byTop, from)
     // ts: packages/layout/src/rt-hit.ts:1002
     if (head == nil) {
-      throw try HitError(jsConcat(b.id, S.s309, jsNumberToString(from)))
+      throw try HitError(jsConcat(b.id, S.s310, jsNumberToString(from)))
     }
     let own: JsArray<HitPiece> = JsArray<HitPiece>([])
     var at: Double = from
@@ -1719,7 +1719,7 @@ public func rtHit_linePieces(_ s: TableState, _ b: LayoutBox, _ parent: Double, 
   }
   let y: Double = (top - run.halfLeading)
   let radii: JsArray<Double> = try rtHit_roundedOf(x0, y, (x1 - x0), run.lineHeight, rtHit_NO_EDGES, lengths, s.dpr, sox, soy)
-  try rtHit_pushNode(s, HitNode(S.s_line, parent, target, x0, y, (x1 - x0), run.lineHeight, false, 0.0, 0.0, 0.0, 0.0, false, false, false, false, 0.0, 0.0, k, 0.0, 0.0, 0.0, 0.0, pe, radii, false, false, 1.0, 1.0, 0.0, 0.0, 0.0), jsConcat(b.id, S.s315, jsNumberToString(k)), false)
+  try rtHit_pushNode(s, HitNode(S.s_line, parent, target, x0, y, (x1 - x0), run.lineHeight, false, 0.0, 0.0, 0.0, 0.0, false, false, false, false, 0.0, 0.0, k, 0.0, 0.0, 0.0, 0.0, pe, radii, false, false, 1.0, 1.0, 0.0, 0.0, 0.0), jsConcat(b.id, S.s316, jsNumberToString(k)), false)
   // ts: packages/layout/src/rt-hit.ts:1030
   do {
     let _a320 = own
@@ -1778,7 +1778,7 @@ public func rtHit_boxNodes(_ s: TableState, _ b: LayoutBox, _ parent: Double, _ 
     let f: HitFact? = s.facts.get(b.id)
     // ts: packages/layout/src/rt-hit.ts:1076
     if (f == nil) {
-      throw try HitError(jsConcat(S.s997, b.id))
+      throw try HitError(jsConcat(S.s998, b.id))
     }
     try pe = ((s.faults.pointerEventsNotInherited && jsUnwrap(f).inherited) ? S.s_auto : jsUnwrap(f).pointerEvents)
     own = i
@@ -1789,7 +1789,7 @@ public func rtHit_boxNodes(_ s: TableState, _ b: LayoutBox, _ parent: Double, _ 
   }
   // ts: packages/layout/src/rt-hit.ts:1084
   if (own < 0.0) {
-    throw try HitError(jsConcat(S.s652, b.id, S.s58))
+    throw try HitError(jsConcat(S.s653, b.id, S.s58))
   }
   let border: Edges = try box_resolveBorder(rtHit_zoomedBox(s, b.id).style, s.ctx.devicePixelRatio)
   let order: Double? = try ((orders == nil) ? (nil as Double?) : (jsUnwrap(orders).get(b.id) as Double?))
@@ -1898,7 +1898,7 @@ public func rtHit_inlineAtomicNodes(_ s: TableState, _ b: LayoutBox, _ parent: D
       let c: (any U_ControlBox_InlineBox_LayoutBox_LineBreak_ReplacedLeaf_TextLeaf)? = jsAt(b.children, k)
       // ts: packages/layout/src/rt-hit.ts:1160
       if (c == nil) {
-        throw try HitError(jsConcat(b.id, S.s305, jsNumberToString(k)))
+        throw try HitError(jsConcat(b.id, S.s306, jsNumberToString(k)))
       }
       // ts: packages/layout/src/rt-hit.ts:1161
       if try (jsUnwrap(c).kind == S.s_text) {
@@ -1952,7 +1952,7 @@ public func rtHit_inlineAtomicNodes(_ s: TableState, _ b: LayoutBox, _ parent: D
       let l: HitLine? = jsAt(lines, k)
       // ts: packages/layout/src/rt-hit.ts:1181
       if (l == nil) {
-        throw try HitError(jsConcat(b.id, S.s308, jsNumberToString(k)))
+        throw try HitError(jsConcat(b.id, S.s309, jsNumberToString(k)))
       }
       let items: JsArray<LineItem> = JsArray<LineItem>([])
       // ts: packages/layout/src/rt-hit.ts:1183
@@ -1975,13 +1975,13 @@ public func rtHit_inlineAtomicNodes(_ s: TableState, _ b: LayoutBox, _ parent: D
           let mr: Double? = try jsAt(jsUnwrap(l).marginRights, m)
           // ts: packages/layout/src/rt-hit.ts:1189
           if ((((a == nil) || (ar == nil)) || (ml == nil)) || (mr == nil)) {
-            throw try HitError(jsConcat(b.id, S.s304, jsNumberToString(m), S.s173, jsNumberToString(k)))
+            throw try HitError(jsConcat(b.id, S.s305, jsNumberToString(m), S.s173, jsNumberToString(k)))
           }
           let atom: (any U_LayoutBox_ReplacedLeaf)? = try jsAt(atoms, jsUnwrap(a))
           let at: Double? = try jsAt(atomAt, jsUnwrap(a))
           // ts: packages/layout/src/rt-hit.ts:1192
           if ((atom == nil) || (at == nil)) {
-            throw try HitError(jsConcat(b.id, S.s304, jsNumberToString(jsUnwrap(a))))
+            throw try HitError(jsConcat(b.id, S.s305, jsNumberToString(jsUnwrap(a))))
           }
           let own: LayoutRect = try rtHit_rectOf(s, jsUnwrap(atom).id)
           // ts: packages/layout/src/rt-hit.ts:1194
@@ -2016,7 +2016,7 @@ public func rtHit_inlineAtomicNodes(_ s: TableState, _ b: LayoutBox, _ parent: D
       }
       let ly: Double = try (top + jsUnwrap(l).line.top)
       let radii: JsArray<Double> = try rtHit_roundedOf(jsUnwrap(first).start, ly, (jsUnwrap(last).end - jsUnwrap(first).start), jsUnwrap(l).line.height, rtHit_NO_EDGES, lengths, s.dpr, sox, soy)
-      try rtHit_pushNode(s, HitNode(S.s_line, parent, target, jsUnwrap(first).start, ly, (jsUnwrap(last).end - jsUnwrap(first).start), jsUnwrap(l).line.height, false, 0.0, 0.0, 0.0, 0.0, false, false, false, false, 0.0, 0.0, k, 0.0, 0.0, 0.0, 0.0, pe, radii, false, false, 1.0, 1.0, 0.0, 0.0, 0.0), jsConcat(b.id, S.s315, jsNumberToString(k)), false)
+      try rtHit_pushNode(s, HitNode(S.s_line, parent, target, jsUnwrap(first).start, ly, (jsUnwrap(last).end - jsUnwrap(first).start), jsUnwrap(l).line.height, false, 0.0, 0.0, 0.0, 0.0, false, false, false, false, 0.0, 0.0, k, 0.0, 0.0, 0.0, 0.0, pe, radii, false, false, 1.0, 1.0, 0.0, 0.0, 0.0), jsConcat(b.id, S.s316, jsNumberToString(k)), false)
       // ts: packages/layout/src/rt-hit.ts:1209
       do {
         let _a326 = ordered
@@ -2039,7 +2039,7 @@ public func rtHit_inlineAtomicNodes(_ s: TableState, _ b: LayoutBox, _ parent: D
           let inks: Bool? = jsAt(full, it.leaf)
           // ts: packages/layout/src/rt-hit.ts:1218
           if ((zl == nil) || (inks == nil)) {
-            throw try HitError(jsConcat(b.id, S.s311, jsNumberToString(it.leaf)))
+            throw try HitError(jsConcat(b.id, S.s312, jsNumberToString(it.leaf)))
           }
           try rtHit_textNode(s, parent, target, pe, it.rect, it.ascent, jsUnwrap(zl).font.size, jsUnwrap(inks), k)
         }
@@ -2068,7 +2068,7 @@ public func rtHit_pieceItem(_ s: TableState, _ b: LayoutBox, _ leaves: JsArray<T
   let at: Double? = jsAt(leafAt, p.leaf)
   // ts: packages/layout/src/rt-hit.ts:1233
   if ((leaf == nil) || (at == nil)) {
-    throw try HitError(jsConcat(b.id, S.s307, jsNumberToString(p.leaf)))
+    throw try HitError(jsConcat(b.id, S.s308, jsNumberToString(p.leaf)))
   }
   // ts: packages/layout/src/rt-hit.ts:1234
   if (p.truncated || (jsLength(p.shifts) > 0.0)) {
@@ -2077,10 +2077,10 @@ public func rtHit_pieceItem(_ s: TableState, _ b: LayoutBox, _ leaves: JsArray<T
   let seen: Double? = pieceCount.get(jsConcat(jsNumberToString(p.leaf)))
   let j: Double = try ((seen == nil) ? 0.0 : jsUnwrap(seen))
   _ = pieceCount.set(jsConcat(jsNumberToString(p.leaf)), (j + 1.0))
-  let own: LayoutRect = try rtHit_rectOf(s, jsConcat(jsUnwrap(leaf).id, S.s316, jsNumberToString(j)))
+  let own: LayoutRect = try rtHit_rectOf(s, jsConcat(jsUnwrap(leaf).id, S.s317, jsNumberToString(j)))
   // ts: packages/layout/src/rt-hit.ts:1239
   if ((own.x != (left + p.x)) || (own.y != (top + p.top))) {
-    throw try HitError(jsConcat(jsUnwrap(leaf).id, S.s316, jsNumberToString(j), S.s108, jsNumberToString(own.x), S.s233, jsNumberToString(own.y), S.s205, jsNumberToString((left + p.x)), S.s233, jsNumberToString((top + p.top))))
+    throw try HitError(jsConcat(jsUnwrap(leaf).id, S.s317, jsNumberToString(j), S.s108, jsNumberToString(own.x), S.s233, jsNumberToString(own.y), S.s205, jsNumberToString((left + p.x)), S.s233, jsNumberToString((top + p.top))))
   }
   return try LineItem(jsUnwrap(at), p.leaf, -1.0, own, p.ascent, own.x, (own.x + own.width))
 }
@@ -2090,7 +2090,7 @@ public func rtHit_atomicInk(_ s: TableState, _ at: Double) throws -> Void {
   let a: HitNode? = jsAt(s.nodes, at)
   // ts: packages/layout/src/rt-hit.ts:1249
   if (a == nil) {
-    throw try HitError(jsConcat(S.s999, jsNumberToString(at)))
+    throw try HitError(jsConcat(S.s1000, jsNumberToString(at)))
   }
   var x0: Double = try jsUnwrap(a).x
   var y0: Double = try jsUnwrap(a).y
@@ -2187,14 +2187,14 @@ public func rtHit_replacedNode(_ s: TableState, _ c: ReplacedLeaf, _ parent: Dou
   let f: HitFact? = s.facts.get(c.id)
   // ts: packages/layout/src/rt-hit.ts:1304
   if (f == nil) {
-    throw try HitError(jsConcat(S.s998, c.id))
+    throw try HitError(jsConcat(S.s999, c.id))
   }
   let pe: JsString = try ((s.faults.pointerEventsNotInherited && jsUnwrap(f).inherited) ? S.s_auto : jsUnwrap(f).pointerEvents)
   let r: LayoutRect = try rtHit_rectOf(s, c.id)
   let style: LayoutStyle? = s.zoomedReplaced.get(c.id)
   // ts: packages/layout/src/rt-hit.ts:1308
   if (style == nil) {
-    throw try HitError(jsConcat(S.s1014, c.id))
+    throw try HitError(jsConcat(S.s1015, c.id))
   }
   let border: Edges = try box_resolveBorder(jsUnwrap(style), s.ctx.devicePixelRatio)
   let order: Double? = try ((orders == nil) ? (nil as Double?) : (jsUnwrap(orders).get(c.id) as Double?))
@@ -2230,7 +2230,7 @@ public func rtHit_emptyInline(_ c: InlineBox) throws -> Bool {
 
 // ts: packages/layout/src/rt-hit.ts:1345
 public func rtHit_inlineRefusal(_ id: JsString, _ kind: JsString) throws -> JsString {
-  return jsConcat(id, S.s91, ((kind == S.s_br) ? S.s584 : S.s637), S.s252)
+  return jsConcat(id, S.s91, ((kind == S.s_br) ? S.s585 : S.s638), S.s252)
 }
 
 // ts: packages/layout/src/rt-hit.ts:1353
@@ -2406,7 +2406,7 @@ public func rtHit_hitZoomed(_ input: LayoutInput, _ measurer: TextMeasurer) thro
   } catch let e {
     // ts: packages/layout/src/rt-hit.ts:1465
     if (e is UnsupportedSignal) {
-      throw try HitError(jsConcat(S.s1237, (e as! UnsupportedSignal).unsupported.code, S.s21, (e as! UnsupportedSignal).unsupported.nodeId, S.s223))
+      throw try HitError(jsConcat(S.s1238, (e as! UnsupportedSignal).unsupported.code, S.s21, (e as! UnsupportedSignal).unsupported.nodeId, S.s223))
     }
     throw e
   }
@@ -2423,7 +2423,7 @@ public func rtHit_hitTableOf(_ input: LayoutInput, _ measurer: TextMeasurer, _ f
   let out: any U_LayoutResult_ok_LayoutResult_unsupported = try layout_layout(input, measurer)
   // ts: packages/layout/src/rt-hit.ts:1478
   if (out.kind != S.s_ok) {
-    throw try HitError(jsConcat(S.s1237, (out as! LayoutResult_unsupported).unsupported.code, S.s21, (out as! LayoutResult_unsupported).unsupported.nodeId, S.s223))
+    throw try HitError(jsConcat(S.s1238, (out as! LayoutResult_unsupported).unsupported.code, S.s21, (out as! LayoutResult_unsupported).unsupported.nodeId, S.s223))
   }
   let zoomed: LayoutInput = try rtHit_hitZoomed(input, measurer)
   let zmap: JsStringMap<LayoutBox> = JsStringMap<LayoutBox>()
@@ -2468,7 +2468,7 @@ public func rtHit_edgeInRoot(_ nodes: JsArray<HitNode>, _ spaces: HitSpaces, _ s
     let up: Double? = jsAt(spaces.containers, (k - 1.0))
     // ts: packages/layout/src/rt-hit.ts:1511
     if ((b == nil) || (up == nil)) {
-      throw try HitError(jsConcat(S.s1012, jsNumberToString(k)))
+      throw try HitError(jsConcat(S.s1013, jsNumberToString(k)))
     }
     let from: Double = try (horizontal ? jsUnwrap(b).x : jsUnwrap(b).y)
     let mapped: Double = try rtEasing_froundOf((rtEasing_froundOf((((at - from) / rtHit_LU_PX) * (horizontal ? jsUnwrap(b).scaleX : jsUnwrap(b).scaleY))) + (horizontal ? jsUnwrap(b).offsetX : jsUnwrap(b).offsetY)))
@@ -2652,7 +2652,7 @@ public func rtHit_hitGrid(_ t: HitTable, _ width: Double, _ height: Double) thro
     let space: Double? = jsAt(spaces.of, i)
     // ts: packages/layout/src/rt-hit.ts:1618
     if (space == nil) {
-      throw try HitError(jsConcat(S.s1009, jsNumberToString(i)))
+      throw try HitError(jsConcat(S.s1010, jsNumberToString(i)))
     }
     let xs: JsArray<Double> = JsArray<Double>([])
     let ys: JsArray<Double> = JsArray<Double>([])
@@ -2689,7 +2689,7 @@ public func rtHit_hitGrid(_ t: HitTable, _ width: Double, _ height: Double) thro
       let block: HitNode? = jsAt(t.nodes, n.parent)
       // ts: packages/layout/src/rt-hit.ts:1639
       if (block == nil) {
-        throw try HitError(jsConcat(S.s943, jsNumberToString(i), S.s55))
+        throw try HitError(jsConcat(S.s944, jsNumberToString(i), S.s55))
       }
       let lx: JsArray<Double> = JsArray<Double>([])
       let ly: JsArray<Double> = JsArray<Double>([])
@@ -2736,7 +2736,7 @@ public func rtHit_hitRuns(_ t: HitTable, _ grid: JsArray<HitPoint>, _ faults: Hi
       let id: JsString? = try jsAt(t.ids, rtHit_hitAt(prepared, p.x, p.y))
       // ts: packages/layout/src/rt-hit.ts:1665
       if (id == nil) {
-        throw try HitError(S.s594)
+        throw try HitError(S.s595)
       }
       // ts: packages/layout/src/rt-hit.ts:1666
       if try ((count > 0.0) && (jsUnwrap(id) == prev)) {
@@ -2745,7 +2745,7 @@ public func rtHit_hitRuns(_ t: HitTable, _ grid: JsArray<HitPoint>, _ faults: Hi
       }
       // ts: packages/layout/src/rt-hit.ts:1670
       if (count > 0.0) {
-        try out = jsConcat(out, prev, S.s3, jsToStringRadix16(count), S.s319)
+        try out = jsConcat(out, prev, S.s3, jsToStringRadix16(count), S.s320)
       }
       try prev = jsUnwrap(id)
       count = 1.0
@@ -2753,7 +2753,7 @@ public func rtHit_hitRuns(_ t: HitTable, _ grid: JsArray<HitPoint>, _ faults: Hi
   }
   // ts: packages/layout/src/rt-hit.ts:1674
   if (count > 0.0) {
-    try out = jsConcat(out, prev, S.s3, jsToStringRadix16(count), S.s319)
+    try out = jsConcat(out, prev, S.s3, jsToStringRadix16(count), S.s320)
   }
   return out
 }

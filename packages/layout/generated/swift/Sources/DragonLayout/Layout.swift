@@ -217,14 +217,14 @@ public func layout_layoutWithInflow(_ given: LayoutInput, _ measurer: TextMeasur
     let offset: RelativeOffset = try position_relativeOffsetWith(root, icbWidth, HeightBasis_definite(S.s_definite, icbHeight), icbDirection, ctx.faults)
     // ts: packages/layout/src/layout.ts:109
     if (root.style.position == S.s_sticky) {
-      try unsupported_unsupported(S.s_sticky, root.id, S.s745, jsConcat(S.s1251, root.id, S.s57))
+      try unsupported_unsupported(S.s_sticky, root.id, S.s746, jsConcat(S.s1252, root.id, S.s57))
     }
     let sticky: JsStringMap<Sticky> = JsStringMap<Sticky>()
     try layout_collectSticky(root, nil, nil, sticky)
     let out: Placement = Placement(JsArray<LayoutRect>([]), JsStringMap<AnchorRect>(), JsArray<Pending>([]), JsArray<InflowBounds>([]), StickyIndex(ctx, sticky, icbWidth, icbHeight), JsArray<StickyConstraint>([]), JsArray<TextAreaRow>([]))
     try layout_flatten(r.frag, nil, units_add(inline.x, offset.dx), units_add(inline.marginTop, offset.dy), units_ZERO, units_ZERO, out)
     try layout_placeOutOfFlow(ctx, input, out, ContainingBlock(units_ZERO, units_ZERO, icbWidth, icbHeight, icbDirection))
-    return try LayoutWithInflow(LayoutResult_ok(S.s_ok, out.boxes, environment_environmentDependencies(given), ((jsLength(ctx.widthDependence) > 0.0) ? (jsUnwrap(jsAt(ctx.widthDependence, 0.0)) as JsString?) : ((environment_textReadsViewport(given) ? (S.s591 as JsString?) : (nil as JsString?)) as JsString?))), out.inflow, out.constraints, out.textAreas)
+    return try LayoutWithInflow(LayoutResult_ok(S.s_ok, out.boxes, environment_environmentDependencies(given), ((jsLength(ctx.widthDependence) > 0.0) ? (jsUnwrap(jsAt(ctx.widthDependence, 0.0)) as JsString?) : ((environment_textReadsViewport(given) ? (S.s592 as JsString?) : (nil as JsString?)) as JsString?))), out.inflow, out.constraints, out.textAreas)
   } catch let e {
     // ts: packages/layout/src/layout.ts:117
     if (e is UnsupportedSignal) {
@@ -297,23 +297,23 @@ public func layout_collectSticky(_ b: LayoutBox, _ scroller: JsString?, _ within
       var sticky: JsString? = within
       // ts: packages/layout/src/layout.ts:152
       if ((c as! any U_LayoutBox_ReplacedLeaf).style.position == S.s_sticky) {
-        let spec: JsString = S.s745
+        let spec: JsString = S.s746
         // ts: packages/layout/src/layout.ts:154
         if (scroller != nil) {
-          try unsupported_unsupported(S.s_sticky, (c as! any U_LayoutBox_ReplacedLeaf).id, spec, jsConcat(S.s1252, (c as! any U_LayoutBox_ReplacedLeaf).id, S.s89, jsUnwrap(scroller), S.s212))
+          try unsupported_unsupported(S.s_sticky, (c as! any U_LayoutBox_ReplacedLeaf).id, spec, jsConcat(S.s1253, (c as! any U_LayoutBox_ReplacedLeaf).id, S.s89, jsUnwrap(scroller), S.s212))
         }
         // ts: packages/layout/src/layout.ts:155
         if (within != nil) {
-          try unsupported_unsupported(S.s_sticky, (c as! any U_LayoutBox_ReplacedLeaf).id, spec, jsConcat(S.s1252, (c as! any U_LayoutBox_ReplacedLeaf).id, S.s90, jsUnwrap(within)))
+          try unsupported_unsupported(S.s_sticky, (c as! any U_LayoutBox_ReplacedLeaf).id, spec, jsConcat(S.s1253, (c as! any U_LayoutBox_ReplacedLeaf).id, S.s90, jsUnwrap(within)))
         }
         // ts: packages/layout/src/layout.ts:156
         if ((((c as! any U_LayoutBox_ReplacedLeaf).style.display != S.s_block) && ((c as! any U_LayoutBox_ReplacedLeaf).style.display != S.s_flex)) && ((c as! any U_LayoutBox_ReplacedLeaf).style.display != S.s_grid)) {
-          try unsupported_unsupported(S.s_sticky, (c as! any U_LayoutBox_ReplacedLeaf).id, spec, jsConcat(S.s1252, (c as! any U_LayoutBox_ReplacedLeaf).id, S.s84, b.id))
+          try unsupported_unsupported(S.s_sticky, (c as! any U_LayoutBox_ReplacedLeaf).id, spec, jsConcat(S.s1253, (c as! any U_LayoutBox_ReplacedLeaf).id, S.s84, b.id))
         }
         let s: LayoutStyle = b.style
         // ts: packages/layout/src/layout.ts:158
         if try (((box_hasPercent(s.paddingTop) || box_hasPercent(s.paddingRight)) || box_hasPercent(s.paddingBottom)) || box_hasPercent(s.paddingLeft)) {
-          try unsupported_unsupported(S.s_sticky, (c as! any U_LayoutBox_ReplacedLeaf).id, spec, jsConcat(S.s603, b.id, S.s242, (c as! any U_LayoutBox_ReplacedLeaf).id))
+          try unsupported_unsupported(S.s_sticky, (c as! any U_LayoutBox_ReplacedLeaf).id, spec, jsConcat(S.s604, b.id, S.s242, (c as! any U_LayoutBox_ReplacedLeaf).id))
         }
         _ = out.set((c as! any U_LayoutBox_ReplacedLeaf).id, Sticky(((c as! any U_LayoutBox_ReplacedLeaf) as! any U_ControlBox_LayoutBox_ReplacedLeaf), b))
         sticky = (c as! any U_LayoutBox_ReplacedLeaf).id
@@ -376,7 +376,7 @@ public func layout_stickyConstraintOf(_ st: StickyIndex, _ s: Sticky, _ x: Doubl
   let r: AnchorRect? = out.absolute.get(s.parent.id)
   // ts: packages/layout/src/layout.ts:226
   if (r == nil) {
-    throw JsError(message: jsConcat(S.s714, s.parent.id, S.s171, s.box.id, S.s134))
+    throw JsError(message: jsConcat(S.s715, s.parent.id, S.s171, s.box.id, S.s134))
   }
   let ps: LayoutStyle = s.parent.style
   let bor: Edges = try box_resolveBorder(ps, ctx.devicePixelRatio)
@@ -448,7 +448,7 @@ public func layout_containingBlock(_ ctx: Ctx, _ box: LayoutBox, _ parentOf: JsS
   let r: AnchorRect? = try out.absolute.get(jsUnwrap(at).id)
   // ts: packages/layout/src/layout.ts:286
   if (r == nil) {
-    throw try JsError(message: jsConcat(S.s714, jsUnwrap(at).id, S.s169, box.id, S.s134))
+    throw try JsError(message: jsConcat(S.s715, jsUnwrap(at).id, S.s169, box.id, S.s134))
   }
   let bor: Edges = try box_resolveBorder(jsUnwrap(at).style, ctx.devicePixelRatio)
   let s: LayoutStyle = try jsUnwrap(at).style
@@ -487,7 +487,7 @@ public func layout_placeOutOfFlow(_ ctx: Ctx, _ input: LayoutInput, _ out: Place
         if try (!anchor_anchorsPlaced(p.oof.box.style, out.absolute)) {
           // ts: packages/layout/src/layout.ts:325
           if (p.deferredAt == placed) {
-            try unsupported_unsupported(S.s_anchor_order, p.oof.box.id, S.s726, jsConcat(S.s632, p.oof.box.id, S.s119))
+            try unsupported_unsupported(S.s_anchor_order, p.oof.box.id, S.s727, jsConcat(S.s633, p.oof.box.id, S.s119))
           }
           _ = jsPush(out.pending, Pending(p.oof, p.parent, p.originX, p.originY, placed))
           break loop28_body
@@ -500,7 +500,7 @@ public func layout_placeOutOfFlow(_ ctx: Ctx, _ input: LayoutInput, _ out: Place
         let staticY: StaticAxis = try StaticAxis(units_add(p.originY, p.oof.y.offset), p.oof.y.edge)
         // ts: packages/layout/src/layout.ts:336
         if ((p.oof.box.style.anchor != nil) && (area != nil)) {
-          try unsupported_unsupported(S.s_anchor_order, p.oof.box.id, S.s727, jsConcat(S.s1230, p.oof.box.id, S.s46))
+          try unsupported_unsupported(S.s_anchor_order, p.oof.box.id, S.s728, jsConcat(S.s1231, p.oof.box.id, S.s46))
         }
         let r: AbsoluteResult = try ((p.oof.box.style.anchor == nil) ? position_layoutAbsolute(ctx, p.oof.box, cb, staticX, staticY) : anchor_layoutAnchored(ctx, p.oof.box, cb, staticX, staticY, out.absolute))
         try layout_flatten(r.frag, p.parent, units_sub(r.x, p.originX), units_sub(r.y, p.originY), p.originX, p.originY, out)
