@@ -1118,7 +1118,24 @@ export type EnvironmentDependencies = {
   readonly rootFontSize: boolean;
 };
 
-type DependencyFlags = { small: boolean; large: boolean; dynamic: boolean; safeArea: boolean; rootFontSize: boolean };
+/** measured: a length is measured in a font (ex, ch, cap, lh) whose size reads the viewport. */
+type DependencyFlags = { small: boolean; large: boolean; dynamic: boolean; safeArea: boolean; rootFontSize: boolean; measured: boolean };
+
+function noDependencies(): DependencyFlags {
+  return { small: false, large: false, dynamic: false, safeArea: false, rootFontSize: false, measured: false };
+}
+
+/** A measured length's font size: its dependencies, and measured when it reads the viewport. */
+function measuredFontDependencies(size: CalcExpr, out: DependencyFlags): void {
+  const inner = noDependencies();
+  calcDependencies(size, inner);
+  if (inner.small) out.small = true;
+  if (inner.large) out.large = true;
+  if (inner.dynamic) out.dynamic = true;
+  if (inner.safeArea) out.safeArea = true;
+  if (inner.rootFontSize) out.rootFontSize = true;
+  if (inner.measured || inner.small || inner.large || inner.dynamic) out.measured = true;
+}
 
 function calcDependencies(e: CalcExpr, out: DependencyFlags): void {
   switch (e.kind) {
@@ -1137,10 +1154,10 @@ function calcDependencies(e: CalcExpr, out: DependencyFlags): void {
       calcDependencies(e.fontSize, out);
       return;
     case 'font-metric':
-      calcDependencies(e.font.specifiedSize, out);
+      measuredFontDependencies(e.font.specifiedSize, out);
       return;
     case 'lh':
-      calcDependencies(e.font.specifiedSize, out);
+      measuredFontDependencies(e.font.specifiedSize, out);
       if (e.lineHeight.kind === 'calc') calcDependencies(e.lineHeight.expr, out);
       return;
     case 'font-percent':
@@ -1249,16 +1266,22 @@ function tracksDependencies(ts: readonly TrackSize[], out: DependencyFlags): voi
 
 /** The environment inputs the input's tree reads (translated, so the native hosts ask the engine rather than re-walk the tree). */
 export function environmentDependencies(input: LayoutInput): EnvironmentDependencies {
-  const out: DependencyFlags = { small: false, large: false, dynamic: false, safeArea: false, rootFontSize: false };
+  const out = noDependencies();
   boxDependencies(input.root, out);
   return { smallViewport: out.small, largeViewport: out.large, dynamicViewport: out.dynamic, safeArea: out.safeArea, rootFontSize: out.rootFontSize };
 }
 
-/** Whether a font size or text spacing in the input reads the viewport, so the text a layout measures can change with its width. */
+/**
+ * Whether a font size or text spacing in the input reads the viewport, or a length anywhere is measured in a font whose size does,
+ * so the fonts and text a layout measures can change with its width.
+ */
 export function textReadsViewport(input: LayoutInput): boolean {
-  const out: DependencyFlags = { small: false, large: false, dynamic: false, safeArea: false, rootFontSize: false };
-  textDependencies(input.root, out);
-  return out.small || out.large || out.dynamic;
+  const text = noDependencies();
+  textDependencies(input.root, text);
+  if (text.small || text.large || text.dynamic) return true;
+  const all = noDependencies();
+  boxDependencies(input.root, all);
+  return all.measured;
 }
 
 function textDependencies(b: LayoutBox | ControlBox, out: DependencyFlags): void {

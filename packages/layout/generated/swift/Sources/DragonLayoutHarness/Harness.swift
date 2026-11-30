@@ -1118,7 +1118,7 @@ enum HS {
   static let s1111 = JsString("a device pixel ratio must be finite and positive, got ")
   static let s1112 = JsString("a float in ")
   static let s1113 = JsString("a floated form control ")
-  static let s1114 = JsString("a font size or text spacing reads the viewport")
+  static let s1114 = JsString("a font size, text spacing or the font of an ex, ch, cap or lh length reads the viewport")
   static let s1115 = JsString("a form control that is a scroll container: its scrollable overflow is not decided here")
   static let s1116 = JsString("a grid line to resolve in an axis with no automatic repeater; validateLayoutInput rejects this input")
   static let s1117 = JsString("a hit outside the table")

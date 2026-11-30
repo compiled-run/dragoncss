@@ -112,7 +112,7 @@ export function layoutWithInflow(given: LayoutInput, measurer: TextMeasurer, fau
     const out: Placement = { boxes: [], absolute: new Map(), pending: [], inflow: [], sticky: { ctx, boxes: sticky, width: icbWidth, height: icbHeight }, constraints: [], textAreas: [] };
     flatten(r.frag, null, add(inline.x, offset.dx), add(inline.marginTop, offset.dy), ZERO, ZERO, out);
     placeOutOfFlow(ctx, input, out, { x: ZERO, y: ZERO, width: icbWidth, height: icbHeight, direction: icbDirection });
-    return { result: { kind: 'ok', boxes: out.boxes, dependencies: environmentDependencies(given), widthDependence: ctx.widthDependence.length > 0 ? (ctx.widthDependence[0] as string) : textReadsViewport(given) ? 'a font size or text spacing reads the viewport' : null }, inflow: out.inflow, sticky: out.constraints, textAreas: out.textAreas };
+    return { result: { kind: 'ok', boxes: out.boxes, dependencies: environmentDependencies(given), widthDependence: ctx.widthDependence.length > 0 ? (ctx.widthDependence[0] as string) : textReadsViewport(given) ? 'a font size, text spacing or the font of an ex, ch, cap or lh length reads the viewport' : null }, inflow: out.inflow, sticky: out.constraints, textAreas: out.textAreas };
   } catch (e) {
     if (e instanceof UnsupportedSignal) return { result: { kind: 'unsupported', unsupported: e.unsupported }, inflow: [], sticky: [], textAreas: [] };
     throw e;

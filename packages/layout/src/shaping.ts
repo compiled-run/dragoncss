@@ -1425,6 +1425,9 @@ export function breakMayShape(items: readonly BreakItem[], accurateEnd: boolean,
     };
     const first = at(r.start);
     if (first !== null) return first;
+    // A line can end at the item's end (atEnd), where Han kerning trims a closing quote.
+    const last = at(r.end);
+    if (last !== null) return last;
     for (const o of it.opportunities) {
       const why = at(o);
       if (why !== null) return why;
