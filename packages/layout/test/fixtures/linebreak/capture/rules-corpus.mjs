@@ -16,6 +16,7 @@ export const texts = [
   ['ascii-symbols', '$100 100% (50%) [1,000] {2.5} #1 @me a&b a+b a=b a*b a|b a~b a^b a_b a`b a\\b a>b a<b'],
   ['numbers', '$(12.50) 12,345.67% -1.5e10 1:30pm 3/4/2025 US$5 +44 (0)20 1.2.3 v2.0-beta.1 50/50 #1-2'],
   ['nbsp', 'a\u00A0b a\u00A0\u00A0b x \u00A0y p\u00A0 q 5\u00A0% \u00A0lead m\u00A0-n'],
+  ['nnbsp', 'at 9:41_AM and 10:05_PM a_b a__b x _y p_ q 5_% _lead m_-n'.replaceAll('_', String.fromCodePoint(0x202f))],
   ['shy', 'soft\u00ADhyphen\u00AD\u00ADdouble a\u00AD-b x\u00AD1 y\u00AD(z) w\u00AD.v q\u00AD\u00A0r'],
   ['latin1', 'a×b 3×4 ½¾ ¡Hola! ¿Qué? «guillemets» »reverse« naïve café £5 5€ 10°C §2 ©2024 a·b ±3 x² æøå ¨a'],
   ['latin1-ascii', 'a»(b c«-d e°/f g§-1 h´i 5°-6 £(7) x\u00AD\u00ADy'],
