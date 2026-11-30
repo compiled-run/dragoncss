@@ -39,6 +39,19 @@ describe('transitions on a Markless page whose states are in groups', () => {
     const input = JSON.parse(readFileSync(repoPath(GROUPS), 'utf8')) as { css: string };
     return marklessStyleExport(JSON.stringify({ ...input, css: CSS }), GROUPS, undefined, 'system', undefined, true).exported;
   };
+  it('leaves out animator tables that start nothing: a transition on a property no state changes', () => {
+    const input = JSON.parse(readFileSync(repoPath(GROUPS), 'utf8')) as { css: string };
+    // Pressing changes the background; the transition listed is on opacity, which no state changes, so nothing ever runs.
+    const css = CSS.replace('transition: background-color 200ms linear;', 'transition: opacity 200ms linear;');
+    for (const groups of ['always', undefined]) {
+      if (groups === undefined) delete process.env['DRAGON_STATE_GROUPS'];
+      const { exported } = marklessStyleExport(JSON.stringify({ ...input, css }), GROUPS, undefined, 'system', undefined, true);
+      if (groups === 'always') expect(exported.targets.ios?.groups).toBeDefined();
+      for (const t of ['ios', 'android'] as const) expect(exported.targets[t], `${t}, groups ${groups ?? 'by analysis'}`).not.toHaveProperty('anim');
+    }
+    process.env['DRAGON_STATE_GROUPS'] = 'always';
+  });
+
   it('refuses a state that changes only an animation, which leaves no group owning the node it animates (PR #785 review)', () => {
     const input = JSON.parse(readFileSync(repoPath(GROUPS), 'utf8')) as { css: string };
     // Pressing changes the button's animation and nothing of its static style.

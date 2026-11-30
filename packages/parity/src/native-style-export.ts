@@ -26,6 +26,7 @@ import type { DensityJob, DensityResult } from './markless-plan-workers.ts';
 import { planWorkers, recordDensitiesInWorkers } from './markless-plan-workers.ts';
 import type { SystemFaceDescriptor, SystemFonts } from './system-fonts/provider.ts';
 import { isFallbackFace, isSystemFace, systemFontsFor, systemRequestOf } from './system-fonts/provider.ts';
+import { animatesAnything } from './state-groups.ts';
 
 export const NATIVE_STYLE_EXPORT_SCHEMA = 'dragon.native-style-export/1';
 /** An export with factored states (ExportTarget groups): a host that reads only /1 would show every group at its initial values. */
@@ -483,7 +484,9 @@ export function nativeStyleExport(styles: NativeStyles, component: string, sourc
     const readiness = r.kind === 'ready' ? { kind: 'ready' as const } : { kind: 'analysis-only' as const, reason: r.reason };
     if (plan && systemFonts === null) throw new Error(`${component}: a layout plan records the text a target's system fonts shape, and the export was given no system fonts`);
     if (o.anim !== undefined && !plan) throw new Error(`${component}: ${t} has transitions or animations, which a phone runs only with a layout plan`);
-    const animated = plan && o.anim !== undefined ? { anim: animTablesOf(o.anim) } : {};
+    const animTables = plan && o.anim !== undefined ? animTablesOf(o.anim) : undefined;
+    // A factored page's tables are composed over its combinations (state-groups.ts composedAnim), which leaves out empty ones.
+    const animated = animTables !== undefined && (o.groups !== undefined || animatesAnything(animTables)) ? { anim: animTables } : {};
     const planOf = (program: StateProgram, ip: InteractionProgram | undefined, densities: readonly DensityResult[] | undefined): MarklessPlan | null =>
       plan && systemFonts !== null ? marklessPlan(t, program, (dpr) => systemFonts(t, dpr), [...inputFaces.keys()], new Map(inputFonts.map((f) => [registerFace(f.bytes), f.bytes])), d.viewport.height, ip, densities, checksHeights(o), o.fontFallbacks ?? {}) : null;
     // Factored states without workers: the one recording of every table's variants, here.

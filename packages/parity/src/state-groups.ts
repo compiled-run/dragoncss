@@ -441,6 +441,14 @@ export type GroupProduct = {
  * node whose rendering another table changes is refused, as its combinations' rendering is not one table's (native-styles.ts
  * strayAnimation refuses it first). undefined when no table has animator tables.
  */
+/**
+ * Whether animator tables start anything: a transition slot or an animation list. Tables with neither run nothing, and a host
+ * would still resolve every assignment's engine input on each run (rt-animator), which a page of thousands cannot afford.
+ */
+export function animatesAnything(t: AnimTables): boolean {
+  return t.slots.length > 0 || t.animations.length > 0;
+}
+
 export function composedAnim(x: ExportTarget, product: GroupProduct): AnimTables | undefined {
   const groups = x.groups ?? [];
   const tables = [x, ...groups];
@@ -490,7 +498,8 @@ export function composedAnim(x: ExportTarget, product: GroupProduct): AnimTables
     if (row === undefined) throw new Error(`table ${k} owns ${node}, which animates, and has no rendered row for it`);
     return { node, values: at(k, row.values, `rendered row of ${node}`) };
   });
-  return { assignments: combos.length, slots, animations, keyframes: [...keyframes.values()], rendered, bases, closure, origins };
+  const composed = { assignments: combos.length, slots, animations, keyframes: [...keyframes.values()], rendered, bases, closure, origins };
+  return animatesAnything(composed) ? composed : undefined;
 }
 
 /** The product of a factored target's tables (GroupProduct); declared orders each state's domain as the input declares it. */
