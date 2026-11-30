@@ -15,7 +15,7 @@ import { GATE_DEVICE_PX } from '../src/compare.ts';
 import { marklessStyleExport } from '../src/markless-style-input.ts';
 import { androidImagePartitions, bytesSource, Ext4, gptPartitions, superPartitions } from '../src/system-fonts/android-image.ts';
 import { ANDROID_SYSTEM_IMAGE, AndroidSystemFiles, androidSystemImagePath } from '../src/system-fonts/android.ts';
-import { coreTextHelper, CoreTextUnavailable, iosRuntimeRoot } from '../src/system-fonts/coretext.ts';
+import { CoreText, coreTextHelper, CoreTextUnavailable, iosRuntimeRoot } from '../src/system-fonts/coretext.ts';
 import { parseFontsXml } from '../src/system-fonts/fonts-xml.ts';
 import { systemMeasurer } from '../src/system-fonts/measurer.ts';
 import { matchWeight, systemFontsFor } from '../src/system-fonts/provider.ts';
@@ -304,6 +304,45 @@ function runtimeFaces(dir: string): RuntimeFace[] {
   }
   return out;
 }
+
+describe('the Core Text bridge', () => {
+  const tmp = scratch();
+  // A stand-in helper, one request at a time as coretext-helper.swift: it answers its first request after 3 s, the rest at once.
+  const lateHelper = (): string => {
+    const file = join(tmp.dir(), 'late-helper.cjs');
+    writeFileSync(file, `#!/usr/bin/env node
+const queue = [];
+let busy = false, first = true;
+require('node:readline').createInterface({ input: process.stdin }).on('line', (l) => { queue.push(JSON.parse(l)); next(); });
+function next() {
+  if (busy || queue.length === 0) return;
+  busy = true;
+  const r = queue.shift();
+  setTimeout(() => {
+    const reply = r.op === 'describe' ? { ok: true, face: { postScriptName: 'Late' } } : { ok: true, glyphs: [7, 0, 0, 0, 0, 0, 0] };
+    process.stdout.write(JSON.stringify({ ...reply, id: r.id }) + '\\n');
+    busy = false;
+    next();
+  }, first ? 3000 : 0);
+  first = false;
+}
+`);
+    chmodSync(file, 0o755);
+    return file;
+  };
+
+  it('drops a reply that comes after its request timed out, so the next request reads its own', () => {
+    const ct = new CoreText(lateHelper(), 2000);
+    const face = { kind: 'system', weight: 0, design: 'default' } as const;
+    try {
+      expect(() => ct.describe(face, 17)).toThrow('the Core Text helper did not answer in 2 s');
+      // Sent while the late reply is still on its way.
+      expect(ct.shape(face, 17, 'a', 0, 1, 'en', [])).toEqual([7, 0, 0, 0, 0, 0, 0]);
+    } finally {
+      ct.close();
+    }
+  });
+});
 
 describe('iOS system faces against Safari and Core Text in the iOS 27.2 simulator', () => {
   it('list every upright face the iOS runtime has in each named role\'s family, at the weight its file declares', () => {

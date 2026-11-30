@@ -272,6 +272,17 @@ export function heightDependence(sp: StateProgram, bandFeatures: Iterable<string
 /** Told of every layout a recording makes; a plan worker counts them, so its pool tells a stopped worker from a slow one. */
 export const recordingProgress: { onLayout: () => void } = { onLayout: () => {} };
 
+/** What a recording threw, as a result that crosses to the thread that reads it. */
+export const densityError = (e: unknown): DensityResult => (e instanceof Error ? { error: e.message, name: e.name, ...(e.stack === undefined ? {} : { stack: e.stack }) } : { error: String(e) });
+
+/** The error a failed recording threw, rebuilt with its own name and stack, which name where it threw (a worker's too). */
+export function densityThrown(r: Extract<DensityResult, { readonly error: string }>): Error {
+  const e = new Error(r.error);
+  if (r.name !== undefined) e.name = r.name;
+  if (r.stack !== undefined) e.stack = r.stack;
+  return e;
+}
+
 /** One ratio's recording: every variant at every PLAN_WIDTHS root width, then checked at PLAN_HEIGHTS' heights. */
 export function recordDensity(t: NativeStyleTarget, sp: StateProgram, system: SystemFonts, bundled: readonly string[], authorFiles: ReadonlyMap<string, Uint8Array>, dpr: number, height: number, checkHeights = true, familyFallbacks: Readonly<Record<string, string>> = {}): PlanDensity {
   const calls = new Map<string, readonly unknown[]>();
@@ -345,7 +356,7 @@ export function marklessPlan(t: NativeStyleTarget, sp: StateProgram, system: (dp
   const densities = PLAN_DENSITIES[t].map((dpr, i) => {
     const r = recorded?.[i];
     if (r === undefined) return recordDensity(t, all, system(dpr), bundled, authorFiles, dpr, height, checkHeights, fallbacks);
-    if ('error' in r) throw new Error(r.error);
+    if ('error' in r) throw densityThrown(r);
     return r.density;
   });
   const faces = systemFaceData(system(PLAN_DENSITIES[t][0] as number), all, bundled);

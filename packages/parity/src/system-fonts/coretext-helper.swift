@@ -208,8 +208,11 @@ func fallback(_ r: [String: Any]) throws -> [String: Any] {
 setvbuf(stdout, nil, _IOLBF, 0)
 while let line = readLine(strippingNewline: true) {
 	var reply: [String: Any]
+	// The caller matches a reply to its request by this id.
+	var id: Any = NSNull()
 	do {
 		guard let request = try JSONSerialization.jsonObject(with: Data(line.utf8)) as? [String: Any] else { throw Fail(message: "a request is a JSON object") }
+		id = request["id"] ?? NSNull()
 		switch request["op"] as? String {
 		case "describe":
 			guard let spec = request["face"] as? [String: Any], let size = request["size"] as? Double else { throw Fail(message: "describe needs face and size") }
@@ -232,6 +235,7 @@ while let line = readLine(strippingNewline: true) {
 	} catch {
 		reply = ["ok": false, "error": "\(error)"]
 	}
+	reply["id"] = id
 	let data = try! JSONSerialization.data(withJSONObject: reply)
 	FileHandle.standardOutput.write(data)
 	FileHandle.standardOutput.write(Data("\n".utf8))

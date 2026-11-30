@@ -18,8 +18,8 @@ export type DensityJob = {
   /** The compile's fontFallbacks (systemMeasurer). */
   readonly fallbacks: Readonly<Record<string, string>>;
 };
-/** A recording, or the message recordDensity threw. */
-export type DensityResult = { readonly density: PlanDensity } | { readonly error: string };
+/** A recording, or what recordDensity threw: its message, and its name and stack where it threw an Error. */
+export type DensityResult = { readonly density: PlanDensity } | { readonly error: string; readonly name?: string; readonly stack?: string };
 
 /** The threads a page's recordings use: DRAGON_PLAN_WORKERS, or one per core; 1 records in this thread. */
 export function planWorkers(): number {
@@ -105,7 +105,7 @@ if (!isMainThread && parentPort !== null && (workerData as { port?: MessagePort 
   };
   process.on('exit', leave);
   process.on('uncaughtException', leave);
-  const { recordDensity, recordingProgress } = await import('./markless-plan.ts');
+  const { densityError, recordDensity, recordingProgress } = await import('./markless-plan.ts');
   recordingProgress.onLayout = () => {
     Atomics.add(progress, index, 1);
   };
@@ -117,10 +117,12 @@ if (!isMainThread && parentPort !== null && (workerData as { port?: MessagePort 
     if (process.env['DRAGON_PLAN_WORKER_FAULT'] === 'oom') for (const hoard: number[][] = []; ; ) hoard.push(new Array(100_000).fill(Math.random()));
     let result: DensityResult;
     try {
+      // Planted fault for the pool's own test: a recording that fails as an engine bug does, with a TypeError.
+      if (process.env['DRAGON_PLAN_WORKER_FAULT'] === 'type-error') (undefined as unknown as number[]).map((x) => x);
       for (const [, bytes] of job.authorFiles) registerFace(bytes);
       result = { density: recordDensity(job.t, job.sp, systemFontsFor(job.t, job.dpr), job.bundled, new Map(job.authorFiles), job.dpr, job.height, job.checkHeights, job.fallbacks) };
     } catch (e) {
-      result = { error: (e as Error).message };
+      result = densityError(e);
     }
     port.postMessage(result);
     Atomics.add(done, 0, 1);
