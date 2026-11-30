@@ -35,6 +35,8 @@ try {
   const groups = t?.groups === undefined ? '' : ` and ${t.groups.length} group table(s) of ${t.groups.map((g) => g.assignments.length).join(', ')}`;
   console.log(`${outputPath}: ${exported.schema}, ${t?.assignments.length ?? 0} assignment(s) per target${groups}, readiness ${t?.readiness.kind ?? 'none'}`);
 } catch (e) {
-  console.error((e as Error).message);
+  // A refusal is an Error and names its reason; a TypeError or the like is a defect, and its stack names where it threw.
+  const err = e as Error;
+  console.error(err.name === 'Error' ? err.message : (err.stack ?? err.message));
   process.exit(1);
 }

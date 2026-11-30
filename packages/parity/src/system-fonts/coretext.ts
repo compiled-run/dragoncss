@@ -1,11 +1,11 @@
 // The iOS system fonts at build time: Core Text on the build Mac, through a small Swift helper (coretext-helper.swift) compiled
 // once into the build's cache and kept running; the engine's measurer is synchronous, so a worker thread talks to the helper and
-// the caller waits on a shared buffer. Off macOS it refuses by name.
+// the caller waits on a shared counter for the replies the worker queues on a port. Off macOS it refuses by name.
 import { execFileSync } from 'node:child_process';
 import { createHash } from 'node:crypto';
 import { existsSync, mkdirSync, readFileSync, renameSync } from 'node:fs';
 import { join } from 'node:path';
-import { threadId, Worker } from 'node:worker_threads';
+import { MessageChannel, type MessagePort, receiveMessageOnPort, threadId, Worker } from 'node:worker_threads';
 import { repoPath } from '../paths.ts';
 
 export const CORETEXT_HELPER_SOURCE = new URL('./coretext-helper.swift', import.meta.url);
@@ -63,38 +63,40 @@ const WORKER = `
 const { parentPort, workerData } = require('node:worker_threads');
 const { spawn } = require('node:child_process');
 const child = spawn(workerData.binary, [], { stdio: ['pipe', 'pipe', 'inherit'] });
-const flag = new Int32Array(workerData.shared, 0, 2);
-const bytes = new Uint8Array(workerData.shared, 8);
+const { flag, port } = workerData;
 let pending = '';
 child.stdout.setEncoding('utf8');
 child.stdout.on('data', (d) => {
   pending += d;
   let at;
   while ((at = pending.indexOf('\\n')) >= 0) {
-    const line = Buffer.from(pending.slice(0, at), 'utf8');
+    port.postMessage(pending.slice(0, at));
     pending = pending.slice(at + 1);
-    if (line.length > bytes.length) { flag[1] = -1; } else { bytes.set(line); flag[1] = line.length; }
-    Atomics.store(flag, 0, 1);
+    Atomics.add(flag, 0, 1);
     Atomics.notify(flag, 0);
   }
 });
-child.on('exit', (code) => { flag[1] = -2; Atomics.store(flag, 0, 1); Atomics.notify(flag, 0); });
+child.on('exit', () => { Atomics.store(flag, 1, 1); Atomics.add(flag, 0, 1); Atomics.notify(flag, 0); });
 parentPort.on('message', (m) => { if (m === null) child.stdin.end(); else child.stdin.write(m + '\\n'); });
 `;
 
 /** One running helper, called synchronously. */
 export class CoreText {
   private readonly worker: Worker;
-  private readonly flag: Int32Array;
-  private readonly bytes: Uint8Array;
+  /** [0] the replies the worker has queued, [1] 1 once the helper has exited. */
+  private readonly flag = new Int32Array(new SharedArrayBuffer(8));
+  private readonly port: MessagePort;
   private readonly cache = new Map<string, unknown>();
   private readonly registered = new Set<string>();
+  private readonly timeoutMs: number;
+  private sent = 0;
 
-  constructor(binary: string = coreTextHelper()) {
-    const shared = new SharedArrayBuffer(8 + (16 << 20));
-    this.flag = new Int32Array(shared, 0, 2);
-    this.bytes = new Uint8Array(shared, 8);
-    this.worker = new Worker(WORKER, { eval: true, workerData: { binary, shared } });
+  /** `timeoutMs`: how long one request may wait for its reply. */
+  constructor(binary: string = coreTextHelper(), timeoutMs = 60_000) {
+    this.timeoutMs = timeoutMs;
+    const { port1, port2 } = new MessageChannel();
+    this.port = port1;
+    this.worker = new Worker(WORKER, { eval: true, workerData: { binary, flag: this.flag, port: port2 }, transferList: [port2] });
     this.worker.unref();
   }
 
@@ -108,15 +110,21 @@ export class CoreText {
     return reply;
   }
 
+  /** The helper's reply to this request, by the id the helper echoes: a reply to a request that timed out answers nothing. */
   private send(request: Record<string, unknown>): Record<string, unknown> {
-    const line = JSON.stringify(request);
-    Atomics.store(this.flag, 0, 0);
-    this.worker.postMessage(line);
-    if (Atomics.wait(this.flag, 0, 0, 60_000) === 'timed-out') throw new Error('the Core Text helper did not answer in 60 s');
-    const n = this.flag[1] as number;
-    if (n === -2) throw new Error('the Core Text helper exited');
-    if (n < 0) throw new Error('the Core Text helper answered with more than 16 MB');
-    return JSON.parse(new TextDecoder().decode(this.bytes.slice(0, n))) as Record<string, unknown>;
+    const id = ++this.sent;
+    this.worker.postMessage(JSON.stringify({ ...request, id }));
+    const deadline = Date.now() + this.timeoutMs;
+    for (;;) {
+      const seen = Atomics.load(this.flag, 0);
+      for (let m = receiveMessageOnPort(this.port); m !== undefined; m = receiveMessageOnPort(this.port)) {
+        const reply = JSON.parse(m.message as string) as Record<string, unknown>;
+        if (reply['id'] === id) return reply;
+      }
+      if (Atomics.load(this.flag, 1) !== 0) throw new Error('the Core Text helper exited');
+      const left = deadline - Date.now();
+      if (left <= 0 || Atomics.wait(this.flag, 0, seen, left) === 'timed-out') throw new Error(`the Core Text helper did not answer in ${this.timeoutMs / 1000} s`);
+    }
   }
 
   /** Hands Core Text an author font file; the face that draws it is { kind: 'data', sha256 }. */
