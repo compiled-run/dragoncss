@@ -434,11 +434,11 @@ public func replaced_followedImageUnder(_ n: any U_ControlBox_InlineBox_LayoutBo
   }
   // ts: packages/layout/src/replaced.ts:314
   do {
-    let _a251 = (n as! any U_ControlBox_LayoutBox).children
-    var _i251 = 0
-    while _i251 < _a251.items.count {
-      let c: any U_ControlBox_InlineBox_LayoutBox_LineBreak_ReplacedLeaf_TextLeaf = _a251.items[_i251]
-      _i251 += 1
+    let _a252 = (n as! any U_ControlBox_LayoutBox).children
+    var _i252 = 0
+    while _i252 < _a252.items.count {
+      let c: any U_ControlBox_InlineBox_LayoutBox_LineBreak_ReplacedLeaf_TextLeaf = _a252.items[_i252]
+      _i252 += 1
       let f: JsString? = try replaced_followedImageUnder(c)
       // ts: packages/layout/src/replaced.ts:316
       if (f != nil) {

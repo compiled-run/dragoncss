@@ -95,11 +95,11 @@ public func rtAnimations_pausedList(_ entries: JsArray<AnimationEntry>) throws -
   let out: JsArray<Bool> = JsArray<Bool>([])
   // ts: packages/layout/src/rt-animations.ts:59
   do {
-    let _a252 = entries
-    var _i252 = 0
-    while _i252 < _a252.items.count {
-      let e: AnimationEntry = _a252.items[_i252]
-      _i252 += 1
+    let _a253 = entries
+    var _i253 = 0
+    while _i253 < _a253.items.count {
+      let e: AnimationEntry = _a253.items[_i253]
+      _i253 += 1
       _ = jsPush(out, e.paused)
     }
   }
@@ -110,11 +110,11 @@ public func rtAnimations_pausedList(_ entries: JsArray<AnimationEntry>) throws -
 public func rtAnimations_findRunning(_ running: JsArray<RunningAnimation>, _ name: JsString, _ nameIndex: Double, _ listIndex: Double, _ faults: RtFaults) throws -> RunningAnimation? {
   // ts: packages/layout/src/rt-animations.ts:65
   do {
-    let _a253 = running
-    var _i253 = 0
-    while _i253 < _a253.items.count {
-      let r: RunningAnimation = _a253.items[_i253]
-      _i253 += 1
+    let _a254 = running
+    var _i254 = 0
+    while _i254 < _a254.items.count {
+      let r: RunningAnimation = _a254.items[_i254]
+      _i254 += 1
       // ts: packages/layout/src/rt-animations.ts:66
       if (faults.nameChangeKeepsAnimation ? (r.listIndex == listIndex) : ((r.name == name) && (r.nameIndex == nameIndex))) {
         return r
@@ -197,11 +197,11 @@ public func rtAnimations_ruleNamed(_ rules: JsArray<KeyframesRule>, _ name: JsSt
   var found: KeyframesRule? = nil
   // ts: packages/layout/src/rt-animations.ts:139
   do {
-    let _a254 = rules
-    var _i254 = 0
-    while _i254 < _a254.items.count {
-      let r: KeyframesRule = _a254.items[_i254]
-      _i254 += 1
+    let _a255 = rules
+    var _i255 = 0
+    while _i255 < _a255.items.count {
+      let r: KeyframesRule = _a255.items[_i255]
+      _i255 += 1
       // ts: packages/layout/src/rt-animations.ts:139
       if (r.name == name) {
         found = r
@@ -216,11 +216,11 @@ public func rtAnimations_stackOrder(_ list: JsArray<RunningAnimation>, _ afterEv
   let out: JsArray<RunningAnimation> = JsArray<RunningAnimation>([])
   // ts: packages/layout/src/rt-animations.ts:150
   do {
-    let _a255 = list
-    var _i255 = 0
-    while _i255 < _a255.items.count {
-      let a: RunningAnimation = _a255.items[_i255]
-      _i255 += 1
+    let _a256 = list
+    var _i256 = 0
+    while _i256 < _a256.items.count {
+      let a: RunningAnimation = _a256.items[_i256]
+      _i256 += 1
       // ts: packages/layout/src/rt-animations.ts:150
       if ((!afterEvent) || (a.event == S.s_kept)) {
         _ = jsPush(out, a)
@@ -231,11 +231,11 @@ public func rtAnimations_stackOrder(_ list: JsArray<RunningAnimation>, _ afterEv
   if afterEvent {
     // ts: packages/layout/src/rt-animations.ts:152
     do {
-      let _a256 = list
-      var _i256 = 0
-      while _i256 < _a256.items.count {
-        let a: RunningAnimation = _a256.items[_i256]
-        _i256 += 1
+      let _a257 = list
+      var _i257 = 0
+      while _i257 < _a257.items.count {
+        let a: RunningAnimation = _a257.items[_i257]
+        _i257 += 1
         // ts: packages/layout/src/rt-animations.ts:152
         if (a.event == S.s_started) {
           _ = jsPush(out, a)
@@ -244,11 +244,11 @@ public func rtAnimations_stackOrder(_ list: JsArray<RunningAnimation>, _ afterEv
     }
     // ts: packages/layout/src/rt-animations.ts:153
     do {
-      let _a257 = list
-      var _i257 = 0
-      while _i257 < _a257.items.count {
-        let a: RunningAnimation = _a257.items[_i257]
-        _i257 += 1
+      let _a258 = list
+      var _i258 = 0
+      while _i258 < _a258.items.count {
+        let a: RunningAnimation = _a258.items[_i258]
+        _i258 += 1
         // ts: packages/layout/src/rt-animations.ts:153
         if (a.event == S.s_updated) {
           _ = jsPush(out, a)
@@ -264,11 +264,11 @@ public func rtAnimations_composeAnimations(_ list: JsArray<RunningAnimation>, _ 
   var value: AnimatedValue = base
   // ts: packages/layout/src/rt-animations.ts:161
   do {
-    let _a258 = try rtAnimations_stackOrder(list, afterEvent)
-    var _i258 = 0
-    while _i258 < _a258.items.count {
-      let a: RunningAnimation = _a258.items[_i258]
-      _i258 += 1
+    let _a259 = try rtAnimations_stackOrder(list, afterEvent)
+    var _i259 = 0
+    while _i259 < _a259.items.count {
+      let a: RunningAnimation = _a259.items[_i259]
+      _i259 += 1
       let rule: KeyframesRule? = try rtAnimations_ruleNamed(rules, a.name)
       // ts: packages/layout/src/rt-animations.ts:163
       if (rule == nil) {
@@ -293,11 +293,11 @@ public func rtAnimations_sampleKeys(_ list: JsArray<RunningAnimation>, _ faults:
   let out: JsArray<Double> = JsArray<Double>([])
   // ts: packages/layout/src/rt-animations.ts:174
   do {
-    let _a259 = list
-    var _i259 = 0
-    while _i259 < _a259.items.count {
-      let a: RunningAnimation = _a259.items[_i259]
-      _i259 += 1
+    let _a260 = list
+    var _i260 = 0
+    while _i260 < _a260.items.count {
+      let a: RunningAnimation = _a260.items[_i260]
+      _i260 += 1
       let t: ComputedTiming = try rtTiming_computeSecondsTiming(a.timing, a.held.seconds, faults)
       _ = try jsPush(out, ((t.currentIteration == nil) ? (0.0 / 0.0) : jsUnwrap(t.currentIteration)))
       _ = try jsPush(out, ((t.progress == nil) ? (0.0 / 0.0) : jsUnwrap(t.progress)))
@@ -357,11 +357,11 @@ public func rtAnimations_runAnimationScript(_ states: JsArray<AnimationState>, _
   let out: JsArray<AnimationReading> = JsArray<AnimationReading>([])
   // ts: packages/layout/src/rt-animations.ts:216
   do {
-    let _a260 = steps
-    var _i260 = 0
-    while _i260 < _a260.items.count {
-      let step: ScriptStep = _a260.items[_i260]
-      _i260 += 1
+    let _a261 = steps
+    var _i261 = 0
+    while _i261 < _a261.items.count {
+      let step: ScriptStep = _a261.items[_i261]
+      _i261 += 1
       // ts: packages/layout/src/rt-animations.ts:217
       if (step.kind == S.s_state) {
         try list = rtAnimations_updateAnimations(list, rtAnimations_stateAt(states, step.state).entries, faults)
@@ -372,11 +372,11 @@ public func rtAnimations_runAnimationScript(_ states: JsArray<AnimationState>, _
         let moved: JsArray<RunningAnimation> = JsArray<RunningAnimation>([])
         // ts: packages/layout/src/rt-animations.ts:224
         do {
-          let _a261 = list
-          var _i261 = 0
-          while _i261 < _a261.items.count {
-            let a: RunningAnimation = _a261.items[_i261]
-            _i261 += 1
+          let _a262 = list
+          var _i262 = 0
+          while _i262 < _a262.items.count {
+            let a: RunningAnimation = _a262.items[_i262]
+            _i262 += 1
             _ = try jsPush(moved, rtAnimations_advanceAnimation(a, step.deltaMs, faults))
           }
         }
@@ -393,11 +393,11 @@ public func rtAnimations_runAnimationScript(_ states: JsArray<AnimationState>, _
       let playStates: JsArray<JsString> = JsArray<JsString>([])
       // ts: packages/layout/src/rt-animations.ts:233
       do {
-        let _a262 = list
-        var _i262 = 0
-        while _i262 < _a262.items.count {
-          let a: RunningAnimation = _a262.items[_i262]
-          _i262 += 1
+        let _a263 = list
+        var _i263 = 0
+        while _i263 < _a263.items.count {
+          let a: RunningAnimation = _a263.items[_i263]
+          _i263 += 1
           // ts: packages/layout/src/rt-animations.ts:234
           if try (!rtAnimations_animationRelevant(a, faults)) {
             continue

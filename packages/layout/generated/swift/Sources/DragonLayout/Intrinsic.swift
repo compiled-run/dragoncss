@@ -65,11 +65,11 @@ public func intrinsic_intrinsicContentInlineSize(_ ctx: Ctx, _ node: any U_Contr
   var right: Double = units_ZERO
   // ts: packages/layout/src/intrinsic.ts:55
   do {
-    let _a180 = kids
-    var _i180 = 0
-    while _i180 < _a180.items.count {
-      let k: any U_ControlBox_InlineBox_LayoutBox_LineBreak_ReplacedLeaf_TextLeaf = _a180.items[_i180]
-      _i180 += 1
+    let _a181 = kids
+    var _i181 = 0
+    while _i181 < _a181.items.count {
+      let k: any U_ControlBox_InlineBox_LayoutBox_LineBreak_ReplacedLeaf_TextLeaf = _a181.items[_i181]
+      _i181 += 1
       // ts: packages/layout/src/intrinsic.ts:56
       if try ((((k.kind != S.s_box) && ((k as! any U_ControlBox_InlineBox_LineBreak_ReplacedLeaf_TextLeaf).kind != S.s_control)) && ((k as! any U_InlineBox_LineBreak_ReplacedLeaf_TextLeaf).kind != S.s_replaced)) || position_isOutOfFlow(ctx, (k as! any U_ControlBox_LayoutBox_ReplacedLeaf))) {
         continue
@@ -101,11 +101,11 @@ public func intrinsic_menuListNaturalInlineSize(_ ctx: Ctx, _ node: ControlBox) 
   var inners: Double = 0.0
   // ts: packages/layout/src/intrinsic.ts:77
   do {
-    let _a181 = node.children
-    var _i181 = 0
-    while _i181 < _a181.items.count {
-      let k: any U_ControlBox_InlineBox_LayoutBox_LineBreak_ReplacedLeaf_TextLeaf = _a181.items[_i181]
-      _i181 += 1
+    let _a182 = node.children
+    var _i182 = 0
+    while _i182 < _a182.items.count {
+      let k: any U_ControlBox_InlineBox_LayoutBox_LineBreak_ReplacedLeaf_TextLeaf = _a182.items[_i182]
+      _i182 += 1
       // ts: packages/layout/src/intrinsic.ts:78
       if ((k.kind != S.s_control) || ((k as! ControlBox).control.kind != S.s_select_inner)) {
         continue
@@ -121,11 +121,11 @@ public func intrinsic_menuListNaturalInlineSize(_ ctx: Ctx, _ node: ControlBox) 
       }
       // ts: packages/layout/src/intrinsic.ts:82
       do {
-        let _a182 = (k as! ControlBox).children
-        var _i182 = 0
-        while _i182 < _a182.items.count {
-          let t: any U_ControlBox_InlineBox_LayoutBox_LineBreak_ReplacedLeaf_TextLeaf = _a182.items[_i182]
-          _i182 += 1
+        let _a183 = (k as! ControlBox).children
+        var _i183 = 0
+        while _i183 < _a183.items.count {
+          let t: any U_ControlBox_InlineBox_LayoutBox_LineBreak_ReplacedLeaf_TextLeaf = _a183.items[_i183]
+          _i183 += 1
           // ts: packages/layout/src/intrinsic.ts:83
           if (t.kind == S.s_text) {
             shown = jsConcat(shown, (t as! TextLeaf).text)
@@ -141,11 +141,11 @@ public func intrinsic_menuListNaturalInlineSize(_ ctx: Ctx, _ node: ControlBox) 
   var widest: Double = 0.0
   // ts: packages/layout/src/intrinsic.ts:88
   do {
-    let _a183 = (c as! ControlKind_selectMenulist).options
-    var _i183 = 0
-    while _i183 < _a183.items.count {
-      let o: TextLeaf = _a183.items[_i183]
-      _i183 += 1
+    let _a184 = (c as! ControlKind_selectMenulist).options
+    var _i184 = 0
+    while _i184 < _a184.items.count {
+      let o: TextLeaf = _a184.items[_i184]
+      _i184 += 1
       // ts: packages/layout/src/intrinsic.ts:89
       if (ctx.faults.menuListShownLabelOnly && (o.text != shown)) {
         continue
@@ -262,11 +262,11 @@ public func intrinsic_flexIntrinsicContent(_ ctx: Ctx, _ box: LayoutBox, _ kind:
     var widest: Double = units_ZERO
     // ts: packages/layout/src/intrinsic.ts:162
     do {
-      let _a184 = contributions
-      var _i184 = 0
-      while _i184 < _a184.items.count {
-        let c: Double = _a184.items[_i184]
-        _i184 += 1
+      let _a185 = contributions
+      var _i185 = 0
+      while _i185 < _a185.items.count {
+        let c: Double = _a185.items[_i185]
+        _i185 += 1
         try widest = units_max(widest, c)
       }
     }

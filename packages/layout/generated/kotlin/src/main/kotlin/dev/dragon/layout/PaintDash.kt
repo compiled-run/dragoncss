@@ -432,11 +432,11 @@ fun paintDash_opacityGroups(p: DashPainter): JsArray<DashOpacityGroup> {
   var current: Double = 0.0
   // ts: packages/layout/src/paint-dash.ts:273
   run {
-    val _a227 = sorted
-    var _i227 = 0
-    while (_i227 < _a227.size) {
-      val side: Double = _a227[_i227]
-      _i227++
+    val _a228 = sorted
+    var _i228 = 0
+    while (_i228 < _a228.size) {
+      val side: Double = _a228[_i228]
+      _i228++
       val a: Double = paintDash_alphaOf(paintDash_edgeAt(p.edges, side))
       // ts: packages/layout/src/paint-dash.ts:275
       if ((a != current)) {
@@ -479,11 +479,11 @@ fun paintDash_includesAdjacentEdges(sides: JsArray<Double>): Boolean {
   var vertical: Boolean = false
   // ts: packages/layout/src/paint-dash.ts:301
   run {
-    val _a228 = sides
-    var _i228 = 0
-    while (_i228 < _a228.size) {
-      val s: Double = _a228[_i228]
-      _i228++
+    val _a229 = sides
+    var _i229 = 0
+    while (_i229 < _a229.size) {
+      val s: Double = _a229[_i229]
+      _i229++
       // ts: packages/layout/src/paint-dash.ts:302
       if (((s == paintDash_TOP) || (s == paintDash_BOTTOM))) {
         horizontal = true
@@ -537,11 +537,11 @@ fun paintDash_paintOpacityGroup(p: DashPainter, groups: JsArray<DashOpacityGroup
   val completed: JsArray<DashDone> = paintDash_paintOpacityGroup(p, groups, (index + 1.0), opacity)
   // ts: packages/layout/src/paint-dash.ts:335
   run {
-    val _a229 = jsUnwrap(group).sides
-    var _i229 = 0
-    while (_i229 < _a229.size) {
-      val side: Double = _a229[_i229]
-      _i229++
+    val _a230 = jsUnwrap(group).sides
+    var _i230 = 0
+    while (_i230 < _a230.size) {
+      val side: Double = _a230[_i230]
+      _i230++
       paintDash_paintSide(p, side, paintAlpha, completed)
       val d: DashDone? = jsAt(completed, side)
       // ts: packages/layout/src/paint-dash.ts:338

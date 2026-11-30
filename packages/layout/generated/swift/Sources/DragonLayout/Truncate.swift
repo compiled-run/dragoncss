@@ -85,11 +85,11 @@ public func truncate_codePoints(_ text: JsString, _ start: Double, _ end: Double
   var k: Double = 0.0
   // ts: packages/layout/src/truncate.ts:49
   do {
-    let _a413 = jsCodePoints(text)
-    var _i413 = 0
-    while _i413 < _a413.items.count {
-      let ch: JsString = _a413.items[_i413]
-      _i413 += 1
+    let _a414 = jsCodePoints(text)
+    var _i414 = 0
+    while _i414 < _a414.items.count {
+      let ch: JsString = _a414.items[_i414]
+      _i414 += 1
       // ts: packages/layout/src/truncate.ts:50
       if ((k >= start) && (k < end)) {
         out += ch
@@ -142,18 +142,18 @@ public func truncate_offsetToFit(_ ctx: Ctx, _ nodeId: JsString, _ s: TruncSourc
   var clusterEnd: Double = 0.0
   // ts: packages/layout/src/truncate.ts:85
   do {
-    let _a414 = result.runs
-    var _i414 = 0
-    while _i414 < _a414.items.count {
-      let run: ShapingRun = _a414.items[_i414]
-      _i414 += 1
+    let _a415 = result.runs
+    var _i415 = 0
+    while _i415 < _a415.items.count {
+      let run: ShapingRun = _a415.items[_i415]
+      _i415 += 1
       // ts: packages/layout/src/truncate.ts:86
       do {
-        let _a415 = run.glyphs
-        var _i415 = 0
-        while _i415 < _a415.items.count {
-          let g: ShapingGlyph = _a415.items[_i415]
-          _i415 += 1
+        let _a416 = run.glyphs
+        var _i416 = 0
+        while _i416 < _a416.items.count {
+          let g: ShapingGlyph = _a416.items[_i416]
+          _i416 += 1
           let at: Double = (run.start + g.ci)
           // ts: packages/layout/src/truncate.ts:88
           if ((at < s.start) || (at >= s.end)) {

@@ -34,11 +34,11 @@ public func lineClamp_clampedInput(_ input: LayoutInput, _ boxes: JsArray<Layout
   let widths: JsStringMap<Double> = JsStringMap<Double>()
   // ts: packages/layout/src/line-clamp.ts:48
   do {
-    let _a190 = boxes
-    var _i190 = 0
-    while _i190 < _a190.items.count {
-      let r: LayoutRect = _a190.items[_i190]
-      _i190 += 1
+    let _a191 = boxes
+    var _i191 = 0
+    while _i191 < _a191.items.count {
+      let r: LayoutRect = _a191.items[_i191]
+      _i191 += 1
       _ = widths.set(r.id, r.width)
     }
   }

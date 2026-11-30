@@ -277,11 +277,11 @@ public func text_spacedSums(_ data: FontData, _ text: JsString, _ size: Double, 
   var total: Double = 0.0
   // ts: packages/layout/src/text.ts:176
   do {
-    let _a407 = jsCodePoints(text)
-    var _i407 = 0
-    while _i407 < _a407.items.count {
-      let ch: JsString = _a407.items[_i407]
-      _i407 += 1
+    let _a408 = jsCodePoints(text)
+    var _i408 = 0
+    while _i408 < _a408.items.count {
+      let ch: JsString = _a408.items[_i408]
+      _i408 += 1
       let cp: Double = try jsUnwrap(jsCodePointAt0(ch))
       let em: Double = try text_emAdvance(data, cp)
       // ts: packages/layout/src/text.ts:179
@@ -333,11 +333,11 @@ public func text_smallCapsCodePoint(_ cp: Double) throws -> Double {
 public func text_hasSmallCapsLower(_ text: JsString) throws -> Bool {
   // ts: packages/layout/src/text.ts:213
   do {
-    let _a408 = jsCodePoints(text)
-    var _i408 = 0
-    while _i408 < _a408.items.count {
-      let ch: JsString = _a408.items[_i408]
-      _i408 += 1
+    let _a409 = jsCodePoints(text)
+    var _i409 = 0
+    while _i409 < _a409.items.count {
+      let ch: JsString = _a409.items[_i409]
+      _i409 += 1
       let cp: Double = try jsUnwrap(jsCodePointAt0(ch))
       // ts: packages/layout/src/text.ts:215
       if try (text_smallCapsCodePoint(cp) != cp) {
@@ -359,11 +359,11 @@ public func text_smallCapsSums(_ data: FontData, _ text: JsString, _ size: Doubl
   var lower: Bool = false
   // ts: packages/layout/src/text.ts:236
   do {
-    let _a409 = jsCodePoints(text)
-    var _i409 = 0
-    while _i409 < _a409.items.count {
-      let ch: JsString = _a409.items[_i409]
-      _i409 += 1
+    let _a410 = jsCodePoints(text)
+    var _i410 = 0
+    while _i410 < _a410.items.count {
+      let ch: JsString = _a410.items[_i410]
+      _i410 += 1
       let cp: Double = try jsUnwrap(jsCodePointAt0(ch))
       let drawn: Double = try text_smallCapsCodePoint(cp)
       let em: Double = try ((drawn < 0.0) ? -1.0 : text_emAdvance(data, drawn))
@@ -417,11 +417,11 @@ public func text_codePointCount(_ text: JsString) throws -> Double {
   var n: Double = 0.0
   // ts: packages/layout/src/text.ts:267
   do {
-    let _a410 = jsCodePoints(text)
-    var _i410 = 0
-    while _i410 < _a410.items.count {
-      let ch: JsString = _a410.items[_i410]
-      _i410 += 1
+    let _a411 = jsCodePoints(text)
+    var _i411 = 0
+    while _i411 < _a411.items.count {
+      let ch: JsString = _a411.items[_i411]
+      _i411 += 1
       // ts: packages/layout/src/text.ts:267
       if try (jsUnwrap(jsCodePointAt0(ch)) >= 0.0) {
         n += 1.0
@@ -476,11 +476,11 @@ public func text_fontDataMeasurer(_ data: FontData, _ faults: AhemRuleFaults) th
     var glyphs: Double = 0.0
     // ts: packages/layout/src/text.ts:306
     do {
-      let _a411 = jsCodePoints(text)
-      var _i411 = 0
-      while _i411 < _a411.items.count {
-        let ch: JsString = _a411.items[_i411]
-        _i411 += 1
+      let _a412 = jsCodePoints(text)
+      var _i412 = 0
+      while _i412 < _a412.items.count {
+        let ch: JsString = _a412.items[_i412]
+        _i412 += 1
         let cp: Double = try jsUnwrap(jsCodePointAt0(ch))
         let advance: Double = try text_emAdvance(data, cp)
         // ts: packages/layout/src/text.ts:309
@@ -531,11 +531,11 @@ public func text_fontDataMeasurer(_ data: FontData, _ faults: AhemRuleFaults) th
     var through: Double = 0.0
     // ts: packages/layout/src/text.ts:337
     do {
-      let _a412 = jsCodePoints(text)
-      var _i412 = 0
-      while _i412 < _a412.items.count {
-        let ch: JsString = _a412.items[_i412]
-        _i412 += 1
+      let _a413 = jsCodePoints(text)
+      var _i413 = 0
+      while _i413 < _a413.items.count {
+        let ch: JsString = _a413.items[_i413]
+        _i413 += 1
         let cp: Double = try jsUnwrap(jsCodePointAt0(ch))
         let advance: Double = try text_emAdvance(data, cp)
         // ts: packages/layout/src/text.ts:340

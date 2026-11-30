@@ -5,11 +5,11 @@ import { readdirSync, readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { describe, expect, it } from 'vitest';
-import type { CalcExpr, EngineFaults, LayoutBox, LayoutInput, LayoutRect, LayoutStyle } from '../src/index.ts';
+import type { CalcExpr, EngineFaults, FontSpec, LayoutBox, LayoutInput, LayoutRect, LayoutStyle } from '../src/index.ts';
 import { absoluteRects, ahemMeasurer, environmentDependencies, layout, layoutWithFaults, measurerFor, NO_ENGINE_FAULTS, validateLayoutInput, zoomInput } from '../src/index.ts';
 import { hasPercent, resolveLength, resolveLengthOrNull, resolveMinLength } from '../src/box.ts';
 import { evaluateCalc } from '../src/calc.ts';
-import { ahemFont, box, text, neutralEnvironment } from './helpers.ts';
+import { ahemFont, box, control, text, neutralEnvironment } from './helpers.ts';
 import { textReadsViewport } from '../src/environment.ts';
 import type { LU } from '../src/units.ts';
 import { calcToLu, doubleMaxStep, doubleMinStep, floatDiv, floatInvert, floatMul, fromCssPx, orderInteger, pixelsAndPercentAt, pixelsAndPercentPlainOrder, toFloat, viewportUnitBase } from '../src/units.ts';
@@ -303,5 +303,10 @@ describe('a length measured in a font whose size reads the viewport makes the la
   });
   it('an em length over a vw font is arithmetic and measures nothing', () => {
     expect(textReadsViewport(input({ kind: 'em', value: 2, fontSize: vwFont.specifiedSize }))).toBe(false);
+  });  it('a select reads it through its option labels or its own font', () => {
+    const select = (font: FontSpec, spacing: CalcExpr): LayoutInput => ({ ...read('clamp-min-wins-dpr-1').input, root: box('root', {}, [control('s', { kind: 'select-menulist', font, lineHeight: { kind: 'normal' }, arrowWidth: 0, options: [text('o', 'one', { letterSpacing: spacing })] }, {})]) });
+    expect(textReadsViewport(select(ahemFont(16), { kind: 'viewport', value: 1, axis: 'width', size: 'large' }))).toBe(true);
+    expect(textReadsViewport(select(vwFont, { kind: 'px', value: 0 }))).toBe(true);
+    expect(textReadsViewport(select(ahemFont(16), { kind: 'px', value: 0 }))).toBe(false);
   });
 });

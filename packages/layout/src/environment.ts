@@ -1287,10 +1287,18 @@ export function textReadsViewport(input: LayoutInput): boolean {
 function textDependencies(b: LayoutBox | ControlBox, out: DependencyFlags): void {
   if (b.strut !== null) calcDependencies(b.strut.font.specifiedSize, out);
   if (b.kind === 'box' && b.marker !== null) calcDependencies(b.marker.font.specifiedSize, out);
+  if (b.kind === 'control') controlTextDependencies(b.control, out);
   for (const c of b.children) {
     if (c.kind === 'box' || c.kind === 'control') textDependencies(c, out);
     else if (c.kind !== 'replaced') inlineTextDependencies(c, out);
   }
+}
+
+function controlTextDependencies(c: ControlKind, out: DependencyFlags): void {
+  if (c.kind === 'text-field' || c.kind === 'text-area') calcDependencies(c.font.specifiedSize, out);
+  if (c.kind !== 'select-menulist') return;
+  calcDependencies(c.font.specifiedSize, out);
+  for (const o of c.options) inlineTextDependencies(o, out);
 }
 
 function inlineTextDependencies(c: InlineChild, out: DependencyFlags): void {

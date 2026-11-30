@@ -481,11 +481,11 @@ public func paintDash_opacityGroups(_ p: DashPainter) throws -> JsArray<DashOpac
   var current: Double = 0.0
   // ts: packages/layout/src/paint-dash.ts:273
   do {
-    let _a227 = sorted
-    var _i227 = 0
-    while _i227 < _a227.items.count {
-      let side: Double = _a227.items[_i227]
-      _i227 += 1
+    let _a228 = sorted
+    var _i228 = 0
+    while _i228 < _a228.items.count {
+      let side: Double = _a228.items[_i228]
+      _i228 += 1
       let a: Double = try paintDash_alphaOf(paintDash_edgeAt(p.edges, side))
       // ts: packages/layout/src/paint-dash.ts:275
       if (a != current) {
@@ -528,11 +528,11 @@ public func paintDash_includesAdjacentEdges(_ sides: JsArray<Double>) throws -> 
   var vertical: Bool = false
   // ts: packages/layout/src/paint-dash.ts:301
   do {
-    let _a228 = sides
-    var _i228 = 0
-    while _i228 < _a228.items.count {
-      let s: Double = _a228.items[_i228]
-      _i228 += 1
+    let _a229 = sides
+    var _i229 = 0
+    while _i229 < _a229.items.count {
+      let s: Double = _a229.items[_i229]
+      _i229 += 1
       // ts: packages/layout/src/paint-dash.ts:302
       if ((s == paintDash_TOP) || (s == paintDash_BOTTOM)) {
         horizontal = true
@@ -586,11 +586,11 @@ public func paintDash_paintOpacityGroup(_ p: DashPainter, _ groups: JsArray<Dash
   let completed: JsArray<DashDone> = try paintDash_paintOpacityGroup(p, groups, (index + 1.0), opacity)
   // ts: packages/layout/src/paint-dash.ts:335
   do {
-    let _a229 = try jsUnwrap(group).sides
-    var _i229 = 0
-    while _i229 < _a229.items.count {
-      let side: Double = _a229.items[_i229]
-      _i229 += 1
+    let _a230 = try jsUnwrap(group).sides
+    var _i230 = 0
+    while _i230 < _a230.items.count {
+      let side: Double = _a230.items[_i230]
+      _i230 += 1
       try paintDash_paintSide(p, side, paintAlpha, completed)
       let d: DashDone? = jsAt(completed, side)
       // ts: packages/layout/src/paint-dash.ts:338

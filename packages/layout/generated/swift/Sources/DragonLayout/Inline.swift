@@ -525,11 +525,11 @@ public let inline_NEARLY_MAX_RAW: Double = 2147483646.0
 public func inline_isRtlSafe(_ text: JsString) throws -> Bool {
   // ts: packages/layout/src/inline.ts:208
   do {
-    let _a102 = jsCodePoints(text)
-    var _i102 = 0
-    while _i102 < _a102.items.count {
-      let ch: JsString = _a102.items[_i102]
-      _i102 += 1
+    let _a103 = jsCodePoints(text)
+    var _i103 = 0
+    while _i103 < _a103.items.count {
+      let ch: JsString = _a103.items[_i103]
+      _i103 += 1
       let cp: Double = try jsUnwrap(jsCodePointAt0(ch))
       let letter: Bool = (((cp >= 65.0) && (cp <= 90.0)) || ((cp >= 97.0) && (cp <= 122.0)))
       // ts: packages/layout/src/inline.ts:211
@@ -545,11 +545,11 @@ public func inline_isRtlSafe(_ text: JsString) throws -> Bool {
 public func inline_checkRtlText(_ box: LayoutBox, _ leaves: JsArray<TextLeaf>, _ items: JsArray<Inline_Item>) throws -> Void {
   // ts: packages/layout/src/inline.ts:221
   do {
-    let _a103 = leaves
-    var _i103 = 0
-    while _i103 < _a103.items.count {
-      let t: TextLeaf = _a103.items[_i103]
-      _i103 += 1
+    let _a104 = leaves
+    var _i104 = 0
+    while _i104 < _a104.items.count {
+      let t: TextLeaf = _a104.items[_i104]
+      _i104 += 1
       // ts: packages/layout/src/inline.ts:222
       if try (!inline_isRtlSafe(t.text)) {
         try unsupported_unsupported(S.s_bidi_neutral, t.id, S.s562, jsConcat(S.s1191, box.id, S.s77))
@@ -559,11 +559,11 @@ public func inline_checkRtlText(_ box: LayoutBox, _ leaves: JsArray<TextLeaf>, _
   var zwsp: Double = -1.0
   // ts: packages/layout/src/inline.ts:228
   do {
-    let _a104 = items
-    var _i104 = 0
-    while _i104 < _a104.items.count {
-      let it: Inline_Item = _a104.items[_i104]
-      _i104 += 1
+    let _a105 = items
+    var _i105 = 0
+    while _i105 < _a105.items.count {
+      let it: Inline_Item = _a105.items[_i105]
+      _i105 += 1
       // ts: packages/layout/src/inline.ts:229
       if (it.kind == S.s_br) {
         // ts: packages/layout/src/inline.ts:230
@@ -691,11 +691,11 @@ public func inline_inlineLeaves(_ box: LayoutBox) throws -> JsArray<TextLeaf> {
   func walk(_ kids: JsArray<any U_InlineBox_LineBreak_TextLeaf>) throws -> Void {
     // ts: packages/layout/src/inline.ts:282
     do {
-      let _a105 = kids
-      var _i105 = 0
-      while _i105 < _a105.items.count {
-        let k: any U_InlineBox_LineBreak_TextLeaf = _a105.items[_i105]
-        _i105 += 1
+      let _a106 = kids
+      var _i106 = 0
+      while _i106 < _a106.items.count {
+        let k: any U_InlineBox_LineBreak_TextLeaf = _a106.items[_i106]
+        _i106 += 1
         // ts: packages/layout/src/inline.ts:283
         if (k.kind == S.s_text) {
           _ = jsPush(out, (k as! TextLeaf))
@@ -714,11 +714,11 @@ public func inline_inlineContent(_ box: LayoutBox) throws -> JsArray<any U_Inlin
   let out: JsArray<any U_InlineBox_LineBreak_TextLeaf> = JsArray<any U_InlineBox_LineBreak_TextLeaf>([])
   // ts: packages/layout/src/inline.ts:322
   do {
-    let _a106 = box.children
-    var _i106 = 0
-    while _i106 < _a106.items.count {
-      let c: any U_ControlBox_InlineBox_LayoutBox_LineBreak_ReplacedLeaf_TextLeaf = _a106.items[_i106]
-      _i106 += 1
+    let _a107 = box.children
+    var _i107 = 0
+    while _i107 < _a107.items.count {
+      let c: any U_ControlBox_InlineBox_LayoutBox_LineBreak_ReplacedLeaf_TextLeaf = _a107.items[_i107]
+      _i107 += 1
       // ts: packages/layout/src/inline.ts:322
       if (((c.kind != S.s_box) && ((c as! any U_ControlBox_InlineBox_LineBreak_ReplacedLeaf_TextLeaf).kind != S.s_control)) && ((c as! any U_InlineBox_LineBreak_ReplacedLeaf_TextLeaf).kind != S.s_replaced)) {
         _ = jsPush(out, (c as! any U_InlineBox_LineBreak_TextLeaf))
@@ -733,11 +733,11 @@ public func inline_inlineChildren(_ box: LayoutBox) throws -> JsArray<any U_Cont
   let out: JsArray<any U_ControlBox_InlineBox_LayoutBox_LineBreak_ReplacedLeaf_TextLeaf> = JsArray<any U_ControlBox_InlineBox_LayoutBox_LineBreak_ReplacedLeaf_TextLeaf>([])
   // ts: packages/layout/src/inline.ts:329
   do {
-    let _a107 = box.children
-    var _i107 = 0
-    while _i107 < _a107.items.count {
-      let c: any U_ControlBox_InlineBox_LayoutBox_LineBreak_ReplacedLeaf_TextLeaf = _a107.items[_i107]
-      _i107 += 1
+    let _a108 = box.children
+    var _i108 = 0
+    while _i108 < _a108.items.count {
+      let c: any U_ControlBox_InlineBox_LayoutBox_LineBreak_ReplacedLeaf_TextLeaf = _a108.items[_i108]
+      _i108 += 1
       // ts: packages/layout/src/inline.ts:330
       if try ((((c.kind == S.s_box) || ((c as! any U_ControlBox_InlineBox_LineBreak_ReplacedLeaf_TextLeaf).kind == S.s_replaced)) || ((c as! any U_ControlBox_InlineBox_LineBreak_TextLeaf).kind == S.s_control)) && (!inlineBox_isAtomicInline((c as! any U_ControlBox_LayoutBox_ReplacedLeaf)))) {
         throw JsError(message: jsConcat(box.id, S.s161))
@@ -860,11 +860,11 @@ public func inline_checkAtomic(_ a: any U_ControlBox_LayoutBox_ReplacedLeaf) thr
 public func inline_flattenTop(_ ctx: Ctx, _ kids: JsArray<any U_ControlBox_InlineBox_LayoutBox_LineBreak_ReplacedLeaf_TextLeaf>, _ out: Flat) throws -> Void {
   // ts: packages/layout/src/inline.ts:423
   do {
-    let _a108 = kids
-    var _i108 = 0
-    while _i108 < _a108.items.count {
-      let k: any U_ControlBox_InlineBox_LayoutBox_LineBreak_ReplacedLeaf_TextLeaf = _a108.items[_i108]
-      _i108 += 1
+    let _a109 = kids
+    var _i109 = 0
+    while _i109 < _a109.items.count {
+      let k: any U_ControlBox_InlineBox_LayoutBox_LineBreak_ReplacedLeaf_TextLeaf = _a109.items[_i109]
+      _i109 += 1
       // ts: packages/layout/src/inline.ts:424
       if try ((k.kind == S.s_control) && (!inlineBox_isAtomicInline((k as! ControlBox)))) {
         throw JsError(message: jsConcat((k as! ControlBox).id, S.s289))
@@ -886,11 +886,11 @@ public func inline_flattenTop(_ ctx: Ctx, _ kids: JsArray<any U_ControlBox_Inlin
 public func inline_flatten(_ ctx: Ctx, _ kids: JsArray<any U_InlineBox_LineBreak_TextLeaf>, _ parent: Double, _ out: Flat) throws -> Void {
   // ts: packages/layout/src/inline.ts:435
   do {
-    let _a109 = kids
-    var _i109 = 0
-    while _i109 < _a109.items.count {
-      let k: any U_InlineBox_LineBreak_TextLeaf = _a109.items[_i109]
-      _i109 += 1
+    let _a110 = kids
+    var _i110 = 0
+    while _i110 < _a110.items.count {
+      let k: any U_InlineBox_LineBreak_TextLeaf = _a110.items[_i110]
+      _i110 += 1
       // ts: packages/layout/src/inline.ts:436
       if (k.kind == S.s_text) {
         let leaf: Double = jsLength(out.leaves)
@@ -899,11 +899,11 @@ public func inline_flatten(_ ctx: Ctx, _ kids: JsArray<any U_InlineBox_LineBreak
         let preserved: Bool = ((k as! TextLeaf).whiteSpaceCollapse != S.s_collapse)
         // ts: packages/layout/src/inline.ts:441
         do {
-          let _a110 = jsCodePoints((k as! TextLeaf).text)
-          var _i110 = 0
-          while _i110 < _a110.items.count {
-            let ch: JsString = _a110.items[_i110]
-            _i110 += 1
+          let _a111 = jsCodePoints((k as! TextLeaf).text)
+          var _i111 = 0
+          while _i111 < _a111.items.count {
+            let ch: JsString = _a111.items[_i111]
+            _i111 += 1
             let cp: Double = try jsUnwrap(jsCodePointAt0(ch))
             _ = jsPush(out.items, Inline_Item(((preserved && (cp == inline_LINE_FEED)) ? S.s_nl : S.s_char), leaf, jsPostInc(&at, 1), ch, cp, parent, -1.0, -1.0))
           }
@@ -1021,11 +1021,11 @@ public func inline_flattenIfc(_ ctx: Ctx, _ box: LayoutBox) throws -> Ifc {
   var shaped: Bool = false
   // ts: packages/layout/src/inline.ts:516
   do {
-    let _a111 = flat.leaves
-    var _i111 = 0
-    while _i111 < _a111.items.count {
-      let t: TextLeaf = _a111.items[_i111]
-      _i111 += 1
+    let _a112 = flat.leaves
+    var _i112 = 0
+    while _i112 < _a112.items.count {
+      let t: TextLeaf = _a112.items[_i112]
+      _i112 += 1
       // ts: packages/layout/src/inline.ts:516
       if (t.font.family != text_AHEM_FACE_ID) {
         shaped = true
@@ -1041,11 +1041,11 @@ public func inline_flattenIfc(_ ctx: Ctx, _ box: LayoutBox) throws -> Ifc {
   if (shaped && (atom != nil)) {
     // ts: packages/layout/src/inline.ts:521
     do {
-      let _a112 = flat.leaves
-      var _i112 = 0
-      while _i112 < _a112.items.count {
-        let t: TextLeaf = _a112.items[_i112]
-        _i112 += 1
+      let _a113 = flat.leaves
+      var _i113 = 0
+      while _i113 < _a113.items.count {
+        let t: TextLeaf = _a113.items[_i113]
+        _i113 += 1
         // ts: packages/layout/src/inline.ts:522
         if (t.font.family != text_AHEM_FACE_ID) {
           try unsupported_unsupported(S.s_atomic_beside_shaped_text, t.id, S.s361, jsConcat(S.s1190, t.id, S.s82, box.id, S.s208, jsUnwrap(atom).id, S.s6))
@@ -1055,20 +1055,20 @@ public func inline_flattenIfc(_ ctx: Ctx, _ box: LayoutBox) throws -> Ifc {
   }
   // ts: packages/layout/src/inline.ts:525
   do {
-    let _a113 = flat.leaves
-    var _i113 = 0
-    while _i113 < _a113.items.count {
-      let t: TextLeaf = _a113.items[_i113]
-      _i113 += 1
+    let _a114 = flat.leaves
+    var _i114 = 0
+    while _i114 < _a114.items.count {
+      let t: TextLeaf = _a114.items[_i114]
+      _i114 += 1
       // ts: packages/layout/src/inline.ts:527
       if try (inline_leafFontOf(t).letterSpacing != 0.0) {
         // ts: packages/layout/src/inline.ts:528
         do {
-          let _a114 = jsCodePoints(t.text)
-          var _i114 = 0
-          while _i114 < _a114.items.count {
-            let ch: JsString = _a114.items[_i114]
-            _i114 += 1
+          let _a115 = jsCodePoints(t.text)
+          var _i115 = 0
+          while _i115 < _a115.items.count {
+            let ch: JsString = _a115.items[_i115]
+            _i115 += 1
             // ts: packages/layout/src/inline.ts:528
             if try (jsUnwrap(jsCodePointAt0(ch)) == 173.0) {
               try unsupported_unsupported(S.s_letter_spacing, t.id, S.s762, jsConcat(t.id, S.s50))
@@ -1080,11 +1080,11 @@ public func inline_flattenIfc(_ ctx: Ctx, _ box: LayoutBox) throws -> Ifc {
       if try (inline_leafFontOf(t).wordSpacing != 0.0) {
         // ts: packages/layout/src/inline.ts:531
         do {
-          let _a115 = jsCodePoints(t.text)
-          var _i115 = 0
-          while _i115 < _a115.items.count {
-            let ch: JsString = _a115.items[_i115]
-            _i115 += 1
+          let _a116 = jsCodePoints(t.text)
+          var _i116 = 0
+          while _i116 < _a116.items.count {
+            let ch: JsString = _a116.items[_i116]
+            _i116 += 1
             // ts: packages/layout/src/inline.ts:531
             if try (jsUnwrap(jsCodePointAt0(ch)) == 173.0) {
               try unsupported_unsupported(S.s_word_spacing, t.id, S.s761, jsConcat(t.id, S.s73))
@@ -1102,11 +1102,11 @@ public func inline_flattenIfc(_ ctx: Ctx, _ box: LayoutBox) throws -> Ifc {
       }
       // ts: packages/layout/src/inline.ts:536
       do {
-        let _a116 = try inline_lineFeedSegments(t)
-        var _i116 = 0
-        while _i116 < _a116.items.count {
-          let segment: JsString = _a116.items[_i116]
-          _i116 += 1
+        let _a117 = try inline_lineFeedSegments(t)
+        var _i117 = 0
+        while _i117 < _a117.items.count {
+          let segment: JsString = _a117.items[_i117]
+          _i117 += 1
           // ts: packages/layout/src/inline.ts:537
           if (segment == S.s0) {
             continue
@@ -1127,11 +1127,11 @@ public func inline_flattenIfc(_ ctx: Ctx, _ box: LayoutBox) throws -> Ifc {
             if shaped.ok {
               // ts: packages/layout/src/inline.ts:547
               do {
-                let _a117 = (shaped as! ShapedItem_okTrue).result.runs
-                var _i117 = 0
-                while _i117 < _a117.items.count {
-                  let run: ShapingRun = _a117.items[_i117]
-                  _i117 += 1
+                let _a118 = (shaped as! ShapedItem_okTrue).result.runs
+                var _i118 = 0
+                while _i118 < _a118.items.count {
+                  let run: ShapingRun = _a118.items[_i118]
+                  _i118 += 1
                   // ts: packages/layout/src/inline.ts:548
                   if (run.face != t.font.family) {
                     try unsupported_unsupported(S.s_text_glyph, t.id, S.s740, jsConcat(t.id, S.s39, run.face, S.s203))
@@ -1247,11 +1247,11 @@ public func inline_mergeBoundaries(_ a: JsArray<Boundary>, _ b: JsArray<Boundary
   var lastAt: Double = -1.0
   // ts: packages/layout/src/inline.ts:643
   do {
-    let _a118 = ordered
-    var _i118 = 0
-    while _i118 < _a118.items.count {
-      let x: Boundary = _a118.items[_i118]
-      _i118 += 1
+    let _a119 = ordered
+    var _i119 = 0
+    while _i119 < _a119.items.count {
+      let x: Boundary = _a119.items[_i119]
+      _i119 += 1
       // ts: packages/layout/src/inline.ts:644
       if (x.at == lastAt) {
         continue
@@ -1273,11 +1273,11 @@ public func inline_lineFeedSegments(_ t: TextLeaf) throws -> JsArray<JsString> {
   var seg: JsString = S.s0
   // ts: packages/layout/src/inline.ts:656
   do {
-    let _a119 = jsCodePoints(t.text)
-    var _i119 = 0
-    while _i119 < _a119.items.count {
-      let ch: JsString = _a119.items[_i119]
-      _i119 += 1
+    let _a120 = jsCodePoints(t.text)
+    var _i120 = 0
+    while _i120 < _a120.items.count {
+      let ch: JsString = _a120.items[_i120]
+      _i120 += 1
       // ts: packages/layout/src/inline.ts:657
       if (ch == S.s1) {
         _ = jsPush(out, seg)
@@ -1299,11 +1299,11 @@ public func inline_checkPreservedText(_ ctx: Ctx, _ box: LayoutBox, _ flat: Flat
   }
   // ts: packages/layout/src/inline.ts:673
   do {
-    let _a120 = flat.leaves
-    var _i120 = 0
-    while _i120 < _a120.items.count {
-      let t: TextLeaf = _a120.items[_i120]
-      _i120 += 1
+    let _a121 = flat.leaves
+    var _i121 = 0
+    while _i121 < _a121.items.count {
+      let t: TextLeaf = _a121.items[_i121]
+      _i121 += 1
       // ts: packages/layout/src/inline.ts:674
       if (t.whiteSpaceCollapse != mode) {
         try unsupported_unsupported(S.s_mixed_white_space, t.id, S.s763, jsConcat(S.s1194, box.id))
@@ -1326,11 +1326,11 @@ public func inline_checkPreservedText(_ ctx: Ctx, _ box: LayoutBox, _ flat: Flat
       }
       // ts: packages/layout/src/inline.ts:680
       do {
-        let _a121 = jsCodePoints(t.text)
-        var _i121 = 0
-        while _i121 < _a121.items.count {
-          let ch: JsString = _a121.items[_i121]
-          _i121 += 1
+        let _a122 = jsCodePoints(t.text)
+        var _i122 = 0
+        while _i122 < _a122.items.count {
+          let ch: JsString = _a122.items[_i122]
+          _i122 += 1
           let cp: Double = try jsUnwrap(jsCodePointAt0(ch))
           // ts: packages/layout/src/inline.ts:682
           if (cp == 9.0) {
@@ -1355,11 +1355,11 @@ public func inline_checkPreservedBesideInline(_ box: LayoutBox, _ kids: JsArray<
   var inline: Bool = false
   // ts: packages/layout/src/inline.ts:692
   do {
-    let _a122 = kids
-    var _i122 = 0
-    while _i122 < _a122.items.count {
-      let k: any U_ControlBox_InlineBox_LayoutBox_LineBreak_ReplacedLeaf_TextLeaf = _a122.items[_i122]
-      _i122 += 1
+    let _a123 = kids
+    var _i123 = 0
+    while _i123 < _a123.items.count {
+      let k: any U_ControlBox_InlineBox_LayoutBox_LineBreak_ReplacedLeaf_TextLeaf = _a123.items[_i123]
+      _i123 += 1
       // ts: packages/layout/src/inline.ts:692
       if (k.kind != S.s_text) {
         inline = true
@@ -1373,11 +1373,11 @@ public func inline_checkPreservedBesideInline(_ box: LayoutBox, _ kids: JsArray<
   let leaves: JsArray<TextLeaf> = try inline_inlineLeaves(box)
   // ts: packages/layout/src/inline.ts:695
   do {
-    let _a123 = leaves
-    var _i123 = 0
-    while _i123 < _a123.items.count {
-      let t: TextLeaf = _a123.items[_i123]
-      _i123 += 1
+    let _a124 = leaves
+    var _i124 = 0
+    while _i124 < _a124.items.count {
+      let t: TextLeaf = _a124.items[_i124]
+      _i124 += 1
       // ts: packages/layout/src/inline.ts:695
       if (t.whiteSpaceCollapse != S.s_collapse) {
         try unsupported_unsupported(S.s_mixed_white_space, t.id, S.s763, jsConcat(S.s1285, t.whiteSpaceCollapse, S.s199, box.id))
@@ -1426,11 +1426,11 @@ public func inline_leadingSpaceEnds(_ items: JsArray<Inline_Item>) throws -> JsA
 public func inline_latinScopeRefusal(_ text: JsString) throws -> JsString {
   // ts: packages/layout/src/inline.ts:726
   do {
-    let _a124 = jsCodePoints(text)
-    var _i124 = 0
-    while _i124 < _a124.items.count {
-      let ch: JsString = _a124.items[_i124]
-      _i124 += 1
+    let _a125 = jsCodePoints(text)
+    var _i125 = 0
+    while _i125 < _a125.items.count {
+      let ch: JsString = _a125.items[_i125]
+      _i125 += 1
       let cp: Double = try jsUnwrap(jsCodePointAt0(ch))
       let sc: Double = try scriptData_scriptCode(cp)
       // ts: packages/layout/src/inline.ts:729
@@ -1445,11 +1445,11 @@ public func inline_latinScopeRefusal(_ text: JsString) throws -> JsString {
       var latin: Bool = false
       // ts: packages/layout/src/inline.ts:733
       do {
-        let _a125 = ext
-        var _i125 = 0
-        while _i125 < _a125.items.count {
-          let e: Double = _a125.items[_i125]
-          _i125 += 1
+        let _a126 = ext
+        var _i126 = 0
+        while _i126 < _a126.items.count {
+          let e: Double = _a126.items[_i126]
+          _i126 += 1
           // ts: packages/layout/src/inline.ts:733
           if (e == scriptData_USCRIPT_LATIN) {
             latin = true
@@ -1472,11 +1472,11 @@ public func inline_checkShapedText(_ ctx: Ctx, _ box: LayoutBox, _ leaves: JsArr
   if (!ctx.faults.latinCheckSkipped) {
     // ts: packages/layout/src/inline.ts:746
     do {
-      let _a126 = leaves
-      var _i126 = 0
-      while _i126 < _a126.items.count {
-        let t: TextLeaf = _a126.items[_i126]
-        _i126 += 1
+      let _a127 = leaves
+      var _i127 = 0
+      while _i127 < _a127.items.count {
+        let t: TextLeaf = _a127.items[_i127]
+        _i127 += 1
         let r: JsString = try inline_latinScopeRefusal(t.text)
         // ts: packages/layout/src/inline.ts:748
         if (r != S.s0) {
@@ -1488,11 +1488,11 @@ public func inline_checkShapedText(_ ctx: Ctx, _ box: LayoutBox, _ leaves: JsArr
   var last: Double = -1.0
   // ts: packages/layout/src/inline.ts:752
   do {
-    let _a127 = items
-    var _i127 = 0
-    while _i127 < _a127.items.count {
-      let it: Inline_Item = _a127.items[_i127]
-      _i127 += 1
+    let _a128 = items
+    var _i128 = 0
+    while _i128 < _a128.items.count {
+      let it: Inline_Item = _a128.items[_i128]
+      _i128 += 1
       // ts: packages/layout/src/inline.ts:753
       if (it.kind == S.s_br) {
         last = -1.0
@@ -1531,11 +1531,11 @@ public func inline_addSoftBoundaries(_ ctx: Ctx, _ box: LayoutBox, _ items: JsAr
 })
   // ts: packages/layout/src/inline.ts:781
   do {
-    let _a128 = try inline_opportunities(ctx, box, cps, wrap, shaped, mode, breakAll)
-    var _i128 = 0
-    while _i128 < _a128.items.count {
-      let p: Double = _a128.items[_i128]
-      _i128 += 1
+    let _a129 = try inline_opportunities(ctx, box, cps, wrap, shaped, mode, breakAll)
+    var _i129 = 0
+    while _i129 < _a129.items.count {
+      let p: Double = _a129.items[_i129]
+      _i129 += 1
       _ = try jsPush(out, Boundary(inline_afterCloses(items, jsUnwrap(jsAt(run, (p - 1.0)))), false))
       _ = try jsPush(starts, jsUnwrap(jsAt(run, p)))
     }
@@ -1544,11 +1544,11 @@ public func inline_addSoftBoundaries(_ ctx: Ctx, _ box: LayoutBox, _ items: JsAr
   if ((shaped && wrap) && (!ctx.faults.spaceOnlyBreaks)) {
     // ts: packages/layout/src/inline.ts:785
     do {
-      let _a129 = try inline_hyphenLeads(cps)
-      var _i129 = 0
-      while _i129 < _a129.items.count {
-        let p: Double = _a129.items[_i129]
-        _i129 += 1
+      let _a130 = try inline_hyphenLeads(cps)
+      var _i130 = 0
+      while _i130 < _a130.items.count {
+        let p: Double = _a130.items[_i130]
+        _i130 += 1
         _ = try jsPush(leads, jsUnwrap(jsAt(run, p)))
       }
     }
@@ -1587,11 +1587,11 @@ public func inline_boundariesOf(_ ctx: Ctx, _ box: LayoutBox, _ items: JsArray<I
   var lastAt: Double = 0.0
   // ts: packages/layout/src/inline.ts:817
   do {
-    let _a130 = ordered
-    var _i130 = 0
-    while _i130 < _a130.items.count {
-      let b: Boundary = _a130.items[_i130]
-      _i130 += 1
+    let _a131 = ordered
+    var _i131 = 0
+    while _i131 < _a131.items.count {
+      let b: Boundary = _a131.items[_i131]
+      _i131 += 1
       // ts: packages/layout/src/inline.ts:818
       if ((b.at <= lastAt) || (b.at >= jsLength(items))) {
         continue
@@ -1635,11 +1635,11 @@ public func inline_opportunities(_ ctx: Ctx, _ box: LayoutBox, _ cps: JsArray<Do
   if breakAll {
     // ts: packages/layout/src/inline.ts:840
     do {
-      let _a131 = cps
-      var _i131 = 0
-      while _i131 < _a131.items.count {
-        let cp: Double = _a131.items[_i131]
-        _i131 += 1
+      let _a132 = cps
+      var _i132 = 0
+      while _i132 < _a132.items.count {
+        let cp: Double = _a132.items[_i132]
+        _i132 += 1
         // ts: packages/layout/src/inline.ts:840
         if (cp == inline_OBJECT) {
           try unsupported_unsupported(S.s_word_break, box.id, S.s755, jsConcat(S.s1301, box.id, S.s133))
@@ -1650,11 +1650,11 @@ public func inline_opportunities(_ ctx: Ctx, _ box: LayoutBox, _ cps: JsArray<Do
     if (!shaped) {
       // ts: packages/layout/src/inline.ts:841
       do {
-        let _a132 = cps
-        var _i132 = 0
-        while _i132 < _a132.items.count {
-          let cp: Double = _a132.items[_i132]
-          _i132 += 1
+        let _a133 = cps
+        var _i133 = 0
+        while _i133 < _a133.items.count {
+          let cp: Double = _a133.items[_i133]
+          _i133 += 1
           // ts: packages/layout/src/inline.ts:841
           if try (text_coveredIndex(cp) < 0.0) {
             try unsupported_unsupported(S.s_line_break, box.id, S.s754, jsConcat(S.s557, jsToUpperCase(jsToStringRadix16(cp)), S.s145))
@@ -1691,11 +1691,11 @@ public func inline_atomicOpportunities(_ box: LayoutBox, _ cps: JsArray<Double>,
         }
         // ts: packages/layout/src/inline.ts:859
         do {
-          let _a133 = try inline_ahemOpportunities(box, seg, wrap, faults)
-          var _i133 = 0
-          while _i133 < _a133.items.count {
-            let p: Double = _a133.items[_i133]
-            _i133 += 1
+          let _a134 = try inline_ahemOpportunities(box, seg, wrap, faults)
+          var _i134 = 0
+          while _i134 < _a134.items.count {
+            let p: Double = _a134.items[_i134]
+            _i134 += 1
             _ = jsPush(out, (start + p))
           }
         }
@@ -1726,11 +1726,11 @@ public func inline_atomicOpportunities(_ box: LayoutBox, _ cps: JsArray<Double>,
         var seen: Bool = false
         // ts: packages/layout/src/inline.ts:869
         do {
-          let _a134 = out
-          var _i134 = 0
-          while _i134 < _a134.items.count {
-            let p: Double = _a134.items[_i134]
-            _i134 += 1
+          let _a135 = out
+          var _i135 = 0
+          while _i135 < _a135.items.count {
+            let p: Double = _a135.items[_i135]
+            _i135 += 1
             // ts: packages/layout/src/inline.ts:869
             if (p == i) {
               seen = true
@@ -1778,11 +1778,11 @@ public func inline_ahemOpportunities(_ box: LayoutBox, _ cps: JsArray<Double>, _
   let out: JsArray<Double> = JsArray<Double>([])
   // ts: packages/layout/src/inline.ts:897
   do {
-    let _a135 = cps
-    var _i135 = 0
-    while _i135 < _a135.items.count {
-      let cp: Double = _a135.items[_i135]
-      _i135 += 1
+    let _a136 = cps
+    var _i136 = 0
+    while _i136 < _a136.items.count {
+      let cp: Double = _a136.items[_i136]
+      _i136 += 1
       // ts: packages/layout/src/inline.ts:897
       if try (text_coveredIndex(cp) < 0.0) {
         try unsupported_unsupported(S.s_line_break, box.id, S.s754, jsConcat(S.s557, jsToUpperCase(jsToStringRadix16(cp)), S.s145))
@@ -2079,11 +2079,11 @@ public func inline_latinBreaksAllowed(_ cps: JsArray<Double>) throws -> JsArray<
   let cls: JsArray<Double> = JsArray<Double>([])
   // ts: packages/layout/src/inline.ts:1089
   do {
-    let _a136 = cps
-    var _i136 = 0
-    while _i136 < _a136.items.count {
-      let cp: Double = _a136.items[_i136]
-      _i136 += 1
+    let _a137 = cps
+    var _i137 = 0
+    while _i137 < _a137.items.count {
+      let cp: Double = _a137.items[_i137]
+      _i137 += 1
       _ = try jsPush(cls, inline_latinBreakClass(cp))
     }
   }
@@ -2134,11 +2134,11 @@ public func inline_latinOpportunities(_ box: LayoutBox, _ cps: JsArray<Double>, 
   let out: JsArray<Double> = JsArray<Double>([])
   // ts: packages/layout/src/inline.ts:1128
   do {
-    let _a137 = cps
-    var _i137 = 0
-    while _i137 < _a137.items.count {
-      let cp: Double = _a137.items[_i137]
-      _i137 += 1
+    let _a138 = cps
+    var _i138 = 0
+    while _i138 < _a138.items.count {
+      let cp: Double = _a138.items[_i138]
+      _i138 += 1
       // ts: packages/layout/src/inline.ts:1128
       if try (inline_latinBreakClass(cp) < 0.0) {
         try unsupported_unsupported(S.s_line_break, box.id, S.s754, jsConcat(S.s557, jsToUpperCase(jsToStringRadix16(cp)), S.s145))
@@ -2403,11 +2403,11 @@ public func inline_segmentAt(_ t: TextLeaf, _ at: Double) throws -> LineFeedSegm
   var text: JsString = S.s0
   // ts: packages/layout/src/inline.ts:1349
   do {
-    let _a138 = jsCodePoints(t.text)
-    var _i138 = 0
-    while _i138 < _a138.items.count {
-      let ch: JsString = _a138.items[_i138]
-      _i138 += 1
+    let _a139 = jsCodePoints(t.text)
+    var _i139 = 0
+    while _i139 < _a139.items.count {
+      let ch: JsString = _a139.items[_i139]
+      _i139 += 1
       // ts: packages/layout/src/inline.ts:1350
       if (ch == S.s1) {
         // ts: packages/layout/src/inline.ts:1351
@@ -2481,11 +2481,11 @@ public func inline_endsOf(_ ifc: Ifc) throws -> JsArray<Boundary> {
   let out: JsArray<Boundary> = JsArray<Boundary>([])
   // ts: packages/layout/src/inline.ts:1393
   do {
-    let _a139 = ifc.boundaries
-    var _i139 = 0
-    while _i139 < _a139.items.count {
-      let b: Boundary = _a139.items[_i139]
-      _i139 += 1
+    let _a140 = ifc.boundaries
+    var _i140 = 0
+    while _i140 < _a140.items.count {
+      let b: Boundary = _a140.items[_i140]
+      _i140 += 1
       _ = jsPush(out, b)
     }
   }
@@ -2590,11 +2590,11 @@ public func inline_graphemeBreakIn(_ ctx: Ctx, _ ifc: Ifc, _ adv: JsArray<Double
   var first: Double = -1.0
   // ts: packages/layout/src/inline.ts:1483
   do {
-    let _a140 = ifc.graphemes
-    var _i140 = 0
-    while _i140 < _a140.items.count {
-      let g: Boundary = _a140.items[_i140]
-      _i140 += 1
+    let _a141 = ifc.graphemes
+    var _i141 = 0
+    while _i141 < _a141.items.count {
+      let g: Boundary = _a141.items[_i141]
+      _i141 += 1
       // ts: packages/layout/src/inline.ts:1484
       if ((g.at <= from) || (g.at >= to)) {
         continue
@@ -2669,11 +2669,11 @@ public func inline_prevCharBefore(_ ifc: Ifc, _ i: Double) throws -> Double {
 public func inline_fragmentStartAt(_ ifc: Ifc, _ i: Double) throws -> Bool {
   // ts: packages/layout/src/inline.ts:1519
   do {
-    let _a141 = ifc.fragmentStarts
-    var _i141 = 0
-    while _i141 < _a141.items.count {
-      let f: Double = _a141.items[_i141]
-      _i141 += 1
+    let _a142 = ifc.fragmentStarts
+    var _i142 = 0
+    while _i142 < _a142.items.count {
+      let f: Double = _a142.items[_i142]
+      _i142 += 1
       // ts: packages/layout/src/inline.ts:1519
       if (f == i) {
         return true
@@ -2687,11 +2687,11 @@ public func inline_fragmentStartAt(_ ifc: Ifc, _ i: Double) throws -> Bool {
 public func inline_leadAt(_ ifc: Ifc, _ i: Double) throws -> Bool {
   // ts: packages/layout/src/inline.ts:1524
   do {
-    let _a142 = ifc.leadItems
-    var _i142 = 0
-    while _i142 < _a142.items.count {
-      let o: Double = _a142.items[_i142]
-      _i142 += 1
+    let _a143 = ifc.leadItems
+    var _i143 = 0
+    while _i143 < _a143.items.count {
+      let o: Double = _a143.items[_i143]
+      _i143 += 1
       // ts: packages/layout/src/inline.ts:1524
       if (o == i) {
         return true
@@ -2705,11 +2705,11 @@ public func inline_leadAt(_ ifc: Ifc, _ i: Double) throws -> Bool {
 public func inline_opportunityAt(_ ifc: Ifc, _ i: Double) throws -> Bool {
   // ts: packages/layout/src/inline.ts:1529
   do {
-    let _a143 = ifc.opportunityItems
-    var _i143 = 0
-    while _i143 < _a143.items.count {
-      let o: Double = _a143.items[_i143]
-      _i143 += 1
+    let _a144 = ifc.opportunityItems
+    var _i144 = 0
+    while _i144 < _a144.items.count {
+      let o: Double = _a144.items[_i144]
+      _i144 += 1
       // ts: packages/layout/src/inline.ts:1529
       if (o == i) {
         return true
@@ -2723,11 +2723,11 @@ public func inline_opportunityAt(_ ifc: Ifc, _ i: Double) throws -> Bool {
 public func inline_graphemeAt(_ ifc: Ifc, _ i: Double) throws -> Bool {
   // ts: packages/layout/src/inline.ts:1537
   do {
-    let _a144 = ifc.graphemeItems
-    var _i144 = 0
-    while _i144 < _a144.items.count {
-      let g: Double = _a144.items[_i144]
-      _i144 += 1
+    let _a145 = ifc.graphemeItems
+    var _i145 = 0
+    while _i145 < _a145.items.count {
+      let g: Double = _a145.items[_i145]
+      _i145 += 1
       // ts: packages/layout/src/inline.ts:1537
       if (g == i) {
         return true
@@ -2901,11 +2901,11 @@ public func inline_breakShapedLines(_ ctx: Ctx, _ box: LayoutBox, _ ifc: Ifc, _ 
   var start: Double = 0.0
   // ts: packages/layout/src/inline.ts:1630
   do {
-    let _a145 = (r as! BrokenLines_okTrue).lines
-    var _i145 = 0
-    while _i145 < _a145.items.count {
-      let bl: BrokenLine = _a145.items[_i145]
-      _i145 += 1
+    let _a146 = (r as! BrokenLines_okTrue).lines
+    var _i146 = 0
+    while _i146 < _a146.items.count {
+      let bl: BrokenLine = _a146.items[_i146]
+      _i146 += 1
       // ts: packages/layout/src/inline.ts:1631
       if try (!inline_hasContent(ifc, start, jsLength(ifc.items))) {
         break
@@ -2970,11 +2970,11 @@ public func inline_spanWidth(_ ctx: Ctx, _ ifc: Ifc, _ adv: JsArray<Double>, _ l
   var total: Double = units_ZERO
   // ts: packages/layout/src/inline.ts:1668
   do {
-    let _a146 = line.pieces
-    var _i146 = 0
-    while _i146 < _a146.items.count {
-      let p: ShapedPiece = _a146.items[_i146]
-      _i146 += 1
+    let _a147 = line.pieces
+    var _i147 = 0
+    while _i147 < _a147.items.count {
+      let p: ShapedPiece = _a147.items[_i147]
+      _i147 += 1
       // ts: packages/layout/src/inline.ts:1669
       if ((p.from < start) || (p.from >= end)) {
         continue
@@ -3016,11 +3016,11 @@ public func inline_maybeCjkIdeographOrSymbol(_ cp: Double) throws -> Bool {
   }
   // ts: packages/layout/src/inline.ts:1709
   do {
-    let _a147 = inline_CJK_IDEOGRAPH_OR_SYMBOL_VALUES
-    var _i147 = 0
-    while _i147 < _a147.items.count {
-      let v: Double = _a147.items[_i147]
-      _i147 += 1
+    let _a148 = inline_CJK_IDEOGRAPH_OR_SYMBOL_VALUES
+    var _i148 = 0
+    while _i148 < _a148.items.count {
+      let v: Double = _a148.items[_i148]
+      _i148 += 1
       // ts: packages/layout/src/inline.ts:1709
       if (cp == v) {
         return true
@@ -3183,11 +3183,11 @@ public func inline_shapedJustifiedRuns(_ line: Inline_Line, _ expansions: JsArra
   let runs: JsArray<JustifiedRun> = JsArray<JustifiedRun>([])
   // ts: packages/layout/src/inline.ts:1801
   do {
-    let _a148 = line.pieces
-    var _i148 = 0
-    while _i148 < _a148.items.count {
-      let p: ShapedPiece = _a148.items[_i148]
-      _i148 += 1
+    let _a149 = line.pieces
+    var _i149 = 0
+    while _i149 < _a149.items.count {
+      let p: ShapedPiece = _a149.items[_i149]
+      _i149 += 1
       // ts: packages/layout/src/inline.ts:1802
       if ((p.from < line.start) || (p.visibleTo > line.visibleEnd)) {
         throw JsError(message: jsConcat(S.s1255, jsNumberToString(p.from), S.s234, jsNumberToString(p.to), S.s230))
@@ -3217,11 +3217,11 @@ public func inline_justifiedSpan(_ j: Justified, _ start: Double, _ end: Double)
   var total: Double = units_ZERO
   // ts: packages/layout/src/inline.ts:1815
   do {
-    let _a149 = j.runs
-    var _i149 = 0
-    while _i149 < _a149.items.count {
-      let r: JustifiedRun = _a149.items[_i149]
-      _i149 += 1
+    let _a150 = j.runs
+    var _i150 = 0
+    while _i150 < _a150.items.count {
+      let r: JustifiedRun = _a150.items[_i150]
+      _i150 += 1
       // ts: packages/layout/src/inline.ts:1816
       if ((r.from < start) || (r.from >= end)) {
         continue
@@ -3401,11 +3401,11 @@ public func inline_zeroSpacing(_ e: any U_4133948d6cf9737b) throws -> Bool {
 public func inline_holdsSoftHyphen(_ ifc: Ifc) throws -> Bool {
   // ts: packages/layout/src/inline.ts:1952
   do {
-    let _a150 = ifc.items
-    var _i150 = 0
-    while _i150 < _a150.items.count {
-      let it: Inline_Item = _a150.items[_i150]
-      _i150 += 1
+    let _a151 = ifc.items
+    var _i151 = 0
+    while _i151 < _a151.items.count {
+      let it: Inline_Item = _a151.items[_i151]
+      _i151 += 1
       // ts: packages/layout/src/inline.ts:1952
       if ((it.kind == S.s_char) && (it.cp == inline_SOFT_HYPHEN)) {
         return true
@@ -3420,11 +3420,11 @@ public func inline_overflowingLine(_ ctx: Ctx, _ ifc: Ifc, _ adv: JsArray<Double
   let fit: FitFaults = FitFaults(ctx.faults.fitWithoutEpsilon, false)
   // ts: packages/layout/src/inline.ts:1959
   do {
-    let _a151 = lines
-    var _i151 = 0
-    while _i151 < _a151.items.count {
-      let l: Inline_Line = _a151.items[_i151]
-      _i151 += 1
+    let _a152 = lines
+    var _i152 = 0
+    while _i152 < _a152.items.count {
+      let l: Inline_Line = _a152.items[_i152]
+      _i152 += 1
       // ts: packages/layout/src/inline.ts:1959
       if try (!inline_lineFits(ctx, ifc, adv, l.start, l.end, available, fit)) {
         return true
@@ -3438,11 +3438,11 @@ public func inline_overflowingLine(_ ctx: Ctx, _ ifc: Ifc, _ adv: JsArray<Double
 public func inline_breaksInside(_ ifc: Ifc, _ line: Inline_Line) throws -> Bool {
   // ts: packages/layout/src/inline.ts:1965
   do {
-    let _a152 = ifc.boundaries
-    var _i152 = 0
-    while _i152 < _a152.items.count {
-      let b: Boundary = _a152.items[_i152]
-      _i152 += 1
+    let _a153 = ifc.boundaries
+    var _i153 = 0
+    while _i153 < _a153.items.count {
+      let b: Boundary = _a153.items[_i153]
+      _i153 += 1
       // ts: packages/layout/src/inline.ts:1965
       if ((b.at > line.start) && (b.at < line.end)) {
         return true
@@ -3459,11 +3459,11 @@ public func inline_scoredLines(_ ctx: Ctx, _ box: LayoutBox, _ ifc: Ifc, _ adv: 
   let offsets: JsArray<Double> = JsArray<Double>([first])
   // ts: packages/layout/src/inline.ts:1980
   do {
-    let _a153 = ifc.boundaries
-    var _i153 = 0
-    while _i153 < _a153.items.count {
-      let b: Boundary = _a153.items[_i153]
-      _i153 += 1
+    let _a154 = ifc.boundaries
+    var _i154 = 0
+    while _i154 < _a154.items.count {
+      let b: Boundary = _a154.items[_i154]
+      _i154 += 1
       // ts: packages/layout/src/inline.ts:1980
       if ((b.at > first) && (b.at < n)) {
         _ = jsPush(offsets, b.at)
@@ -3503,11 +3503,11 @@ public func inline_scoredLines(_ ctx: Ctx, _ box: LayoutBox, _ ifc: Ifc, _ adv: 
   var start: Double = first
   // ts: packages/layout/src/inline.ts:1999
   do {
-    let _a154 = try jsUnwrap(points)
-    var _i154 = 0
-    while _i154 < _a154.items.count {
-      let p: Double = _a154.items[_i154]
-      _i154 += 1
+    let _a155 = try jsUnwrap(points)
+    var _i155 = 0
+    while _i155 < _a155.items.count {
+      let p: Double = _a155.items[_i155]
+      _i155 += 1
       let end: Double = try jsUnwrap(jsAt(offsets, p))
       _ = try jsPush(out, Inline_Line(start, end, inline_visibleEndOf(ifc, start, end), JsArray<ShapedPiece>([]), (end == n), nil))
       start = end
@@ -3550,11 +3550,11 @@ public func inline_bisectedLines(_ ctx: Ctx, _ box: LayoutBox, _ ifc: Ifc, _ adv
   var total: Double = units_ZERO
   // ts: packages/layout/src/inline.ts:2029
   do {
-    let _a155 = greedy
-    var _i155 = 0
-    while _i155 < _a155.items.count {
-      let l: Inline_Line = _a155.items[_i155]
-      _i155 += 1
+    let _a156 = greedy
+    var _i156 = 0
+    while _i156 < _a156.items.count {
+      let l: Inline_Line = _a156.items[_i156]
+      _i156 += 1
       try total = units_add(total, units_clampNegativeToZero(inline_width(ctx, ifc, adv, l.start, l.visibleEnd)))
     }
   }
@@ -3669,11 +3669,11 @@ public func inline_placeHitLines(_ ctx: Ctx, _ box: LayoutBox, _ available: Doub
     let rights: JsArray<Double> = JsArray<Double>([])
     // ts: packages/layout/src/inline.ts:2111
     do {
-      let _a156 = l.atomics
-      var _i156 = 0
-      while _i156 < _a156.items.count {
-        let a: Double = _a156.items[_i156]
-        _i156 += 1
+      let _a157 = l.atomics
+      var _i157 = 0
+      while _i157 < _a157.items.count {
+        let a: Double = _a157.items[_i157]
+        _i157 += 1
         _ = try jsPush(lefts, jsUnwrap(jsAt(atoms, a)).marginLeft)
         _ = try jsPush(rights, jsUnwrap(jsAt(atoms, a)).marginRight)
       }
@@ -3859,11 +3859,11 @@ public func inline_placeAtomicLines(_ ctx: Ctx, _ box: LayoutBox, _ ifc: Ifc, _ 
         if (!ctx.faults.lineHeightIgnoresInlineBoxes) {
           // ts: packages/layout/src/inline.ts:2231
           do {
-            let _a157 = on
-            var _i157 = 0
-            while _i157 < _a157.items.count {
-              let b: Double = _a157.items[_i157]
-              _i157 += 1
+            let _a158 = on
+            var _i158 = 0
+            while _i158 < _a158.items.count {
+              let b: Double = _a158.items[_i158]
+              _i158 += 1
               try above = units_max(above, jsUnwrap(jsAt(ifc.boxMetrics, b)).above)
               try below = units_max(below, jsUnwrap(jsAt(ifc.boxMetrics, b)).below)
             }
@@ -3940,11 +3940,11 @@ public func inline_placeAtomicLines(_ ctx: Ctx, _ box: LayoutBox, _ ifc: Ifc, _ 
         let boxRects: JsArray<Rect> = JsArray<Rect>([])
         // ts: packages/layout/src/inline.ts:2283
         do {
-          let _a158 = on
-          var _i158 = 0
-          while _i158 < _a158.items.count {
-            let b: Double = _a158.items[_i158]
-            _i158 += 1
+          let _a159 = on
+          var _i159 = 0
+          while _i159 < _a159.items.count {
+            let b: Double = _a159.items[_i159]
+            _i159 += 1
             let bm: BoxMetrics = try jsUnwrap(jsAt(ifc.boxMetrics, b))
             let `open`: Double = try jsUnwrap(jsAt(ifc.openAt, b))
             let close: Double = try jsUnwrap(jsAt(ifc.closeAt, b))
@@ -3963,11 +3963,11 @@ public func inline_placeAtomicLines(_ ctx: Ctx, _ box: LayoutBox, _ ifc: Ifc, _ 
         let atomicRects: JsArray<Rect> = JsArray<Rect>([])
         // ts: packages/layout/src/inline.ts:2299
         do {
-          let _a159 = onAtoms
-          var _i159 = 0
-          while _i159 < _a159.items.count {
-            let j: Double = _a159.items[_i159]
-            _i159 += 1
+          let _a160 = onAtoms
+          var _i160 = 0
+          while _i160 < _a160.items.count {
+            let j: Double = _a160.items[_i160]
+            _i160 += 1
             let it: Inline_Item = try jsUnwrap(jsAt(ifc.items, j))
             let a: AtomicLayout = try jsUnwrap(jsAt(atoms, it.atom))
             _ = jsPush(atomics, it.atom)
@@ -4143,11 +4143,11 @@ public func inline_truncatePieces(_ ctx: Ctx, _ box: LayoutBox, _ ifc: Ifc, _ av
   }
   // ts: packages/layout/src/inline.ts:2423
   do {
-    let _a160 = on
-    var _i160 = 0
-    while _i160 < _a160.items.count {
-      let b: Double = _a160.items[_i160]
-      _i160 += 1
+    let _a161 = on
+    var _i161 = 0
+    while _i161 < _a161.items.count {
+      let b: Double = _a161.items[_i161]
+      _i161 += 1
       // ts: packages/layout/src/inline.ts:2424
       if try (jsUnwrap(jsAt(ifc.firstContent, b)) < 0.0) {
         try unsupported_unsupported(S.s_text_overflow, jsUnwrap(jsAt(ifc.boxes, b)).id, S.s744, jsConcat(S.s1235, jsUnwrap(jsAt(ifc.boxes, b)).id, S.s138, box.id))
@@ -4162,11 +4162,11 @@ public func inline_truncatePieces(_ ctx: Ctx, _ box: LayoutBox, _ ifc: Ifc, _ av
   let sources: JsArray<TruncSource> = JsArray<TruncSource>([])
   // ts: packages/layout/src/inline.ts:2429
   do {
-    let _a161 = pieces
-    var _i161 = 0
-    while _i161 < _a161.items.count {
-      let p: LinePiece = _a161.items[_i161]
-      _i161 += 1
+    let _a162 = pieces
+    var _i162 = 0
+    while _i162 < _a162.items.count {
+      let p: LinePiece = _a162.items[_i162]
+      _i162 += 1
       let t: TextLeaf = try jsUnwrap(jsAt(ifc.leaves, p.leaf))
       let font: TextFont = try inline_leafFontOf(t)
       // ts: packages/layout/src/inline.ts:2433
@@ -4210,11 +4210,11 @@ public func inline_preservedFragments(_ ctx: Ctx, _ ifc: Ifc, _ adv: JsArray<Dou
   if ifc.shaped {
     // ts: packages/layout/src/inline.ts:2465
     do {
-      let _a162 = line.pieces
-      var _i162 = 0
-      while _i162 < _a162.items.count {
-        let p: ShapedPiece = _a162.items[_i162]
-        _i162 += 1
+      let _a163 = line.pieces
+      var _i163 = 0
+      while _i163 < _a163.items.count {
+        let p: ShapedPiece = _a163.items[_i163]
+        _i163 += 1
         _ = jsPush(out, PreservedFragment(p.from, p.to, p.visibleTo, (p.hangs ? p.width : p.visibleWidth), p.hangs))
       }
     }
@@ -4303,11 +4303,11 @@ public func inline_placePreservedLine(_ ctx: Ctx, _ box: LayoutBox, _ ifc: Ifc, 
   var shown: Double = units_ZERO
   // ts: packages/layout/src/inline.ts:2526
   do {
-    let _a163 = own
-    var _i163 = 0
-    while _i163 < _a163.items.count {
-      let f: PreservedFragment = _a163.items[_i163]
-      _i163 += 1
+    let _a164 = own
+    var _i164 = 0
+    while _i164 < _a164.items.count {
+      let f: PreservedFragment = _a164.items[_i164]
+      _i164 += 1
       // ts: packages/layout/src/inline.ts:2526
       if (!f.hangs) {
         try shown = units_add(shown, f.width)
@@ -4322,11 +4322,11 @@ public func inline_placePreservedLine(_ ctx: Ctx, _ box: LayoutBox, _ ifc: Ifc, 
   let pieces: JsArray<LinePiece> = JsArray<LinePiece>([])
   // ts: packages/layout/src/inline.ts:2533
   do {
-    let _a164 = frags
-    var _i164 = 0
-    while _i164 < _a164.items.count {
-      let f: PreservedFragment = _a164.items[_i164]
-      _i164 += 1
+    let _a165 = frags
+    var _i165 = 0
+    while _i165 < _a165.items.count {
+      let f: PreservedFragment = _a165.items[_i165]
+      _i165 += 1
       let first: Inline_Item = try jsUnwrap(jsAt(ifc.items, f.from))
       let t: TextLeaf = try jsUnwrap(jsAt(ifc.leaves, first.leaf))
       let m: FontMetrics = try inline_fontMetricsOf(ctx, t.id, t.font)
@@ -4383,11 +4383,11 @@ public func inline_unionOf(_ rects: JsArray<Rect>) throws -> Rect {
   var bottom: Double = try units_add(r0.y, r0.height)
   // ts: packages/layout/src/inline.ts:2582
   do {
-    let _a165 = rects
-    var _i165 = 0
-    while _i165 < _a165.items.count {
-      let p: Rect = _a165.items[_i165]
-      _i165 += 1
+    let _a166 = rects
+    var _i166 = 0
+    while _i166 < _a166.items.count {
+      let p: Rect = _a166.items[_i166]
+      _i166 += 1
       try left = units_min(left, p.x)
       try top = units_min(top, p.y)
       try right = units_max(right, units_add(p.x, p.width))
@@ -4401,11 +4401,11 @@ public func inline_unionOf(_ rects: JsArray<Rect>) throws -> Rect {
 public func inline_leafBox(_ ifc: Ifc, _ li: Double) throws -> Double {
   // ts: packages/layout/src/inline.ts:2596
   do {
-    let _a166 = ifc.items
-    var _i166 = 0
-    while _i166 < _a166.items.count {
-      let it: Inline_Item = _a166.items[_i166]
-      _i166 += 1
+    let _a167 = ifc.items
+    var _i167 = 0
+    while _i167 < _a167.items.count {
+      let it: Inline_Item = _a167.items[_i167]
+      _i167 += 1
       // ts: packages/layout/src/inline.ts:2596
       if ((it.kind == S.s_char) && (it.leaf == li)) {
         return it.box
@@ -4438,11 +4438,11 @@ public func inline_boxLineRects(_ ctx: Ctx, _ ifc: Ifc, _ line: PlacedLine, _ b:
   var cut: Bool = false
   // ts: packages/layout/src/inline.ts:2613
   do {
-    let _a167 = line.pieces
-    var _i167 = 0
-    while _i167 < _a167.items.count {
-      let p: LinePiece = _a167.items[_i167]
-      _i167 += 1
+    let _a168 = line.pieces
+    var _i168 = 0
+    while _i168 < _a168.items.count {
+      let p: LinePiece = _a168.items[_i168]
+      _i168 += 1
       // ts: packages/layout/src/inline.ts:2613
       if try (inline_within(ifc.boxParent, inline_leafBox(ifc, p.leaf), b) && (p.truncated || ((e != nil) && (jsUnwrap(e).leaf == p.leaf)))) {
         cut = true
@@ -4456,11 +4456,11 @@ public func inline_boxLineRects(_ ctx: Ctx, _ ifc: Ifc, _ line: PlacedLine, _ b:
   }
   // ts: packages/layout/src/inline.ts:2618
   do {
-    let _a168 = line.pieces
-    var _i168 = 0
-    while _i168 < _a168.items.count {
-      let p: LinePiece = _a168.items[_i168]
-      _i168 += 1
+    let _a169 = line.pieces
+    var _i169 = 0
+    while _i169 < _a169.items.count {
+      let p: LinePiece = _a169.items[_i169]
+      _i169 += 1
       // ts: packages/layout/src/inline.ts:2619
       if try (!inline_within(ifc.boxParent, inline_leafBox(ifc, p.leaf), b)) {
         continue
@@ -4491,18 +4491,18 @@ public func inline_collectFragments(_ ctx: Ctx, _ ifc: Ifc, _ atoms: JsArray<Ato
     let rects: JsArray<Rect> = JsArray<Rect>([])
     // ts: packages/layout/src/inline.ts:2632
     do {
-      let _a169 = lines
-      var _i169 = 0
-      while _i169 < _a169.items.count {
-        let line: PlacedLine = _a169.items[_i169]
-        _i169 += 1
+      let _a170 = lines
+      var _i170 = 0
+      while _i170 < _a170.items.count {
+        let line: PlacedLine = _a170.items[_i170]
+        _i170 += 1
         // ts: packages/layout/src/inline.ts:2633
         do {
-          let _a170 = line.pieces
-          var _i170 = 0
-          while _i170 < _a170.items.count {
-            let p: LinePiece = _a170.items[_i170]
-            _i170 += 1
+          let _a171 = line.pieces
+          var _i171 = 0
+          while _i171 < _a171.items.count {
+            let p: LinePiece = _a171.items[_i171]
+            _i171 += 1
             // ts: packages/layout/src/inline.ts:2634
             if (p.leaf != li) {
               continue
@@ -4528,18 +4528,18 @@ public func inline_collectFragments(_ ctx: Ctx, _ ifc: Ifc, _ atoms: JsArray<Ato
     let rects: JsArray<Rect> = JsArray<Rect>([])
     // ts: packages/layout/src/inline.ts:2646
     do {
-      let _a171 = lines
-      var _i171 = 0
-      while _i171 < _a171.items.count {
-        let line: PlacedLine = _a171.items[_i171]
-        _i171 += 1
+      let _a172 = lines
+      var _i172 = 0
+      while _i172 < _a172.items.count {
+        let line: PlacedLine = _a172.items[_i172]
+        _i172 += 1
         // ts: packages/layout/src/inline.ts:2646
         do {
-          let _a172 = try inline_boxLineRects(ctx, ifc, line, bi)
-          var _i172 = 0
-          while _i172 < _a172.items.count {
-            let r: Rect = _a172.items[_i172]
-            _i172 += 1
+          let _a173 = try inline_boxLineRects(ctx, ifc, line, bi)
+          var _i173 = 0
+          while _i173 < _a173.items.count {
+            let r: Rect = _a173.items[_i173]
+            _i173 += 1
             _ = jsPush(rects, r)
           }
         }
@@ -4558,11 +4558,11 @@ public func inline_collectFragments(_ ctx: Ctx, _ ifc: Ifc, _ atoms: JsArray<Ato
   try jsForEachI(ifc.brs, { (br: LineBreak, ri: Double) throws -> Void in
     // ts: packages/layout/src/inline.ts:2652
     do {
-      let _a173 = lines
-      var _i173 = 0
-      while _i173 < _a173.items.count {
-        let line: PlacedLine = _a173.items[_i173]
-        _i173 += 1
+      let _a174 = lines
+      var _i174 = 0
+      while _i174 < _a174.items.count {
+        let line: PlacedLine = _a174.items[_i174]
+        _i174 += 1
         // ts: packages/layout/src/inline.ts:2653
         do {
           var j: Double = 0.0
@@ -4588,11 +4588,11 @@ public func inline_collectFragments(_ ctx: Ctx, _ ifc: Ifc, _ atoms: JsArray<Ato
   try jsForEachI(ifc.atomics, { (a: any U_ControlBox_LayoutBox_ReplacedLeaf, ai: Double) throws -> Void in
     // ts: packages/layout/src/inline.ts:2662
     do {
-      let _a174 = atomicLines
-      var _i174 = 0
-      while _i174 < _a174.items.count {
-        let line: AtomicLine = _a174.items[_i174]
-        _i174 += 1
+      let _a175 = atomicLines
+      var _i175 = 0
+      while _i175 < _a175.items.count {
+        let line: AtomicLine = _a175.items[_i175]
+        _i175 += 1
         // ts: packages/layout/src/inline.ts:2663
         do {
           var j: Double = 0.0
@@ -4621,11 +4621,11 @@ public func inline_collectFragments(_ ctx: Ctx, _ ifc: Ifc, _ atoms: JsArray<Ato
 public func inline_placeFragments(_ kids: JsArray<any U_InlineBox_LineBreak_TextLeaf>, _ fragments: Fragments, _ out: JsArray<Box_Placed>) throws -> Void {
   // ts: packages/layout/src/inline.ts:2675
   do {
-    let _a175 = kids
-    var _i175 = 0
-    while _i175 < _a175.items.count {
-      let k: any U_InlineBox_LineBreak_TextLeaf = _a175.items[_i175]
-      _i175 += 1
+    let _a176 = kids
+    var _i176 = 0
+    while _i176 < _a176.items.count {
+      let k: any U_InlineBox_LineBreak_TextLeaf = _a176.items[_i176]
+      _i176 += 1
       let p: Box_Placed? = fragments.placed.get(k.id)
       // ts: packages/layout/src/inline.ts:2677
       if (p != nil) {
@@ -4643,11 +4643,11 @@ public func inline_placeFragments(_ kids: JsArray<any U_InlineBox_LineBreak_Text
 public func inline_placeTopFragments(_ kids: JsArray<any U_ControlBox_InlineBox_LayoutBox_LineBreak_ReplacedLeaf_TextLeaf>, _ fragments: Fragments, _ out: JsArray<Box_Placed>) throws -> Void {
   // ts: packages/layout/src/inline.ts:2684
   do {
-    let _a176 = kids
-    var _i176 = 0
-    while _i176 < _a176.items.count {
-      let k: any U_ControlBox_InlineBox_LayoutBox_LineBreak_ReplacedLeaf_TextLeaf = _a176.items[_i176]
-      _i176 += 1
+    let _a177 = kids
+    var _i177 = 0
+    while _i177 < _a177.items.count {
+      let k: any U_ControlBox_InlineBox_LayoutBox_LineBreak_ReplacedLeaf_TextLeaf = _a177.items[_i177]
+      _i177 += 1
       // ts: packages/layout/src/inline.ts:2685
       if try ((k.kind == S.s_control) && (!inlineBox_isAtomicInline((k as! ControlBox)))) {
         throw JsError(message: jsConcat((k as! ControlBox).id, S.s289))
@@ -4695,11 +4695,11 @@ public func inline_columnBaseline(_ lines: JsArray<PlacedLine>, _ first: Bool) t
   var out: Double? = nil
   // ts: packages/layout/src/inline.ts:2718
   do {
-    let _a177 = lines
-    var _i177 = 0
-    while _i177 < _a177.items.count {
-      let l: PlacedLine = _a177.items[_i177]
-      _i177 += 1
+    let _a178 = lines
+    var _i178 = 0
+    while _i178 < _a178.items.count {
+      let l: PlacedLine = _a178.items[_i178]
+      _i178 += 1
       // ts: packages/layout/src/inline.ts:2719
       if try ((out == nil) || (first ? (l.baseline < jsUnwrap(out)) : (l.baseline > jsUnwrap(out)))) {
         out = l.baseline
@@ -4724,11 +4724,11 @@ public func inline_inlineIntrinsicSize(_ ctx: Ctx, _ box: LayoutBox, _ kind: JsS
   var afterForced: Bool = false
   // ts: packages/layout/src/inline.ts:2734
   do {
-    let _a178 = try ((kind == S.s_min) ? inline_minEndsOf(ifc) : inline_endsOf(ifc))
-    var _i178 = 0
-    while _i178 < _a178.items.count {
-      let b: Boundary = _a178.items[_i178]
-      _i178 += 1
+    let _a179 = try ((kind == S.s_min) ? inline_minEndsOf(ifc) : inline_endsOf(ifc))
+    var _i179 = 0
+    while _i179 < _a179.items.count {
+      let b: Boundary = _a179.items[_i179]
+      _i179 += 1
       // ts: packages/layout/src/inline.ts:2735
       if ((kind == S.s_max) && (!b.forced)) {
         continue
@@ -4784,11 +4784,11 @@ public func inline_shapedIntrinsicSize(_ ctx: Ctx, _ box: LayoutBox, _ ifc: Ifc,
   var afterForced: Bool = false
   // ts: packages/layout/src/inline.ts:2784
   do {
-    let _a179 = try inline_minEndsOf(ifc)
-    var _i179 = 0
-    while _i179 < _a179.items.count {
-      let b: Boundary = _a179.items[_i179]
-      _i179 += 1
+    let _a180 = try inline_minEndsOf(ifc)
+    var _i180 = 0
+    while _i180 < _a180.items.count {
+      let b: Boundary = _a180.items[_i180]
+      _i180 += 1
       let visible: Double = try inline_intrinsicEndOf(ctx, ifc, start, b.at, S.s_min)
       var w: Double = try inline_cachedWidth(ctx, ifc, JsArray<Double>([]), start, visible)
       let lastChar: Inline_Item? = try ((visible > start) ? (jsUnwrap(jsAt(ifc.items, (visible - 1.0))) as Inline_Item?) : (nil as Inline_Item?))

@@ -233,11 +233,11 @@ fun rtTransition_runTransitionScript(states: JsArray<TransitionState>, range: St
   val out: JsArray<TransitionReading> = jsArrayOf<TransitionReading>()
   // ts: packages/layout/src/rt-transition.ts:184
   run {
-    val _a362 = steps
-    var _i362 = 0
-    while (_i362 < _a362.size) {
-      val step: ScriptStep = _a362[_i362]
-      _i362++
+    val _a363 = steps
+    var _i363 = 0
+    while (_i363 < _a363.size) {
+      val step: ScriptStep = _a363[_i363]
+      _i363++
       // ts: packages/layout/src/rt-transition.ts:185
       if (jsStrEq(step.kind, "state")) {
         val next: TransitionState = rtTransition_stateAt(states, step.state)

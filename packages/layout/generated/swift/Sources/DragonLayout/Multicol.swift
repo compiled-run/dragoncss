@@ -170,11 +170,11 @@ public func multicol_balanceColumns(_ heights: JsArray<Double>, _ count: Double)
   var tallest: Double = units_ZERO
   // ts: packages/layout/src/multicol.ts:142
   do {
-    let _a191 = heights
-    var _i191 = 0
-    while _i191 < _a191.items.count {
-      let h: Double = _a191.items[_i191]
-      _i191 += 1
+    let _a192 = heights
+    var _i192 = 0
+    while _i192 < _a192.items.count {
+      let h: Double = _a192.items[_i192]
+      _i192 += 1
       try content = units_add(content, h)
       try tallest = units_max(tallest, h)
     }
