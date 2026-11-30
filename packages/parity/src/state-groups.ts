@@ -2,6 +2,7 @@
 // assignment shows. A node takes its record from the group that owns it ("node:<id>"), and a parent's child order from the group
 // that owns its box ("box:<id>"); every other node and order comes from the target's own table, which holds the initial assignment.
 import type { Scalar } from 'dragon';
+import type { AnimTables } from '@dragon/layout';
 import type { ExportAssignment, ExportGroup, ExportNode, ExportTarget } from './native-style-export.ts';
 
 const BAND_KEY = '@env#band';
@@ -181,7 +182,9 @@ export function slimTarget(full: ExportTarget, declared: (key: string) => readon
   const slimLevels = (t: Required<Pick<ExportTarget, 'interaction'>>, full: readonly ExportAssignment[], keeps: (id: string) => boolean): NonNullable<ExportTarget['interaction']> =>
     ({ levels: t.interaction.levels.map((l, i) => ({ ...l, states: l.states.map((st) => delta(full[i] as ExportAssignment, st, keeps)) })) });
   const pageKeeps = (id: string): boolean => !groupOwned.has(id);
-  const page = { ...x, ...(x.interaction === undefined ? {} : { interaction: slimLevels({ interaction: x.interaction }, x.assignments, pageKeeps) }) };
+  const anim = composedAnim(x, product);
+  const { anim: _pageAnim, ...unanimated } = x;
+  const page = { ...unanimated, ...(anim === undefined ? {} : { anim }), ...(x.interaction === undefined ? {} : { interaction: slimLevels({ interaction: x.interaction }, x.assignments, pageKeeps) }) };
   return pooled({
     ...page,
     product,
@@ -195,8 +198,8 @@ export function slimTarget(full: ExportTarget, declared: (key: string) => readon
       // A group's plan names are only those the page's initial entry does not give alike; a host lays them over the page's.
       const pageNames = new Map((x.planNames?.[x.initial] ?? []).map(([d, m]) => [d, m]));
       const planNames = g.planNames?.map((names) => names.filter(([d, m]) => pageNames.get(d) !== m));
-      // The product holds each band's class, so a host reads no bandClasses.
-      const rest = Object.fromEntries(Object.entries(g).filter(([key]) => key !== 'bandClasses')) as unknown as ExportGroup;
+      // The product holds each band's class, and the page's animator tables every group's, so a host reads neither here.
+      const rest = Object.fromEntries(Object.entries(g).filter(([key]) => key !== 'bandClasses' && key !== 'anim')) as unknown as ExportGroup;
       return { ...rest, assignments, ...(planNames === undefined ? {} : { planNames }), ...(g.interaction === undefined ? {} : { interaction: slimLevels({ interaction: g.interaction }, g.assignments, keeps) }) };
     }),
   });
@@ -430,6 +433,65 @@ export type GroupProduct = {
   /** The table that owns html and body, whose entry (or interaction state) gives a combination its canvas and body background. */
   readonly rootPaint: number;
 };
+
+/**
+ * The animator tables over the product's combinations, from each table's over its own entries: a node's slots, animation lists,
+ * bases, origins and colour closure come from the table that owns it (the page's for a node no group owns), at that table's entry
+ * of the combination (another table's rows for it follow only the @media band, which the owner's entries hold too). An animated
+ * node whose rendering another table changes is refused, as its combinations' rendering is not one table's (native-styles.ts
+ * strayAnimation refuses it first). undefined when no table has animator tables.
+ */
+export function composedAnim(x: ExportTarget, product: GroupProduct): AnimTables | undefined {
+  const groups = x.groups ?? [];
+  const tables = [x, ...groups];
+  if (tables.every((t) => t.anim === undefined)) return undefined;
+  const owner = new Map<string, number>();
+  groups.forEach((g, k) => {
+    for (const o of g.owned) if (o.startsWith('node:')) owner.set(o.slice('node:'.length), k + 1);
+  });
+  const ownerOf = (node: string): number => owner.get(node) ?? 0;
+  const combos = product.assignments;
+  const at = <V>(k: number, values: readonly V[], what: string): V[] => combos.map((tuple, c) => {
+    const v = values[tuple[k] as number];
+    if (v === undefined) throw new Error(`table ${k}'s ${what} has no entry ${tuple[k]} (combination ${c})`);
+    return v;
+  });
+  const slots: AnimTables['slots'][number][] = [];
+  const animations: AnimTables['animations'][number][] = [];
+  const bases: AnimTables['bases'][number][] = [];
+  const origins: AnimTables['origins'][number][] = [];
+  const closure: AnimTables['closure'][number][] = [];
+  const keyframes = new Map<string, AnimTables['keyframes'][number]>();
+  tables.forEach((t, k) => {
+    const a = t.anim;
+    if (a === undefined) return;
+    // A value that differs between @media bands gives every banded table a slot for its node; its owner's holds the node's values.
+    for (const s of a.slots.filter((s) => ownerOf(s.node) === k)) slots.push({ ...s, values: at(k, s.values, `slot ${s.node} ${s.property}`), listings: at(k, s.listings, `slot ${s.node} ${s.property}`) });
+    // A node's animation list is in every table whose tree holds it; only its owner's entries change it.
+    for (const m of a.animations.filter((m) => ownerOf(m.node) === k)) animations.push({ ...m, lists: at(k, m.lists, `animations of ${m.node}`) });
+    for (const b of a.bases.filter((b) => ownerOf(b.node) === k)) bases.push({ ...b, values: at(k, b.values, `base ${b.node} ${b.property}`) });
+    for (const o of a.origins.filter((o) => ownerOf(o.node) === k)) origins.push({ ...o, values: at(k, o.values, `origin of ${o.node}`) });
+    for (const c of a.closure.filter((c) => ownerOf(c.source.node) === k)) closure.push(c);
+    for (const f of a.keyframes) {
+      const known = keyframes.get(f.name);
+      if (known === undefined) keyframes.set(f.name, f);
+      else if (JSON.stringify(known) !== JSON.stringify(f)) throw new Error(`@keyframes ${f.name} resolves differently in two tables`);
+    }
+  });
+  const animated = new Set([...slots, ...animations, ...origins].map((r) => r.node));
+  const rendered = [...animated].map((node) => {
+    const k = ownerOf(node);
+    for (const [j, t] of tables.entries()) {
+      if (j === k) continue;
+      const row = t.anim?.rendered.find((r) => r.node === node);
+      if (row !== undefined && row.values.some((v) => v !== row.values[0])) throw new Error(`${node} animates and table ${j}, which does not own it, changes whether it is rendered: a combination's rendering is not one table's yet`);
+    }
+    const row = tables[k]?.anim?.rendered.find((r) => r.node === node);
+    if (row === undefined) throw new Error(`table ${k} owns ${node}, which animates, and has no rendered row for it`);
+    return { node, values: at(k, row.values, `rendered row of ${node}`) };
+  });
+  return { assignments: combos.length, slots, animations, keyframes: [...keyframes.values()], rendered, bases, closure, origins };
+}
 
 /** The product of a factored target's tables (GroupProduct); declared orders each state's domain as the input declares it. */
 export function groupProduct(x: ExportTarget, declared: (key: string) => readonly Scalar[] | undefined = () => undefined): GroupProduct {
