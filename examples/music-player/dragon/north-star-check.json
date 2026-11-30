@@ -138,8 +138,8 @@
   }
  },
  "summary": {
-  "diagnostics": 259,
-  "errors": 234,
+  "diagnostics": 269,
+  "errors": 244,
   "byCode": {
    "DRAGON_CONTROL_STATIC_NATIVE [android]": 9,
    "DRAGON_CONTROL_STATIC_NATIVE [ios]": 9,
@@ -155,8 +155,8 @@
    "DRAGON_UNSUPPORTED_PROPERTY [web]": 3,
    "DRAGON_UNSUPPORTED_SELECTOR [android]": 5,
    "DRAGON_UNSUPPORTED_SELECTOR [ios]": 5,
-   "DRAGON_UNSUPPORTED_VALUE [android]": 33,
-   "DRAGON_UNSUPPORTED_VALUE [ios]": 33,
+   "DRAGON_UNSUPPORTED_VALUE [android]": 38,
+   "DRAGON_UNSUPPORTED_VALUE [ios]": 38,
    "DRAGON_UNSUPPORTED_VALUE [web]": 16
   },
   "perTarget": {
@@ -178,7 +178,7 @@
      "DRAGON_UNSUPPORTED_ATTRIBUTE": 5,
      "DRAGON_UNSUPPORTED_FONT": 2,
      "DRAGON_UNSUPPORTED_SELECTOR": 5,
-     "DRAGON_UNSUPPORTED_VALUE": 33
+     "DRAGON_UNSUPPORTED_VALUE": 38
     },
     "warnings": {
      "DRAGON_CONTROL_STATIC_NATIVE": 9,
@@ -194,7 +194,7 @@
      "DRAGON_UNSUPPORTED_ATTRIBUTE": 5,
      "DRAGON_UNSUPPORTED_FONT": 2,
      "DRAGON_UNSUPPORTED_SELECTOR": 5,
-     "DRAGON_UNSUPPORTED_VALUE": 33
+     "DRAGON_UNSUPPORTED_VALUE": 38
     },
     "warnings": {
      "DRAGON_CONTROL_STATIC_NATIVE": 9,
@@ -210,11 +210,11 @@
   "notApplicableIos": 3,
   "notApplicableAndroid": 3,
   "applicableDeclarations": 288,
-  "supportedBothTargets": 252,
+  "supportedBothTargets": 251,
   "supportedWeb": 272,
-  "supportedIos": 252,
-  "supportedAndroid": 252,
-  "supportPercent": 87.5,
+  "supportedIos": 251,
+  "supportedAndroid": 251,
+  "supportPercent": 87.2,
   "elements": 62,
   "supportedElements": 62,
   "tags": {
@@ -299,7 +299,7 @@
   "rawDiagnosticsPerPass": {
    "A-authored": 27,
    "B-unwrapped": 27,
-   "C-context": 252
+   "C-context": 262
   }
  },
  "features": {
@@ -1028,9 +1028,11 @@
    "property": "transition",
    "value": "all 0.3s ease",
    "web": "supported",
-   "ios": "supported",
-   "android": "supported",
-   "codes": []
+   "ios": "blocked",
+   "android": "blocked",
+   "codes": [
+    "DRAGON_UNSUPPORTED_VALUE"
+   ]
   },
   {
    "index": 49,
@@ -6128,6 +6130,44 @@
    ]
   },
   {
+   "key": "DRAGON_UNSUPPORTED_VALUE|android|css@1589-1602|page/nav-call/library-button transitions, and the interaction state [[\"page/nav-call/library-button\"],[],null,null] changes border-top-color there: the native animator's tables do not cover interaction states yet, so Chrome's frames there are not run (package ANIM-i)",
+   "code": "DRAGON_UNSUPPORTED_VALUE",
+   "severity": "error",
+   "target": "android",
+   "location": {
+    "kind": "css",
+    "start": 1589,
+    "end": 1602,
+    "line": 97,
+    "column": 14,
+    "text": "all 0.3s ease"
+   },
+   "message": "page/nav-call/library-button transitions, and the interaction state [[\"page/nav-call/library-button\"],[],null,null] changes border-top-color there: the native animator's tables do not cover interaction states yet, so Chrome's frames there are not run (package ANIM-i)",
+   "viaRelated": false,
+   "passes": [
+    "C-context"
+   ]
+  },
+  {
+   "key": "DRAGON_UNSUPPORTED_VALUE|ios|css@1589-1602|page/nav-call/library-button transitions, and the interaction state [[\"page/nav-call/library-button\"],[],null,null] changes border-top-color there: the native animator's tables do not cover interaction states yet, so Chrome's frames there are not run (package ANIM-i)",
+   "code": "DRAGON_UNSUPPORTED_VALUE",
+   "severity": "error",
+   "target": "ios",
+   "location": {
+    "kind": "css",
+    "start": 1589,
+    "end": 1602,
+    "line": 97,
+    "column": 14,
+    "text": "all 0.3s ease"
+   },
+   "message": "page/nav-call/library-button transitions, and the interaction state [[\"page/nav-call/library-button\"],[],null,null] changes border-top-color there: the native animator's tables do not cover interaction states yet, so Chrome's frames there are not run (package ANIM-i)",
+   "viaRelated": false,
+   "passes": [
+    "C-context"
+   ]
+  },
+  {
    "key": "DRAGON_UNSUPPORTED_VALUE|android|css@1614-1616|page/nav-call/library-button paints in a stacking context outside page/app, whose overflow clip applies to it, and Chrome paints it after content android would paint above it under that clip; android would need a clip-chain view around it, which PNT1's hosting does not have yet",
    "code": "DRAGON_UNSUPPORTED_VALUE",
    "severity": "error",
@@ -7515,6 +7555,82 @@
    ]
   },
   {
+   "key": "DRAGON_UNSUPPORTED_VALUE|android|css@5976-6014|page/player-call/play transitions, and the interaction state [[\"page/player-call/play\"],[],null,null] changes color there: the native animator's tables do not cover interaction states yet, so Chrome's frames there are not run (package ANIM-i)",
+   "code": "DRAGON_UNSUPPORTED_VALUE",
+   "severity": "error",
+   "target": "android",
+   "location": {
+    "kind": "css",
+    "start": 5976,
+    "end": 6014,
+    "line": 339,
+    "column": 3,
+    "text": "color 0.2s ease,\n\t\ttransform 0.2s ease"
+   },
+   "message": "page/player-call/play transitions, and the interaction state [[\"page/player-call/play\"],[],null,null] changes color there: the native animator's tables do not cover interaction states yet, so Chrome's frames there are not run (package ANIM-i)",
+   "viaRelated": false,
+   "passes": [
+    "C-context"
+   ]
+  },
+  {
+   "key": "DRAGON_UNSUPPORTED_VALUE|android|css@5976-6014|page/player-call/play transitions, and the interaction state [[\"page/player-call/play\"],[],null,null] changes transform there: the native animator's tables do not cover interaction states yet, so Chrome's frames there are not run (package ANIM-i)",
+   "code": "DRAGON_UNSUPPORTED_VALUE",
+   "severity": "error",
+   "target": "android",
+   "location": {
+    "kind": "css",
+    "start": 5976,
+    "end": 6014,
+    "line": 339,
+    "column": 3,
+    "text": "color 0.2s ease,\n\t\ttransform 0.2s ease"
+   },
+   "message": "page/player-call/play transitions, and the interaction state [[\"page/player-call/play\"],[],null,null] changes transform there: the native animator's tables do not cover interaction states yet, so Chrome's frames there are not run (package ANIM-i)",
+   "viaRelated": false,
+   "passes": [
+    "C-context"
+   ]
+  },
+  {
+   "key": "DRAGON_UNSUPPORTED_VALUE|android|css@5976-6014|page/player-call/skip-back transitions, and the interaction state [[\"page/player-call/skip-back\"],[],null,null] changes color there: the native animator's tables do not cover interaction states yet, so Chrome's frames there are not run (package ANIM-i)",
+   "code": "DRAGON_UNSUPPORTED_VALUE",
+   "severity": "error",
+   "target": "android",
+   "location": {
+    "kind": "css",
+    "start": 5976,
+    "end": 6014,
+    "line": 339,
+    "column": 3,
+    "text": "color 0.2s ease,\n\t\ttransform 0.2s ease"
+   },
+   "message": "page/player-call/skip-back transitions, and the interaction state [[\"page/player-call/skip-back\"],[],null,null] changes color there: the native animator's tables do not cover interaction states yet, so Chrome's frames there are not run (package ANIM-i)",
+   "viaRelated": false,
+   "passes": [
+    "C-context"
+   ]
+  },
+  {
+   "key": "DRAGON_UNSUPPORTED_VALUE|android|css@5976-6014|page/player-call/skip-forward transitions, and the interaction state [[\"page/player-call/skip-forward\"],[],null,null] changes color there: the native animator's tables do not cover interaction states yet, so Chrome's frames there are not run (package ANIM-i)",
+   "code": "DRAGON_UNSUPPORTED_VALUE",
+   "severity": "error",
+   "target": "android",
+   "location": {
+    "kind": "css",
+    "start": 5976,
+    "end": 6014,
+    "line": 339,
+    "column": 3,
+    "text": "color 0.2s ease,\n\t\ttransform 0.2s ease"
+   },
+   "message": "page/player-call/skip-forward transitions, and the interaction state [[\"page/player-call/skip-forward\"],[],null,null] changes color there: the native animator's tables do not cover interaction states yet, so Chrome's frames there are not run (package ANIM-i)",
+   "viaRelated": false,
+   "passes": [
+    "C-context"
+   ]
+  },
+  {
    "key": "DRAGON_UNSUPPORTED_VALUE|ios|css@5976-6014|a transition of color on page/player-call/play: color on page/player-call/play-icon follows it in some reachable states or @media bands and not in others, and the native animator's colour closure holds one set of writes for every assignment, so it would paint over that color mid-flight (R9)",
    "code": "DRAGON_UNSUPPORTED_VALUE",
    "severity": "error",
@@ -7528,6 +7644,82 @@
     "text": "color 0.2s ease,\n\t\ttransform 0.2s ease"
    },
    "message": "a transition of color on page/player-call/play: color on page/player-call/play-icon follows it in some reachable states or @media bands and not in others, and the native animator's colour closure holds one set of writes for every assignment, so it would paint over that color mid-flight (R9)",
+   "viaRelated": false,
+   "passes": [
+    "C-context"
+   ]
+  },
+  {
+   "key": "DRAGON_UNSUPPORTED_VALUE|ios|css@5976-6014|page/player-call/play transitions, and the interaction state [[\"page/player-call/play\"],[],null,null] changes color there: the native animator's tables do not cover interaction states yet, so Chrome's frames there are not run (package ANIM-i)",
+   "code": "DRAGON_UNSUPPORTED_VALUE",
+   "severity": "error",
+   "target": "ios",
+   "location": {
+    "kind": "css",
+    "start": 5976,
+    "end": 6014,
+    "line": 339,
+    "column": 3,
+    "text": "color 0.2s ease,\n\t\ttransform 0.2s ease"
+   },
+   "message": "page/player-call/play transitions, and the interaction state [[\"page/player-call/play\"],[],null,null] changes color there: the native animator's tables do not cover interaction states yet, so Chrome's frames there are not run (package ANIM-i)",
+   "viaRelated": false,
+   "passes": [
+    "C-context"
+   ]
+  },
+  {
+   "key": "DRAGON_UNSUPPORTED_VALUE|ios|css@5976-6014|page/player-call/play transitions, and the interaction state [[\"page/player-call/play\"],[],null,null] changes transform there: the native animator's tables do not cover interaction states yet, so Chrome's frames there are not run (package ANIM-i)",
+   "code": "DRAGON_UNSUPPORTED_VALUE",
+   "severity": "error",
+   "target": "ios",
+   "location": {
+    "kind": "css",
+    "start": 5976,
+    "end": 6014,
+    "line": 339,
+    "column": 3,
+    "text": "color 0.2s ease,\n\t\ttransform 0.2s ease"
+   },
+   "message": "page/player-call/play transitions, and the interaction state [[\"page/player-call/play\"],[],null,null] changes transform there: the native animator's tables do not cover interaction states yet, so Chrome's frames there are not run (package ANIM-i)",
+   "viaRelated": false,
+   "passes": [
+    "C-context"
+   ]
+  },
+  {
+   "key": "DRAGON_UNSUPPORTED_VALUE|ios|css@5976-6014|page/player-call/skip-back transitions, and the interaction state [[\"page/player-call/skip-back\"],[],null,null] changes color there: the native animator's tables do not cover interaction states yet, so Chrome's frames there are not run (package ANIM-i)",
+   "code": "DRAGON_UNSUPPORTED_VALUE",
+   "severity": "error",
+   "target": "ios",
+   "location": {
+    "kind": "css",
+    "start": 5976,
+    "end": 6014,
+    "line": 339,
+    "column": 3,
+    "text": "color 0.2s ease,\n\t\ttransform 0.2s ease"
+   },
+   "message": "page/player-call/skip-back transitions, and the interaction state [[\"page/player-call/skip-back\"],[],null,null] changes color there: the native animator's tables do not cover interaction states yet, so Chrome's frames there are not run (package ANIM-i)",
+   "viaRelated": false,
+   "passes": [
+    "C-context"
+   ]
+  },
+  {
+   "key": "DRAGON_UNSUPPORTED_VALUE|ios|css@5976-6014|page/player-call/skip-forward transitions, and the interaction state [[\"page/player-call/skip-forward\"],[],null,null] changes color there: the native animator's tables do not cover interaction states yet, so Chrome's frames there are not run (package ANIM-i)",
+   "code": "DRAGON_UNSUPPORTED_VALUE",
+   "severity": "error",
+   "target": "ios",
+   "location": {
+    "kind": "css",
+    "start": 5976,
+    "end": 6014,
+    "line": 339,
+    "column": 3,
+    "text": "color 0.2s ease,\n\t\ttransform 0.2s ease"
+   },
+   "message": "page/player-call/skip-forward transitions, and the interaction state [[\"page/player-call/skip-forward\"],[],null,null] changes color there: the native animator's tables do not cover interaction states yet, so Chrome's frames there are not run (package ANIM-i)",
    "viaRelated": false,
    "passes": [
     "C-context"
