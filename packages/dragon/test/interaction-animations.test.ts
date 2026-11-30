@@ -46,6 +46,25 @@ describe('ANIM-i: interaction states beside transitions and animations on native
     expect(refused[0]?.message).toContain('changes the font size its keyframes resolve against there');
   });
 
+  it('compiles a state whose font size follows the viewport, refusing it only where a keyframe resolves against it', () => {
+    expect(compile('.a { height: 10px; animation: k 1s infinite; } @keyframes k { to { width: 20px; } } .a:hover { font-size: 2vw; }').refused).toEqual([]);
+    const { refused } = compile('.a { height: 10px; animation: k 1s infinite; } @keyframes k { to { width: 2em; } } .a:hover { font-size: 2vw; }');
+    expect(refused.map((d) => d.target)).toEqual(['ios', 'android']);
+    expect(refused[0]?.message).toContain('changes the font size its keyframes resolve against there');
+  });
+
+  it('refuses a state that changes a transform the animator writes, from a riding translate or a transform', () => {
+    for (const [css, says] of [
+      ['.a { height: 10px; translate: 0px; transition: translate 1s; } .a:hover { transform: rotate(10deg); }', 'changes transform there'],
+      ['.a { height: 10px; animation: k 1s infinite; } @keyframes k { to { transform: translateX(10px); } } .a:hover { rotate: 10deg; }', 'changes rotate there'],
+    ] as const) {
+      const { refused } = compile(css);
+      expect(refused.map((d) => d.target), css).toEqual(['ios', 'android']);
+      expect(refused[0]?.message, css).toContain(says);
+    }
+    expect(compile('.a { height: 10px; translate: 0px; transition: translate 1s; } .a:hover { outline: 2px solid #264653; }').refused).toEqual([]);
+  });
+
   it('checks each interaction state\'s tree for a paint the animator cannot follow, as it checks the case\'s', () => {
     const paint = (css: string) => compile(css).c.diagnostics.filter((d) => d.target === 'ios' && d.message.includes('currentcolor')).map((d) => d.message);
     const resting = paint('.a { height: 10px; outline: 2px dotted currentcolor; animation: k 1s infinite; } @keyframes k { to { color: #ff0000; } }');

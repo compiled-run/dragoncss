@@ -6,7 +6,7 @@
 import type { Longhand } from '../css/properties.ts';
 import { authored, diagnostic } from '../diagnostics/catalogue.ts';
 import type { Diagnostic, Span } from '../types.ts';
-import { fontPx, keyframeEndpointOf, type AnimationAnalysis } from './animations.ts';
+import { keyframeEndpointOf, translateAlone, type AnimationAnalysis } from './animations.ts';
 import type { ResolvedValue } from './computed.ts';
 import type { ResolvedElement } from './resolve.ts';
 
@@ -27,6 +27,11 @@ function index(root: ResolvedElement): Map<string, Node> {
 }
 
 const keywordIs = (v: ResolvedValue['value'], k: string): boolean => v.kind === 'keyword' && v.value === k;
+const TRANSFORM_INPUTS = ['transform', 'translate', 'rotate', 'scale'] as const satisfies readonly Longhand[];
+const pxSize = (el: ResolvedElement): number | null => {
+  const v = (el.props.get('font-size') as ResolvedValue).value;
+  return v.kind === 'length' && v.unit === 'px' ? v.value : null;
+};
 const valueText = (n: Node | undefined, p: Longhand): string => JSON.stringify((n?.el.props.get(p) as ResolvedValue | undefined)?.value ?? null);
 
 /** The descendants that inherit an element's colour, and its currentcolor border sides: what lowerAnimProgram's closure writes. */
@@ -68,13 +73,16 @@ export function refuseInteractionAnimations(bands: readonly { readonly analysis:
         if (transitioned.length === 0 && animations.length === 0) continue;
         const keyframed = animations.flatMap((a) => (analysis.keyframes.get(a.name)?.blocks ?? []).flatMap((b) => b.values.map((v) => v.property)));
         const colored = transitioned.includes('color') || keyframed.includes('color');
-        // The keyframes as lowerAnimProgram resolves them in a tree: em and rem from the element's and the root's font size.
+        // The keyframes as lowerAnimProgram resolves them in a tree: em and rem from the element's and the root's font size, none for a
+        // size that follows the viewport (CALC-2).
         const frames = (n: Node | undefined, root: ResolvedElement): string => {
           if (n === undefined) return '';
-          const fontSize = fontPx((n.el.props.get('font-size') as ResolvedValue).value);
-          const rootSize = fontPx((root.props.get('font-size') as ResolvedValue).value);
+          const fontSize = pxSize(n.el);
+          const rootSize = pxSize(root);
           return JSON.stringify(animations.map((a) => (analysis.keyframes.get(a.name)?.blocks ?? []).map((b) => b.values.map((v) => keyframeEndpointOf(v.property, v.value, fontSize, rootSize)))));
         };
+        // The animator writes the element's transform, from all four longhands, for a transform or a riding translate (translateAlone).
+        const writesTransform = (n: Node | undefined): boolean => transitioned.includes('transform') || keyframed.includes('transform') || (transitioned.includes('translate') && n !== undefined && translateAlone(n.el) !== null);
         const declaration = ea.declarations[0];
         if (declaration === undefined) continue;
         for (const state of c.interaction) {
@@ -87,6 +95,7 @@ export function refuseInteractionAnimations(bands: readonly { readonly analysis:
             : transitioned.find((p) => valueText(was, p) !== valueText(now, p))
             ?? keyframed.find((p) => valueText(was, p) !== valueText(now, p))
             ?? (animations.length > 0 && frames(was, c.resolved) !== frames(now, state.resolved) ? 'the font size its keyframes resolve against' : undefined)
+            ?? (writesTransform(was) ? TRANSFORM_INPUTS.find((p) => valueText(was, p) !== valueText(now, p)) : undefined)
             ?? (valueText(was, 'transform-origin') !== valueText(now, 'transform-origin') ? 'transform-origin' : undefined)
             ?? (colored && closureOf(was) !== closureOf(now) ? 'what inherits its color' : undefined);
           if (changed === undefined) continue;
