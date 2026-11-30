@@ -337,7 +337,7 @@ function simctlJson<T>(args: readonly string[]): T {
  */
 export const IOS_RUNTIME = { version: '26.5', build: '23F77' } as const;
 
-export type SimRuntime = { readonly identifier: string; readonly version: string; readonly buildversion: string; readonly isAvailable: boolean; readonly name: string; readonly availabilityError?: string };
+export type SimRuntime = { readonly identifier: string; readonly version: string; readonly buildversion: string; readonly isAvailable: boolean; readonly name: string; readonly availabilityError?: string; readonly bundlePath?: string };
 
 /** The available iOS runtime with the pinned build, or an error naming the available ones. */
 export function pickIosRuntime(rts: readonly SimRuntime[], pin: { readonly version: string; readonly build: string } = IOS_RUNTIME): { readonly identifier: string; readonly version: string; readonly build: string } {
@@ -358,7 +358,7 @@ export function iosRuntime(): { readonly identifier: string; readonly version: s
 }
 
 /** One entry of `simctl runtime list -j`: a runtime disk image and where simdiskimaged mounted it. */
-export type RuntimeImage = { readonly identifier: string; readonly build: string; readonly kind: string; readonly state: string; readonly mountPath?: string };
+export type RuntimeImage = { readonly identifier: string; readonly build: string; readonly kind: string; readonly state: string; readonly mountPath?: string; readonly runtimeBundlePath?: string };
 
 const CRYPTEX_KINDS: ReadonlySet<string> = new Set(['Cryptex Disk Image', 'Patchable Cryptex Disk Image']);
 const CRYPTEX_MOUNT_ROOT = '/private/var/run/com.apple.security.cryptexd/mnt/';
@@ -367,7 +367,9 @@ const CRYPTEX_MOUNT_ROOT = '/private/var/run/com.apple.security.cryptexd/mnt/';
  * Null when the pinned build's runtime is on its final mount, else why not. A cryptex image whose cryptex mount fails at first
  * (its Image4 manifest is still empty) is mounted as a plain disk image under CoreSimulator/Volumes, and simctl lists it as
  * available; once the cryptex mount succeeds simdiskimaged prefers it and unmounts the plain one, which shuts down every simulator
- * booted on it (device-lanes run 46233872005: 23 minutes after the download, "a path is on an unmounting volume").
+ * booted on it (device-lanes run 46233872005: 23 minutes after the download, "a path is on an unmounting volume"). CoreSimulator's
+ * rescan after other runtimes are deleted attaches such a plain copy again beside the cryptex; a boot while it is Copying or Ready
+ * ran on it until simdiskimaged tore it down (device-lanes run 46424896778), so only one usable image of the build is final.
  */
 export function runtimeMountPending(images: readonly RuntimeImage[], build: string = IOS_RUNTIME.build): string | null {
   const listed = images.filter((i) => i.build === build);
@@ -375,8 +377,11 @@ export function runtimeMountPending(images: readonly RuntimeImage[], build: stri
   if (listed.length === 0) return null;
   const ready = listed.filter((i) => i.state === 'Ready');
   if (ready.length === 0) return `no ${build} runtime image is Ready (${listed.map((i) => i.state).join(', ')})`;
-  if (ready.some((i) => !CRYPTEX_KINDS.has(i.kind) || i.mountPath?.startsWith(CRYPTEX_MOUNT_ROOT))) return null;
-  return `the ${build} cryptex image is mounted at ${ready.map((i) => i.mountPath ?? 'no mount path').join(', ')}, not yet as a cryptex`;
+  const final = ready.filter((i) => !CRYPTEX_KINDS.has(i.kind) || i.mountPath?.startsWith(CRYPTEX_MOUNT_ROOT));
+  if (final.length === 0) return `the ${build} cryptex image is mounted at ${ready.map((i) => i.mountPath ?? 'no mount path').join(', ')}, not yet as a cryptex`;
+  const usable = listed.filter((i) => i.state !== 'Unusable');
+  if (usable.length === 1) return null;
+  return `${usable.length} ${build} runtime images are usable, not one (${usable.map((i) => `${i.state} at ${i.mountPath ?? 'no mount path'}`).join(', ')})`;
 }
 
 /**
@@ -409,11 +414,6 @@ const RUNTIME_SETTLE_WAIT_MS = 40 * 60_000;
 const runtimeImages = (): RuntimeImage[] => Object.values(JSON.parse(exec('xcrun', ['simctl', 'runtime', 'list', '-j']).stdout) as Record<string, RuntimeImage>);
 
 /**
- * Waits until the runtime images are settled (runtimesUnsettled), so no simulator boots while simdiskimaged is still mounting or
- * tearing down images under CoreSimulator. With deletesOtherRuntimes it first deletes every other build's image; without it, other
- * builds are left alone and only the pinned mount is awaited.
- */
-/**
  * Null when CoreSimulator lists the pinned runtime as available, else pickIosRuntime's reason. After simdiskimaged deletes images,
  * simctl lists no runtime at all until CoreSimulator rescans, though the pinned image is Ready (device-lanes run 46324447300).
  */
@@ -426,23 +426,42 @@ export function runtimeUnlisted(rts: readonly SimRuntime[]): string | null {
   }
 }
 
+/** Null when CoreSimulator lists the pinned runtime from its one image's bundle, so a boot runs from that mount; else why not. */
+export function runtimeListedElsewhere(rts: readonly SimRuntime[], images: readonly RuntimeImage[], build: string = IOS_RUNTIME.build): string | null {
+  const unlisted = runtimeUnlisted(rts);
+  if (unlisted !== null) return unlisted;
+  const image = images.find((i) => i.build === build && i.state === 'Ready');
+  const rt = rts.find((r) => r.isAvailable && r.buildversion === build);
+  if (image?.runtimeBundlePath === undefined || rt?.bundlePath === undefined || rt.bundlePath === image.runtimeBundlePath) return null;
+  return `CoreSimulator lists the ${build} runtime at ${rt.bundlePath}, not at its image's ${image.runtimeBundlePath}`;
+}
+
+/**
+ * Waits until the runtime images are settled (runtimesUnsettled), so no simulator boots while simdiskimaged is still mounting or
+ * tearing down images under CoreSimulator. With deletesOtherRuntimes it first deletes every other build's image; without it, other
+ * builds are left alone and only the pinned mount is awaited.
+ */
 export async function awaitRuntimesSettled(): Promise<void> {
   const owned = deletesOtherRuntimes();
-  const listed = (): string | null => runtimeUnlisted(simctlJson<{ runtimes: SimRuntime[] }>(['runtimes']).runtimes);
-  const pending = (images: readonly RuntimeImage[]): string | null => (owned ? runtimesUnsettled(images) ?? listed() : runtimeMountPending(images));
+  const listed = (images: readonly RuntimeImage[]): string | null => runtimeListedElsewhere(simctlJson<{ runtimes: SimRuntime[] }>(['runtimes']).runtimes, images);
+  const pending = (images: readonly RuntimeImage[]): string | null => (owned ? runtimesUnsettled(images) ?? listed(images) : runtimeMountPending(images));
   const started = performance.now();
   let images = runtimeImages();
   let why = pending(images);
-  if (why === null) return;
-  console.log(`device-run: waiting for the simulator runtimes to settle: ${why}`);
-  while (why !== null) {
-    if (performance.now() - started > RUNTIME_SETTLE_WAIT_MS) throw new Error(`the simulator runtimes did not settle within ${RUNTIME_SETTLE_WAIT_MS / 60_000} min: ${why} (tooling fault)`);
+  let waited: string | null = why;
+  if (why !== null) console.log(`device-run: waiting for the simulator runtimes to settle: ${why}`);
+  // A settled poll counts once the next agrees: its CoreSimulator listing can attach a second image of the build (run 46424896778).
+  let settledPolls = why === null ? 1 : 0;
+  while (settledPolls < 2) {
+    if (performance.now() - started > RUNTIME_SETTLE_WAIT_MS) throw new Error(`the simulator runtimes did not settle within ${RUNTIME_SETTLE_WAIT_MS / 60_000} min: ${why ?? waited} (tooling fault)`);
     if (owned) for (const id of runtimesToDelete(images)) exec('xcrun', ['simctl', 'runtime', 'delete', id], { allowFailure: 'an image simdiskimaged cannot delete yet stays listed, and the wait names it' });
     await sleep(10_000);
     images = runtimeImages();
     why = pending(images);
+    if (why !== null) waited = why;
+    settledPolls = why === null ? settledPolls + 1 : 0;
   }
-  console.log(`device-run: the simulator runtimes settled after ${Math.round((performance.now() - started) / 1000)} s`);
+  console.log(`device-run: the simulator runtimes settled after ${Math.round((performance.now() - started) / 1000)} s${waited === null ? '' : `; the last wait was: ${waited}`}`);
 }
 
 /** The device type profile scale (capabilities.plist ArtworkDeviceScaleFactor), independent of the app. */
