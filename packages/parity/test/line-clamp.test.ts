@@ -53,7 +53,7 @@ describe('TXT2-g: -webkit-line-clamp against Chrome 145', () => {
     const find = (b: LayoutBox): LayoutBox | undefined => (b.id === 'l6' ? b : b.children.flatMap((k) => (k.kind === 'box' ? [find(k)] : [])).find((x) => x !== undefined));
     const l6 = find(p.input.root) as LayoutBox;
     const ellipsisAt = (faults: EngineFaults): number | null => {
-      const ctx = { measurer: referenceShapedMeasurer(faults), devicePixelRatio: 1, faults, gridFaults: NO_GRID_FAULTS };
+      const ctx = { measurer: referenceShapedMeasurer(faults), devicePixelRatio: 1, faults, gridFaults: NO_GRID_FAULTS, ifcs: new Map() };
       const e = placeLines(ctx, l6, fromCssPx(100))[0]?.ellipsis ?? null;
       return e === null ? null : e.x / 64;
     };

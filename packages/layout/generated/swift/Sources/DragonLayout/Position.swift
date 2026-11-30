@@ -127,12 +127,12 @@ public func position_inlineRunBeside(_ ctx: Ctx, _ box: LayoutBox, _ index: Doub
   // ts: packages/layout/src/position.ts:63
   do {
     var i: Double = (index + step)
-    loop40: while ((i >= 0.0) && (i < jsLength(box.children))) {
-      loop40_body: do {
+    loop38: while ((i >= 0.0) && (i < jsLength(box.children))) {
+      loop38_body: do {
         let k: any U_ControlBox_InlineBox_LayoutBox_LineBreak_ReplacedLeaf_TextLeaf = try jsUnwrap(jsAt(box.children, i))
         // ts: packages/layout/src/position.ts:65
         if try ((k.kind == S.s_box) && (position_isOutOfFlow(ctx, (k as! LayoutBox)) || ((k as! LayoutBox).style.float != S.s_none))) {
-          break loop40_body
+          break loop38_body
         }
         // ts: packages/layout/src/position.ts:66
         if (((k.kind != S.s_box) && ((k as! any U_ControlBox_InlineBox_LineBreak_ReplacedLeaf_TextLeaf).kind != S.s_control)) && ((k as! any U_InlineBox_LineBreak_ReplacedLeaf_TextLeaf).kind != S.s_replaced)) {
