@@ -90,8 +90,8 @@ describe('GEN-c: the marker node of the native programs', () => {
 
   it('ships the support that computes the marker paint after layout and draws it at the background stage', () => {
     for (const [b, tree, stages, file, call, paint] of [
-      ['uikit', 'Support/DragonTree.swift', 'Support/DragonPaintStages.swift', 'Support/Paint/DragonPaintListMarker.swift', 'try paintMarker_markerSymbolPaint(Ctx(measurer, zoomed.devicePixelRatio, block_NO_ENGINE_FAULTS, grid_NO_GRID_FAULTS), m, a.x, a.y)', 'dragonPaintListMarkerStage(v, ctx, shape)'],
-      ['android-views', 'kotlin/dev/dragon/views/DragonTree.kt', 'kotlin/dev/dragon/views/DragonPaintStages.kt', 'kotlin/dev/dragon/views/paint/DragonPaintListMarker.kt', 'paintMarker_markerSymbolPaint(Ctx(measurer, zoomed.devicePixelRatio, block_NO_ENGINE_FAULTS, grid_NO_GRID_FAULTS), marker, a.x, a.y)', 'dragonPaintListMarkerStage(v, canvas, shape)'],
+      ['uikit', 'Support/DragonTree.swift', 'Support/DragonPaintStages.swift', 'Support/Paint/DragonPaintListMarker.swift', 'try paintMarker_markerSymbolPaint(Ctx(measurer, zoomed.devicePixelRatio, block_NO_ENGINE_FAULTS, grid_NO_GRID_FAULTS, JsObjectMap<LayoutBox, Ifc>()), m, a.x, a.y)', 'dragonPaintListMarkerStage(v, ctx, shape)'],
+      ['android-views', 'kotlin/dev/dragon/views/DragonTree.kt', 'kotlin/dev/dragon/views/DragonPaintStages.kt', 'kotlin/dev/dragon/views/paint/DragonPaintListMarker.kt', 'paintMarker_markerSymbolPaint(Ctx(measurer, zoomed.devicePixelRatio, block_NO_ENGINE_FAULTS, grid_NO_GRID_FAULTS, JsObjectMap<LayoutBox, Ifc>()), marker, a.x, a.y)', 'dragonPaintListMarkerStage(v, canvas, shape)'],
     ] as const) {
       const files = emitNativeSupport(b);
       const text = (path: string): string => files.find((f) => f.path === path)?.text ?? '';
