@@ -12,7 +12,7 @@ import { allRunFailures } from '../src/device-lanes.ts';
 import { lanesFile, laneSources, checkLaneParity } from '../src/lanes.ts';
 import { nativeTargets } from '../src/targets.ts';
 import type { DeviceEvidence } from '../src/device-evidence.ts';
-import { androidImage, deletesOtherRuntimes, DEVICE_MATRIX, hostCrashReports, iosHostCrash, IOS_RUNTIME, memoryReserve, MEMORY_RESERVE, pickIosRuntime, type RuntimeImage, runtimeMountPending, runtimesToDelete, runtimesUnsettled, runtimeUnlisted, type SimRuntime } from '../src/device-run.ts';
+import { androidImage, deletesOtherRuntimes, DEVICE_MATRIX, hostCrashReports, iosHostCrash, IOS_RUNTIME, lastHostLine, memoryReserve, MEMORY_RESERVE, pickIosRuntime, type RuntimeImage, runtimeMountPending, runtimesToDelete, runtimesUnsettled, runtimeUnlisted, type SimRuntime } from '../src/device-run.ts';
 
 const GIB = 1024 ** 3;
 const rt = (version: string, build: string, isAvailable = true): SimRuntime => ({ identifier: `com.apple.CoreSimulator.SimRuntime.iOS-${version.replace('.', '-')}`, version, buildversion: build, isAvailable, name: `iOS ${version}` });
@@ -97,6 +97,12 @@ describe('the iOS host crash', () => {
       { name: 'DragonHost-2026-11-30-000800.diag', mtimeMs: 260 },
     ];
     expect(hostCrashReports(entries, 100)).toEqual(['DragonHost-2026-11-30-000739.ips', 'DragonHost-2026-11-30-000941.ips']);
+  });
+  it("names the host's last stderr line, where a fatalError's message is, and nothing for an empty stderr", () => {
+    const fatal = 'DragonHost/DragonHost.swift:341: Fatal error: dragon host: warming up b-12: words mixes boxes and inline content';
+    expect(lastHostLine(`booting\n${fatal}\n\n`)).toBe(fatal);
+    expect(lastHostLine(`x${'y'.repeat(600)}`)).toHaveLength(500);
+    expect(lastHostLine('\n  \n')).toBeNull();
   });
 });
 
