@@ -99,12 +99,12 @@ fun position_inlineRunBeside(ctx: Ctx, box: LayoutBox, index: Double, step: Doub
   // ts: packages/layout/src/position.ts:63
   run {
     var i: Double = (index + step)
-    loop40@ while (((i >= 0.0) && (i < jsLength(box.children)))) {
-      loop40_body@ do {
+    loop38@ while (((i >= 0.0) && (i < jsLength(box.children)))) {
+      loop38_body@ do {
         val k: U_ControlBox_InlineBox_LayoutBox_LineBreak_ReplacedLeaf_TextLeaf = jsUnwrap(jsAt(box.children, i))
         // ts: packages/layout/src/position.ts:65
         if ((jsStrEq(k.kind, "box") && (position_isOutOfFlow(ctx, (k as LayoutBox)) || !jsStrEq((k as LayoutBox).style.float, "none")))) {
-          break@loop40_body
+          break@loop38_body
         }
         // ts: packages/layout/src/position.ts:66
         if (((!jsStrEq(k.kind, "box") && !jsStrEq((k as U_ControlBox_InlineBox_LineBreak_ReplacedLeaf_TextLeaf).kind, "control")) && !jsStrEq((k as U_InlineBox_LineBreak_ReplacedLeaf_TextLeaf).kind, "replaced"))) {

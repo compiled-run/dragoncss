@@ -27,7 +27,7 @@ function frags(r: LayoutResult, leaf: string): number[][] {
   return out;
 }
 
-const ctx = (measurer: TextMeasurer = ahemMeasurer, faults: EngineFaults = NO_ENGINE_FAULTS) => ({ measurer, devicePixelRatio: 1, faults, gridFaults: NO_GRID_FAULTS });
+const ctx = (measurer: TextMeasurer = ahemMeasurer, faults: EngineFaults = NO_ENGINE_FAULTS) => ({ measurer, devicePixelRatio: 1, faults, gridFaults: NO_GRID_FAULTS, ifcs: new Map() });
 
 describe('TXT2-f: line truncation (line_truncator.cc TruncateLine)', () => {
   it('cuts an overflowing nowrap line at a character, not a word, and puts U+2026 after it', () => {

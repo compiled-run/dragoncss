@@ -94,12 +94,35 @@ describe('the emitted Swift and Kotlin', () => {
     const gen = join(root, 'packages', 'layout', 'generated');
     const swiftInit = /public final class Ctx \{[^]*?public init\(([^)]*)\)/.exec(readFileSync(join(gen, 'swift', 'Sources', 'DragonLayout', 'Block.swift'), 'utf8'))?.[1];
     const kotlinInit = /\nclass Ctx\(([^)]*)\)/.exec(readFileSync(join(gen, 'kotlin', 'src', 'main', 'kotlin', 'dev', 'dragon', 'layout', 'Block.kt'), 'utf8'))?.[1];
+    // A parameter type or an argument can hold commas and parentheses of its own (JsObjectMap<LayoutBox, Ifc>()).
+    const topLevel = (list: string): string[] => {
+      const parts: string[] = [];
+      let depth = 0;
+      let part = '';
+      for (const ch of list) {
+        if (ch === '(' || ch === '<') depth++;
+        if (ch === ')' || ch === '>') depth--;
+        if (ch === ',' && depth === 0) {
+          parts.push(part);
+          part = '';
+        } else part += ch;
+      }
+      return [...parts, part].filter((x) => x.trim() !== '');
+    };
+    const argsAt = (text: string, open: number): string => {
+      let depth = 0;
+      for (let i = open; i < text.length; i++) {
+        if (text[i] === '(') depth++;
+        if (text[i] === ')' && --depth === 0) return text.slice(open + 1, i);
+      }
+      throw new Error(`unclosed Ctx( at ${open}`);
+    };
     for (const [backend, params] of [['uikit', swiftInit], ['android-views', kotlinInit]] as const) {
       if (params === undefined) throw new Error(`no Ctx constructor in the generated ${backend} engine`);
-      const arity = params.split(',').filter((x) => x.trim() !== '').length;
-      const calls = emitNativeSupport(backend).flatMap((f) => [...f.text.matchAll(/\bCtx\(([^()]*)\)/g)].map((m) => m[1] as string));
+      const arity = topLevel(params).length;
+      const calls = emitNativeSupport(backend).flatMap((f) => [...f.text.matchAll(/\bCtx\(/g)].map((m) => argsAt(f.text, (m.index as number) + 3)));
       expect(calls.length, backend).toBeGreaterThan(0);
-      for (const args of calls) expect(args.split(',').length, `${backend}: Ctx(${args})`).toBe(arity);
+      for (const args of calls) expect(topLevel(args).length, `${backend}: Ctx(${args})`).toBe(arity);
     }
     expect(emitNativeSupport('android-views').some((f) => f.text.includes('import dev.dragon.layout.grid_NO_GRID_FAULTS'))).toBe(true);
   });

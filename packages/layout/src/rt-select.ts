@@ -307,7 +307,7 @@ export function selectionTableOf(input: LayoutInput, measurer: TextMeasurer, fac
   }
   const zmap = new Map<string, LayoutBox>();
   indexZoomed(zmap, zoomed.root);
-  const s: SelectState = { nodes: [], blocks: [], lines: [], abs: absoluteRects(out.boxes), zoomed: zmap, ctx: { measurer, devicePixelRatio: zoomed.devicePixelRatio, faults: NO_ENGINE_FAULTS, gridFaults: NO_GRID_FAULTS }, facts };
+  const s: SelectState = { nodes: [], blocks: [], lines: [], abs: absoluteRects(out.boxes), zoomed: zmap, ctx: { measurer, devicePixelRatio: zoomed.devicePixelRatio, faults: NO_ENGINE_FAULTS, gridFaults: NO_GRID_FAULTS, ifcs: new Map() }, facts };
   blockOf(s, input.root, -1);
   const nodes: SelectNode[] = [];
   for (const n of s.nodes) nodes.push({ kind: n.kind, id: n.id, parent: n.parent, end: n.end, block: n.block, paragraph: n.paragraph, selectable: n.selectable, text: n.text, from: n.from, to: n.to });

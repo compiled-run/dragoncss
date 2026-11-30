@@ -27,6 +27,7 @@ import { buttonContentShift, controlOf, plainBox, searchCancelButtonSize, search
 import { layoutFlexContainer } from './flex.ts';
 import type { GridFaults } from './grid.ts';
 import { gridOutOfFlow, layoutGridContainer } from './grid.ts';
+import type { Ifc } from './inline.ts';
 import { fontMetricsOf, layoutInline, metricsOf } from './inline.ts';
 import type { MarkerAlignment, MarkerBox } from './marker.ts';
 import { alignMarker, layoutMarker, markerX } from './marker.ts';
@@ -342,8 +343,11 @@ export const NO_ENGINE_FAULTS: EngineFaults = {
   searchCancelIgnored: false,
 };
 
-/** gridFaults: seeded grid errors (grid.ts GridFaults), set only by the G-P differential test; NO_GRID_FAULTS otherwise. */
-export type Ctx = { readonly measurer: TextMeasurer; readonly devicePixelRatio: number; readonly faults: EngineFaults; readonly gridFaults: GridFaults };
+/**
+ * gridFaults: seeded grid errors (grid.ts GridFaults), set only by the G-P differential test; NO_GRID_FAULTS otherwise. ifcs: each
+ * inline formatting context buildIfc made under this ctx, by its block container, which nothing changes while a layout runs.
+ */
+export type Ctx = { readonly measurer: TextMeasurer; readonly devicePixelRatio: number; readonly faults: EngineFaults; readonly gridFaults: GridFaults; readonly ifcs: Map<LayoutBox, Ifc> };
 
 /** css-writing-modes-4 §2.1: the box's inline base direction. */
 export function directionOf(ctx: Ctx, box: LayoutNode): Direction {
