@@ -143,7 +143,8 @@ describe('interaction states in the Markless style export', () => {
   it('refuses an interaction state that changes a transitioned value, and exports one beside a transition it leaves alone', () => {
     expect(() => marklessStyleExport(withCss('.cell { transition: background-color 200ms; } .cell:active { background: #2a9d8f; }'), FLUID, undefined, 'system', undefined, true)).toThrow(/the interaction state .* changes background-color there: .*\(package ANIM-i\)/);
     const { exported } = marklessStyleExport(withCss('.cell { transition: background-color 200ms; } .cell:active { color: #2a9d8f; }'), FLUID, undefined, 'system', undefined, true);
-    expect(exported.targets.ios?.anim).toBeDefined();
+    // No state changes the background, so the transition never starts and the export carries no animator tables.
+    expect(exported.targets.ios).not.toHaveProperty('anim');
     expect(exported.targets.ios?.interaction).toBeDefined();
   });
 

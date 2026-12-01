@@ -19,13 +19,14 @@ import { registerFace } from './text-shaper-host.ts';
 import { repoPath } from './paths.ts';
 import { systemMeasurer } from './system-fonts/measurer.ts';
 import type { MarklessPlan, PlanAssignment, PlanDensity } from './markless-plan.ts';
-import type { GroupProduct } from './state-groups.ts';
+import type { GroupProduct, ProductLevel } from './state-groups.ts';
 import { densityError, heightDependence, marklessPlan, mergedPlan, PLAN_DENSITIES, planInteractionAssignments, planStateProgram, planWidths, recordDensity } from './markless-plan.ts';
 import { byteBudget, exportByteBound, traceStage } from './export-trace.ts';
 import type { DensityJob, DensityResult } from './markless-plan-workers.ts';
 import { planWorkers, recordDensitiesInWorkers } from './markless-plan-workers.ts';
 import type { SystemFaceDescriptor, SystemFonts } from './system-fonts/provider.ts';
 import { isFallbackFace, isSystemFace, systemFontsFor, systemRequestOf } from './system-fonts/provider.ts';
+import { animatesAnything } from './state-groups.ts';
 
 export const NATIVE_STYLE_EXPORT_SCHEMA = 'dragon.native-style-export/1';
 /** An export with factored states (ExportTarget groups): a host that reads only /1 would show every group at its initial values. */
@@ -483,7 +484,9 @@ export function nativeStyleExport(styles: NativeStyles, component: string, sourc
     const readiness = r.kind === 'ready' ? { kind: 'ready' as const } : { kind: 'analysis-only' as const, reason: r.reason };
     if (plan && systemFonts === null) throw new Error(`${component}: a layout plan records the text a target's system fonts shape, and the export was given no system fonts`);
     if (o.anim !== undefined && !plan) throw new Error(`${component}: ${t} has transitions or animations, which a phone runs only with a layout plan`);
-    const animated = plan && o.anim !== undefined ? { anim: animTablesOf(o.anim) } : {};
+    const animTables = plan && o.anim !== undefined ? animTablesOf(o.anim) : undefined;
+    // A factored page's tables are composed over its combinations (state-groups.ts composedAnim), which leaves out empty ones.
+    const animated = animTables !== undefined && (o.groups !== undefined || animatesAnything(animTables)) ? { anim: animTables } : {};
     const planOf = (program: StateProgram, ip: InteractionProgram | undefined, densities: readonly DensityResult[] | undefined): MarklessPlan | null =>
       plan && systemFonts !== null ? marklessPlan(t, program, (dpr) => systemFonts(t, dpr), [...inputFaces.keys()], new Map(inputFonts.map((f) => [registerFace(f.bytes), f.bytes])), d.viewport.height, ip, densities, checksHeights(o), o.fontFallbacks ?? {}) : null;
     // Factored states without workers: the one recording of every table's variants, here.
@@ -523,6 +526,16 @@ export function nativeStyleExport(styles: NativeStyles, component: string, sourc
     };
     const { interaction: pageInteraction, ...own } = page;
     targets[t] = { backend: o.backend, viewport: d.viewport, dpr: d.dpr, readiness, ...own, ...exportBands(o), ...laidOut, ...animated, ...(pageInteraction === undefined ? {} : { interaction: pageInteraction }), ...groups };
+  }
+  // A system face that is no fallback carries every target's face, though one target's runs alone may name it: an author font
+  // falls back to system-ui, whose iOS face has the glyph and whose Android face falls back again.
+  for (const [id, entry] of systemUsed) {
+    if (isFallbackFace(id) || systemFonts === null) continue;
+    for (const t of Object.keys(targets) as NativeStyleTarget[]) {
+      if (entry[t] !== undefined) continue;
+      const { platform: _platform, ...descriptor } = systemFonts(t, devices[t].dpr).descriptor(id);
+      entry[t] = descriptor;
+    }
   }
   const files = vendoredFaces();
   return {
@@ -606,12 +619,33 @@ function unsharedPlanEntries(x: Record<string, unknown>, fail: (what: string) =>
  * An export as its file holds it. A target without groups writes each distinct node of its interaction states once, in
  * `interactionNodes`, and each state's `nodes` as indices into it: a state repeats most of its assignment's nodes, and a page with
  * many states and elements written whole passes any string a reader can hold. Its states share plan entries (sharedPlanEntries).
- * A target with groups is already slim. Throws, with the stack, when the JSON passes exportByteBound.
+ * A target with groups is already slim, but for its product's interaction levels: one per combination, and most combinations
+ * share one, so it writes each distinct level once, in `product.interaction.pool`, and `levels` as indices into it. Throws, with
+ * the stack, when the JSON passes exportByteBound.
  */
 export function serializeNativeStyleExport(e: NativeStyleExport, space?: number): string {
   const budget = byteBudget(e.component);
+  const pooledProduct = (t: string, x: ExportTarget): ExportTarget => {
+    const levels = x.product?.interaction?.levels;
+    if (levels === undefined) return x;
+    const pool: ProductLevel[] = [];
+    const at = new Map<string, number>();
+    const index = levels.map((l, i) => {
+      const key = JSON.stringify(l);
+      let k = at.get(key);
+      if (k === undefined) {
+        k = pool.push(l) - 1;
+        at.set(key, k);
+        budget.add(l, `${t}'s product combination ${i} interaction level`);
+      }
+      return k;
+    });
+    traceStage('pooled', { target: t, combinations: levels.length, distinctLevels: pool.length });
+    return { ...x, product: { ...x.product, interaction: { levels: index, pool } } } as unknown as ExportTarget;
+  };
   const targets = Object.fromEntries(Object.entries(e.targets).map(([t, whole]) => {
-    if (whole === undefined || whole.groups !== undefined || whole.interaction === undefined) return [t, whole];
+    if (whole !== undefined && whole.groups !== undefined) return [t, pooledProduct(t, whole)];
+    if (whole === undefined || whole.interaction === undefined) return [t, whole];
     const x = sharedPlanEntries(whole);
     if (x.interaction === undefined) return [t, x];
     const pool: ExportNode[] = [];
@@ -636,8 +670,19 @@ export function serializeNativeStyleExport(e: NativeStyleExport, space?: number)
   return text;
 }
 
+/** A grouped target as serializeNativeStyleExport wrote it, with each product combination's interaction level again its own. */
+function expandedProduct(x: Record<string, unknown>, fail: (what: string) => never): Record<string, unknown> {
+  const product = x['product'];
+  if (!isRecord(product) || !isRecord(product['interaction']) || product['interaction']['pool'] === undefined) return x;
+  const { levels, pool } = product['interaction'] as { levels?: unknown; pool?: unknown };
+  if (!Array.isArray(pool) || !Array.isArray(levels)) fail('product.interaction is not levels and a pool');
+  const level = (k: unknown): unknown => (typeof k === 'number' && k in (pool as unknown[]) ? (pool as unknown[])[k] : fail(`a product combination names interaction level ${String(k)}, which the pool has not`));
+  return { ...x, product: { ...product, interaction: { levels: (levels as unknown[]).map(level) } } };
+}
+
 /** A target as serializeNativeStyleExport wrote it, with each interaction state's nodes again its own. */
-function expandedTarget(x: Record<string, unknown>, fail: (what: string) => never): Record<string, unknown> {
+function expandedTarget(written: Record<string, unknown>, fail: (what: string) => never): Record<string, unknown> {
+  const x = expandedProduct(written, fail);
   const pool = x['interactionNodes'];
   if (pool === undefined) return x;
   if (!Array.isArray(pool)) fail('interactionNodes is not a list');

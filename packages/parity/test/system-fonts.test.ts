@@ -624,6 +624,9 @@ describe('a Markless export with system fonts', () => {
     expect(lines('ios')).toEqual([own, 'system:fallback:.CJKSymbolsFallbackSC-Regular', own, 'system:system-ui:400', own]);
     expect(lines('android')).toEqual([own, 'system:fallback:NotoSansSymbols-Regular-Subsetted.ttf#0', own, 'system:fallback:NotoSansSymbols-Regular-Subsetted.ttf#0', own]);
     expect(exported.systemFonts?.map((e) => e.id)).toEqual(['system:default:400', 'system:fallback:.CJKSymbolsFallbackSC-Regular', 'system:fallback:NotoSansSymbols-Regular-Subsetted.ttf#0', 'system:system-ui:400']);
+    // Only iOS's runs name system-ui; its entry is no fallback, so it carries Android's face too, which an Android host requires.
+    expect(exported.systemFonts?.find((e) => e.id === 'system:system-ui:400')).toMatchObject({ ios: { face: { kind: 'system', weight: 0, design: 'default' } }, android: { file: 'Roboto-Regular.ttf', index: 0 } });
+    expect(exported.systemFonts?.find((e) => e.id === 'system:system-ui:400')).not.toHaveProperty('fallback');
   });
 
   it('gives a web font one fallback when only one of the weights it is drawn at has a code point it lacks', () => {

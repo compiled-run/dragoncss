@@ -1,4 +1,5 @@
-// An export file writes each distinct node and plan entry of an ungrouped page's interaction states once; reading it back gives the export.
+// An export file writes each distinct node and plan entry of an ungrouped page's interaction states, and each distinct product
+// interaction level of a grouped page, once; reading it back gives the export.
 import { readFileSync } from 'node:fs';
 import { afterEach, describe, expect, it } from 'vitest';
 import type { MarklessPlan } from '../src/markless-plan.ts';
@@ -6,6 +7,7 @@ import { marklessStyleExport } from '../src/markless-style-input.ts';
 import type { ExportTarget } from '../src/native-style-export.ts';
 import { parseNativeStyleExport, serializeNativeStyleExport } from '../src/native-style-export.ts';
 import { repoPath } from '../src/paths.ts';
+import { exportOf, TEXT } from './markless-state-groups-model.ts';
 
 const { runMarklessLayout } = (await import(new URL('../../translate/harness/harness.ts', import.meta.url).href)) as { runMarklessLayout(line: string): string };
 const FLUID = 'examples/markless-styles/input/fluid.native-style-input.json';
@@ -90,6 +92,26 @@ describe('serializeNativeStyleExport', () => {
     const { exported } = marklessStyleExport(input, 'links.json');
     process.env['DRAGON_EXPORT_MAX_MB'] = '0.001';
     expect(() => serializeNativeStyleExport(exported)).toThrow(/Page: ios's assignment 0 interaction state \d+ brings the export to [\d.]+ MB of JSON, past the 0 MB bound \(DRAGON_EXPORT_MAX_MB\)\nError:? ?\n\s+at [^]*\bat indexOf /);
+  });
+
+  it('writes each distinct product interaction level of a grouped page once, and the file reads back as the export', () => {
+    const exported = exportOf(TEXT, true, false);
+    const written = serializeNativeStyleExport(exported);
+    const file = JSON.parse(written) as { targets: Record<string, { product: { interaction: { levels: unknown[]; pool: unknown[] } } }> };
+    for (const t of ['ios', 'android'] as const) {
+      const levels = exported.targets[t]!.product!.interaction!.levels;
+      const { levels: index, pool } = file.targets[t]!.product.interaction;
+      expect(levels.length, t).toBeGreaterThan(1);
+      expect(index.every((k) => typeof k === 'number'), t).toBe(true);
+      expect(pool.length, t).toBe(new Set(levels.map((l) => JSON.stringify(l))).size);
+    }
+    expect(parseNativeStyleExport(written)).toEqual(exported);
+  });
+
+  it('refuses a file whose product combination names a level the pool has not', () => {
+    const file = JSON.parse(serializeNativeStyleExport(exportOf(TEXT, true, false))) as { targets: { ios: { product: { interaction: { levels: number[] } } } } };
+    file.targets.ios.product.interaction.levels[0] = 10_000;
+    expect(() => parseNativeStyleExport(JSON.stringify(file))).toThrow('native style export: a product combination names interaction level 10000, which the pool has not');
   });
 
   it('refuses a file whose state names a node the pool has not', () => {

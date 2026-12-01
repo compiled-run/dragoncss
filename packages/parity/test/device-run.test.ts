@@ -462,7 +462,7 @@ describe('the simulators run in Full Screen Apps (iPadOS 26 Windowed Apps kept t
 
   it('pins the mode on every iOS boot, rebooting once and reading the pins back, before the app is installed', () => {
     const src = readFileSync(repoPath('packages/parity/src/device-run.ts'), 'utf8');
-    expect(src).toMatch(/ {2}await pinFullScreenApps\(spec, udid\);\n {2}exec\('xcrun', \['simctl', 'ui', udid, 'content_size', 'large'\]\);/);
+    expect(src).toMatch(/ {2}await pinFullScreenApps\(spec, udid\);\n {2}simCall\(\['ui', udid, 'content_size', 'large'\]\);/);
     const pin = src.slice(src.indexOf('async function pinFullScreenApps'), src.indexOf('async function bootIosFrom'));
     expect(pin).toMatch(/'defaults', 'write', 'com\.apple\.springboard', k, '-bool', 'NO'/);
     expect(pin.indexOf("'shutdown'")).toBeLessThan(pin.indexOf("'boot', udid"));
