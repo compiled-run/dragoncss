@@ -559,11 +559,11 @@ public func rtInterpolate_applyTransformOps(_ start: Matrix2D, _ ops: JsArray<Tr
   var m: Matrix2D = start
   // ts: packages/layout/src/rt-interpolate.ts:353
   do {
-    let _a346 = ops
-    var _i346 = 0
-    while _i346 < _a346.items.count {
-      let op: TransformOp = _a346.items[_i346]
-      _i346 += 1
+    let _a347 = ops
+    var _i347 = 0
+    while _i347 < _a347.items.count {
+      let op: TransformOp = _a347.items[_i347]
+      _i347 += 1
       let fam: JsString = try rtInterpolate_family(op.fn)
       // ts: packages/layout/src/rt-interpolate.ts:355
       if (fam == S.s_translate) {
@@ -659,11 +659,11 @@ public func rtInterpolate_multiplySmall(_ digits: JsArray<Double>, _ factor: Dou
   var carry: Double = 0.0
   // ts: packages/layout/src/rt-interpolate.ts:410
   do {
-    let _a347 = digits
-    var _i347 = 0
-    while _i347 < _a347.items.count {
-      let d: Double = _a347.items[_i347]
-      _i347 += 1
+    let _a348 = digits
+    var _i348 = 0
+    while _i348 < _a348.items.count {
+      let d: Double = _a348.items[_i348]
+      _i348 += 1
       let t: Double = ((d * factor) + carry)
       let q: Double = try rtEasing_floorOf((t / 10.0))
       _ = jsPush(out, (t - (q * 10.0)))
