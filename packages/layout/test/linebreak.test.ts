@@ -1,6 +1,6 @@
 // Oracle tests for Dragon's line breaking (docs/decisions.md, "Text strategy"): break opportunities (linebreak.ts) against
 // Chrome 145's, and greedy fitting (linefit.ts) with macOS Core Text advances against Chrome 145's lines.
-// Fixtures: fixtures/linebreak/chrome145-spike.json (the 620-case real-font spike corpus) and chrome145-rules.json (42 short
+// Fixtures: fixtures/linebreak/chrome145-spike.json (the 620-case real-font spike corpus) and chrome145-rules.json (44 short
 // texts aimed at single rules). Both are regenerated with the tools in fixtures/linebreak/capture.
 import { readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
@@ -181,10 +181,10 @@ describe('break opportunities against Chrome 145', () => {
     expect(spike.texts.reduce((n, t) => n + t.fonts.length, 0)).toBe(31);
   });
 
-  it('match Chrome for every rule text (42)', () => {
+  it('match Chrome for every rule text (44)', () => {
     const rows = ruleOpportunityRows(NO_LINE_BREAK_FAULTS);
     expect(failures(rows)).toEqual([]);
-    expect(rows.length).toBe(42);
+    expect(rows.length).toBe(44);
   });
 
   it('mark the breaks after U+00AD as soft-hyphen breaks, and only those', () => {

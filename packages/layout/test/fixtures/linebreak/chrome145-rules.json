@@ -17,6 +17,8 @@
  {"id":"numbers/ja","lang":"ja","text":"$(12.50) 12,345.67% -1.5e10 1:30pm 3/4/2025 US$5 +44 (0)20 1.2.3 v2.0-beta.1 50/50 #1-2","font":"sans-serif","opps":[9,20,28,35,44,49,53,59,65,70,77,83,86]},
  {"id":"nbsp/en","lang":"en","text":"a\u00a0b a\u00a0\u00a0b x \u00a0y p\u00a0 q 5\u00a0% \u00a0lead m\u00a0-n","font":"sans-serif","opps":[4,9,11,14,17,19,23,29,32]},
  {"id":"nbsp/ja","lang":"ja","text":"a\u00a0b a\u00a0\u00a0b x \u00a0y p\u00a0 q 5\u00a0% \u00a0lead m\u00a0-n","font":"sans-serif","opps":[4,9,11,14,17,19,23,29,32]},
+ {"id":"nnbsp/en","lang":"en","text":"at 9:41\u202fAM and 10:05\u202fPM a\u202fb a\u202f\u202fb x \u202fy p\u202f q 5\u202f% \u202flead m\u202f-n","font":"sans-serif","opps":[3,11,15,24,28,33,35,38,41,43,47,53,56]},
+ {"id":"nnbsp/ja","lang":"ja","text":"at 9:41\u202fAM and 10:05\u202fPM a\u202fb a\u202f\u202fb x \u202fy p\u202f q 5\u202f% \u202flead m\u202f-n","font":"sans-serif","opps":[3,11,15,24,28,33,35,38,41,43,47,53,56]},
  {"id":"shy/en","lang":"en","text":"soft\u00adhyphen\u00ad\u00addouble a\u00ad-b x\u00ad1 y\u00ad(z) w\u00ad.v q\u00ad\u00a0r","font":"sans-serif","opps":[5,13,20,23,25,27,29,31,35,40,42]},
  {"id":"shy/ja","lang":"ja","text":"soft\u00adhyphen\u00ad\u00addouble a\u00ad-b x\u00ad1 y\u00ad(z) w\u00ad.v q\u00ad\u00a0r","font":"sans-serif","opps":[5,13,20,23,25,27,29,31,35,40,42]},
  {"id":"latin1/en","lang":"en","text":"a\u00d7b 3\u00d74 \u00bd\u00be \u00a1Hola! \u00bfQu\u00e9? \u00abguillemets\u00bb \u00bbreverse\u00ab na\u00efve caf\u00e9 \u00a35 5\u20ac 10\u00b0C \u00a72 \u00a92024 a\u00b7b \u00b13 x\u00b2 \u00e6\u00f8\u00e5 \u00a8a","font":"sans-serif","opps":[4,8,11,18,24,37,47,53,58,61,64,69,72,78,82,85,88,92]},
