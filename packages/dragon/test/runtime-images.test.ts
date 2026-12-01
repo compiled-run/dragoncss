@@ -11,7 +11,8 @@ import { createProjectWith, NO_FAULTS, nativeLayoutProjection } from '../src/int
 import { nodeLit, StateEmitError } from '../src/emit/runtime/state.ts';
 import type { ProgramNode } from '../src/lower/native-program.ts';
 import type { AttributeBinding, ElementNode, Origin, SourceRef, TreeNode } from '../src/types.ts';
-import { always, div, DOC, inputFor, staticClass, text } from './helpers.ts';
+import type { DraftTree } from '../src/index.ts';
+import { always, div, DOC, eq, inputFor, not, staticClass, text } from './helpers.ts';
 
 const m = measurerFor(REFERENCE_PLATFORM);
 if (m.kind !== 'ok') throw new Error(m.detail);
@@ -74,6 +75,32 @@ describe('REPL-r1 layout: the build lays the img out without its image', () => {
     expect(refusals(compile(css, (r) => [div(r, 'c', ['c'], [img(r, 'a', [], { absent: false })])]), 'DRAGON_RUNTIME_IMAGE_SIZE')).toEqual(["<img> a has a src set at run time, and its content size as a flex item (its automatic minimum size or flex base size) reads the image's natural ratio: give it a min-width (a min-height in a column flex container)"]);
     // Without the band's rule the flex item shrinks nothing, since 100px fits: accepted.
     expect(refusals(compile(`${SIZED} .c { display: flex; width: 150px; } .c img { min-width: 0; }`, (r) => [div(r, 'c', ['c'], [img(r, 'a', [], { absent: false })])]), 'DRAGON_RUNTIME_IMAGE_SIZE')).toEqual([]);
+  });
+
+  it('lays each distinct tree out once at each device: states that lower to the same tree share its layouts and its refusals', () => {
+    const run = (css: string, stated: boolean) => {
+      let calls = 0;
+      const counting: RuntimeImageLayout = { devices: [{ width: 400, height: 300, dpr: 1, layout: (input) => { calls++; return engine(input); } }] };
+      const input = inputFor(css, (r) => {
+        const d = div(r, 'c', ['c'], [img(r, 'a', [], { absent: false })]);
+        const on = { value: [{ when: eq('open', true), value: { owner: DOC, sheet: 's', name: 'on' } }, { when: not(eq('open', true)), value: null }], origin: d.origin };
+        return [stated ? { ...d, classes: [...d.classes, on] } : d];
+      });
+      const tree = input.tree as DraftTree;
+      const root = tree.components[0] as DraftTree['components'][number];
+      const withState = stated ? { ...input, tree: { ...tree, components: [{ ...root, states: [{ id: 'open', domain: [false, true], initial: false, origin: root.origin }] }] } } : input;
+      const c = createProjectWith({ projectId: 'test', targets: { ios: { minimum: '15.0' }, web: {} } }, { faults: NO_FAULTS, profiles: 'derive', direction: 'ltr', foldViewport: { width: 400, height: 300 }, runtimeImageLayout: counting }).compile(withState);
+      return { calls, refused: refusals(c, 'DRAGON_RUNTIME_IMAGE_SIZE') };
+    };
+    const follows = 'img { display: block; width: 100%; } .on { color: red; }';
+    expect(run(follows, true)).toEqual(run(follows, false));
+    expect(run(follows, false).calls).toBeGreaterThan(1);
+    const refused = 'img { display: block; max-width: 100%; } .on { color: red; }';
+    expect(run(refused, true)).toEqual(run(refused, false));
+    expect(run(refused, true).refused).toEqual(["<img> a has a src set at run time, and its used size reads the image's natural ratio, since its height is auto: give it a CSS aspect-ratio, or a width and a height"]);
+    // A state that changes the layout is a second tree, laid out on its own.
+    const wide = 'img { display: block; width: 100%; } .on { width: 50px; }';
+    expect(run(wide, true).calls).toBeGreaterThan(run(wide, false).calls);
   });
 
   it('takes the smallest and largest whole px of each band width, the widest device for a band with no maximum', () => {
