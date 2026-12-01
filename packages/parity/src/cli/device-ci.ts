@@ -10,6 +10,8 @@
 //   diff <a> <b>: the cases whose hashes differ between two outcome files or hashes files (exit 1 when any differ).
 //   compare <committed-dir> [--judge]: compares the merged records with the copies in <committed-dir> (the tested commit's); with
 //     --judge (a run for review) a difference exits 1, without it (a run the landing driver judges itself) it only reports.
+//   clear-runtimes: deletes every other build's simulator runtime image and waits until none is listed (clearOtherRuntimes), on a
+//     host whose runtimes the run owns (DRAGON_DELETE_OTHER_RUNTIMES=1), before the pinned runtime is downloaded.
 import { existsSync, mkdirSync, readdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import type { CaseDumpHashes, CiOutcome } from '../device-ci.ts';
@@ -17,7 +19,7 @@ import { caseDumpHashes, ciOutcomeText, combineParts, evidenceApart, diffCaseHas
 import { deviceEvidence } from '../device-evidence.ts';
 import type { DevicePart } from '../device-lanes.ts';
 import { ALL_PARTS, allRunFailures, deviceFailuresText, failuresByKind, runOneDevice } from '../device-lanes.ts';
-import { boot, DEVICE_MATRIX, release, requireDeviceLease, ToolingFault } from '../device-run.ts';
+import { boot, clearOtherRuntimes, DEVICE_MATRIX, release, requireDeviceLease, ToolingFault } from '../device-run.ts';
 import { checkLaneParity, committedHostRun, fileStatusProblems, laneSources, lanesFile, readLanesFile, writeLanesFile } from '../lanes.ts';
 import { buildAndroid, buildIos, deviceCheckCases, nativeOut } from '../native-host.ts';
 import { repoPath } from '../paths.ts';
@@ -28,7 +30,7 @@ import { nativeTargets } from '../targets.ts';
 // nothing written;
 // 4 (TOOLING_EXIT) a device only the tooling blocked: a boot or settle that failed, a device that could not be stopped, or an
 // install that kept failing transiently (blockedExit). The workflow reports 4 in a step that judges nothing.
-const USAGE = 'usage: device-ci.ts one <ios|android> <device> <outcome.json> [--parts <cases,anim,vectors>] | combine <parts-dir> <out-dir> | merge <dir> | compare <committed-dir> [--judge] | hashes <ios|android> <device> <dpr> | diff <a.json> <b.json>';
+const USAGE = 'usage: device-ci.ts one <ios|android> <device> <outcome.json> [--parts <cases,anim,vectors>] | combine <parts-dir> <out-dir> | merge <dir> | compare <committed-dir> [--judge] | hashes <ios|android> <device> <dpr> | diff <a.json> <b.json> | clear-runtimes';
 const [mode, ...rest] = process.argv.slice(2);
 const targets = nativeTargets();
 
@@ -185,6 +187,8 @@ if (mode === 'one' && (rest.length === 3 || (rest.length === 5 && rest[3] === '-
   const d = diffCaseHashes(a, b);
   for (const k of ['set', 'states', 'hits', 'anim'] as const) console.log(`${k}: ${d[k].length} of ${new Set([...Object.keys(a[k]), ...Object.keys(b[k])]).size} cases differ${d[k].length === 0 ? '' : `: ${d[k].join(' ')}`}`);
   if (d.set.length + d.states.length + d.hits.length + d.anim.length > 0) process.exitCode = 1;
+} else if (mode === 'clear-runtimes' && rest.length === 0) {
+  await clearOtherRuntimes();
 } else {
   console.error(USAGE);
   process.exit(2);

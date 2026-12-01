@@ -106,6 +106,9 @@ jobs:
       # The image's default Xcode moves; the pinned 27.2 stays installed beside it.
       - name: Select Xcode 27.2 (27B52)
         run: bash scripts/select-xcode27.sh
+      # Before the download: deleting them after it knocked 23F77 off its cryptex mount (device-run.ts clearOtherRuntimes).
+      - name: Delete the runner's other simulator runtimes
+        run: node --conditions=dragon-internal packages/parity/src/cli/device-ci.ts clear-runtimes
       - name: The pinned iOS 26.5 (23F77) simulator runtime
         run: |
           have() { xcrun simctl list runtimes -j | jq -e '.runtimes[] | select(.buildversion == "23F77" and .isAvailable)' >/dev/null; }
@@ -188,7 +191,7 @@ jobs:
           vm_stat > "$d/vm_stat.txt" 2>&1 || true
           df -h > "$d/df.txt" 2>&1 || true
           ps -axo pid,ppid,etime,state,command > "$d/ps.txt" 2>&1 || true
-          log show --last 90m --style compact --predicate 'subsystem BEGINSWITH "com.apple.CoreSimulator" OR process == "launchd_sim" OR process == "simdiskimaged" OR process == "CoreSimulatorService" OR eventMessage CONTAINS[c] "jetsam" OR eventMessage CONTAINS[c] "memorystatus"' > "$d/log-show.txt" 2>&1 || true
+          log show --last 90m --style compact --predicate 'subsystem BEGINSWITH "com.apple.CoreSimulator" OR process == "launchd_sim" OR process == "simdiskimaged" OR process == "CoreSimulatorService" OR process == "cryptexd" OR subsystem BEGINSWITH "com.apple.libcryptex" OR eventMessage CONTAINS[c] "jetsam" OR eventMessage CONTAINS[c] "memorystatus"' > "$d/log-show.txt" 2>&1 || true
           ls -la ~/Library/Logs/DiagnosticReports /Library/Logs/DiagnosticReports > "$d/diagnostic-reports.txt" 2>&1 || true
           # The host app's crash reports and the jetsam reports beside them (root-owned, so read through sudo).
           mkdir -p "$d/crash-reports"
