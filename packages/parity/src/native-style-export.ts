@@ -524,6 +524,16 @@ export function nativeStyleExport(styles: NativeStyles, component: string, sourc
     const { interaction: pageInteraction, ...own } = page;
     targets[t] = { backend: o.backend, viewport: d.viewport, dpr: d.dpr, readiness, ...own, ...exportBands(o), ...laidOut, ...animated, ...(pageInteraction === undefined ? {} : { interaction: pageInteraction }), ...groups };
   }
+  // A system face that is no fallback carries every target's face, though one target's runs alone may name it: an author font
+  // falls back to system-ui, whose iOS face has the glyph and whose Android face falls back again.
+  for (const [id, entry] of systemUsed) {
+    if (isFallbackFace(id) || systemFonts === null) continue;
+    for (const t of Object.keys(targets) as NativeStyleTarget[]) {
+      if (entry[t] !== undefined) continue;
+      const { platform: _platform, ...descriptor } = systemFonts(t, devices[t].dpr).descriptor(id);
+      entry[t] = descriptor;
+    }
+  }
   const files = vendoredFaces();
   return {
     schema: Object.values(targets).some((x) => x?.groups !== undefined) ? NATIVE_STYLE_EXPORT_SCHEMA_GROUPS : NATIVE_STYLE_EXPORT_SCHEMA,
