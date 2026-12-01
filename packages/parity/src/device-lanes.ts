@@ -975,7 +975,7 @@ export async function runOneDevice(t: TargetConfig, spec: DeviceSpec, host: Host
     let vectors: (HostRun & { device: string }) | null = null;
     if (runVectors && parts.has('vectors') && spec.name === VECTOR_DEVICES[t.target]) {
       const v0 = Date.now();
-      vectors = await runDeviceVectors(h, t, host);
+      vectors = await runDeviceVectors(h, t, host, (line) => log(`${spec.name}: ${line}`));
       log(`${spec.name}: layout-vectors-device ${vectors.state}${vectors.reason === null ? '' : ` (${vectors.reason})`}; ${vectors.suites.map((s) => `${s.corpus}/${s.suite} ${s.pass ?? '-'}/${s.total ?? '-'}`).join(', ')}; digests ${vectors.digests.p1} ${vectors.digests.extended}; ${((Date.now() - v0) / 1000).toFixed(0)} s`);
     }
     return { device: spec.name, set, states, hits, anim: animSet, traces, env, trust, vectors, blocked: null };

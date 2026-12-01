@@ -3,7 +3,7 @@
 import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import type { DeviceSuiteResult } from '../src/device-vectors.ts';
-import { judgeDeviceVectors } from '../src/device-vectors.ts';
+import { judgeDeviceVectors, suiteSecondsLine } from '../src/device-vectors.ts';
 import type { HostRun } from '../src/lanes.ts';
 import type { TargetConfig } from '../src/targets.ts';
 import { declaredSuites, extendedManifest, nativeTargets, p1Manifest } from '../src/targets.ts';
@@ -59,5 +59,11 @@ describe.each(['ios', 'android'] as const)('the %s device vectors verdict', (nam
     expect(judgeDeviceVectors(t, shortHit, digests, host)).toMatchObject({ state: 'fail', reason: expect.stringContaining(`p1/hit ${hit - 1}/${hit}, declared ${hit}`) });
     const extra: DeviceSuiteResult = { corpus: 'extended', name: 'undeclared-suite', total: 5, pass: 5, cause: null, mismatches: [] };
     expect(judgeDeviceVectors(t, [...whole, extra], digests, host)).toMatchObject({ state: 'fail', reason: expect.stringContaining('extended/undeclared-suite is not a declared suite') });
+  });
+});
+
+describe('suiteSecondsLine', () => {
+  it('names each suite with its seconds in run order, against the limit', () => {
+    expect(suiteSecondsLine('p1', [{ name: 'engine' }, { name: 'hit' }], [22.84, 180.02], 180_000)).toBe('layout-vectors-device p1 suite seconds (limit 180 s): engine 22.8, hit 180.0');
   });
 });
