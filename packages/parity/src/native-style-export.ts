@@ -19,7 +19,7 @@ import { registerFace } from './text-shaper-host.ts';
 import { repoPath } from './paths.ts';
 import { systemMeasurer } from './system-fonts/measurer.ts';
 import type { MarklessPlan, PlanAssignment, PlanDensity } from './markless-plan.ts';
-import type { GroupProduct } from './state-groups.ts';
+import type { GroupProduct, ProductLevel } from './state-groups.ts';
 import { densityError, heightDependence, marklessPlan, mergedPlan, PLAN_DENSITIES, planInteractionAssignments, planStateProgram, planWidths, recordDensity } from './markless-plan.ts';
 import { byteBudget, exportByteBound, traceStage } from './export-trace.ts';
 import type { DensityJob, DensityResult } from './markless-plan-workers.ts';
@@ -606,12 +606,33 @@ function unsharedPlanEntries(x: Record<string, unknown>, fail: (what: string) =>
  * An export as its file holds it. A target without groups writes each distinct node of its interaction states once, in
  * `interactionNodes`, and each state's `nodes` as indices into it: a state repeats most of its assignment's nodes, and a page with
  * many states and elements written whole passes any string a reader can hold. Its states share plan entries (sharedPlanEntries).
- * A target with groups is already slim. Throws, with the stack, when the JSON passes exportByteBound.
+ * A target with groups is already slim, but for its product's interaction levels: one per combination, and most combinations
+ * share one, so it writes each distinct level once, in `product.interaction.pool`, and `levels` as indices into it. Throws, with
+ * the stack, when the JSON passes exportByteBound.
  */
 export function serializeNativeStyleExport(e: NativeStyleExport, space?: number): string {
   const budget = byteBudget(e.component);
+  const pooledProduct = (t: string, x: ExportTarget): ExportTarget => {
+    const levels = x.product?.interaction?.levels;
+    if (levels === undefined) return x;
+    const pool: ProductLevel[] = [];
+    const at = new Map<string, number>();
+    const index = levels.map((l, i) => {
+      const key = JSON.stringify(l);
+      let k = at.get(key);
+      if (k === undefined) {
+        k = pool.push(l) - 1;
+        at.set(key, k);
+        budget.add(l, `${t}'s product combination ${i} interaction level`);
+      }
+      return k;
+    });
+    traceStage('pooled', { target: t, combinations: levels.length, distinctLevels: pool.length });
+    return { ...x, product: { ...x.product, interaction: { levels: index, pool } } } as unknown as ExportTarget;
+  };
   const targets = Object.fromEntries(Object.entries(e.targets).map(([t, whole]) => {
-    if (whole === undefined || whole.groups !== undefined || whole.interaction === undefined) return [t, whole];
+    if (whole !== undefined && whole.groups !== undefined) return [t, pooledProduct(t, whole)];
+    if (whole === undefined || whole.interaction === undefined) return [t, whole];
     const x = sharedPlanEntries(whole);
     if (x.interaction === undefined) return [t, x];
     const pool: ExportNode[] = [];
@@ -636,8 +657,19 @@ export function serializeNativeStyleExport(e: NativeStyleExport, space?: number)
   return text;
 }
 
+/** A grouped target as serializeNativeStyleExport wrote it, with each product combination's interaction level again its own. */
+function expandedProduct(x: Record<string, unknown>, fail: (what: string) => never): Record<string, unknown> {
+  const product = x['product'];
+  if (!isRecord(product) || !isRecord(product['interaction']) || product['interaction']['pool'] === undefined) return x;
+  const { levels, pool } = product['interaction'] as { levels?: unknown; pool?: unknown };
+  if (!Array.isArray(pool) || !Array.isArray(levels)) fail('product.interaction is not levels and a pool');
+  const level = (k: unknown): unknown => (typeof k === 'number' && k in (pool as unknown[]) ? (pool as unknown[])[k] : fail(`a product combination names interaction level ${String(k)}, which the pool has not`));
+  return { ...x, product: { ...product, interaction: { levels: (levels as unknown[]).map(level) } } };
+}
+
 /** A target as serializeNativeStyleExport wrote it, with each interaction state's nodes again its own. */
-function expandedTarget(x: Record<string, unknown>, fail: (what: string) => never): Record<string, unknown> {
+function expandedTarget(written: Record<string, unknown>, fail: (what: string) => never): Record<string, unknown> {
+  const x = expandedProduct(written, fail);
   const pool = x['interactionNodes'];
   if (pool === undefined) return x;
   if (!Array.isArray(pool)) fail('interactionNodes is not a list');
