@@ -12,7 +12,7 @@ import { allRunFailures } from '../src/device-lanes.ts';
 import { lanesFile, laneSources, checkLaneParity } from '../src/lanes.ts';
 import { nativeTargets } from '../src/targets.ts';
 import type { DeviceEvidence } from '../src/device-evidence.ts';
-import { androidImage, deletesOtherRuntimes, DEVICE_MATRIX, hostCrashReports, iosHostCrash, IOS_RUNTIME, lastHostLine, memoryReserve, MEMORY_RESERVE, pickIosRuntime, type RuntimeImage, runtimeListedElsewhere, runtimeMountPending, runtimesToDelete, runtimesUnsettled, runtimeUnlisted, type SimRuntime } from '../src/device-run.ts';
+import { androidImage, deletesOtherRuntimes, DEVICE_MATRIX, hostCrashReports, iosHostCrash, IOS_RUNTIME, IOS_SIM_CALL_MS, lastHostLine, memoryReserve, MEMORY_RESERVE, pickIosRuntime, type RuntimeImage, runtimeListedElsewhere, runtimeMountPending, runtimesToDelete, runtimesUnsettled, runtimeUnlisted, simCallTimedOut, type SimRuntime } from '../src/device-run.ts';
 
 const GIB = 1024 ** 3;
 const rt = (version: string, build: string, isAvailable = true): SimRuntime => ({ identifier: `com.apple.CoreSimulator.SimRuntime.iOS-${version.replace('.', '-')}`, version, buildversion: build, isAvailable, name: `iOS ${version}` });
@@ -109,6 +109,18 @@ describe('the iOS host crash', () => {
     expect(lastHostLine(`booting\n${fatal}\n\n`)).toBe(fatal);
     expect(lastHostLine(`x${'y'.repeat(600)}`)).toHaveLength(500);
     expect(lastHostLine('\n  \n')).toBeNull();
+  });
+});
+
+describe('a call into a booted simulator', () => {
+  it('is stopped by its bound when spawnSync times it out, and not when the call fails by itself', () => {
+    expect(simCallTimedOut({ errorCode: 'ETIMEDOUT', signal: null })).toBe(true);
+    expect(simCallTimedOut({ errorCode: null, signal: 'SIGKILL' })).toBe(true);
+    expect(simCallTimedOut({ errorCode: null, signal: null })).toBe(false);
+    expect(simCallTimedOut({ errorCode: 'ENOENT', signal: null })).toBe(false);
+  });
+  it('is bounded like the boot before it', () => {
+    expect(IOS_SIM_CALL_MS).toBe(300_000);
   });
 });
 

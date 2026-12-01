@@ -12,7 +12,7 @@ import type { GlyphPosition } from './native-compare.ts';
 import type { AndroidTools } from './native-host.ts';
 import { androidTools, HOST_BUNDLE, IOS_HOST_EXECUTABLE } from './native-host.ts';
 import type { ExecResult } from './device-exec.ts';
-import { exec, execAsync, execBytes, spawnChild } from './device-exec.ts';
+import { exec, ExecError, execAsync, execBytes, spawnChild } from './device-exec.ts';
 import type { NativeTarget } from './targets.ts';
 import { deviceDprs } from './targets.ts';
 
@@ -766,8 +766,25 @@ export function springboardPinsToWrite(read: (key: string) => string | null): st
   return IOS_SPRINGBOARD_PINS.filter((k) => read(k)?.trim() !== '0');
 }
 
+/**
+ * The bound on one call into a booted simulator (simctl spawn, simctl ui), the same as its boot's: on a frozen simulator each spawn
+ * took about 17 minutes and the job ran out its 80 minutes in silence (device-lanes run 46493097057).
+ */
+export const IOS_SIM_CALL_MS = 300_000;
+
+/** True when a simulator call was stopped by its bound rather than failing by itself. */
+export const simCallTimedOut = (r: Pick<ExecResult, 'errorCode' | 'signal'>): boolean => r.errorCode === 'ETIMEDOUT' || r.signal === 'SIGKILL';
+
+/** simctl args, bounded by IOS_SIM_CALL_MS: a call that outlives it is a frozen simulator, a tooling fault; else exec's rules. */
+export function simCall(args: readonly string[], allowFailure?: string): ExecResult {
+  const r = exec('xcrun', ['simctl', ...args], { timeoutMs: IOS_SIM_CALL_MS, allowFailure: allowFailure ?? 'a failure throws below, a stopped call naming the frozen simulator' });
+  if (simCallTimedOut(r)) throw new ToolingFault(`simctl ${args.join(' ')} did not return within ${IOS_SIM_CALL_MS / 1000} s: the simulator stopped answering (tooling fault)`);
+  if (!r.ok && allowFailure === undefined) throw new ExecError(r);
+  return r;
+}
+
 function readSpringboard(udid: string, key: string): string | null {
-  const r = exec('xcrun', ['simctl', 'spawn', udid, 'defaults', 'read', 'com.apple.springboard', key], { allowFailure: 'an absent key fails the read; it is written below' });
+  const r = simCall(['spawn', udid, 'defaults', 'read', 'com.apple.springboard', key], 'an absent key fails the read; it is written below');
   return r.ok ? r.stdout : null;
 }
 
@@ -778,7 +795,7 @@ function readSpringboard(udid: string, key: string): string | null {
 async function pinFullScreenApps(spec: IosDeviceSpec, udid: string): Promise<void> {
   const missing = springboardPinsToWrite((k) => readSpringboard(udid, k));
   if (missing.length === 0) return;
-  for (const k of missing) exec('xcrun', ['simctl', 'spawn', udid, 'defaults', 'write', 'com.apple.springboard', k, '-bool', 'NO']);
+  for (const k of missing) simCall(['spawn', udid, 'defaults', 'write', 'com.apple.springboard', k, '-bool', 'NO']);
   exec('xcrun', ['simctl', 'shutdown', udid]);
   exec('xcrun', ['simctl', 'boot', udid]);
   const b = await execAsync('xcrun', ['simctl', 'bootstatus', udid, '-b'], { timeoutMs: 300_000, allowFailure: 'a failed reboot fails naming this output' });
@@ -800,7 +817,7 @@ async function bootIosFrom(spec: IosDeviceSpec, udid: string, was: string): Prom
     if (stopped !== null) throw new Error(`the ${spec.name} simulator failed to boot, and before the retry ${stopped} (tooling fault): ${b.out.slice(-500)}`);
   }
   await pinFullScreenApps(spec, udid);
-  exec('xcrun', ['simctl', 'ui', udid, 'content_size', 'large']);
+  simCall(['ui', udid, 'content_size', 'large']);
   return { spec, udid, startedHere: was === 'Shutdown' };
 }
 
@@ -1644,8 +1661,8 @@ export function setReducedMotion(h: DeviceHandle, on: boolean): void {
     return;
   }
   const m = IOS_REDUCE_MOTION;
-  exec('xcrun', ['simctl', 'spawn', h.udid, 'defaults', 'write', m.domain, m.key, '-bool', on ? 'YES' : 'NO']);
-  exec('xcrun', ['simctl', 'spawn', h.udid, 'notifyutil', '-p', m.notification]);
+  simCall(['spawn', h.udid, 'defaults', 'write', m.domain, m.key, '-bool', on ? 'YES' : 'NO']);
+  simCall(['spawn', h.udid, 'notifyutil', '-p', m.notification]);
 }
 
 /** Puts the OS's motion setting back as the matrix boots the device: an AVD's animator duration scale 0 (prepareAvd), iOS's Reduce Motion off. */
@@ -1664,7 +1681,7 @@ export function setColorScheme(h: DeviceHandle, dark: boolean): void {
     adb(h, ['shell', 'cmd', 'uimode', 'night', dark ? 'yes' : 'no']);
     return;
   }
-  exec('xcrun', ['simctl', 'ui', h.udid, 'appearance', dark ? 'dark' : 'light']);
+  simCall(['ui', h.udid, 'appearance', dark ? 'dark' : 'light']);
 }
 
 /**
