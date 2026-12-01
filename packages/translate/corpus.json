@@ -29,7 +29,10 @@
     "engine": 20258,
     "library": 22000,
     "rt": 55362,
-    "hit": 4744,
+    "hit-dpr-1": 1186,
+    "hit-dpr-2": 1186,
+    "hit-dpr-3": 1186,
+    "hit-dpr-2.625": 1186,
     "animator": 32,
     "interaction": 21,
     "band": 27,
@@ -49,12 +52,15 @@
     "engine": "8daa4b108073428558c86bc4ad400cdde9fe31f9a4780fc5f38ad544ba9a21d1",
     "library": "52c5b758ed05c0fa96d033bf78fcce8a39604a6711f621ac3ad34f38c8133b5d",
     "rt": "b098611f445b1f770ec88444e7fcbd8a801be09a906550bcd03ad7e390d6c6dc",
-    "hit": "51ee11c358f4cb6464df9916e6fca2dd2e8baf4485745a6df6c00a9452f80ed8",
+    "hit-dpr-1": "cea201c191a25b67c6d1289cbb87cbeb71209ec45d4cbcfcef09e1bf0955f82c",
+    "hit-dpr-2": "5c406b8a1a324c94c6efe4f21da7f2e112c24244fc1a48e0de0ea57db47de19a",
+    "hit-dpr-3": "a7455fef931b1645fafc74e173afcd67fb7c97971ca90b1dcfa900ae8abcb0f8",
+    "hit-dpr-2.625": "3f6c7e6da23dfe8bee0ffeb600122e924e52a8517050a127651db6d648ecbe9f",
     "animator": "cba39622081126ccb0c0a21a85eb3d0ff42d9cc5120ebafb52feb8d46596d026",
     "interaction": "8123f407e72a505d0d0d03fc948ed9bd24407fad842a67b54b98d1e9a6ecb4d5",
     "band": "4769309d2fe3df09c6e125ae33c0f629e8eb50f69cff11021b3e37b86f8446ab",
     "pointer": "171598a0f34bbcf9532b89a9ddeb93fc32ab44ffc36dd3255f595dab61a84d2c",
     "select": "a60fa20b3bb72b1e1f826ef1a68a2d3febf6e342e8630dade6de5e1914155dc0"
   },
-  "digest": "7b1dcdb40d11b032e39be5178b5bb392bf8205f3865b6abbee479765abb149eb"
+  "digest": "7435e1a7a90edd1c12cb3df77256d1cdaa36a8d6e51213d63392f4f9b430aa2b"
 }
