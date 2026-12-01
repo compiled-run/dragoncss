@@ -287,6 +287,47 @@ describe('the layout plan of a Markless export', () => {
     }
   });
 
+  describe('records a layout whose measuring calls cannot change with the root width once, byte for byte as at every width', () => {
+    const withProbe = (text: string, css: string): string => {
+      const input = JSON.parse(readFileSync(repoPath(FLUID), 'utf8')) as { css: string; nodes: unknown[] };
+      const nodes = [...input.nodes, { kind: 'element', id: 'probe', element: 'p', parent: 'h0', attributes: { class: 'probe' } }, { kind: 'text', id: 'probe:text0', parent: 'probe', text }];
+      return JSON.stringify({ ...input, nodes, css: `${input.css}\n.probe { width: calc(600px - 30vw); font-size: 17px; }\n${css}` });
+    };
+    const exported = (text: string, widths: string | undefined): string => {
+      const before = process.env['DRAGON_PLAN_WIDTHS'];
+      try {
+        if (widths === undefined) delete process.env['DRAGON_PLAN_WIDTHS'];
+        else process.env['DRAGON_PLAN_WIDTHS'] = widths;
+        return JSON.stringify(marklessStyleExport(text, FLUID, undefined, 'system', undefined, true).exported);
+      } finally {
+        if (before === undefined) delete process.env['DRAGON_PLAN_WIDTHS'];
+        else process.env['DRAGON_PLAN_WIDTHS'] = before;
+      }
+    };
+    // The probe narrows as the root widens, so each page's calls change with the width and trusting one layout (the planted fault) loses some.
+    const CASES: readonly (readonly [string, string, string])[] = [
+      ['a line edge where the text is not safe to break', 'officers affirm the official waffle office fifty fiords', '.probe { word-break: break-all; }'],
+      ['a soft hyphen', 'extra\u00adordinary circum\u00adstances con\u00adtinue', ''],
+      ['a text-overflow ellipsis', 'a long line that the box cuts with an ellipsis', '.probe { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }'],
+      ['a font size in vw', 'Field notes', '.probe { font-size: 4vw; }'],
+      ['Ahem text, whose lines are measured piece by piece', 'Milk and eggs and bread and a lot more for the week', '.probe { font-family: Ahem; }'],
+      ['a text that ends in a closing quote', 'She said “fetch the officers from the office”', ''],
+    ];
+    for (const [name, text, css] of CASES) {
+      it(`narrows to each width for ${name}, and the planted fault that trusts one layout is caught`, () => {
+        const page = withProbe(text, css);
+        const every = exported(page, 'every');
+        expect(exported(page, undefined)).toBe(every);
+        expect(exported(page, 'first')).not.toBe(every);
+      });
+    }
+    it('stands one layout for every width on a page whose calls cannot change, as at every width', () => {
+      const page = withProbe('Field notes on basil and thyme', '');
+      expect(exported(page, undefined)).toBe(exported(page, 'every'));
+      expect(exported(page, 'first')).toBe(exported(page, 'every'));
+    });
+  });
+
   it('POSX-s scroll: a host that asks gets each sticky box\'s constraint after the boxes, an older host the answer as before', () => {
     const plan = marklessStyleExport(withCss('.bar { position: sticky; top: 0; }'), FLUID, undefined, 'system', undefined, true).exported.targets.ios!.plan!;
     const line = { assignment: 0, dpr: 3, viewport: { width: 402, height: 778 }, safeArea: { top: 0, right: 0, bottom: 0, left: 0 }, plan };

@@ -53,7 +53,7 @@ export function axLinesOf(input: LayoutInput, measurer: TextMeasurer, hidden: re
   if (out.kind !== 'ok') throw new Error(`the engine refused the input (${out.unsupported.code} at ${out.unsupported.nodeId})`);
   const abs = absoluteRects(out.boxes);
   const zoomed = resolvedInput(input, measurer, NO_ENGINE_FAULTS);
-  const ctx = { measurer, devicePixelRatio: zoomed.devicePixelRatio, faults: NO_ENGINE_FAULTS, gridFaults: NO_GRID_FAULTS, ifcs: new Map() };
+  const ctx = { measurer, devicePixelRatio: zoomed.devicePixelRatio, faults: NO_ENGINE_FAULTS, gridFaults: NO_GRID_FAULTS, ifcs: new Map(), widthDependence: [] };
   const owners = new Map<string, string>();
   ownersOf(zoomed.root, zoomed.root.id, owners);
   const lines: AxLine[] = [];

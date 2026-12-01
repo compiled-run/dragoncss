@@ -9,7 +9,7 @@ import { ahemFont, box, neutralEnvironment, px, span, text } from './helpers.ts'
 const G = 640;
 const CLAMP = (n: number): Partial<LayoutStyle> => ({ width: px(55), overflowX: 'hidden', overflowY: 'hidden', lineClamp: n });
 const t = (id: string, value: string, size = 10) => text(id, value, { font: ahemFont(size) });
-const ctx = (faults: EngineFaults = NO_ENGINE_FAULTS) => ({ measurer: ahemMeasurer, devicePixelRatio: 1, faults, gridFaults: NO_GRID_FAULTS, ifcs: new Map() });
+const ctx = (faults: EngineFaults = NO_ENGINE_FAULTS) => ({ measurer: ahemMeasurer, devicePixelRatio: 1, faults, gridFaults: NO_GRID_FAULTS, ifcs: new Map(), widthDependence: [] });
 
 function run(root: LayoutBox, faults: EngineFaults = NO_ENGINE_FAULTS): LayoutResult {
   return layoutWithFaults({ viewport: { width: 400, height: 300 }, devicePixelRatio: 1, ...neutralEnvironment({ width: 400, height: 300 }), root }, ahemMeasurer, faults);

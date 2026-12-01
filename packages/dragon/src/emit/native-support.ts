@@ -1083,7 +1083,7 @@ public final class DragonTree {
         bv.dragonScrollRefusal = scrollRefusals[id]
         // GEN-c: a symbol marker's paint rect and coverage from the translated paint-marker.ts, at its box's absolute LU origin.
         if let m = zMarkers[id], m.kind.description == "symbol" {
-          let mp = try paintMarker_markerSymbolPaint(Ctx(measurer, zoomed.devicePixelRatio, block_NO_ENGINE_FAULTS, grid_NO_GRID_FAULTS, JsObjectMap<LayoutBox, Ifc>()), m, a.x, a.y)
+          let mp = try paintMarker_markerSymbolPaint(Ctx(measurer, zoomed.devicePixelRatio, block_NO_ENGINE_FAULTS, grid_NO_GRID_FAULTS, JsObjectMap<LayoutBox, Ifc>(), JsArray<JsString>()), m, a.x, a.y)
           bv.dragonMarkerRect = [mp.left - e.left, mp.top - e.top, mp.right - mp.left, mp.bottom - mp.top]
           bv.dragonMarkerCoverage = mp.coverage.items
         }
@@ -1116,7 +1116,7 @@ public final class DragonTree {
     }
     for id in order {
       guard let tv = views[id] as? DragonTextView else { continue }
-      let ctx = Ctx(measurer, zoomed.devicePixelRatio, block_NO_ENGINE_FAULTS, grid_NO_GRID_FAULTS, JsObjectMap<LayoutBox, Ifc>())
+      let ctx = Ctx(measurer, zoomed.devicePixelRatio, block_NO_ENGINE_FAULTS, grid_NO_GRID_FAULTS, JsObjectMap<LayoutBox, Ifc>(), JsArray<JsString>())
       // Dragon places every glyph from x (device px from the view's left): shaped, the glyph ids and advances are HarfBuzz's for
       // code points [from, to) (shaping_pieceGlyphs); otherwise cmap's ids advance by the instance size times the font-unit
       // advance / unitsPerEm, summed in float as textAdvanceAt does.
@@ -1278,7 +1278,7 @@ public final class DragonTree {
     }
     for (bId, idx) in fragments {
       guard let pId = zParent[bId], let p = zBoxes[pId], let be = edges[bId] else { fatalError("dragon: inline box \(bId) has no container") }
-      let ctx = Ctx(measurer, zoomed.devicePixelRatio, block_NO_ENGINE_FAULTS, grid_NO_GRID_FAULTS, JsObjectMap<LayoutBox, Ifc>())
+      let ctx = Ctx(measurer, zoomed.devicePixelRatio, block_NO_ENGINE_FAULTS, grid_NO_GRID_FAULTS, JsObjectMap<LayoutBox, Ifc>(), JsArray<JsString>())
       let ifc = try inline_buildIfc(ctx, p)
       guard let b = ifc.boxes.items.firstIndex(where: { $0.id.description == bId }) else { fatalError("dragon: no inline box \(bId) in \(pId)") }
       var offsets: [Double] = []
@@ -2203,6 +2203,7 @@ import dev.dragon.dump.DumpTiming
 import dev.dragon.layout.Ctx
 import dev.dragon.layout.ControlBox
 import dev.dragon.layout.Ifc
+import dev.dragon.layout.JsArray
 import dev.dragon.layout.JsObjectMap
 import dev.dragon.layout.LayoutBox
 import dev.dragon.layout.LayoutInput
@@ -2598,7 +2599,7 @@ class DragonTree(val context: Context) {
         v.dragonScrollRefusal = scrollRefusals[id]
         // GEN-c: a symbol marker's paint rect and coverage from the translated paint-marker.ts, at its box's absolute LU origin.
         if (marker != null && marker.kind == "symbol") {
-          val mp = paintMarker_markerSymbolPaint(Ctx(measurer, zoomed.devicePixelRatio, block_NO_ENGINE_FAULTS, grid_NO_GRID_FAULTS, JsObjectMap<LayoutBox, Ifc>()), marker, a.x, a.y)
+          val mp = paintMarker_markerSymbolPaint(Ctx(measurer, zoomed.devicePixelRatio, block_NO_ENGINE_FAULTS, grid_NO_GRID_FAULTS, JsObjectMap<LayoutBox, Ifc>(), JsArray<String>()), marker, a.x, a.y)
           v.dragonMarkerRect = intArrayOf(dragonCheckedInt(mp.left - e.left, id + " marker x"), dragonCheckedInt(mp.top - e.top, id + " marker y"), dragonCheckedInt(mp.right - mp.left, id + " marker width"), dragonCheckedInt(mp.bottom - mp.top, id + " marker height"))
           v.dragonMarkerCoverage = mp.coverage.toList()
         }
@@ -2636,7 +2637,7 @@ class DragonTree(val context: Context) {
     }
     for (id in order) {
       val tv = views[id] as? DragonTextView ?: continue
-      val ctx = Ctx(measurer, zoomed.devicePixelRatio, block_NO_ENGINE_FAULTS, grid_NO_GRID_FAULTS, JsObjectMap<LayoutBox, Ifc>())
+      val ctx = Ctx(measurer, zoomed.devicePixelRatio, block_NO_ENGINE_FAULTS, grid_NO_GRID_FAULTS, JsObjectMap<LayoutBox, Ifc>(), JsArray<String>())
       // Dragon places every glyph from x (device px from the view's left): shaped, the glyph ids and advances are HarfBuzz's for
       // code points [from, to) (shaping_pieceGlyphs); otherwise cmap's ids advance by the instance size times the font-unit
       // advance / unitsPerEm, summed in float as textAdvanceAt does.
@@ -2811,7 +2812,7 @@ class DragonTree(val context: Context) {
       val pId = zParent[bId] ?: throw IllegalStateException("dragon: inline box " + bId + " has no container")
       val p = zBoxes[pId] ?: throw IllegalStateException("dragon: no container " + pId)
       val be = edges[bId] ?: throw IllegalStateException("dragon: inline box " + bId + " is not placed")
-      val ctx = Ctx(measurer, zoomed.devicePixelRatio, block_NO_ENGINE_FAULTS, grid_NO_GRID_FAULTS, JsObjectMap<LayoutBox, Ifc>())
+      val ctx = Ctx(measurer, zoomed.devicePixelRatio, block_NO_ENGINE_FAULTS, grid_NO_GRID_FAULTS, JsObjectMap<LayoutBox, Ifc>(), JsArray<String>())
       val ifc = inline_buildIfc(ctx, p)
       val b = ifc.boxes.indexOfFirst { it.id == bId }
       if (b < 0) throw IllegalStateException("dragon: no inline box " + bId + " in " + pId)

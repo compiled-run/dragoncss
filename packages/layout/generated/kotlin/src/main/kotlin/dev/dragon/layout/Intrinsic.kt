@@ -67,11 +67,11 @@ fun intrinsic_intrinsicContentInlineSize(ctx: Ctx, node: U_ControlBox_LayoutBox,
   var right: Double = units_ZERO
   // ts: packages/layout/src/intrinsic.ts:55
   run {
-    val _a178 = kids
-    var _i178 = 0
-    while (_i178 < _a178.size) {
-      val k: U_ControlBox_InlineBox_LayoutBox_LineBreak_ReplacedLeaf_TextLeaf = _a178[_i178]
-      _i178++
+    val _a181 = kids
+    var _i181 = 0
+    while (_i181 < _a181.size) {
+      val k: U_ControlBox_InlineBox_LayoutBox_LineBreak_ReplacedLeaf_TextLeaf = _a181[_i181]
+      _i181++
       // ts: packages/layout/src/intrinsic.ts:56
       if ((((!jsStrEq(k.kind, "box") && !jsStrEq((k as U_ControlBox_InlineBox_LineBreak_ReplacedLeaf_TextLeaf).kind, "control")) && !jsStrEq((k as U_InlineBox_LineBreak_ReplacedLeaf_TextLeaf).kind, "replaced")) || position_isOutOfFlow(ctx, (k as U_ControlBox_LayoutBox_ReplacedLeaf)))) {
         continue
@@ -103,11 +103,11 @@ fun intrinsic_menuListNaturalInlineSize(ctx: Ctx, node: ControlBox): Double {
   var inners: Double = 0.0
   // ts: packages/layout/src/intrinsic.ts:77
   run {
-    val _a179 = node.children
-    var _i179 = 0
-    while (_i179 < _a179.size) {
-      val k: U_ControlBox_InlineBox_LayoutBox_LineBreak_ReplacedLeaf_TextLeaf = _a179[_i179]
-      _i179++
+    val _a182 = node.children
+    var _i182 = 0
+    while (_i182 < _a182.size) {
+      val k: U_ControlBox_InlineBox_LayoutBox_LineBreak_ReplacedLeaf_TextLeaf = _a182[_i182]
+      _i182++
       // ts: packages/layout/src/intrinsic.ts:78
       if ((!jsStrEq(k.kind, "control") || !jsStrEq((k as ControlBox).control.kind, "select-inner"))) {
         continue
@@ -123,11 +123,11 @@ fun intrinsic_menuListNaturalInlineSize(ctx: Ctx, node: ControlBox): Double {
       }
       // ts: packages/layout/src/intrinsic.ts:82
       run {
-        val _a180 = (k as ControlBox).children
-        var _i180 = 0
-        while (_i180 < _a180.size) {
-          val t: U_ControlBox_InlineBox_LayoutBox_LineBreak_ReplacedLeaf_TextLeaf = _a180[_i180]
-          _i180++
+        val _a183 = (k as ControlBox).children
+        var _i183 = 0
+        while (_i183 < _a183.size) {
+          val t: U_ControlBox_InlineBox_LayoutBox_LineBreak_ReplacedLeaf_TextLeaf = _a183[_i183]
+          _i183++
           // ts: packages/layout/src/intrinsic.ts:83
           if (jsStrEq(t.kind, "text")) {
             shown = (shown + (t as TextLeaf).text)
@@ -143,11 +143,11 @@ fun intrinsic_menuListNaturalInlineSize(ctx: Ctx, node: ControlBox): Double {
   var widest: Double = 0.0
   // ts: packages/layout/src/intrinsic.ts:88
   run {
-    val _a181 = (c as ControlKind_selectMenulist).options
-    var _i181 = 0
-    while (_i181 < _a181.size) {
-      val o: TextLeaf = _a181[_i181]
-      _i181++
+    val _a184 = (c as ControlKind_selectMenulist).options
+    var _i184 = 0
+    while (_i184 < _a184.size) {
+      val o: TextLeaf = _a184[_i184]
+      _i184++
       // ts: packages/layout/src/intrinsic.ts:89
       if ((ctx.faults.menuListShownLabelOnly && !jsStrEq(o.text, shown))) {
         continue
@@ -264,11 +264,11 @@ fun intrinsic_flexIntrinsicContent(ctx: Ctx, box: LayoutBox, kind: String): Doub
     var widest: Double = units_ZERO
     // ts: packages/layout/src/intrinsic.ts:162
     run {
-      val _a182 = contributions
-      var _i182 = 0
-      while (_i182 < _a182.size) {
-        val c: Double = _a182[_i182]
-        _i182++
+      val _a185 = contributions
+      var _i185 = 0
+      while (_i185 < _a185.size) {
+        val c: Double = _a185[_i185]
+        _i185++
         widest = units_max(widest, c)
       }
     }

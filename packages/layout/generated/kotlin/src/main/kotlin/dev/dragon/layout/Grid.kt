@@ -620,11 +620,11 @@ fun grid_repeaterSize(sizes: JsArray<U_TrackSize_breadth_TrackSize_fitContent_Tr
   var size: Double = units_ZERO
   // ts: packages/layout/src/grid.ts:519
   run {
-    val _a55 = sizes
-    var _i55 = 0
-    while (_i55 < _a55.size) {
-      val t: U_TrackSize_breadth_TrackSize_fitContent_TrackSize_minmax = _a55[_i55]
-      _i55++
+    val _a58 = sizes
+    var _i58 = 0
+    while (_i58 < _a58.size) {
+      val t: U_TrackSize_breadth_TrackSize_fitContent_TrackSize_minmax = _a58[_i58]
+      _i58++
       // ts: packages/layout/src/grid.ts:520
       if (grid_definitionIntrinsic(t)) {
         throw JsError("an automatic repetition beside an intrinsic track size; validateLayoutInput rejects this input")
@@ -663,11 +663,11 @@ fun grid_autoRepetitions(template: JsArray<TrackRepeater>, auto: GridAutoRepeat,
   var nonAuto: Double = units_ZERO
   // ts: packages/layout/src/grid.ts:543
   run {
-    val _a56 = template
-    var _i56 = 0
-    while (_i56 < _a56.size) {
-      val r: TrackRepeater = _a56[_i56]
-      _i56++
+    val _a59 = template
+    var _i59 = 0
+    while (_i59 < _a59.size) {
+      val r: TrackRepeater = _a59[_i59]
+      _i59++
       nonAuto = units_add(nonAuto, units_mulInt(grid_repeaterSize(r.sizes, false, gutter, size, engineFaults), r.count))
     }
   }
@@ -708,11 +708,11 @@ fun grid_axisTracks(box: LayoutBox, g: GridContainerStyle, axis: String, availab
   if ((auto == null)) {
     // ts: packages/layout/src/grid.ts:569
     run {
-      val _a57 = template
-      var _i57 = 0
-      while (_i57 < _a57.size) {
-        val r: TrackRepeater = _a57[_i57]
-        _i57++
+      val _a60 = template
+      var _i60 = 0
+      while (_i60 < _a60.size) {
+        val r: TrackRepeater = _a60[_i60]
+        _i60++
         jsPush(repeaters, GridRepeater(r.count, r.sizes, false))
       }
     }
@@ -1033,11 +1033,11 @@ fun grid_frontOverlapping(list: GridPlacedList, c: GridCursor): Double {
   var best: Double = -1.0
   // ts: packages/layout/src/grid.ts:768
   run {
-    val _a58 = c.overlapping
-    var _i58 = 0
-    while (_i58 < _a58.size) {
-      val i: Double = _a58[_i58]
-      _i58++
+    val _a61 = c.overlapping
+    var _i61 = 0
+    while (_i61 < _a61.size) {
+      val i: Double = _a61[_i61]
+      _i61++
       // ts: packages/layout/src/grid.ts:769
       if ((best < 0.0)) {
         best = i
@@ -1146,17 +1146,17 @@ fun grid_moveCursorToFitGridSpan(list: GridPlacedList, c: GridCursor, majorSpan:
   }
   // ts: packages/layout/src/grid.ts:832
   run {
-    loop54@ while (true) {
-      loop54_body@ do {
+    loop55@ while (true) {
+      loop55_body@ do {
         grid_updateItemsOverlappingMajorLine(list, c)
         nextMinor = c.current.minor
         // ts: packages/layout/src/grid.ts:835
         run {
-          val _a59 = c.overlapping
-          var _i59 = 0
-          while (_i59 < _a59.size) {
-            val i: Double = _a59[_i59]
-            _i59++
+          val _a62 = c.overlapping
+          var _i62 = 0
+          while (_i62 < _a62.size) {
+            val i: Double = _a62[_i62]
+            _i62++
             val p: GridPlacedItem = jsUnwrap(jsAt(list.items, i))
             // ts: packages/layout/src/grid.ts:837
             if (((nextMinor < p.minorEnd) && (p.minorStart < (nextMinor + minorSpan)))) {
@@ -1170,7 +1170,7 @@ fun grid_moveCursorToFitGridSpan(list: GridPlacedList, c: GridCursor, majorSpan:
         }
         // ts: packages/layout/src/grid.ts:842
         if ((!fits())) {
-          break@loop54_body
+          break@loop55_body
         }
         var upcoming: Double = c.next
         // ts: packages/layout/src/grid.ts:844
@@ -1257,11 +1257,11 @@ fun grid_runPlacement(g: GridContainerStyle, boxes: JsArray<U_ControlBox_LayoutB
   var rowStartOffset: Double = 0.0
   // ts: packages/layout/src/grid.ts:903
   run {
-    val _a60 = boxes
-    var _i60 = 0
-    while (_i60 < _a60.size) {
-      val b: U_ControlBox_LayoutBox_ReplacedLeaf = _a60[_i60]
-      _i60++
+    val _a63 = boxes
+    var _i63 = 0
+    while (_i63 < _a63.size) {
+      val b: U_ControlBox_LayoutBox_ReplacedLeaf = _a63[_i63]
+      _i63++
       val gi: GridItemStyle? = b.style.gridItem
       // ts: packages/layout/src/grid.ts:905
       if ((gi == null)) {
@@ -1339,11 +1339,11 @@ fun grid_runPlacement(g: GridContainerStyle, boxes: JsArray<U_ControlBox_LayoutB
 })
     // ts: packages/layout/src/grid.ts:946
     run {
-      val _a61 = ordered
-      var _i61 = 0
-      while (_i61 < _a61.size) {
-        val o: GridIndexedPlaced = _a61[_i61]
-        _i61++
+      val _a64 = ordered
+      var _i64 = 0
+      while (_i64 < _a64.size) {
+        val o: GridIndexedPlaced = _a64[_i64]
+        _i64++
         val index: Double = jsLength(list.items)
         o.p.prev = list.tail
         jsPush(list.items, o.p)
@@ -1360,11 +1360,11 @@ fun grid_runPlacement(g: GridContainerStyle, boxes: JsArray<U_ControlBox_LayoutB
     val minorCursors: JsArray<GridMinorCursor> = jsArrayOf<GridMinorCursor>()
     // ts: packages/layout/src/grid.ts:959
     run {
-      val _a62 = locked
-      var _i62 = 0
-      while (_i62 < _a62.size) {
-        val i: Double = _a62[_i62]
-        _i62++
+      val _a65 = locked
+      var _i65 = 0
+      while (_i65 < _a65.size) {
+        val i: Double = _a65[_i65]
+        _i65++
         val major: GridAxisPosition = jsUnwrap(jsAt(majors, i))
         val minor: GridAxisPosition = jsUnwrap(jsAt(minors, i))
         val c: GridCursor = grid_newCursor(list)
@@ -1401,11 +1401,11 @@ fun grid_runPlacement(g: GridContainerStyle, boxes: JsArray<U_ControlBox_LayoutB
     var cursor: GridCursor = grid_newCursor(list)
     // ts: packages/layout/src/grid.ts:981
     run {
-      val _a63 = notLocked
-      var _i63 = 0
-      while (_i63 < _a63.size) {
-        val i: Double = _a63[_i63]
-        _i63++
+      val _a66 = notLocked
+      var _i66 = 0
+      while (_i66 < _a66.size) {
+        val i: Double = _a66[_i66]
+        _i66++
         val major: GridAxisPosition = jsUnwrap(jsAt(majors, i))
         val minor: GridAxisPosition = jsUnwrap(jsAt(minors, i))
         // ts: packages/layout/src/grid.ts:984
@@ -1450,11 +1450,11 @@ fun grid_buildRanges(explicit: JsArray<GridRepeater>, implicitSize: Double, star
   var cur: Double = startOffset
   // ts: packages/layout/src/grid.ts:1026
   run {
-    val _a64 = explicit
-    var _i64 = 0
-    while (_i64 < _a64.size) {
-      val r: GridRepeater = _a64[_i64]
-      _i64++
+    val _a67 = explicit
+    var _i67 = 0
+    while (_i67 < _a67.size) {
+      val r: GridRepeater = _a67[_i67]
+      _i67++
       jsPush(starts, cur)
       cur += grid_repeaterTrackCount(r)
       jsPush(ends, cur)
@@ -1469,11 +1469,11 @@ fun grid_buildRanges(explicit: JsArray<GridRepeater>, implicitSize: Double, star
   }
   // ts: packages/layout/src/grid.ts:1038
   run {
-    val _a65 = spans
-    var _i65 = 0
-    while (_i65 < _a65.size) {
-      val s: GridLines = _a65[_i65]
-      _i65++
+    val _a68 = spans
+    var _i68 = 0
+    while (_i68 < _a68.size) {
+      val s: GridLines = _a68[_i68]
+      _i68++
       jsPush(starts, s.start)
       jsPush(ends, s.end)
     }
@@ -1554,11 +1554,11 @@ fun grid_newCollection(axis: String, explicit: JsArray<GridRepeater>, ranges: Js
   var tracks: Double = 0.0
   // ts: packages/layout/src/grid.ts:1105
   run {
-    val _a66 = ranges
-    var _i66 = 0
-    while (_i66 < _a66.size) {
-      val r: GridRange = _a66[_i66]
-      _i66++
+    val _a69 = ranges
+    var _i69 = 0
+    while (_i69 < _a69.size) {
+      val r: GridRange = _a69[_i69]
+      _i69++
       // ts: packages/layout/src/grid.ts:1105
       if ((!r.collapsed)) {
         tracks += r.trackCount
@@ -1644,11 +1644,11 @@ fun grid_buildSets(grid: GridState, c: GridCollection, available: Double): Unit 
   var all: GridProps = grid_NO_PROPS()
   // ts: packages/layout/src/grid.ts:1163
   run {
-    val _a67 = c.ranges
-    var _i67 = 0
-    while (_i67 < _a67.size) {
-      val range: GridRange = _a67[_i67]
-      _i67++
+    val _a70 = c.ranges
+    var _i70 = 0
+    while (_i70 < _a70.size) {
+      val range: GridRange = _a70[_i70]
+      _i70++
       var props: GridProps = grid_NO_PROPS()
       // ts: packages/layout/src/grid.ts:1165
       if (range.collapsed) {
@@ -1706,11 +1706,11 @@ fun grid_buildSets(grid: GridState, c: GridCollection, available: Double): Unit 
   c.props = all
   // ts: packages/layout/src/grid.ts:1193
   run {
-    val _a68 = c.sets
-    var _i68 = 0
-    while (_i68 < _a68.size) {
-      val s: GridSet = _a68[_i68]
-      _i68++
+    val _a71 = c.sets
+    var _i71 = 0
+    while (_i71 < _a71.size) {
+      val s: GridSet = _a71[_i71]
+      _i71++
       val t: GridTrack = s.track
       // ts: packages/layout/src/grid.ts:1195
       if ((t.fitContent && (t.limit != null))) {
@@ -1756,11 +1756,11 @@ fun grid_totalTrackSize(c: GridCollection): Double {
   var total: Double = units_ZERO
   // ts: packages/layout/src/grid.ts:1223
   run {
-    val _a69 = c.sets
-    var _i69 = 0
-    while (_i69 < _a69.size) {
-      val s: GridSet = _a69[_i69]
-      _i69++
+    val _a72 = c.sets
+    var _i72 = 0
+    while (_i72 < _a72.size) {
+      val s: GridSet = _a72[_i72]
+      _i72++
       total = units_add(total, units_add(s.baseSize, units_mulInt(c.gutter, s.trackCount)))
     }
   }
@@ -1774,11 +1774,11 @@ fun grid_cacheInitializedGeometry(c: GridCollection, first: Double): Unit {
   var offset: Double = first
   // ts: packages/layout/src/grid.ts:1231
   run {
-    val _a70 = c.sets
-    var _i70 = 0
-    while (_i70 < _a70.size) {
-      val s: GridSet = _a70[_i70]
-      _i70++
+    val _a73 = c.sets
+    var _i73 = 0
+    while (_i73 < _a73.size) {
+      val s: GridSet = _a73[_i73]
+      _i73++
       // ts: packages/layout/src/grid.ts:1232
       if ((s.growthLimit == grid_INDEFINITE)) {
         jsPush(lastIndefinite, (jsLength(lastIndefinite) - 1.0))
@@ -1801,11 +1801,11 @@ fun grid_finalizeGeometry(c: GridCollection, first: Double, gutter: Double): Uni
   var offset: Double = first
   // ts: packages/layout/src/grid.ts:1248
   run {
-    val _a71 = c.sets
-    var _i71 = 0
-    while (_i71 < _a71.size) {
-      val s: GridSet = _a71[_i71]
-      _i71++
+    val _a74 = c.sets
+    var _i74 = 0
+    while (_i74 < _a74.size) {
+      val s: GridSet = _a74[_i74]
+      _i74++
       offset = units_add(offset, units_add(s.baseSize, units_mulInt(gutter, s.trackCount)))
       jsPush(geometry, GridSetGeometry(offset, s.trackCount))
     }
@@ -2030,11 +2030,11 @@ fun grid_distributeExtraSpace(ctx: Ctx, extraSpace: Double, flexSum: Double, equ
   if ((extra == grid_INDEFINITE)) {
     // ts: packages/layout/src/grid.ts:1401
     run {
-      val _a72 = toGrow
-      var _i72 = 0
-      while (_i72 < _a72.size) {
-        val s: GridSet = _a72[_i72]
-        _i72++
+      val _a75 = toGrow
+      var _i75 = 0
+      while (_i75 < _a75.size) {
+        val s: GridSet = _a75[_i75]
+        _i75++
         s.itemIncurredIncrease = grid_growthPotential(s, type, true)
       }
     }
@@ -2043,11 +2043,11 @@ fun grid_distributeExtraSpace(ctx: Ctx, extraSpace: Double, flexSum: Double, equ
   var growable: Double = 0.0
   // ts: packages/layout/src/grid.ts:1405
   run {
-    val _a73 = toGrow
-    var _i73 = 0
-    while (_i73 < _a73.size) {
-      val s: GridSet = _a73[_i73]
-      _i73++
+    val _a76 = toGrow
+    var _i76 = 0
+    while (_i76 < _a76.size) {
+      val s: GridSet = _a76[_i76]
+      _i76++
       s.itemIncurredIncrease = units_ZERO
       // ts: packages/layout/src/grid.ts:1407
       if ((grid_growthPotential(s, type, true) != units_ZERO)) {
@@ -2113,11 +2113,11 @@ fun grid_distributeExtraSpace(ctx: Ctx, extraSpace: Double, flexSum: Double, equ
   }
   // ts: packages/layout/src/grid.ts:1444
   run {
-    val _a74 = sets
-    var _i74 = 0
-    while (_i74 < _a74.size) {
-      val s: GridSet = _a74[_i74]
-      _i74++
+    val _a77 = sets
+    var _i77 = 0
+    while (_i77 < _a77.size) {
+      val s: GridSet = _a77[_i77]
+      _i77++
       // ts: packages/layout/src/grid.ts:1445
       if ((growable == 0.0)) {
         break
@@ -2135,11 +2135,11 @@ fun grid_distributeExtraSpace(ctx: Ctx, extraSpace: Double, flexSum: Double, equ
     growable = 0.0
     // ts: packages/layout/src/grid.ts:1452
     run {
-      val _a75 = beyondSets
-      var _i75 = 0
-      while (_i75 < _a75.size) {
-        val s: GridSet = _a75[_i75]
-        _i75++
+      val _a78 = beyondSets
+      var _i78 = 0
+      while (_i78 < _a78.size) {
+        val s: GridSet = _a78[_i78]
+        _i78++
         // ts: packages/layout/src/grid.ts:1452
         if ((beyondPotential(s) != units_ZERO)) {
           growable += s.trackCount
@@ -2149,11 +2149,11 @@ fun grid_distributeExtraSpace(ctx: Ctx, extraSpace: Double, flexSum: Double, equ
     ratioSum = growable
     // ts: packages/layout/src/grid.ts:1454
     run {
-      val _a76 = beyondSets
-      var _i76 = 0
-      while (_i76 < _a76.size) {
-        val s: GridSet = _a76[_i76]
-        _i76++
+      val _a79 = beyondSets
+      var _i79 = 0
+      while (_i79 < _a79.size) {
+        val s: GridSet = _a79[_i79]
+        _i79++
         // ts: packages/layout/src/grid.ts:1455
         if ((growable == 0.0)) {
           break
@@ -2205,21 +2205,21 @@ fun grid_itemSpanSize(item: GridItemData, axis: String): Double {
 fun grid_accommodateItems(ctx: Ctx, c: GridCollection, group: JsArray<GridItemData>, type: String, spansFlex: Boolean, contribution: (String, GridItemData) -> Double): Unit {
   // ts: packages/layout/src/grid.ts:1481
   run {
-    val _a77 = c.sets
-    var _i77 = 0
-    while (_i77 < _a77.size) {
-      val s: GridSet = _a77[_i77]
-      _i77++
+    val _a80 = c.sets
+    var _i80 = 0
+    while (_i80 < _a80.size) {
+      val s: GridSet = _a80[_i80]
+      _i80++
       s.plannedIncrease = grid_INDEFINITE
     }
   }
   // ts: packages/layout/src/grid.ts:1482
   run {
-    val _a78 = group
-    var _i78 = 0
-    while (_i78 < _a78.size) {
-      val item: GridItemData = _a78[_i78]
-      _i78++
+    val _a81 = group
+    var _i81 = 0
+    while (_i81 < _a81.size) {
+      val item: GridItemData = _a81[_i81]
+      _i81++
       val toGrow: JsArray<GridSet> = jsArrayOf<GridSet>()
       val beyond: JsArray<GridSet> = jsArrayOf<GridSet>()
       var flexSum: Double = 0.0
@@ -2230,11 +2230,11 @@ fun grid_accommodateItems(ctx: Ctx, c: GridCollection, group: JsArray<GridItemDa
       }
       // ts: packages/layout/src/grid.ts:1488
       run {
-        val _a79 = grid_setsOf(c, grid_itemSets(item, c.axis))
-        var _i79 = 0
-        while (_i79 < _a79.size) {
-          val s: GridSet = _a79[_i79]
-          _i79++
+        val _a82 = grid_setsOf(c, grid_itemSets(item, c.axis))
+        var _i82 = 0
+        while (_i82 < _a82.size) {
+          val s: GridSet = _a82[_i82]
+          _i82++
           spanned = units_add(spanned, grid_affectedSize(s, type))
           // ts: packages/layout/src/grid.ts:1490
           if ((spansFlex && (!grid_isFlex(s.track.max)))) {
@@ -2275,11 +2275,11 @@ fun grid_accommodateItems(ctx: Ctx, c: GridCollection, group: JsArray<GridItemDa
       }
       // ts: packages/layout/src/grid.ts:1503
       run {
-        val _a80 = toGrow
-        var _i80 = 0
-        while (_i80 < _a80.size) {
-          val s: GridSet = _a80[_i80]
-          _i80++
+        val _a83 = toGrow
+        var _i83 = 0
+        while (_i83 < _a83.size) {
+          val s: GridSet = _a83[_i83]
+          _i83++
           s.plannedIncrease = grid_maxLu(s.itemIncurredIncrease, s.plannedIncrease)
         }
       }
@@ -2287,11 +2287,11 @@ fun grid_accommodateItems(ctx: Ctx, c: GridCollection, group: JsArray<GridItemDa
   }
   // ts: packages/layout/src/grid.ts:1505
   run {
-    val _a81 = c.sets
-    var _i81 = 0
-    while (_i81 < _a81.size) {
-      val s: GridSet = _a81[_i81]
-      _i81++
+    val _a84 = c.sets
+    var _i84 = 0
+    while (_i84 < _a84.size) {
+      val s: GridSet = _a84[_i84]
+      _i84++
       grid_growAffectedSize(type, s)
     }
   }
@@ -2403,21 +2403,21 @@ fun grid_maximizeTracks(ctx: Ctx, c: GridCollection, available: GridAvailable, c
     var tracks: Double = 0.0
     // ts: packages/layout/src/grid.ts:1563
     run {
-      val _a82 = c.sets
-      var _i82 = 0
-      while (_i82 < _a82.size) {
-        val s: GridSet = _a82[_i82]
-        _i82++
+      val _a85 = c.sets
+      var _i85 = 0
+      while (_i85 < _a85.size) {
+        val s: GridSet = _a85[_i85]
+        _i85++
         tracks += s.trackCount
       }
     }
     // ts: packages/layout/src/grid.ts:1564
     run {
-      val _a83 = c.sets
-      var _i83 = 0
-      while (_i83 < _a83.size) {
-        val s: GridSet = _a83[_i83]
-        _i83++
+      val _a86 = c.sets
+      var _i86 = 0
+      while (_i86 < _a86.size) {
+        val s: GridSet = _a86[_i86]
+        _i86++
         grid_increaseBaseSize(s, units_add(s.baseSize, units_equalShare(free, s.trackCount, tracks)))
       }
     }
@@ -2429,11 +2429,11 @@ fun grid_maximizeTracks(ctx: Ctx, c: GridCollection, available: GridAvailable, c
   val sets: JsArray<GridSet> = grid_distributeExtraSpace(ctx, free, 0.0, true, "free-space", jsCopy(c.sets), null, false)
   // ts: packages/layout/src/grid.ts:1569
   run {
-    val _a84 = sets
-    var _i84 = 0
-    while (_i84 < _a84.size) {
-      val s: GridSet = _a84[_i84]
-      _i84++
+    val _a87 = sets
+    var _i87 = 0
+    while (_i87 < _a87.size) {
+      val s: GridSet = _a87[_i87]
+      _i87++
       grid_increaseBaseSize(s, units_add(s.baseSize, s.itemIncurredIncrease))
     }
   }
@@ -2450,11 +2450,11 @@ fun grid_maximizeTracks(ctx: Ctx, c: GridCollection, available: GridAvailable, c
     val redone: JsArray<GridSet> = grid_distributeExtraSpace(ctx, room, 0.0, true, "free-space", jsCopy(c.sets), null, false)
     // ts: packages/layout/src/grid.ts:1579
     run {
-      val _a85 = redone
-      var _i85 = 0
-      while (_i85 < _a85.size) {
-        val s: GridSet = _a85[_i85]
-        _i85++
+      val _a88 = redone
+      var _i88 = 0
+      while (_i88 < _a88.size) {
+        val s: GridSet = _a88[_i88]
+        _i88++
         grid_increaseBaseSize(s, units_add(s.baseSize, s.itemIncurredIncrease))
       }
     }
@@ -2486,11 +2486,11 @@ fun grid_stretchAutoTracks(ctx: Ctx, grid: GridState, c: GridCollection, availab
   val sets: JsArray<GridSet> = grid_distributeExtraSpace(ctx, free, 0.0, true, "free-space", toGrow, toGrow, true)
   // ts: packages/layout/src/grid.ts:1592
   run {
-    val _a86 = sets
-    var _i86 = 0
-    while (_i86 < _a86.size) {
-      val s: GridSet = _a86[_i86]
-      _i86++
+    val _a89 = sets
+    var _i89 = 0
+    while (_i89 < _a89.size) {
+      val s: GridSet = _a89[_i89]
+      _i89++
       grid_increaseBaseSize(s, units_add(s.baseSize, s.itemIncurredIncrease))
     }
   }
@@ -2504,11 +2504,11 @@ fun grid_findFrSize(ctx: Ctx, c: GridCollection, sets: JsArray<GridSet>, space: 
   val flexible: JsArray<GridSet> = jsArrayOf<GridSet>()
   // ts: packages/layout/src/grid.ts:1601
   run {
-    val _a87 = sets
-    var _i87 = 0
-    while (_i87 < _a87.size) {
-      val s: GridSet = _a87[_i87]
-      _i87++
+    val _a90 = sets
+    var _i90 = 0
+    while (_i90 < _a90.size) {
+      val s: GridSet = _a90[_i90]
+      _i90++
       // ts: packages/layout/src/grid.ts:1602
       if ((grid_isFlex(s.track.max) && (!units_floatNearlyEqual(grid_setFlex(s), 0.0)))) {
         flexSum = units_flexSumAdd(flexSum, grid_setFlex(s))
@@ -2581,11 +2581,11 @@ fun grid_expandFlexibleTracks(ctx: Ctx, c: GridCollection, items: JsArray<GridIt
   } else {
     // ts: packages/layout/src/grid.ts:1641
     run {
-      val _a88 = items
-      var _i88 = 0
-      while (_i88 < _a88.size) {
-        val item: GridItemData = _a88[_i88]
-        _i88++
+      val _a91 = items
+      var _i91 = 0
+      while (_i91 < _a91.size) {
+        val item: GridItemData = _a91[_i91]
+        _i91++
         // ts: packages/layout/src/grid.ts:1642
         if ((!grid_itemProps(item, c.axis).flexible)) {
           continue
@@ -2600,11 +2600,11 @@ fun grid_expandFlexibleTracks(ctx: Ctx, c: GridCollection, items: JsArray<GridIt
     }
     // ts: packages/layout/src/grid.ts:1647
     run {
-      val _a89 = c.sets
-      var _i89 = 0
-      while (_i89 < _a89.size) {
-        val s: GridSet = _a89[_i89]
-        _i89++
+      val _a92 = c.sets
+      var _i92 = 0
+      while (_i92 < _a92.size) {
+        val s: GridSet = _a92[_i92]
+        _i92++
         // ts: packages/layout/src/grid.ts:1648
         if ((!grid_isFlex(s.track.max))) {
           continue
@@ -2621,11 +2621,11 @@ fun grid_expandFlexibleTracks(ctx: Ctx, c: GridCollection, items: JsArray<GridIt
   var leftover: Double = 0.0
   // ts: packages/layout/src/grid.ts:1655
   run {
-    val _a90 = c.sets
-    var _i90 = 0
-    while (_i90 < _a90.size) {
-      val s: GridSet = _a90[_i90]
-      _i90++
+    val _a93 = c.sets
+    var _i93 = 0
+    while (_i93 < _a93.size) {
+      val s: GridSet = _a93[_i93]
+      _i93++
       // ts: packages/layout/src/grid.ts:1656
       if ((!grid_isFlex(s.track.max))) {
         continue
@@ -2651,11 +2651,11 @@ fun grid_growthLimitsUnused(ctx: Ctx, grid: GridState, c: GridCollection, availa
   if (jsStrEq(constraint, "min-content")) {
     // ts: packages/layout/src/grid.ts:1676
     run {
-      val _a91 = grid.items
-      var _i91 = 0
-      while (_i91 < _a91.size) {
-        val i: GridItemData = _a91[_i91]
-        _i91++
+      val _a94 = grid.items
+      var _i94 = 0
+      while (_i94 < _a94.size) {
+        val i: GridItemData = _a94[_i94]
+        _i94++
         // ts: packages/layout/src/grid.ts:1676
         if ((grid_itemProps(i, c.axis).intrinsic && (grid_itemSpanSize(i, c.axis) != 1.0))) {
           return false
@@ -2680,11 +2680,11 @@ fun grid_computeUsedTrackSizes(ctx: Ctx, grid: GridState, c: GridCollection, ava
   }
   // ts: packages/layout/src/grid.ts:1687
   run {
-    val _a92 = c.sets
-    var _i92 = 0
-    while (_i92 < _a92.size) {
-      val s: GridSet = _a92[_i92]
-      _i92++
+    val _a95 = c.sets
+    var _i95 = 0
+    while (_i95 < _a95.size) {
+      val s: GridSet = _a95[_i95]
+      _i95++
       // ts: packages/layout/src/grid.ts:1687
       if ((s.growthLimit == grid_INDEFINITE)) {
         s.growthLimit = s.baseSize
@@ -3073,11 +3073,11 @@ fun grid_computeBaselines(ctx: Ctx, grid: GridState, axis: String): Unit {
   grid_resetBaselines(c)
   // ts: packages/layout/src/grid.ts:2086
   run {
-    val _a93 = grid.items
-    var _i93 = 0
-    while (_i93 < _a93.size) {
-      val item: GridItemData = _a93[_i93]
-      _i93++
+    val _a96 = grid.items
+    var _i96 = 0
+    while (_i96 < _a96.size) {
+      val item: GridItemData = _a96[_i96]
+      _i96++
       // ts: packages/layout/src/grid.ts:2087
       if (jsStrEq(grid_baselineKind(item, axis), "none")) {
         continue
@@ -3181,11 +3181,11 @@ fun grid_initializeTrackSizes(ctx: Ctx, grid: GridState, axis: String): Unit {
   grid_buildSets(grid, c, available)
   // ts: packages/layout/src/grid.ts:2172
   run {
-    val _a94 = grid.items
-    var _i94 = 0
-    while (_i94 < _a94.size) {
-      val item: GridItemData = _a94[_i94]
-      _i94++
+    val _a97 = grid.items
+    var _i97 = 0
+    while (_i97 < _a97.size) {
+      val item: GridItemData = _a97[_i97]
+      _i97++
       val span: GridLines = (if (jsStrEq(axis, "columns")) item.column else item.row)
       val sets: GridSetIndices = grid_setIndicesOf(c, span)
       val props: GridProps = grid_spanPropsOf(c, span)
@@ -3226,11 +3226,11 @@ fun grid_completeTrackSizing(ctx: Ctx, grid: GridState, axis: String, constraint
   if ((checkDependent && jsStrEq(axis, "rows"))) {
     // ts: packages/layout/src/grid.ts:2203
     run {
-      val _a95 = grid.items
-      var _i95 = 0
-      while (_i95 < _a95.size) {
-        val item: GridItemData = _a95[_i95]
-        _i95++
+      val _a98 = grid.items
+      var _i98 = 0
+      while (_i98 < _a98.size) {
+        val item: GridItemData = _a98[_i98]
+        _i98++
         // ts: packages/layout/src/grid.ts:2203
         if (item.sizingDependsOnBlockSize) {
           jsPush(dependent, GridDependentItem(item.rowSets, grid_setSpanSize(c, item.rowSets.begin, item.rowSets.end)))
@@ -3242,11 +3242,11 @@ fun grid_completeTrackSizing(ctx: Ctx, grid: GridState, axis: String, constraint
   grid_finalizeGeometry(c, first.start, first.gutter)
   // ts: packages/layout/src/grid.ts:2207
   run {
-    val _a96 = dependent
-    var _i96 = 0
-    while (_i96 < _a96.size) {
-      val d: GridDependentItem = _a96[_i96]
-      _i96++
+    val _a99 = dependent
+    var _i99 = 0
+    while (_i99 < _a99.size) {
+      val d: GridDependentItem = _a99[_i99]
+      _i99++
       // ts: packages/layout/src/grid.ts:2207
       if ((grid_setSpanSize(c, d.sets.begin, d.sets.end) != d.cached)) {
         return true
@@ -3280,11 +3280,11 @@ fun grid_buildGrid(ctx: Ctx, box: LayoutBox, pad: Edges, bor: Edges, available: 
   val outOfFlow: JsArray<LayoutBox> = jsArrayOf<LayoutBox>()
   // ts: packages/layout/src/grid.ts:2230
   run {
-    val _a97 = box.children
-    var _i97 = 0
-    while (_i97 < _a97.size) {
-      val k: U_ControlBox_InlineBox_LayoutBox_LineBreak_ReplacedLeaf_TextLeaf = _a97[_i97]
-      _i97++
+    val _a100 = box.children
+    var _i100 = 0
+    while (_i100 < _a100.size) {
+      val k: U_ControlBox_InlineBox_LayoutBox_LineBreak_ReplacedLeaf_TextLeaf = _a100[_i100]
+      _i100++
       // ts: packages/layout/src/grid.ts:2231
       if (((!jsStrEq(k.kind, "box") && !jsStrEq((k as U_ControlBox_InlineBox_LineBreak_ReplacedLeaf_TextLeaf).kind, "replaced")) && !jsStrEq((k as U_ControlBox_InlineBox_LineBreak_TextLeaf).kind, "control"))) {
         throw JsError(((k as U_InlineBox_LineBreak_TextLeaf).id + " is inline content directly in grid container " + box.id + "; validateLayoutInput rejects this input"))
@@ -3377,11 +3377,11 @@ fun grid_layoutGridContainer(ctx: Ctx, box: LayoutBox, a: GridArgs): GridResult 
     var ratioItem: String? = null
     // ts: packages/layout/src/grid.ts:2334
     run {
-      val _a98 = grid.items
-      var _i98 = 0
-      while (_i98 < _a98.size) {
-        val i: GridItemData = _a98[_i98]
-        _i98++
+      val _a101 = grid.items
+      var _i101 = 0
+      while (_i101 < _a101.size) {
+        val i: GridItemData = _a101[_i101]
+        _i101++
         val f: String? = replaced_followedImageUnder((i.box as U_ControlBox_InlineBox_LayoutBox_LineBreak_ReplacedLeaf_TextLeaf))
         // ts: packages/layout/src/grid.ts:2336
         if (((f != null) && (followed == null))) {
@@ -3420,11 +3420,11 @@ fun grid_placeItems(ctx: Ctx, grid: GridState, a: GridArgs, intrinsicContent: Do
   var firstSet: Double = grid_NOT_FOUND
   // ts: packages/layout/src/grid.ts:2364
   run {
-    val _a99 = grid.items
-    var _i99 = 0
-    while (_i99 < _a99.size) {
-      val item: GridItemData = _a99[_i99]
-      _i99++
+    val _a102 = grid.items
+    var _i102 = 0
+    while (_i102 < _a102.size) {
+      val item: GridItemData = _a102[_i102]
+      _i102++
       val inlineOffset: Double = grid_setOffset(grid.columns, item.columnSets.begin)
       val blockOffset: Double = grid_setOffset(grid.rows, item.rowSets.begin)
       val areaInline: Double = grid_areaSize(grid.columns, item.columnSets)

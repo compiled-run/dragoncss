@@ -61,11 +61,11 @@ fun truncate_codePoints(text: String, start: Double, end: Double): String {
   var k: Double = 0.0
   // ts: packages/layout/src/truncate.ts:49
   run {
-    val _a408 = jsCodePoints(text)
-    var _i408 = 0
-    while (_i408 < _a408.size) {
-      val ch: String = _a408[_i408]
-      _i408++
+    val _a414 = jsCodePoints(text)
+    var _i414 = 0
+    while (_i414 < _a414.size) {
+      val ch: String = _a414[_i414]
+      _i414++
       // ts: packages/layout/src/truncate.ts:50
       if (((k >= start) && (k < end))) {
         out += ch
@@ -118,18 +118,18 @@ fun truncate_offsetToFit(ctx: Ctx, nodeId: String, s: TruncSource, shaped: Boole
   var clusterEnd: Double = 0.0
   // ts: packages/layout/src/truncate.ts:85
   run {
-    val _a409 = result.runs
-    var _i409 = 0
-    while (_i409 < _a409.size) {
-      val run: ShapingRun = _a409[_i409]
-      _i409++
+    val _a415 = result.runs
+    var _i415 = 0
+    while (_i415 < _a415.size) {
+      val run: ShapingRun = _a415[_i415]
+      _i415++
       // ts: packages/layout/src/truncate.ts:86
       run {
-        val _a410 = run.glyphs
-        var _i410 = 0
-        while (_i410 < _a410.size) {
-          val g: ShapingGlyph = _a410[_i410]
-          _i410++
+        val _a416 = run.glyphs
+        var _i416 = 0
+        while (_i416 < _a416.size) {
+          val g: ShapingGlyph = _a416[_i416]
+          _i416++
           val at: Double = (run.start + g.ci)
           // ts: packages/layout/src/truncate.ts:88
           if (((at < s.start) || (at >= s.end))) {
@@ -204,25 +204,25 @@ fun truncate_truncateLine(ctx: Ctx, nodeId: String, available: Double, lineFont:
   // ts: packages/layout/src/truncate.ts:139
   run {
     var i: Double = (jsLength(children) - 1.0)
-    loop51@ while ((i >= 0.0)) {
-      loop51_body@ do {
+    loop52@ while ((i >= 0.0)) {
+      loop52_body@ do {
         val c: TruncSource = jsUnwrap(jsAt(children, i))
         val first: Boolean = (i == 0.0)
         var space: Double = units_sub(available, c.x)
         // ts: packages/layout/src/truncate.ts:143
         if ((space <= 0.0)) {
-          break@loop51_body
+          break@loop52_body
         }
         space = units_sub(space, e.width)
         // ts: packages/layout/src/truncate.ts:145
         if ((space >= c.width)) {
           ellipsized = i
           x = units_add(c.x, c.width)
-          break@loop51
+          break@loop52
         }
         // ts: packages/layout/src/truncate.ts:151
         if (((space <= 0.0) && (!first))) {
-          break@loop51_body
+          break@loop52_body
         }
         val length: Double = (c.end - c.start)
         val fit: Fit = truncate_offsetToFit(ctx, nodeId, c, shaped, space)
@@ -231,7 +231,7 @@ fun truncate_truncateLine(ctx: Ctx, nodeId: String, available: Double, lineFont:
         if (((n == 0.0) || (n == length))) {
           // ts: packages/layout/src/truncate.ts:156
           if ((!first)) {
-            break@loop51_body
+            break@loop52_body
           }
           n = (if ((n == 0.0)) 1.0 else (length - 1.0))
         }
@@ -239,7 +239,7 @@ fun truncate_truncateLine(ctx: Ctx, nodeId: String, available: Double, lineFont:
         count = n
         cutWidth = (if ((n == fit.count)) fit.width else truncate_truncatedWidth(ctx, nodeId, c, shaped, n))
         x = units_add(c.x, cutWidth)
-        break@loop51
+        break@loop52
       } while (false)
       i -= 1.0
     }
