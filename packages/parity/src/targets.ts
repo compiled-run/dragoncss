@@ -125,9 +125,9 @@ export function corpusSuites(): readonly CorpusSuite[] {
     // ANIM-a2 (notes/T047 section 3.2): one rt case per rt vector record (timing, easing, hold and interpolation); ANIM-b1 (T065)
     // adds the advance, keyframe, transition and animation records.
     { corpus: 'p1', suite: 'rt', cases: ['timing', 'easing', 'hold', 'interp', 'advance', 'keyframes', 'transitions', 'animations'].reduce((n, f) => n + readJson<{ readonly records: readonly unknown[] }>(`packages/layout/rt-vectors/${f}.json`).records.length, 0) },
-    // SELD-R1b (notes/T047 RT-9): one hit case per layout vector, top-level and at every DPR, but for the cases the hit lane refuses
-    // by name (rt-vectors/hit/facts.json refused; PNT2 transforms until SELD-R2b T146).
-    { corpus: 'p1', suite: 'hit', cases: ['', ...DPRS.map((d) => `/dpr-${d}`)].reduce((n, d) => n + readdirSync(repoPath(`packages/layout/vectors${d}`)).filter((f) => f.endsWith('.json') && hitRefused[f.slice(0, -'.json'.length)] === undefined).length, 0) },
+    // SELD-R1b (notes/T047 RT-9): one hit suite per vector directory (top-level is DPR 1), one case per layout vector in it, but for
+    // the cases the hit lane refuses by name (rt-vectors/hit/facts.json refused; PNT2 transforms until SELD-R2b T146).
+    ...[1, ...DPRS].map((d): CorpusSuite => ({ corpus: 'p1', suite: `hit-dpr-${d}`, cases: readdirSync(repoPath(`packages/layout/vectors${d === 1 ? '' : `/dpr-${d}`}`)).filter((f) => f.endsWith('.json') && hitRefused[f.slice(0, -'.json'.length)] === undefined).length })),
     // ANIM-b1 3b (T065 R16): one animator case per frame case (packages/layout/rt-vectors/animator/cases.json).
     { corpus: 'p1', suite: 'animator', cases: readJson<{ readonly cases: readonly unknown[] }>('packages/layout/rt-vectors/animator/cases.json').cases.length },
     // SELD-R2 (T064 R12): the interaction runtime's scripts, built in code (packages/translate/src/corpus-interaction.ts).
