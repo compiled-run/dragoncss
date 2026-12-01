@@ -2,8 +2,10 @@
 // process reads, lists or probes, each module it loads and each child it starts to <dir>/<pid>.log, so regen can check that a
 // step read nothing outside the input set its cache key covers. Lines: "<kind>\t<absolute path>"; kinds R read, D directory
 // listing, P probe (stat, exists, access, realpath), G glob (cwd, then pattern), X child (cwd, then the argv as JSON); the
-// first line, A, names the process (cwd, then its argv as JSON).
+// first line, A, names the process (cwd, then its argv as JSON). At exit the main thread adds M, the process's peak resident
+// memory in bytes, so regen can keep the steps it runs at once within the machine's memory.
 import { syncBuiltinESMExports, registerHooks } from 'node:module';
+import { isMainThread } from 'node:worker_threads';
 import { fileURLToPath } from 'node:url';
 import { resolve } from 'node:path';
 import { appendFileSync } from 'node:fs';
@@ -102,4 +104,6 @@ if (dir !== undefined && dir !== '' && !traced) {
       return next(url, context);
     },
   });
+  // maxRSS is in KiB and covers the whole process, worker threads included, so only the main thread writes it.
+  if (isMainThread) process.on('exit', () => write(logFile, `M\t${process.resourceUsage().maxRSS * 1024}\n`));
 }
