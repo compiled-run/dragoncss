@@ -277,11 +277,11 @@ public func text_spacedSums(_ data: FontData, _ text: JsString, _ size: Double, 
   var total: Double = 0.0
   // ts: packages/layout/src/text.ts:176
   do {
-    let _a408 = jsCodePoints(text)
-    var _i408 = 0
-    while _i408 < _a408.items.count {
-      let ch: JsString = _a408.items[_i408]
-      _i408 += 1
+    let _a416 = jsCodePoints(text)
+    var _i416 = 0
+    while _i416 < _a416.items.count {
+      let ch: JsString = _a416.items[_i416]
+      _i416 += 1
       let cp: Double = try jsUnwrap(jsCodePointAt0(ch))
       let em: Double = try text_emAdvance(data, cp)
       // ts: packages/layout/src/text.ts:179
@@ -333,11 +333,11 @@ public func text_smallCapsCodePoint(_ cp: Double) throws -> Double {
 public func text_hasSmallCapsLower(_ text: JsString) throws -> Bool {
   // ts: packages/layout/src/text.ts:213
   do {
-    let _a409 = jsCodePoints(text)
-    var _i409 = 0
-    while _i409 < _a409.items.count {
-      let ch: JsString = _a409.items[_i409]
-      _i409 += 1
+    let _a417 = jsCodePoints(text)
+    var _i417 = 0
+    while _i417 < _a417.items.count {
+      let ch: JsString = _a417.items[_i417]
+      _i417 += 1
       let cp: Double = try jsUnwrap(jsCodePointAt0(ch))
       // ts: packages/layout/src/text.ts:215
       if try (text_smallCapsCodePoint(cp) != cp) {
@@ -359,11 +359,11 @@ public func text_smallCapsSums(_ data: FontData, _ text: JsString, _ size: Doubl
   var lower: Bool = false
   // ts: packages/layout/src/text.ts:236
   do {
-    let _a410 = jsCodePoints(text)
-    var _i410 = 0
-    while _i410 < _a410.items.count {
-      let ch: JsString = _a410.items[_i410]
-      _i410 += 1
+    let _a418 = jsCodePoints(text)
+    var _i418 = 0
+    while _i418 < _a418.items.count {
+      let ch: JsString = _a418.items[_i418]
+      _i418 += 1
       let cp: Double = try jsUnwrap(jsCodePointAt0(ch))
       let drawn: Double = try text_smallCapsCodePoint(cp)
       let em: Double = try ((drawn < 0.0) ? -1.0 : text_emAdvance(data, drawn))
@@ -417,11 +417,11 @@ public func text_codePointCount(_ text: JsString) throws -> Double {
   var n: Double = 0.0
   // ts: packages/layout/src/text.ts:267
   do {
-    let _a411 = jsCodePoints(text)
-    var _i411 = 0
-    while _i411 < _a411.items.count {
-      let ch: JsString = _a411.items[_i411]
-      _i411 += 1
+    let _a419 = jsCodePoints(text)
+    var _i419 = 0
+    while _i419 < _a419.items.count {
+      let ch: JsString = _a419.items[_i419]
+      _i419 += 1
       // ts: packages/layout/src/text.ts:267
       if try (jsUnwrap(jsCodePointAt0(ch)) >= 0.0) {
         n += 1.0
@@ -441,13 +441,13 @@ public func text_fontDataMeasurer(_ data: FontData, _ faults: AhemRuleFaults) th
   return TextMeasurer({ (font: TextFont) throws -> FontMetrics in
     // ts: packages/layout/src/text.ts:281
     if (font.family != text_AHEM_FACE_ID) {
-      throw JsError(message: jsConcat(S.s1240, font.family))
+      throw JsError(message: jsConcat(S.s1241, font.family))
     }
     return try FontMetrics(round(units_fontMetricPx(instanceSize(font.size), data.unitsPerEm, data.ascent)), round(units_fontMetricPx(instanceSize(font.size), data.unitsPerEm, data.descent)), ((data.lineGap == 0.0) ? units_ZERO : round(units_fontMetricPx(instanceSize(font.size), data.unitsPerEm, data.lineGap))), units_ZERO)
 }, { (text: JsString, font: TextFont) throws -> any U_MeasureResult_okFalse_MeasureResult_okTrue in
     // ts: packages/layout/src/text.ts:291
     if (font.family != text_AHEM_FACE_ID) {
-      return MeasureResult_okFalse(false, S.s_text_glyph, jsConcat(S.s1240, font.family))
+      return MeasureResult_okFalse(false, S.s_text_glyph, jsConcat(S.s1241, font.family))
     }
     let spacing16: Double = try units_textRunLayoutUnit(font.letterSpacing)
     let word16: Double = try units_textRunLayoutUnit(font.wordSpacing)
@@ -455,7 +455,7 @@ public func text_fontDataMeasurer(_ data: FontData, _ faults: AhemRuleFaults) th
     if try (font.smallCaps && text_hasSmallCapsLower(text)) {
       // ts: packages/layout/src/text.ts:295
       if ((spacing16 != 0.0) || (word16 != 0.0)) {
-        return MeasureResult_okFalse(false, S.s_text_glyph, S.s1161)
+        return MeasureResult_okFalse(false, S.s_text_glyph, S.s1162)
       }
       let caps: SmallCapsSums = try text_smallCapsSums(data, text, instanceSize(font.size), text_smallCapsFontSize(font.size), 0.0, 0.0)
       // ts: packages/layout/src/text.ts:297
@@ -476,11 +476,11 @@ public func text_fontDataMeasurer(_ data: FontData, _ faults: AhemRuleFaults) th
     var glyphs: Double = 0.0
     // ts: packages/layout/src/text.ts:306
     do {
-      let _a412 = jsCodePoints(text)
-      var _i412 = 0
-      while _i412 < _a412.items.count {
-        let ch: JsString = _a412.items[_i412]
-        _i412 += 1
+      let _a420 = jsCodePoints(text)
+      var _i420 = 0
+      while _i420 < _a420.items.count {
+        let ch: JsString = _a420.items[_i420]
+        _i420 += 1
         let cp: Double = try jsUnwrap(jsCodePointAt0(ch))
         let advance: Double = try text_emAdvance(data, cp)
         // ts: packages/layout/src/text.ts:309
@@ -494,7 +494,7 @@ public func text_fontDataMeasurer(_ data: FontData, _ faults: AhemRuleFaults) th
 }, { (text: JsString, start: Double, end: Double, font: TextFont) throws -> any U_MeasureResult_okFalse_MeasureResult_okTrue in
     // ts: packages/layout/src/text.ts:316
     if (font.family != text_AHEM_FACE_ID) {
-      return MeasureResult_okFalse(false, S.s_text_glyph, jsConcat(S.s1240, font.family))
+      return MeasureResult_okFalse(false, S.s_text_glyph, jsConcat(S.s1241, font.family))
     }
     let spacing16: Double = try units_textRunLayoutUnit(font.letterSpacing)
     let word16: Double = try units_textRunLayoutUnit(font.wordSpacing)
@@ -502,7 +502,7 @@ public func text_fontDataMeasurer(_ data: FontData, _ faults: AhemRuleFaults) th
     if try (font.smallCaps && text_hasSmallCapsLower(text)) {
       // ts: packages/layout/src/text.ts:320
       if ((spacing16 != 0.0) || (word16 != 0.0)) {
-        return MeasureResult_okFalse(false, S.s_text_glyph, S.s1161)
+        return MeasureResult_okFalse(false, S.s_text_glyph, S.s1162)
       }
       let caps: SmallCapsSums = try text_smallCapsSums(data, text, instanceSize(font.size), text_smallCapsFontSize(font.size), start, end)
       // ts: packages/layout/src/text.ts:322
@@ -531,11 +531,11 @@ public func text_fontDataMeasurer(_ data: FontData, _ faults: AhemRuleFaults) th
     var through: Double = 0.0
     // ts: packages/layout/src/text.ts:337
     do {
-      let _a413 = jsCodePoints(text)
-      var _i413 = 0
-      while _i413 < _a413.items.count {
-        let ch: JsString = _a413.items[_i413]
-        _i413 += 1
+      let _a421 = jsCodePoints(text)
+      var _i421 = 0
+      while _i421 < _a421.items.count {
+        let ch: JsString = _a421.items[_i421]
+        _i421 += 1
         let cp: Double = try jsUnwrap(jsCodePointAt0(ch))
         let advance: Double = try text_emAdvance(data, cp)
         // ts: packages/layout/src/text.ts:340
@@ -557,11 +557,11 @@ public func text_fontDataMeasurer(_ data: FontData, _ faults: AhemRuleFaults) th
 }, { (font: TextFont) throws -> FontLengths in
     // ts: packages/layout/src/text.ts:348
     if (font.family != text_AHEM_FACE_ID) {
-      throw JsError(message: jsConcat(S.s1240, font.family))
+      throw JsError(message: jsConcat(S.s1241, font.family))
     }
     return try text_fontMetricLengths(data, instanceSize(font.size))
 }, { (text: JsString, font: TextFont) throws -> any U_ShapedItem_okFalse_ShapedItem_okTrue in
-    return ShapedItem_okFalse(false, S.s_text_glyph, jsConcat(S.s1239, font.family, S.s324))
+    return ShapedItem_okFalse(false, S.s_text_glyph, jsConcat(S.s1240, font.family, S.s324))
 }, { (family: JsString) throws -> Bool in
     return (family == text_AHEM_FACE_ID)
 })

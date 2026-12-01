@@ -179,7 +179,7 @@ function compare(id: string, c: ProbeCase, faults: EngineFaults): string[] {
       if (JSON.stringify(got) !== JSON.stringify(exp)) problems.push(`${env} ${what}: engine ${JSON.stringify(got)}, Chrome ${JSON.stringify(exp)}`);
     };
     expectEq('container', at('c'), rectLu(want.container, dpr));
-    const lines = placeLines({ measurer: ahemMeasurer, devicePixelRatio: 1, faults, gridFaults: NO_GRID_FAULTS, ifcs: new Map(), widthDependence: [] }, zoomedContainer(input), fromCssPx(c.width * dpr));
+    const lines = placeLines({ measurer: ahemMeasurer, devicePixelRatio: 1, faults, gridFaults: NO_GRID_FAULTS, ifcs: new Map(), widthDependence: [], lineEdges: 'width' as const }, zoomedContainer(input), fromCssPx(c.width * dpr));
     expectEq('line count', lines.length, want.lines.length);
     want.lines.forEach((l, k) => {
       const got = lines[k];

@@ -899,11 +899,11 @@ public func paintShadow_tileCrop(_ m: A8Mask, _ i: Double, _ j: Double) throws -
   // ts: packages/layout/src/paint-shadow.ts:664
   do {
     var x: Double = b.left
-    loop29: while (x < b.right) {
-      loop29_body: do {
+    loop28: while (x < b.right) {
+      loop28_body: do {
         // ts: packages/layout/src/paint-shadow.ts:665
         if try (paintDither_ccTileIndex(x, paintShadow_TILE) != i) {
-          break loop29_body
+          break loop28_body
         }
         try left = paintShadow_minNum(left, x)
         right = (x + 1.0)
@@ -914,11 +914,11 @@ public func paintShadow_tileCrop(_ m: A8Mask, _ i: Double, _ j: Double) throws -
   // ts: packages/layout/src/paint-shadow.ts:669
   do {
     var y: Double = b.top
-    loop30: while (y < b.bottom) {
-      loop30_body: do {
+    loop29: while (y < b.bottom) {
+      loop29_body: do {
         // ts: packages/layout/src/paint-shadow.ts:670
         if try (paintDither_ccTileIndex(y, paintShadow_TILE) != j) {
-          break loop30_body
+          break loop29_body
         }
         try top = paintShadow_minNum(top, y)
         bottom = (y + 1.0)

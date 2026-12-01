@@ -34,11 +34,11 @@ public func snap_snapEdges(_ boxes: JsArray<LayoutRect>) throws -> JsArray<Snapp
   let out: JsArray<SnappedRect> = JsArray<SnappedRect>([])
   // ts: packages/layout/src/snap.ts:32
   do {
-    let _a404 = boxes
-    var _i404 = 0
-    while _i404 < _a404.items.count {
-      let b: LayoutRect = _a404.items[_i404]
-      _i404 += 1
+    let _a412 = boxes
+    var _i412 = 0
+    while _i412 < _a412.items.count {
+      let b: LayoutRect = _a412.items[_i412]
+      _i412 += 1
       let r: LayoutRect? = abs.get(b.id)
       // ts: packages/layout/src/snap.ts:34
       if (r == nil) {

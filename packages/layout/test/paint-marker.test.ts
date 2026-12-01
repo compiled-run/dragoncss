@@ -37,7 +37,7 @@ function devicePaint(c: Crop) {
   const zoomed = zoomInput(input, NO_ENGINE_FAULTS);
   const li = ((zoomed.root.children[0] as LayoutBox).children[0] as LayoutBox).children[0] as LayoutBox;
   if (li.marker === null) throw new Error(`${c.id}: the zoomed li lost its marker`);
-  const ctx: Ctx = { measurer: ahemMeasurer, devicePixelRatio: zoomed.devicePixelRatio, faults: NO_ENGINE_FAULTS, gridFaults: NO_GRID_FAULTS, ifcs: new Map(), widthDependence: [] };
+  const ctx: Ctx = { measurer: ahemMeasurer, devicePixelRatio: zoomed.devicePixelRatio, faults: NO_ENGINE_FAULTS, gridFaults: NO_GRID_FAULTS, ifcs: new Map(), widthDependence: [], lineEdges: 'width' };
   return { ctx, marker: li.marker, x: at.x, y: at.y };
 }
 
