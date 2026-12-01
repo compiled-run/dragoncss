@@ -24,7 +24,7 @@ describe('animator suite (ANIM-b1 3b)', () => {
     const expected = animatorExpected(lines);
     expect(expected.every((e) => e.startsWith('["ok",'))).toBe(true);
     const names = buildCorpus().suites.map((s) => s.name);
-    expect(names.indexOf('animator')).toBe(names.indexOf('hit') + 1);
+    expect(names.indexOf('animator')).toBe(names.indexOf('hit-dpr-2.625') + 1);
   }, 600_000);
 
   it('refuses a line it cannot read rather than computing from a guess', () => {

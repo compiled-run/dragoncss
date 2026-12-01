@@ -5,7 +5,7 @@
   "sets": [
     {
       "dpr": 2,
-      "flags": ["--force-device-scale-factor=2","--force-color-profile=srgb","--font-render-hinting=none","--disable-lcd-text","--hide-scrollbars"],
+      "flags": ["--force-device-scale-factor=2","--force-color-profile=srgb","--font-render-hinting=none","--disable-lcd-text","--hide-scrollbars","--disable-partial-raster"],
       "raster": {"rasterization":"disabled_software","gpu_compositing":"disabled_software"},
       "cases": [
         {"case":"block-ua-divs","width":800,"height":600,"sha256":"16f534c3de235367cd9b1182657145621a00412439f25b34833b345c7544b4a7"},
@@ -1490,7 +1490,7 @@
     },
     {
       "dpr": 3,
-      "flags": ["--force-device-scale-factor=3","--force-color-profile=srgb","--font-render-hinting=none","--disable-lcd-text","--hide-scrollbars"],
+      "flags": ["--force-device-scale-factor=3","--force-color-profile=srgb","--font-render-hinting=none","--disable-lcd-text","--hide-scrollbars","--disable-partial-raster"],
       "raster": {"rasterization":"disabled_software","gpu_compositing":"disabled_software"},
       "cases": [
         {"case":"block-ua-divs","width":1200,"height":900,"sha256":"28807710310a1cbf4eaf00b7b64494f8120ccdce40caa1ecf876df1b454f907e"},
@@ -2968,14 +2968,14 @@
         {"case":"interaction-focus~fx1f3cf7176ecf","width":1200,"height":900,"sha256":"956f35152fcf5a4c56614b0023bab6721126de2ff005f6848b08247ea793af28"},
         {"case":"interaction-focus~fx504fb92901bd","width":1200,"height":900,"sha256":"1b51437d84e654c7f62b22520d8b2eddf6f7b752455417a938344af2f0558caf"},
         {"case":"interaction-focus~fx1f3cf7176ecf-rtl","width":1200,"height":900,"sha256":"6ede493ca1e794d95ca95332e64219aa10270a3df96e86439d11fe1a6f99871c"},
-        {"case":"interaction-focus~fx504fb92901bd-rtl","width":1200,"height":900,"sha256":"411ebff10d995958a84fc3b0e9bcccc709f632da6da139c30b9378715e049c85"},
+        {"case":"interaction-focus~fx504fb92901bd-rtl","width":1200,"height":900,"sha256":"ce091e99436a328807b4f720417bed790ee380d0d0408e627a781d26a33478bd"},
         {"case":"interaction-combo~fx57871c980ee7","width":1200,"height":900,"sha256":"13f86b80fc895dff3afda860c306829a52696ff062a06f39cfc16c8289623900"},
         {"case":"interaction-combo~fx57871c980ee7-rtl","width":1200,"height":900,"sha256":"46b605b5009913d33bfaba959ffc9a440bfe54124bcf28a80efb123a6df33322"}
       ]
     },
     {
       "dpr": 2.625,
-      "flags": ["--force-device-scale-factor=2.625","--force-color-profile=srgb","--font-render-hinting=none","--disable-lcd-text","--hide-scrollbars"],
+      "flags": ["--force-device-scale-factor=2.625","--force-color-profile=srgb","--font-render-hinting=none","--disable-lcd-text","--hide-scrollbars","--disable-partial-raster"],
       "raster": {"rasterization":"disabled_software","gpu_compositing":"disabled_software"},
       "cases": [
         {"case":"block-ua-divs","width":1050,"height":788,"sha256":"8a765f3859ab63bee6abfe59efd7561800fcccbaf460c92c40f8a68317059aa5"},
@@ -4119,7 +4119,7 @@
         {"case":"hit-object-fit-rows","width":1050,"height":788,"sha256":"37e8bc1f71d2b1141a2941fddf883bc68863007531fe9d09bfe7233640965857"},
         {"case":"hit-object-fit-rows-rtl","width":1050,"height":788,"sha256":"06ac1056016f0c3b0e26c2a692868d8984f4b6bde6bc366f0db4da135d1b7cc5"},
         {"case":"replaced-pixelated","width":1050,"height":788,"sha256":"1818e8b2ff48b9cd705c8c5fb61fdc299d09917423cdf2555431befc61be0db4"},
-        {"case":"replaced-pixelated-rtl","width":1050,"height":788,"sha256":"7628b4a8b2d380754b46472d0f3f23fd18dee943c30dc1ca007c36688bdf51c0"},
+        {"case":"replaced-pixelated-rtl","width":1050,"height":788,"sha256":"a70c133b9253b088eeb9ba69af422f999e85d874c57ca060c2bff8d68d8d71d8"},
         {"case":"grid-replaced-items","width":1050,"height":788,"sha256":"8402825d8d03266b6b41b1b754f756d6933f4de4b181ee0dad99add855afa0b8"},
         {"case":"grid-replaced-items-rtl","width":1050,"height":788,"sha256":"5bed6fc6d3c28139286a7e4aca6284605d62ba68b2648097f61b3e42999937bf"},
         {"case":"grid-replaced-media","width":1050,"height":788,"sha256":"e3d558150024de7c5bb881740dd2a57fe7494092748c716cfdd9c1455b123455"},

@@ -7,7 +7,7 @@ import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
 import { runLibraryCase } from '../harness/harness.ts';
 import { lockText } from '../src/check.ts';
-import { buildCorpus, checkHitRefusals, hitCases, hitExpected, RT_VECTORS_DIR, rtCases } from '../src/corpus.ts';
+import { buildCorpus, checkHitRefusals, HIT_PARTS, hitCases, hitExpected, RT_VECTORS_DIR, rtCases } from '../src/corpus.ts';
 import { engineFiles, engineRoots, LAYOUT_SRC, lowerAll } from '../src/generate.ts';
 import { suiteFloorProblems } from './floor.ts';
 
@@ -168,6 +168,15 @@ describe('rt suite (ANIM-a2)', () => {
     expect(runLibraryCase(noFacts)).toBe('["threw"]');
     expect(() => hitExpected([lines[0] as string, noFacts])).toThrow(/hit case 1: the TypeScript reference answered \["threw"\]/);
     expect(() => hitExpected([JSON.stringify(['rt-hit', first[1], first[2]])])).toThrow(/hit case 0: the TypeScript reference answered \["harness-error"/);
+  }, 120_000);
+
+  it('runs the hit lines as one suite per vector directory, right after rt, every line in exactly one part', () => {
+    const names = corpus.suites.map((s) => s.name);
+    const at = names.indexOf('rt') + 1;
+    expect(names.slice(at, at + HIT_PARTS.length)).toEqual(HIT_PARTS.map((p) => p.name));
+    const parts = corpus.suites.slice(at, at + HIT_PARTS.length);
+    expect(parts.every((p) => p.mode === 'library' && p.lines.length > 0)).toBe(true);
+    expect(parts.flatMap((p) => p.lines)).toEqual(hitCases());
   }, 120_000);
 });
 

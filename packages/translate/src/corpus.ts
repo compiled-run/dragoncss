@@ -611,36 +611,49 @@ export function rtCases(read: <T>(name: string) => T = rtRead): string[] {
 /** The hit facts of every layout case (packages/parity parity:hit-capture -- --vectors), keyed by case id. */
 export const HIT_FACTS = join(RT_VECTORS_DIR, 'hit/facts.json');
 
-/**
- * The hit suite: one library-mode line per layout vector, top-level and at every DPR, in directory then file-name order: the
- * vector's input and its case's hit facts. The TypeScript harness's answers are the expected results; Swift and Kotlin must equal
- * them, and packages/parity hit-report proves the TypeScript hit test equals Chrome at DPR 1.
- */
 /** Throws unless every refused hit case carries a written reason and has no facts. */
 export function checkHitRefusals(facts: Record<string, unknown>, refused: Record<string, unknown>): void {
   for (const [id, why] of Object.entries(refused)) if (typeof why !== 'string' || why === '' || facts[id] !== undefined) throw new Error(`hit facts: refused case ${id} needs a reason and no facts`);
 }
 
-export function hitCases(): string[] {
+/** The hit suites, one per vector directory: each runs as its own process, so each stays far under SUITE_TIMEOUT_MS on a simulator. */
+export const HIT_PARTS: readonly { readonly name: string; readonly dir: string }[] = [
+  { name: 'hit-dpr-1', dir: '' },
+  { name: 'hit-dpr-2', dir: 'dpr-2' },
+  { name: 'hit-dpr-3', dir: 'dpr-3' },
+  { name: 'hit-dpr-2.625', dir: 'dpr-2.625' },
+];
+
+/**
+ * The hit suites: one library-mode line per layout vector of the part's directory, in file-name order: the vector's input and its
+ * case's hit facts. The TypeScript harness's answers are the expected results; Swift and Kotlin must equal them, and packages/parity
+ * hit-report proves the TypeScript hit test equals Chrome at DPR 1.
+ */
+export function hitPartCases(): { readonly name: string; readonly lines: string[] }[] {
   const file = JSON.parse(readFileSync(HIT_FACTS, 'utf8')) as { cases: Record<string, unknown>; refused?: Record<string, unknown> };
   const facts = file.cases;
   // A case the hit lane refuses by name (parity hit-capture.ts hitRefusal) has no hit line; it must carry a written reason.
   const refused = file.refused ?? {};
   checkHitRefusals(facts, refused);
-  const out: string[] = [];
-  for (const dir of ['', 'dpr-2', 'dpr-3', 'dpr-2.625']) {
+  return HIT_PARTS.map(({ name, dir }) => {
     const at = dir === '' ? VECTORS_DIR : join(VECTORS_DIR, dir);
+    const lines: string[] = [];
     for (const file of readdirSync(at).filter((f) => f.endsWith('.json')).sort()) {
       const id = file.slice(0, -'.json'.length);
       if (refused[id] !== undefined) continue;
       const f = facts[id];
       if (f === undefined) throw new Error(`no hit facts for vector ${dir === '' ? '' : `${dir}/`}${file}; run pnpm run parity:hit-capture -- --vectors`);
       const v = JSON.parse(readFileSync(join(at, file), 'utf8')) as { platform: string; input: unknown };
-      out.push(JSON.stringify(['rt-hit', v.platform, v.input, f]));
+      lines.push(JSON.stringify(['rt-hit', v.platform, v.input, f]));
     }
-  }
-  if (out.length === 0) throw new Error('the hit suite has no cases');
-  return out;
+    if (lines.length === 0) throw new Error(`the ${name} suite has no cases`);
+    return { name, lines };
+  });
+}
+
+/** Every hit line, the parts in order. */
+export function hitCases(): string[] {
+  return hitPartCases().flatMap((p) => p.lines);
 }
 
 /** The hit suite's expected results; a line the TypeScript reference threw on or refused fails the build, not the natives. */
@@ -758,7 +771,7 @@ export function buildCorpus(): Corpus {
   const engine = engineCases(vectors);
   const library = libraryCases();
   const rt = rtCases();
-  const hit = hitCases();
+  const hit = hitPartCases();
   const animator = animatorCases();
   const interaction = interactionCases();
   const band = bandCases();
@@ -771,9 +784,9 @@ export function buildCorpus(): Corpus {
     { name: 'library', mode: 'library', lines: library, expected: library.map(runLibraryCase) },
     // ANIM-a2: the rt vectors (timing, easing, hold and interpolation), after the P1 suites.
     { name: 'rt', mode: 'library', lines: rt, expected: rt.map(runLibraryCase) },
-    // SELD-R1b: the hit table, grid and answers of every layout vector, after rt.
-    { name: 'hit', mode: 'library', lines: hit, expected: hitExpected(hit) },
-    // ANIM-b1 3b: the runtime animator over every frame case's tables and script, after hit.
+    // SELD-R1b: the hit table, grid and answers of every layout vector, one suite per vector directory, after rt.
+    ...hit.map((p): Suite => ({ name: p.name, mode: 'library', lines: p.lines, expected: hitExpected(p.lines) })),
+    // ANIM-b1 3b: the runtime animator over every frame case's tables and script, after the hit suites.
     { name: 'animator', mode: 'library', lines: animator, expected: animatorExpected(animator) },
     // SELD-R2: the interaction runtime over synthetic tables and event scripts, after animator.
     { name: 'interaction', mode: 'library', lines: interaction, expected: interactionExpected(interaction) },

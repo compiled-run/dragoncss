@@ -25,6 +25,18 @@ export function chromeArgsAt(forceDeviceScaleFactor: number): readonly string[] 
   return CHROME_ARGS.map((a) => (a === '--force-device-scale-factor=1' ? `--force-device-scale-factor=${forceDeviceScaleFactor}` : a));
 }
 
+/**
+ * Whole-tile raster for the committed pixel references (pixel-capture). With partial raster, a state forced after the page has
+ * painted is re-rastered only inside its invalidation, over a tile that may or may not have been rastered before the force. So
+ * the anti-aliased edges of what changed came out one of two ways from shot to shot: interaction-focus~fx504fb92901bd-rtl's focus
+ * ring, which crosses a tile edge, about half each way, and every regeneration rewrote it. Measured on every Chrome step, this
+ * flag changes no other capture's output, so only pixel-capture takes it.
+ */
+export const WHOLE_TILE_RASTER = '--disable-partial-raster';
+
+/** The flags of a pixel-capture launch at DPR n: chromeArgsAt(n), then WHOLE_TILE_RASTER. */
+export const pixelArgsAt = (forceDeviceScaleFactor: number): readonly string[] => [...chromeArgsAt(forceDeviceScaleFactor), WHOLE_TILE_RASTER];
+
 let ahemFace: string | null = null;
 
 export function ahemFontFace(): string {
@@ -65,7 +77,7 @@ export const PLAYWRIGHT_POINTER_SETTINGS = '--blink-settings=primaryHoverType=2,
 export async function launchChrome(forceDeviceScaleFactor: number = 1, opts: { readonly withoutPointerSettings?: boolean; readonly extra?: readonly string[] } = {}): Promise<Browser> {
   const args = [...chromeArgsAt(forceDeviceScaleFactor), ...(opts.extra ?? [])];
   const without = opts.withoutPointerSettings === true;
-  if (!without && hostPlatform() === REFERENCE_PLATFORM) return launchOverlayChrome(forceDeviceScaleFactor);
+  if (!without && hostPlatform() === REFERENCE_PLATFORM) return launchOverlayChrome(forceDeviceScaleFactor, opts.extra);
   const browser = await chromium.launch({ args: [...args], ...(without ? { ignoreDefaultArgs: [PLAYWRIGHT_POINTER_SETTINGS] } : {}) });
   launchArgs.set(browser, without ? [...args, `!${PLAYWRIGHT_POINTER_SETTINGS}`] : args);
   const version = browser.version();
@@ -212,20 +224,20 @@ function headlessShellPath(): string {
   return path;
 }
 
-/** launchChrome (chrome.ts) with SCROLLBAR_ARGS; the wrapper directory is removed once Chrome has started or failed to. */
-export async function launchOverlayChrome(forceDeviceScaleFactor: number): Promise<Browser> {
+/** launchChrome (chrome.ts) with SCROLLBAR_ARGS, and extra flags after chromeArgsAt; the wrapper directory is removed once Chrome has started or failed to. */
+export async function launchOverlayChrome(forceDeviceScaleFactor: number, extra: readonly string[] = []): Promise<Browser> {
   const dir = mkdtempSync(`${tmpdir()}/dragon-scroll-chrome-`);
   try {
     const wrapper = `${dir}/chrome`;
     const quoted = (a: string): string => `'${a.replaceAll("'", "'\\''")}'`;
     writeFileSync(wrapper, `#!/bin/sh\nexec ${quoted(headlessShellPath())} "$@" ${SCROLLBAR_ARGS.map(quoted).join(' ')}\n`);
     chmodSync(wrapper, 0o755);
-    const browser = await chromium.launch({ executablePath: wrapper, args: [...chromeArgsAt(forceDeviceScaleFactor)] });
+    const browser = await chromium.launch({ executablePath: wrapper, args: [...chromeArgsAt(forceDeviceScaleFactor), ...extra] });
     if (browser.version() !== CHROME_VERSION) {
       await browser.close();
       throw new Error(`Chrome must be ${CHROME_VERSION} (Playwright ${PLAYWRIGHT_VERSION}), got ${browser.version()}`);
     }
-    launchArgs.set(browser, [...chromeArgsAt(forceDeviceScaleFactor), ...SCROLLBAR_ARGS]);
+    launchArgs.set(browser, [...chromeArgsAt(forceDeviceScaleFactor), ...extra, ...SCROLLBAR_ARGS]);
     return browser;
   } finally {
     rmSync(dir, { recursive: true, force: true });
