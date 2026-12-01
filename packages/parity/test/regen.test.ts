@@ -304,6 +304,28 @@ describe('pnpm regen chain', () => {
     expect(v.ran).toEqual(['gen', 'rows', 'other']);
   });
 
+  it('starts a step beside running ones only when the recorded peaks fit the memory, and one with no recorded peak alone', async () => {
+    const GIB = 1024 ** 3;
+    const run = async (peaks: Record<string, number>, memory?: number): Promise<number> => {
+      const w = new World(SOURCES, IMPL);
+      for (const [step, peak] of Object.entries(peaks)) w.store.put(step, 'an older key', { outputs: {}, inputs: {}, restorable: false, peak });
+      expect((await regen(CHAIN, { ...opts, jobs: 2, ...(memory === undefined ? {} : { memory }) }, w.io())).ok).toBe(true);
+      return w.maxLive;
+    };
+    // gen and other share nothing, so two jobs run them together unless their peaks do not fit (batch 48: pixel-capture,
+    // glyph-b3 and tw-sweep, 2.9 to 4.4 GiB each, together on a 7 GiB runner).
+    expect(await run({ gen: 4 * GIB, other: 3 * GIB }, 5 * GIB)).toBe(1);
+    expect(await run({ gen: 2 * GIB, other: 3 * GIB }, 5 * GIB)).toBe(2);
+    expect(await run({ gen: GIB }, 5 * GIB)).toBe(1);
+    expect(await run({ gen: 4 * GIB, other: 3 * GIB })).toBe(2);
+  });
+
+  it("records a run's peak memory, its processes' M trace lines added up", async () => {
+    const w = new World(SOURCES, { ...IMPL, gen: (f) => (f.trace('M\t1000\nA\t/r\t["node","/r/tools/gen.ts"]\nM\t234'), f.set('out/a', `A(${f.get('data/a/x')})`)) });
+    expect((await regen([CHAIN[0]!], opts, w.io())).ok).toBe(true);
+    expect([...w.store.entries.values()].map((e) => e.peak)).toEqual([1234]);
+  });
+
   it('starts the free step whose last recorded run was longest first, never one an earlier pending step conflicts with', async () => {
     const v = new World(SOURCES, IMPL);
     const seed = (step: string, ms: number): void => v.store.put(step, 'an older key', { outputs: {}, inputs: {}, restorable: false, ms });
@@ -418,6 +440,8 @@ describe('pnpm regen chain', () => {
     expect(await fails('X\t/r\t["node","/r/tools/gen.ts"]')).toMatch(/1 traced processes for 1 Node children: a process ran without scripts\/regen-trace.ts/);
     expect(await fails('Q\t/r/data/c')).toMatch(/unreadable trace line "Q\\t\/r\/data\/c"/);
     expect(await fails('X\t/r\tnot json')).toMatch(/unreadable trace line/);
+    expect(await fails('M\tlots')).toMatch(/unreadable trace line "M\\tlots"/);
+    expect(await fails('M\t1048576')).toBeNull();
     for (const bin of ['/x/node_modules/pnpm/bin/pnpm.cjs', '/x/.local/state/fnm_multishells/1_2/bin/pnpm', '/x/lib/node_modules/pnpm/dist/worker.js']) {
       const pnpmRead = (f: Files): void => (f.trace(`A\t/r\t["/x/bin/node","${bin}","-s","run","gen"]`), f.trace('R\t/r/package.json'), f.trace('P\t/r/tools/package.json'), f.trace('R\t/r/node_modules/.pnpm-workspace-state-v1.json'), f.set('out/a', 'A'));
       expect((await regen([CHAIN[0]!], opts, new World({ ...SOURCES, 'package.json': '{}', 'tools/package.json': '{}' }, { gen: pnpmRead }).io())).error, bin).toBeNull();
@@ -650,6 +674,8 @@ describe('regen cache entries', () => {
     expect(parseEntry(JSON.stringify({ version: 2, outputs: { a: blob }, inputs: { b: blob }, restorable: true }))).toEqual({ outputs: { a: blob }, inputs: { b: blob }, restorable: true });
     expect(parseEntry(JSON.stringify({ version: 2, outputs: {}, inputs: {}, restorable: true, ms: 1500 }))).toEqual({ outputs: {}, inputs: {}, restorable: true, ms: 1500 });
     expect(parseEntry(JSON.stringify({ version: 2, outputs: {}, inputs: {}, restorable: true, ms: 'slow' }))).toEqual({ outputs: {}, inputs: {}, restorable: true });
+    expect(parseEntry(JSON.stringify({ version: 2, outputs: {}, inputs: {}, restorable: true, ms: 1, peak: 4096 }))).toEqual({ outputs: {}, inputs: {}, restorable: true, ms: 1, peak: 4096 });
+    expect(parseEntry(JSON.stringify({ version: 2, outputs: {}, inputs: {}, restorable: true, peak: -1 }))).toEqual({ outputs: {}, inputs: {}, restorable: true });
   });
 
   it('stores entries as files any worktree can read, and prunes old ones', () => {

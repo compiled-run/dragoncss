@@ -17,7 +17,7 @@
 import { execFileSync, spawn, spawnSync } from 'node:child_process';
 import { createHash } from 'node:crypto';
 import { createWriteStream, existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, realpathSync, renameSync, rmSync, statSync, unlinkSync, writeFileSync, copyFileSync } from 'node:fs';
-import { tmpdir } from 'node:os';
+import { tmpdir, totalmem } from 'node:os';
 import { dirname, join, relative, resolve, sep } from 'node:path';
 import { compilePattern, matchSegments } from './macroscope-ignore.ts';
 import { importClosure, lockClosure, NODE_IMPORT_CONDITIONS, parseLock, type ReadText, scanSource, type Tree, type Workspace, workspaceOf } from './regen-inputs.ts';
@@ -416,10 +416,11 @@ export function checkTrace(step: Step, inputs: Inputs, tree: Tree, lines: readon
   for (const line of lines) {
     if (line === '') continue;
     const [kind, abs, extra] = line.split('\t') as [string, string | undefined, string | undefined];
-    if (!['A', 'R', 'D', 'P', 'G', 'X'].includes(kind) || abs === undefined || ((kind === 'A' || kind === 'X') && argvOf(extra) === null)) {
+    if (!['A', 'R', 'D', 'P', 'G', 'X', 'M'].includes(kind) || abs === undefined || ((kind === 'A' || kind === 'X') && argvOf(extra) === null) || (kind === 'M' && !/^\d+$/.test(abs))) {
       problems.add(`unreadable trace line ${JSON.stringify(line.slice(0, 200))}`);
       continue;
     }
+    if (kind === 'M') continue;
     if (kind === 'A') {
       // A process header: the argv of the process whose lines follow.
       const argv = argvOf(extra)!;
@@ -471,7 +472,8 @@ export function checkTrace(step: Step, inputs: Inputs, tree: Tree, lines: readon
  * A recorded run: the outputs it left, and whether they may be restored without running (it wrote all of them, read none). ms is
  * how long the run took, which orders the next run's steps (longest first); entries recorded before it have none.
  */
-export type Entry = { readonly outputs: Readonly<Record<string, string>>; readonly restorable: boolean; readonly inputs: Readonly<Record<string, string>>; readonly ms?: number };
+/** ms: the run's time; peak: the bytes its Node processes held at their peaks, added up (tracePeak). */
+export type Entry = { readonly outputs: Readonly<Record<string, string>>; readonly restorable: boolean; readonly inputs: Readonly<Record<string, string>>; readonly ms?: number; readonly peak?: number };
 
 export type Store = {
   readonly get: (step: string, key: string) => Entry | null;
@@ -489,11 +491,17 @@ export function parseEntry(text: string): Entry | null {
     return null;
   }
   if (typeof v !== 'object' || v === null) return null;
-  const e = v as { version?: unknown; outputs?: unknown; restorable?: unknown; inputs?: unknown; ms?: unknown };
+  const e = v as { version?: unknown; outputs?: unknown; restorable?: unknown; inputs?: unknown; ms?: unknown; peak?: unknown };
   const isMap = (m: unknown): m is Record<string, string> => typeof m === 'object' && m !== null && !Array.isArray(m) && Object.values(m).every((b) => typeof b === 'string' && /^[0-9a-f]{40,64}$/.test(b));
   if (e.version !== 2 || !isMap(e.outputs) || !isMap(e.inputs) || typeof e.restorable !== 'boolean') return null;
-  const entry = { outputs: e.outputs, restorable: e.restorable, inputs: e.inputs };
-  return typeof e.ms === 'number' && Number.isFinite(e.ms) && e.ms >= 0 ? { ...entry, ms: e.ms } : entry;
+  const count = (n: unknown): n is number => typeof n === 'number' && Number.isFinite(n) && n >= 0;
+  return { outputs: e.outputs, restorable: e.restorable, inputs: e.inputs, ...(count(e.ms) ? { ms: e.ms } : {}), ...(count(e.peak) ? { peak: e.peak } : {}) };
+}
+
+/** A step's peak memory from its trace: the M lines of its Node processes added up (an upper bound), or null without one. */
+export function tracePeak(lines: readonly string[]): number | null {
+  const peaks = lines.filter((l) => l.startsWith('M\t')).map((l) => Number(l.slice(2)));
+  return peaks.length === 0 ? null : peaks.reduce((a, b) => a + b, 0);
 }
 
 /** Entries as files <dir>/<step>/<key>.json, written atomically, so worktrees and parallel runs share them safely. */
@@ -564,12 +572,25 @@ export type Io = {
   readonly now: () => number;
 };
 
-/** explain: decide every step of one pass (skip, restore or run, and why) and change nothing. */
-export type Options = { readonly force: boolean; readonly check: boolean; readonly from: string | null; readonly jobs?: number; readonly explain?: boolean; readonly skip?: readonly string[] };
+/**
+ * explain: decide every step of one pass (skip, restore or run, and why) and change nothing. memory: the bytes the recorded peaks
+ * of the steps running at once may add up to; unset, no limit.
+ */
+export type Options = { readonly force: boolean; readonly check: boolean; readonly from: string | null; readonly jobs?: number; readonly explain?: boolean; readonly skip?: readonly string[]; readonly memory?: number };
+
+const GIB = 1024 ** 3;
+/**
+ * Memory a run leaves beside its steps' recorded peaks: the system's, and each step's Chrome, which the tracer does not see
+ * (pixel-capture's three pages held 0.65 GiB, measured 2026-11-30). On the 7 GiB macOS runner the steps get 5 GiB: one of
+ * pixel-capture, glyph-b3 or tw-sweep (2.9 to 4.4 GiB each at 3 cores) at a time. Run together they made the runner swap,
+ * and a page that loads in 30 ms missed pixel-capture's 30 s load (batch 48, run 46531190583).
+ */
+export const MEMORY_RESERVE = 2 * GIB;
 export type StepRecord = { readonly pass: number; readonly step: string; readonly action: 'skipped' | 'restored' | 'ran' | 'would restore' | 'would run'; readonly ms: number; readonly changed: number; readonly why: string };
 export type Result = { readonly ok: boolean; readonly changed: readonly string[]; readonly ran: number; readonly passes: number; readonly error: string | null; readonly records: readonly StepRecord[] };
 
 const secs = (ms: number): string => `${(ms / 1000).toFixed(1)} s`;
+const gib = (bytes: number): string => `${(bytes / GIB).toFixed(1)} GiB`;
 
 /** Whether two steps must not run at the same time: one writes what the other reads or writes. */
 function conflict(a: Step, ai: Inputs, b: Step, bi: Inputs): boolean {
@@ -609,6 +630,9 @@ export async function regen(steps: readonly Step[], opts: Options, io: Io, maxPa
   // Each step's last recorded run time: of the steps free to start, the longest starts first, so a long step near the end of the
   // list (tw-sweep) does not start last and run on alone after the rest have finished. No record counts as 0 (list order).
   const cost = new Map(steps.map((s) => [s.name, io.store.latest(s.name)?.ms ?? 0]));
+  // Each step's last recorded peak memory, kept current as steps run: with opts.memory a step starts beside running ones only
+  // when the peaks fit, and a step with no recorded peak runs alone.
+  const peaks = new Map(steps.map((s) => [s.name, io.store.latest(s.name)?.peak ?? null]));
   const start = io.snapshot();
   const t0 = io.now();
   // Entries recorded by this run: --force trusts only these.
@@ -661,6 +685,8 @@ export async function regen(steps: readonly Step[], opts: Options, io: Io, maxPa
       tree = next;
       for (const p of changed) touched.add(p);
       const outputs = outputsOf(s, tree);
+      const peak = r === null ? null : tracePeak(r.trace);
+      if (peak !== null) peaks.set(s.name, peak);
       if (r !== null) {
         const check = checkTrace(s, before, tree, r.trace, io.roots);
         if (check.problems.length > 0) return `${s.name} read files its cache key does not cover; add them to its reads (or packages) in scripts/regen.ts:\n  ${check.problems.slice(0, 40).join('\n  ')}`;
@@ -668,15 +694,30 @@ export async function regen(steps: readonly Step[], opts: Options, io: Io, maxPa
         const afterInputs = inputsOf(s, tree);
         if (afterInputs.key !== before.key) io.log(`${s.name}: its inputs changed while it ran; not recorded, it runs again next pass`);
         else {
-          const entry: Entry = { outputs, restorable: !check.readOwn && untouched.length === 0, inputs: before.blobs, ms: io.now() - ts };
+          const entry: Entry = { outputs, restorable: !check.readOwn && untouched.length === 0, inputs: before.blobs, ms: io.now() - ts, ...(peak === null ? {} : { peak }) };
           io.store.put(s.name, before.key, entry);
           session.set(`${s.name}\0${before.key}`, entry);
         }
       }
       const ms = io.now() - ts;
       records.push({ pass, step: s.name, action, ms, changed: changed.length, why: reason });
-      io.log(`pass ${pass} ${s.name}: ${action} in ${secs(ms)}, ${changed.length} files changed (${reason})`);
+      io.log(`pass ${pass} ${s.name}: ${action} in ${secs(ms)}${peak === null ? '' : `, peak ${gib(peak)}`}, ${changed.length} files changed (${reason})`);
       return null;
+    };
+    const waited = new Set<string>();
+    /** Whether s may start now: within opts.memory with the running steps' peaks, or alone. */
+    const fits = (s: Step): boolean => {
+      if (opts.memory === undefined || running.size === 0) return true;
+      const need = peaks.get(s.name) ?? null;
+      const held = [...running.keys()].map((n) => peaks.get(n) ?? null);
+      const sum = held.every((h) => h !== null) ? held.reduce((a, b) => a + b, 0) : null;
+      if (need !== null && sum !== null && sum + need <= opts.memory) return true;
+      if (!waited.has(s.name)) {
+        waited.add(s.name);
+        const state = need === null ? 'no recorded peak, so it runs alone' : sum === null ? `a running step has no recorded peak (${[...running.keys()].join(', ')})` : `its ${gib(need)} and the ${gib(sum)} of ${[...running.keys()].join(', ')} exceed ${gib(opts.memory)}`;
+        io.log(`pass ${pass} ${s.name}: waits for memory: ${state}`);
+      }
+      return false;
     };
     while ((pending.length > 0 && error === null) || running.size > 0) {
       // Start every pending step that no earlier pending or running step conflicts with, the longest recorded first.
@@ -697,9 +738,11 @@ export async function regen(steps: readonly Step[], opts: Options, io: Io, maxPa
             break;
           }
           if (blocked) continue;
-          pending.splice(i, 1);
           const outputs = outputsOf(s, tree);
           const hit = lookup(s.name, ins.key);
+          // A step its record skips or restores starts no process.
+          if (opts.explain !== true && !(hit !== null && (hit.restorable || sameMap(hit.outputs, outputs))) && !fits(s)) continue;
+          pending.splice(i, 1);
           if (hit !== null && sameMap(hit.outputs, outputs)) {
             records.push({ pass, step: s.name, action: 'skipped', ms: 0, changed: 0, why: 'unchanged' });
             io.log(`pass ${pass} ${s.name}: unchanged, skipped`);
@@ -979,7 +1022,7 @@ const pidAlive = (pid: number): boolean => {
 
 async function main(): Promise<void> {
   const args = process.argv.slice(2);
-  const opts: { force: boolean; check: boolean; from: string | null; jobs: number; explain: boolean; skip: string[] } = { force: false, check: false, from: null, jobs: Number(process.env.DRAGON_REGEN_JOBS ?? DEFAULT_JOBS), explain: false, skip: [] };
+  const opts: { force: boolean; check: boolean; from: string | null; jobs: number; explain: boolean; skip: string[]; memory: number } = { force: false, check: false, from: null, jobs: Number(process.env.DRAGON_REGEN_JOBS ?? DEFAULT_JOBS), explain: false, skip: [], memory: totalmem() - MEMORY_RESERVE };
   const only: string[] = [];
   for (let i = 0; i < args.length; i++) {
     const a = args[i];
