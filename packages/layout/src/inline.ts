@@ -18,7 +18,7 @@ import type { FontMetrics } from './text.ts';
 import { AHEM_FACE_ID, AHEM_FONT_DATA, coveredIndex, NORMAL_NUMERIC, sameNumeric } from './text.ts';
 import { scriptCode, scriptExtensions, USCRIPT_COMMON, USCRIPT_INHERITED, USCRIPT_LATIN } from './script-data.ts';
 import type { AnywhereBreak, BreakItem, BreakResult, BrokenLine, LineView, ShapeItem } from './shaping.ts';
-import { breakItemLines, justifiedViewWidth, subView } from './shaping.ts';
+import { breakItemLines, breakMayShape, justifiedViewWidth, subView } from './shaping.ts';
 import type { FitFaults } from './linefit.ts';
 import { fitsAvailable, isHangingSpace } from './linefit.ts';
 import { unsupported } from './unsupported.ts';
@@ -1601,10 +1601,15 @@ function itemIndexOf(ifc: Ifc, s: ShapedItems, index: number, offset: number): n
   return (s.firstItem[index] as number) + ((s.items[index] as BreakItem).kind === 'text' ? offset : 0);
 }
 
+/** Notes why the layout's measuring calls can change with the root width, for the plan recorder (layout.ts widthDependence). */
+function widthDepends(ctx: Ctx, why: string): void {
+  if (ctx.widthDependence.length === 0) ctx.widthDependence.push(why);
+}
+
 // css-text-3 §5 for real-font text: Blink's LineBreaker over the shaped leaves (shaping.ts breakItemLines), with its fit test
 // (one LayoutUnit of epsilon; planted fault fitWithoutEpsilon drops it) and ShapeLine's reshaping at line edges. A line's text
 // results keep their inline sizes, which place the pieces.
-function breakShapedLines(ctx: Ctx, box: LayoutBox, ifc: Ifc, available: LU, indent: LU): Line[] {
+function breakShapedLines(ctx: Ctx, box: LayoutBox, ifc: Ifc, available: LU, indent: LU, atWidth: boolean): Line[] {
   const firstLeaf = ifc.leaves[0];
   let slack = ZERO;
   if (ctx.faults.breakOffByOne && firstLeaf !== undefined) {
@@ -1614,6 +1619,10 @@ function breakShapedLines(ctx: Ctx, box: LayoutBox, ifc: Ifc, available: LU, ind
   const s = shapedItemsOf(ctx, ifc);
   const wrap = firstLeaf === undefined || firstLeaf.textWrapMode === 'wrap';
   const anywhere: AnywhereBreak = { anywhere: ifc.anywhere, always: ifc.anywhere && ctx.faults.breakAnywhereAlways, graphemes: s.graphemes, graphemeAtEnd: s.graphemeAtEnd };
+  if (atWidth && wrap && ctx.widthDependence.length === 0) {
+    const why = breakMayShape(s.items, needsAccurateEnd(ctx, box), anywhere);
+    if (why !== null) widthDepends(ctx, `${box.id}: ${why}`);
+  }
   const r = breakItemLines(s.items, add(available, slack), wrap, needsAccurateEnd(ctx, box), !ctx.faults.fitWithoutEpsilon, ifc.mode === 'preserve', indent, ctx.faults.indentEveryLine, ctx.faults.indentAfterBr, anywhere);
   if (!r.ok) unsupported('line-break', box.id, 'css-text-3 §5', r.reason);
   const lines: Line[] = [];
@@ -2182,7 +2191,10 @@ function placeAtomicLines(ctx: Ctx, box: LayoutBox, ifc: Ifc, atoms: readonly At
   const indent = textIndentOf(ctx, box, ifc, available);
   const wrapStyle = box.style.textWrapStyle;
   if (wrapStyle.kind !== 'auto') wrapStyleContext(ctx, box, ifc, indent, wrapStyle.kind);
-  const greedy = ifc.shaped ? breakShapedLines(ctx, box, ifc, available, indent) : breakLines(ctx, ifc, adv, available, indent);
+  if (wrapStyle.kind !== 'auto') widthDepends(ctx, `${box.id}: text-wrap-style ${wrapStyle.kind}`);
+  if (box.style.lineClamp !== 0 || (box.style.textOverflow === 'ellipsis' && (box.style.overflowX !== 'visible' || box.style.overflowY !== 'visible'))) widthDepends(ctx, `${box.id}: a line can be truncated`);
+  if (!ifc.shaped && ifc.leaves.length > 0) widthDepends(ctx, `${box.id}: lines are measured piece by piece`);
+  const greedy = ifc.shaped ? breakShapedLines(ctx, box, ifc, available, indent, true) : breakLines(ctx, ifc, adv, available, indent);
   const broken = wrapStyle.kind === 'auto' ? greedy : wrapStyleLines(ctx, box, ifc, adv, available, greedy);
   const rtl = directionOf(ctx, box) === 'rtl';
   checkClampContext(ctx, box, ifc, atoms.length);
@@ -2757,7 +2769,7 @@ const NEARLY_MAX_RAW = 2147483646;
 function shapedIntrinsicSize(ctx: Ctx, box: LayoutBox, ifc: Ifc, kind: 'min' | 'max'): LU {
   let widest = ZERO;
   if (kind === 'max') {
-    const lines = breakShapedLines(ctx, box, ifc, fromRaw(NEARLY_MAX_RAW), ZERO);
+    const lines = breakShapedLines(ctx, box, ifc, fromRaw(NEARLY_MAX_RAW), ZERO, false);
     // At max-content preserved spaces at the end of a line count, as on the Ahem path (intrinsicEndOf): LineBreaker at an unlimited
     // width keeps pre and break-spaces spaces, and pre-wrap's trailing spaces fit there, so none hangs.
     for (let n = 0; n < lines.length; n++) {

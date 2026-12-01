@@ -1404,6 +1404,48 @@ function itemBreakable(b: LineBuild, index: number, offset: number): boolean {
   return contains(it.opportunities, offset, 0);
 }
 
+/** Why breaking the items at some width can shape text again (a reshaped line edge, a generated hyphen, Han kerning), else null. */
+export function breakMayShape(items: readonly BreakItem[], accurateEnd: boolean, anywhere: AnywhereBreak): string | null {
+  for (let i = 0; i < items.length; i++) {
+    const it = items[i] as BreakItem;
+    if (it.kind !== 'text') continue;
+    const r = it.result;
+    const units = it.item.units;
+    const at = (o: number): string | null => {
+      if (o < r.start || o > r.end) return null;
+      if (o > r.start && (units[o - 1] as number) === SOFT_HYPHEN) return 'a soft hyphen';
+      if (o < r.end && maybeHanKerningClose(units[o] as number)) return 'Han kerning at a break';
+      if (o > r.start && maybeHanKerningClose(units[o - 1] as number)) return 'Han kerning at a break';
+      if (o < r.end && it.offset + o !== 0 && cachedNextSafeToBreakOffset(r, o) !== o) return 'a line can start where the text is not safe to break';
+      if (o <= r.start || o >= r.end) return null;
+      let e = o;
+      while (e > r.start + 1 && isBreakableSpace(units[e - 1] as number)) e--;
+      if ((e === o || accurateEnd) && cachedPreviousSafeToBreakOffset(r, e) !== e) return 'a line can end where the text is not safe to break';
+      return null;
+    };
+    const first = at(r.start);
+    if (first !== null) return first;
+    // A line can end at the item's end (atEnd), where Han kerning trims a closing quote.
+    const last = at(r.end);
+    if (last !== null) return last;
+    for (const o of it.opportunities) {
+      const why = at(o);
+      if (why !== null) return why;
+    }
+    for (const o of it.leads) {
+      const why = at(o);
+      if (why !== null) return why;
+    }
+    if (anywhere.anywhere) {
+      for (const o of anywhere.graphemes[i] as readonly number[]) {
+        const why = at(o);
+        if (why !== null) return why;
+      }
+    }
+  }
+  return null;
+}
+
 function emptyResult(index: number, offset: number, canBreakAfter: boolean): MutableResult {
   return { index, start: offset, end: offset, width: ZERO, hyphen: ZERO, view: null, canBreakAfter, mayBreakInside: false, hangs: false };
 }

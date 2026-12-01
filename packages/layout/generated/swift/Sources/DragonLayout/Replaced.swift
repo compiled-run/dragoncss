@@ -127,11 +127,11 @@ public final class PixelRect {
 
 // ts: packages/layout/src/replaced.ts:61
 public func replaced_runtimeNaturalRead(_ nodeId: JsString, _ s: LayoutStyle, _ what: JsString, _ reader: JsString) throws -> Never {
-  let by: JsString = ((reader == S.s_used_size) ? S.s907 : ((reader == S.s_min_content) ? S.s906 : ((reader == S.s_max_content) ? S.s905 : S.s904)))
+  let by: JsString = ((reader == S.s_used_size) ? S.s915 : ((reader == S.s_min_content) ? S.s914 : ((reader == S.s_max_content) ? S.s913 : S.s912)))
   let axis: JsString = ((reader != S.s_used_size) ? S.s0 : ((s.height.kind == S.s_auto) ? S.s240 : ((s.width.kind == S.s_auto) ? S.s241 : S.s0)))
   let before: JsString = (((what == S.s_ratio) && (s.aspectRatio.kind == S.s_auto_ratio)) ? S.s243 : S.s0)
-  let fix: JsString = ((reader == S.s_flex_content) ? S.s843 : ((what == S.s_ratio) ? S.s842 : S.s844))
-  try unsupported_unsupported(S.s_runtime_image_size, nodeId, S.s743, jsConcat(by, S.s187, what, axis, before, S.s284, fix))
+  let fix: JsString = ((reader == S.s_flex_content) ? S.s851 : ((what == S.s_ratio) ? S.s850 : S.s852))
+  try unsupported_unsupported(S.s_runtime_image_size, nodeId, S.s751, jsConcat(by, S.s187, what, axis, before, S.s284, fix))
 }
 
 // ts: packages/layout/src/replaced.ts:73
@@ -434,11 +434,11 @@ public func replaced_followedImageUnder(_ n: any U_ControlBox_InlineBox_LayoutBo
   }
   // ts: packages/layout/src/replaced.ts:314
   do {
-    let _a249 = (n as! any U_ControlBox_LayoutBox).children
-    var _i249 = 0
-    while _i249 < _a249.items.count {
-      let c: any U_ControlBox_InlineBox_LayoutBox_LineBreak_ReplacedLeaf_TextLeaf = _a249.items[_i249]
-      _i249 += 1
+    let _a252 = (n as! any U_ControlBox_LayoutBox).children
+    var _i252 = 0
+    while _i252 < _a252.items.count {
+      let c: any U_ControlBox_InlineBox_LayoutBox_LineBreak_ReplacedLeaf_TextLeaf = _a252.items[_i252]
+      _i252 += 1
       let f: JsString? = try replaced_followedImageUnder(c)
       // ts: packages/layout/src/replaced.ts:316
       if (f != nil) {
@@ -507,7 +507,7 @@ public func replaced_replacedBlockBasis(_ leaf: ReplacedLeaf, _ basis: any U_Hei
   }
   // ts: packages/layout/src/replaced.ts:361
   if try (((basis as! any U_HeightBasis_flexDependent_HeightBasis_indefinite).kind == S.s_flex_dependent) && replaced_blockLengthsHavePercent(leaf.style)) {
-    try unsupported_unsupported(S.s_percent_height_flex, leaf.id, S.s725, S.s1073)
+    try unsupported_unsupported(S.s_percent_height_flex, leaf.id, S.s733, S.s1081)
   }
   return nil
 }

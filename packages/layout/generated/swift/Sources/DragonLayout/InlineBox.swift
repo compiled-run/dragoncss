@@ -102,7 +102,7 @@ public func inlineBox_atomicBaseline(_ ctx: Ctx, _ box: LayoutBox, _ frag: Frag,
   }
   // ts: packages/layout/src/inline-box.ts:107
   if (lastFlex != S.s0) {
-    try unsupported_unsupported(S.s_flex_baseline, lastFlex, S.s356, jsConcat(S.s1234, lastFlex, S.s213, box.id))
+    try unsupported_unsupported(S.s_flex_baseline, lastFlex, S.s359, jsConcat(S.s1242, lastFlex, S.s213, box.id))
   }
   return last
 }
@@ -119,7 +119,7 @@ public func inlineBox_controlBaseline(_ ctx: Ctx, _ box: ControlBox, _ frag: Fra
   }
   // ts: packages/layout/src/inline-box.ts:123
   if (lastFlex != S.s0) {
-    try unsupported_unsupported(S.s_flex_baseline, lastFlex, S.s356, jsConcat(S.s1234, lastFlex, S.s214, box.id))
+    try unsupported_unsupported(S.s_flex_baseline, lastFlex, S.s359, jsConcat(S.s1242, lastFlex, S.s214, box.id))
   }
   // ts: packages/layout/src/inline-box.ts:124
   if (last == nil) {
