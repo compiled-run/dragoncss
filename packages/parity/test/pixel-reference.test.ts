@@ -6,7 +6,7 @@ import { readdirSync, readFileSync, statSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
 import type { NativeProgram } from 'dragon';
-import { chromeArgsAt, CHROME_VERSION } from '../src/chrome.ts';
+import { CHROME_VERSION, pixelArgsAt } from '../src/chrome.ts';
 import { readBreakVector } from '../src/line-breaks.ts';
 import { readSamples } from '../src/native-compare.ts';
 import { deviceCheckCases, nativeCases, nativeCompile } from '../src/native-host.ts';
@@ -38,7 +38,7 @@ describe('committed Chrome pixels', () => {
     expect(manifest.chrome).toBe(CHROME_VERSION);
     expect(manifest.sets.map((s) => s.dpr)).toEqual([...DPRS]);
     for (const s of manifest.sets) {
-      expect(s.flags).toEqual(chromeArgsAt(s.dpr));
+      expect(s.flags).toEqual(pixelArgsAt(s.dpr));
       // SELD-R2 PR 5: the device pixels lane's cases, the forced device cases after the layout device cases (deviceCheckCases).
       const shot = deviceCheckCases();
       expect(s.cases.map((c) => c.case)).toEqual(shot.map((n) => n.case.id));
@@ -60,6 +60,41 @@ describe('committed Chrome pixels', () => {
     expect([img.width, img.height, img.data.length]).toEqual([1200, 900, 1200 * 900 * 4]);
     expect([...img.data.slice(0, 4)]).toEqual([255, 255, 255, 255]);
   });
+});
+
+// interaction-focus~fx504fb92901bd-rtl forces :focus-visible after the page has painted, and its focus ring crosses a raster tile
+// edge at DPR 3. With partial raster, Chrome re-rasters only the invalidated part of a tile that was already rastered, so the
+// ring's anti-aliased corners came out one of two ways, depending on whether the unforced page had been rastered before the force:
+// about half of all shots each way, and every regeneration rewrote the committed PNG. pixel-capture launches with
+// WHOLE_TILE_RASTER, so the pixels no longer depend on what the page painted before.
+describe('a forced case shoots the same pixels every time', () => {
+  it('interaction-focus~fx504fb92901bd-rtl at DPR 3, 16 shots 8 at a time, as pixel-capture takes them', async () => {
+    const { launchChrome, launchArgsOf, openPage, pixelArgsAt, WHOLE_TILE_RASTER } = await import('../src/chrome.ts');
+    const { inOrder } = await import('../src/chrome-pool.ts');
+    const { atDpr } = await import('../src/dpr.ts');
+    const c = deviceCheckCases().find((n) => n.case.id === 'interaction-focus~fx504fb92901bd-rtl')?.case;
+    if (c === undefined || c.authoredPrepare === null) throw new Error('no forced case interaction-focus~fx504fb92901bd-rtl');
+    const prepare = c.authoredPrepare;
+    const browser = await launchChrome(3, { extra: [WHOLE_TILE_RASTER] });
+    try {
+      // Every pixel-capture flag reaches Chrome, through the overlay-scrollbar launch of the reference platform too.
+      expect(launchArgsOf(browser)?.slice(0, pixelArgsAt(3).length)).toEqual(pixelArgsAt(3));
+      const shots = await inOrder([...Array(16).keys()], 8, async () => {
+        const page = await openPage(browser, c.authoredHtml, atDpr(c.environment, 3));
+        try {
+          await prepare(page);
+          const cdp = await page.context().newCDPSession(page);
+          const r = (await cdp.send('Page.captureScreenshot', { format: 'png' })) as { data: string };
+          return createHash('sha256').update(Buffer.from(r.data, 'base64')).digest('hex');
+        } finally {
+          await page.context().close();
+        }
+      });
+      expect(new Set(shots).size).toBe(1);
+    } finally {
+      await browser.close();
+    }
+  }, 120_000);
 });
 
 describe('the glyph rule', () => {

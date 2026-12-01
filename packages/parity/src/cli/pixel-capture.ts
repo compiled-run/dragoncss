@@ -6,7 +6,7 @@
 import { mkdirSync, readdirSync, readFileSync, rmSync, statSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import type { Browser } from 'playwright';
-import { chromeArgsAt, injectHarness, launchChrome, openPage } from '../chrome.ts';
+import { injectHarness, launchChrome, openPage, pixelArgsAt, WHOLE_TILE_RASTER } from '../chrome.ts';
 import { type MemoStats, memoized } from '../chrome-memo.ts';
 import { CHROME_PAGES, inOrder } from '../chrome-pool.ts';
 import type { ParityCase } from '../cases.ts';
@@ -50,7 +50,7 @@ const memo: MemoStats = { hits: 0, misses: 0 };
 function shootMemo(browser: Browser, c: ParityCase, dpr: number): Promise<Buffer> {
   if (c.authoredPrepare !== null) return shoot(browser, c, dpr);
   const env = atDpr(c.environment, dpr);
-  return memoized('pixel', { html: injectHarness(c.authoredHtml, env), env, args: chromeArgsAt(dpr), raster: rasterSize(c.environment.viewport, dpr) }, PIXEL_CODE, memo, () => shoot(browser, c, dpr));
+  return memoized('pixel', { html: injectHarness(c.authoredHtml, env), env, args: pixelArgsAt(dpr), raster: rasterSize(c.environment.viewport, dpr) }, PIXEL_CODE, memo, () => shoot(browser, c, dpr));
 }
 
 function dirBytes(dir: string): number {
@@ -67,7 +67,8 @@ let exit = 0;
 const sets: { dpr: number; raster: RasterPath; cases: { case: string; png: Uint8Array }[] }[] = [];
 for (const dpr of DPRS) {
   const dir = expectedPixelsDir(dpr, platform);
-  const browser = await launchChrome(dpr);
+  // Whole-tile raster (chrome.ts WHOLE_TILE_RASTER): a forced case's pixels no longer depend on what the page painted before.
+  const browser = await launchChrome(dpr, { extra: [WHOLE_TILE_RASTER] });
   try {
     // The software-raster precondition (T085, P6a): no pixel is captured unless SystemInfo proves the CPU raster path.
     const raster = await requireSoftwareRaster(async () => {

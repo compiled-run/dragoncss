@@ -9,7 +9,7 @@ import type { ControlBox, LayoutBox, LayoutRect } from '@dragon/layout';
 import { AHEM_FONT_DATA, coveredCodePoints, coveredIndex, ELLIPSIS, LU_PER_PX, pieceGlyphs, platformFontSize, smallCapsCodePoint, snapEdges, zoomFontSize } from '@dragon/layout';
 import type { NativeProgram } from 'dragon';
 import { borderDevicePx, programInput, syntheticBoldStroke } from 'dragon';
-import { chromeArgsAt, CHROME_VERSION } from './chrome.ts';
+import { CHROME_VERSION, pixelArgsAt } from './chrome.ts';
 import { dprLabel } from './dpr.ts';
 import { cssFontSizes } from './ahem-lines.ts';
 import { engineTextLines } from './line-breaks.ts';
@@ -157,7 +157,7 @@ export function pixelManifest(sets: readonly { dpr: number; raster: RasterPath; 
     rasterRule: RASTER_RULE,
     sets: sets.map((s) => ({
       dpr: s.dpr,
-      flags: chromeArgsAt(s.dpr),
+      flags: pixelArgsAt(s.dpr),
       raster: { rasterization: s.raster.rasterization, gpu_compositing: s.raster.gpu_compositing },
       // The size from the IHDR chunk: inflating every PNG only to read it took most of a warm run (about 100 s of 125 s).
       cases: s.cases.map((c) => {
