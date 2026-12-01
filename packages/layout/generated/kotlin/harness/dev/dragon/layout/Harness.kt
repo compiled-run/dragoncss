@@ -469,8 +469,8 @@ fun harness_parseString(c: Cursor): String {
   val out: JsArray<Double> = jsArrayOf<Double>()
   // ts: packages/translate/harness/harness.ts:269
   run {
-    loop36@ while (true) {
-      loop36_body@ do {
+    loop37@ while (true) {
+      loop37_body@ do {
         val ch: Double = harness_peek(c)
         // ts: packages/translate/harness/harness.ts:271
         if ((ch == -1.0)) {
@@ -488,7 +488,7 @@ fun harness_parseString(c: Cursor): String {
         // ts: packages/translate/harness/harness.ts:275
         if ((ch != 92.0)) {
           jsPush(out, ch)
-          break@loop36_body
+          break@loop37_body
         }
         val e: Double = harness_peek(c)
         c.pos += 1.0
@@ -588,14 +588,14 @@ fun harness_parseArray(c: Cursor): U_JsonArr_JsonBool_JsonNull_JsonNum_JsonObj_J
   }
   // ts: packages/translate/harness/harness.ts:334
   run {
-    loop35@ while (true) {
-      loop35_body@ do {
+    loop36@ while (true) {
+      loop36_body@ do {
         jsPush(items, harness_parseValue(c))
         harness_skipWs(c)
         // ts: packages/translate/harness/harness.ts:337
         if ((harness_peek(c) == 44.0)) {
           c.pos += 1.0
-          break@loop35_body
+          break@loop36_body
         }
         harness_expect(c, 93.0)
         return JsonArr("arr", items)
@@ -617,8 +617,8 @@ fun harness_parseObject(c: Cursor): U_JsonArr_JsonBool_JsonNull_JsonNum_JsonObj_
   }
   // ts: packages/translate/harness/harness.ts:355
   run {
-    loop34@ while (true) {
-      loop34_body@ do {
+    loop35@ while (true) {
+      loop35_body@ do {
         harness_skipWs(c)
         val key: String = harness_parseString(c)
         harness_skipWs(c)
@@ -634,7 +634,7 @@ fun harness_parseObject(c: Cursor): U_JsonArr_JsonBool_JsonNull_JsonNum_JsonObj_
         // ts: packages/translate/harness/harness.ts:365
         if ((harness_peek(c) == 44.0)) {
           c.pos += 1.0
-          break@loop34_body
+          break@loop35_body
         }
         harness_expect(c, 125.0)
         return JsonObj("obj", keys, values)
@@ -2096,11 +2096,11 @@ fun harness_replayMeasurer(s: Shaping, faults: EngineFaults): TextMeasurer {
     // ts: packages/translate/harness/harness.ts:1615
     run {
       var i: Double = 0.0
-      loop28@ while ((i < jsLength(units))) {
-        loop28_body@ do {
+      loop29@ while ((i < jsLength(units))) {
+        loop29_body@ do {
           // ts: packages/translate/harness/harness.ts:1616
           if ((jsUnwrap(jsAt(units, i)) < 0.0)) {
-            break@loop28_body
+            break@loop29_body
           }
           // ts: packages/translate/harness/harness.ts:1617
           if ((k == codePoint)) {
@@ -6695,13 +6695,13 @@ fun harness_groupedRoot(page: U_JsonArr_JsonBool_JsonNull_JsonNum_JsonObj_JsonSt
     // ts: packages/translate/harness/harness.ts:4547
     run {
       var ti: Double = 0.0
-      loop39@ while ((ti < jsLength(indexes))) {
-        loop39_body@ do {
+      loop40@ while ((ti < jsLength(indexes))) {
+        loop40_body@ do {
           val t: BoxIndex = jsUnwrap(jsAt(indexes, ti))
           val box: JsonObj? = t.boxes.get(id)
           // ts: packages/translate/harness/harness.ts:4550
           if (((box == null) || (t === own))) {
-            break@loop39_body
+            break@loop40_body
           }
           val others: JsArray<String> = jsArrayOf<String>()
           val ks: JsArray<U_JsonArr_JsonBool_JsonNull_JsonNum_JsonObj_JsonStr> = harness_arr(harness_field(jsUnwrap(box), "children", at), (at + ".children"))
@@ -6727,21 +6727,21 @@ fun harness_groupedRoot(page: U_JsonArr_JsonBool_JsonNull_JsonNum_JsonObj_JsonSt
     // ts: packages/translate/harness/harness.ts:4561
     run {
       var i: Double = 0.0
-      loop40@ while ((i < jsLength(order))) {
-        loop40_body@ do {
+      loop41@ while ((i < jsLength(order))) {
+        loop41_body@ do {
           val key: String = jsUnwrap(jsAt(order, i))
           val leaf: U_JsonArr_JsonBool_JsonNull_JsonNum_JsonObj_JsonStr? = leaves.get(key)
           // ts: packages/translate/harness/harness.ts:4564
           if ((leaf != null)) {
             jsPush(items, jsUnwrap(leaf))
-            break@loop40_body
+            break@loop41_body
           }
           val childOwner: BoxIndex = jsUnwrap(jsAt(indexes, ownerOf(key)))
           val child: JsonObj? = childOwner.boxes.get(key)
           val under: String? = childOwner.parents.get(key)
           // ts: packages/translate/harness/harness.ts:4571
           if ((((child == null) || (under == null)) || !jsStrEq(jsUnwrap(under), id))) {
-            break@loop40_body
+            break@loop41_body
           }
           jsPush(items, (if (jsStrEq(harness_kindOf(jsUnwrap(child), at), "box")) compose(key) else jsUnwrap(child)))
         } while (false)
