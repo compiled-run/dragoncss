@@ -224,11 +224,11 @@ public func textDecoration_snap(_ line: JsString, _ y: Double, _ t: Double, _ in
 public func textDecoration_has(_ lines: JsArray<JsString>, _ line: JsString) throws -> Bool {
   // ts: packages/layout/src/text-decoration.ts:131
   do {
-    let _a405 = lines
-    var _i405 = 0
-    while _i405 < _a405.items.count {
-      let l: JsString = _a405.items[_i405]
-      _i405 += 1
+    let _a412 = lines
+    var _i412 = 0
+    while _i412 < _a412.items.count {
+      let l: JsString = _a412.items[_i412]
+      _i412 += 1
       // ts: packages/layout/src/text-decoration.ts:131
       if (l == line) {
         return true
@@ -276,11 +276,11 @@ public func textDecoration_skipInkClear(_ rect: DecorationRect, _ glyphs: JsArra
   let margin: Double = (1.0 / 64.0)
   // ts: packages/layout/src/text-decoration.ts:170
   do {
-    let _a406 = glyphs
-    var _i406 = 0
-    while _i406 < _a406.items.count {
-      let g: GlyphExtent = _a406.items[_i406]
-      _i406 += 1
+    let _a413 = glyphs
+    var _i413 = 0
+    while _i413 < _a413.items.count {
+      let g: GlyphExtent = _a413.items[_i413]
+      _i413 += 1
       // ts: packages/layout/src/text-decoration.ts:171
       if ((g.bottom > (bandTop - margin)) && (g.top < (bandBottom + margin))) {
         return false
@@ -334,11 +334,11 @@ public func textDecoration_skipInkClips(_ rect: DecorationRect, _ glyphs: JsArra
   let out: JsArray<Double> = JsArray<Double>([])
   // ts: packages/layout/src/text-decoration.ts:222
   do {
-    let _a407 = glyphs
-    var _i407 = 0
-    while _i407 < _a407.items.count {
-      let g: GlyphInk = _a407.items[_i407]
-      _i407 += 1
+    let _a414 = glyphs
+    var _i414 = 0
+    while _i414 < _a414.items.count {
+      let g: GlyphInk = _a414.items[_i414]
+      _i414 += 1
       // ts: packages/layout/src/text-decoration.ts:223
       if ((g.bottom > bandTop) && (g.top < bandBottom)) {
         _ = try jsPush(out, rtEasing_floorOf(((g.left - d) + 0.5)))

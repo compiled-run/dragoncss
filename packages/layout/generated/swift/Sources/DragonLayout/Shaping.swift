@@ -783,11 +783,11 @@ public func shaping_numericFeatures(_ v: VariantNumeric) throws -> JsArray<Doubl
   let out: JsArray<Double> = JsArray<Double>([])
   // ts: packages/layout/src/shaping.ts:53
   do {
-    let _a365 = tags
-    var _i365 = 0
-    while _i365 < _a365.items.count {
-      let tag: Double = _a365.items[_i365]
-      _i365 += 1
+    let _a372 = tags
+    var _i372 = 0
+    while _i372 < _a372.items.count {
+      let tag: Double = _a372.items[_i372]
+      _i372 += 1
       _ = jsPush(out, tag)
       _ = jsPush(out, 1.0)
       _ = jsPush(out, 0.0)
@@ -802,11 +802,11 @@ public func shaping_utf16Units(_ text: JsString) throws -> JsArray<Double> {
   let out: JsArray<Double> = JsArray<Double>([])
   // ts: packages/layout/src/shaping.ts:133
   do {
-    let _a366 = jsCodePoints(text)
-    var _i366 = 0
-    while _i366 < _a366.items.count {
-      let ch: JsString = _a366.items[_i366]
-      _i366 += 1
+    let _a373 = jsCodePoints(text)
+    var _i373 = 0
+    while _i373 < _a373.items.count {
+      let ch: JsString = _a373.items[_i373]
+      _i373 += 1
       let cp: Double = try jsUnwrap(jsCodePointAt0(ch))
       _ = jsPush(out, cp)
       // ts: packages/layout/src/shaping.ts:136
@@ -885,11 +885,11 @@ public func shaping_getScripts(_ cp: Double) throws -> JsArray<Double> {
   var dst: JsArray<Double> = JsArray<Double>([])
   // ts: packages/layout/src/shaping.ts:171
   do {
-    let _a367 = try scriptData_scriptExtensions(cp)
-    var _i367 = 0
-    while _i367 < _a367.items.count {
-      let s: Double = _a367.items[_i367]
-      _i367 += 1
+    let _a374 = try scriptData_scriptExtensions(cp)
+    var _i374 = 0
+    while _i374 < _a374.items.count {
+      let s: Double = _a374.items[_i374]
+      _i374 += 1
       _ = jsPush(dst, s)
     }
   }
@@ -1046,11 +1046,11 @@ public func shaping_fixupStack(_ st: ScriptRunState, _ resolved: Double, _ exclu
 public func shaping_refusalOf(_ units: JsArray<Double>) throws -> JsString {
   // ts: packages/layout/src/shaping.ts:260
   do {
-    let _a368 = units
-    var _i368 = 0
-    while _i368 < _a368.items.count {
-      let cp: Double = _a368.items[_i368]
-      _i368 += 1
+    let _a375 = units
+    var _i375 = 0
+    while _i375 < _a375.items.count {
+      let cp: Double = _a375.items[_i375]
+      _i375 += 1
       // ts: packages/layout/src/shaping.ts:261
       if (cp < 0.0) {
         continue
@@ -1134,11 +1134,11 @@ public func shaping_segmentText(_ text: JsString) throws -> any U_SegmentResult_
                 if (((script == scriptData_USCRIPT_HAN) || (script == scriptData_USCRIPT_HIRAGANA)) || (script == scriptData_USCRIPT_BOPOMOFO)) {
                   // ts: packages/layout/src/shaping.ts:302
                   do {
-                    let _a369 = st.currentSet
-                    var _i369 = 0
-                    while _i369 < _a369.items.count {
-                      let s: Double = _a369.items[_i369]
-                      _i369 += 1
+                    let _a376 = st.currentSet
+                    var _i376 = 0
+                    while _i376 < _a376.items.count {
+                      let s: Double = _a376.items[_i376]
+                      _i376 += 1
                       // ts: packages/layout/src/shaping.ts:303
                       if (((s == scriptData_USCRIPT_HAN) || (s == scriptData_USCRIPT_HIRAGANA)) || (s == scriptData_USCRIPT_BOPOMOFO)) {
                         script = s
@@ -1377,11 +1377,11 @@ public func shaping_hanKerningFeatures(_ item: ShapeItem, _ start: Double, _ end
   let features: JsArray<Double> = JsArray<Double>([])
   // ts: packages/layout/src/shaping.ts:455
   do {
-    let _a370 = indices
-    var _i370 = 0
-    while _i370 < _a370.items.count {
-      let i: Double = _a370.items[_i370]
-      _i370 += 1
+    let _a377 = indices
+    var _i377 = 0
+    while _i377 < _a377.items.count {
+      let i: Double = _a377.items[_i377]
+      _i377 += 1
       _ = jsPush(features, shaping_TAG_HALT)
       _ = jsPush(features, 1.0)
       _ = jsPush(features, i)
@@ -1404,11 +1404,11 @@ public func shaping_makeItem(_ input: ItemInput) throws -> any U_ItemResult_okFa
   if (input.smallCapsSize >= 0.0) {
     // ts: packages/layout/src/shaping.ts:541
     do {
-      let _a371 = jsCodePoints(input.text)
-      var _i371 = 0
-      while _i371 < _a371.items.count {
-        let ch: JsString = _a371.items[_i371]
-        _i371 += 1
+      let _a378 = jsCodePoints(input.text)
+      var _i378 = 0
+      while _i378 < _a378.items.count {
+        let ch: JsString = _a378.items[_i378]
+        _i378 += 1
         let cp: Double = try jsUnwrap(jsCodePointAt0(ch))
         let drawn: Double = try text_smallCapsCodePoint(cp)
         // ts: packages/layout/src/shaping.ts:544
@@ -1431,11 +1431,11 @@ public func shaping_makeItem(_ input: ItemInput) throws -> any U_ItemResult_okFa
   if ((jsFround(input.letterSpacing) != 0.0) && (!input.faults.ligaturesKept)) {
     // ts: packages/layout/src/shaping.ts:557
     do {
-      let _a372 = JsArray<Double>([shaping_TAG_LIGA, shaping_TAG_CLIG, shaping_TAG_CALT])
-      var _i372 = 0
-      while _i372 < _a372.items.count {
-        let tag: Double = _a372.items[_i372]
-        _i372 += 1
+      let _a379 = JsArray<Double>([shaping_TAG_LIGA, shaping_TAG_CLIG, shaping_TAG_CALT])
+      var _i379 = 0
+      while _i379 < _a379.items.count {
+        let tag: Double = _a379.items[_i379]
+        _i379 += 1
         _ = jsPush(features, tag)
         _ = jsPush(features, 0.0)
         _ = jsPush(features, 0.0)
@@ -1451,11 +1451,11 @@ public func shaping_makeItem(_ input: ItemInput) throws -> any U_ItemResult_okFa
   if (!input.faults.numericFeaturesDropped) {
     // ts: packages/layout/src/shaping.ts:568
     do {
-      let _a373 = try shaping_numericFeatures(input.variantNumeric)
-      var _i373 = 0
-      while _i373 < _a373.items.count {
-        let f: Double = _a373.items[_i373]
-        _i373 += 1
+      let _a380 = try shaping_numericFeatures(input.variantNumeric)
+      var _i380 = 0
+      while _i380 < _a380.items.count {
+        let f: Double = _a380.items[_i380]
+        _i380 += 1
         _ = jsPush(features, f)
       }
     }
@@ -1470,11 +1470,11 @@ public func shaping_sumAdvances(_ advances: JsArray<Double>, _ faults: ShapingFa
     var w: Double = 0.0
     // ts: packages/layout/src/shaping.ts:583
     do {
-      let _a374 = advances
-      var _i374 = 0
-      while _i374 < _a374.items.count {
-        let a: Double = _a374.items[_i374]
-        _i374 += 1
+      let _a381 = advances
+      var _i381 = 0
+      while _i381 < _a381.items.count {
+        let a: Double = _a381.items[_i381]
+        _i381 += 1
         try w = units_floatAdd(w, units_inlineToFloat(a))
       }
     }
@@ -1483,11 +1483,11 @@ public func shaping_sumAdvances(_ advances: JsArray<Double>, _ faults: ShapingFa
   var total: Double = 0.0
   // ts: packages/layout/src/shaping.ts:587
   do {
-    let _a375 = advances
-    var _i375 = 0
-    while _i375 < _a375.items.count {
-      let a: Double = _a375.items[_i375]
-      _i375 += 1
+    let _a382 = advances
+    var _i382 = 0
+    while _i382 < _a382.items.count {
+      let a: Double = _a382.items[_i382]
+      _i382 += 1
       total = (total + a)
     }
   }
@@ -1564,11 +1564,11 @@ public func shaping_caseRanges(_ item: ShapeItem, _ start: Double, _ end: Double
   let out: JsArray<CaseRange> = JsArray<CaseRange>([])
   // ts: packages/layout/src/shaping.ts:643
   do {
-    let _a376 = item.segments
-    var _i376 = 0
-    while _i376 < _a376.items.count {
-      let seg: ScriptSegment = _a376.items[_i376]
-      _i376 += 1
+    let _a383 = item.segments
+    var _i383 = 0
+    while _i383 < _a383.items.count {
+      let seg: ScriptSegment = _a383.items[_i383]
+      _i383 += 1
       let s: Double = ((seg.start > start) ? seg.start : start)
       let e: Double = ((seg.end < end) ? seg.end : end)
       // ts: packages/layout/src/shaping.ts:646
@@ -1704,11 +1704,11 @@ public func shaping_shapeRange(_ item: ShapeItem, _ start: Double, _ end: Double
   let unsafe: JsArray<Double> = JsArray<Double>([])
   // ts: packages/layout/src/shaping.ts:731
   do {
-    let _a377 = try shaping_caseRanges(item, start, end)
-    var _i377 = 0
-    while _i377 < _a377.items.count {
-      let ranges: CaseRange = _a377.items[_i377]
-      _i377 += 1
+    let _a384 = try shaping_caseRanges(item, start, end)
+    var _i384 = 0
+    while _i384 < _a384.items.count {
+      let ranges: CaseRange = _a384.items[_i384]
+      _i384 += 1
       let seg: ScriptSegment = ranges.seg
       let s: Double = ranges.start
       let e: Double = ranges.end
@@ -1716,31 +1716,31 @@ public func shaping_shapeRange(_ item: ShapeItem, _ start: Double, _ end: Double
       let features: JsArray<Double> = JsArray<Double>([])
       // ts: packages/layout/src/shaping.ts:737
       do {
-        let _a378 = item.features
-        var _i378 = 0
-        while _i378 < _a378.items.count {
-          let f: Double = _a378.items[_i378]
-          _i378 += 1
+        let _a385 = item.features
+        var _i385 = 0
+        while _i385 < _a385.items.count {
+          let f: Double = _a385.items[_i385]
+          _i385 += 1
           _ = jsPush(features, f)
         }
       }
       // ts: packages/layout/src/shaping.ts:738
       do {
-        let _a379 = extra.features
-        var _i379 = 0
-        while _i379 < _a379.items.count {
-          let f: Double = _a379.items[_i379]
-          _i379 += 1
+        let _a386 = extra.features
+        var _i386 = 0
+        while _i386 < _a386.items.count {
+          let f: Double = _a386.items[_i386]
+          _i386 += 1
           _ = jsPush(features, f)
         }
       }
       // ts: packages/layout/src/shaping.ts:739
       do {
-        let _a380 = extra.unsafeBefore
-        var _i380 = 0
-        while _i380 < _a380.items.count {
-          let u: Double = _a380.items[_i380]
-          _i380 += 1
+        let _a387 = extra.unsafeBefore
+        var _i387 = 0
+        while _i387 < _a387.items.count {
+          let u: Double = _a387.items[_i387]
+          _i387 += 1
           _ = jsPush(unsafe, u)
         }
       }
@@ -1782,18 +1782,18 @@ public func shaping_shapeRange(_ item: ShapeItem, _ start: Double, _ end: Double
   }
   // ts: packages/layout/src/shaping.ts:761
   do {
-    let _a381 = unsafe
-    var _i381 = 0
-    while _i381 < _a381.items.count {
-      let offset: Double = _a381.items[_i381]
-      _i381 += 1
+    let _a388 = unsafe
+    var _i388 = 0
+    while _i388 < _a388.items.count {
+      let offset: Double = _a388.items[_i388]
+      _i388 += 1
       // ts: packages/layout/src/shaping.ts:762
       do {
-        let _a382 = runs
-        var _i382 = 0
-        while _i382 < _a382.items.count {
-          let run: ShapingRun = _a382.items[_i382]
-          _i382 += 1
+        let _a389 = runs
+        var _i389 = 0
+        while _i389 < _a389.items.count {
+          let run: ShapingRun = _a389.items[_i389]
+          _i389 += 1
           let ro: Double = (offset - run.start)
           // ts: packages/layout/src/shaping.ts:764
           if ((ro < 0.0) || (ro >= run.numChars)) {
@@ -1801,11 +1801,11 @@ public func shaping_shapeRange(_ item: ShapeItem, _ start: Double, _ end: Double
           }
           // ts: packages/layout/src/shaping.ts:765
           do {
-            let _a383 = run.glyphs
-            var _i383 = 0
-            while _i383 < _a383.items.count {
-              let g: ShapingGlyph = _a383.items[_i383]
-              _i383 += 1
+            let _a390 = run.glyphs
+            var _i390 = 0
+            while _i390 < _a390.items.count {
+              let g: ShapingGlyph = _a390.items[_i390]
+              _i390 += 1
               // ts: packages/layout/src/shaping.ts:765
               if (g.ci == ro) {
                 g.safe = false
@@ -1825,18 +1825,18 @@ public func shaping_shapeRange(_ item: ShapeItem, _ start: Double, _ end: Double
   var lastRaw: Double = 0.0
   // ts: packages/layout/src/shaping.ts:776
   do {
-    let _a384 = runs
-    var _i384 = 0
-    while _i384 < _a384.items.count {
-      let run: ShapingRun = _a384.items[_i384]
-      _i384 += 1
+    let _a391 = runs
+    var _i391 = 0
+    while _i391 < _a391.items.count {
+      let run: ShapingRun = _a391.items[_i391]
+      _i391 += 1
       // ts: packages/layout/src/shaping.ts:777
       do {
-        let _a385 = run.glyphs
-        var _i385 = 0
-        while _i385 < _a385.items.count {
-          let g: ShapingGlyph = _a385.items[_i385]
-          _i385 += 1
+        let _a392 = run.glyphs
+        var _i392 = 0
+        while _i392 < _a392.items.count {
+          let g: ShapingGlyph = _a392.items[_i392]
+          _i392 += 1
           let idx: Double = ((run.start + g.ci) - start)
           // ts: packages/layout/src/shaping.ts:779
           if (jsLength(safe) <= idx) {
@@ -1971,18 +1971,18 @@ public func shaping_viewWidth(_ segments: JsArray<ViewSegment>, _ faults: Shapin
   var width: Double = 0.0
   // ts: packages/layout/src/shaping.ts:863
   do {
-    let _a386 = segments
-    var _i386 = 0
-    while _i386 < _a386.items.count {
-      let seg: ViewSegment = _a386.items[_i386]
-      _i386 += 1
+    let _a393 = segments
+    var _i393 = 0
+    while _i393 < _a393.items.count {
+      let seg: ViewSegment = _a393.items[_i393]
+      _i393 += 1
       // ts: packages/layout/src/shaping.ts:864
       do {
-        let _a387 = seg.result.runs
-        var _i387 = 0
-        while _i387 < _a387.items.count {
-          let run: ShapingRun = _a387.items[_i387]
-          _i387 += 1
+        let _a394 = seg.result.runs
+        var _i394 = 0
+        while _i394 < _a394.items.count {
+          let run: ShapingRun = _a394.items[_i394]
+          _i394 += 1
           let runEnd: Double = (run.start + run.numChars)
           let s: Double = ((seg.start > run.start) ? seg.start : run.start)
           let e: Double = ((seg.end < runEnd) ? seg.end : runEnd)
@@ -1998,11 +1998,11 @@ public func shaping_viewWidth(_ segments: JsArray<ViewSegment>, _ faults: Shapin
             let advances: JsArray<Double> = JsArray<Double>([])
             // ts: packages/layout/src/shaping.ts:874
             do {
-              let _a388 = run.glyphs
-              var _i388 = 0
-              while _i388 < _a388.items.count {
-                let g: ShapingGlyph = _a388.items[_i388]
-                _i388 += 1
+              let _a395 = run.glyphs
+              var _i395 = 0
+              while _i395 < _a395.items.count {
+                let g: ShapingGlyph = _a395.items[_i395]
+                _i395 += 1
                 let c: Double = (run.start + g.ci)
                 // ts: packages/layout/src/shaping.ts:876
                 if ((c >= s) && (c < e)) {
@@ -2049,11 +2049,11 @@ public func shaping_snapped(_ segments: JsArray<ViewSegment>, _ faults: ShapingF
 public func shaping_missingIn(_ results: JsArray<ShapeResult>) throws -> Double {
   // ts: packages/layout/src/shaping.ts:907
   do {
-    let _a389 = results
-    var _i389 = 0
-    while _i389 < _a389.items.count {
-      let r: ShapeResult = _a389.items[_i389]
-      _i389 += 1
+    let _a396 = results
+    var _i396 = 0
+    while _i396 < _a396.items.count {
+      let r: ShapeResult = _a396.items[_i396]
+      _i396 += 1
       // ts: packages/layout/src/shaping.ts:907
       if (r.missing >= 0.0) {
         return r.missing
@@ -2308,11 +2308,11 @@ public func shaping_viewLine(_ item: ShapeItem, _ segments: JsArray<ViewSegment>
   let shaped: JsArray<ShapeResult> = JsArray<ShapeResult>([])
   // ts: packages/layout/src/shaping.ts:1096
   do {
-    let _a390 = segments
-    var _i390 = 0
-    while _i390 < _a390.items.count {
-      let s: ViewSegment = _a390.items[_i390]
-      _i390 += 1
+    let _a397 = segments
+    var _i397 = 0
+    while _i397 < _a397.items.count {
+      let s: ViewSegment = _a397.items[_i397]
+      _i397 += 1
       _ = jsPush(shaped, s.result)
     }
   }
@@ -2527,11 +2527,11 @@ public func shaping_subView(_ view: LineView, _ start: Double, _ end: Double) th
   let out: JsArray<ViewSegment> = JsArray<ViewSegment>([])
   // ts: packages/layout/src/shaping.ts:1235
   do {
-    let _a391 = view.segments
-    var _i391 = 0
-    while _i391 < _a391.items.count {
-      let s: ViewSegment = _a391.items[_i391]
-      _i391 += 1
+    let _a398 = view.segments
+    var _i398 = 0
+    while _i398 < _a398.items.count {
+      let s: ViewSegment = _a398.items[_i398]
+      _i398 += 1
       let a: Double = ((s.start > start) ? s.start : start)
       let b: Double = ((s.end < end) ? s.end : end)
       // ts: packages/layout/src/shaping.ts:1238
@@ -2548,18 +2548,18 @@ public func shaping_justifiedViewWidth(_ item: ShapeItem, _ view: LineView, _ ba
   var width: Double = 0.0
   // ts: packages/layout/src/shaping.ts:1251
   do {
-    let _a392 = view.segments
-    var _i392 = 0
-    while _i392 < _a392.items.count {
-      let seg: ViewSegment = _a392.items[_i392]
-      _i392 += 1
+    let _a399 = view.segments
+    var _i399 = 0
+    while _i399 < _a399.items.count {
+      let seg: ViewSegment = _a399.items[_i399]
+      _i399 += 1
       // ts: packages/layout/src/shaping.ts:1252
       do {
-        let _a393 = seg.result.runs
-        var _i393 = 0
-        while _i393 < _a393.items.count {
-          let run: ShapingRun = _a393.items[_i393]
-          _i393 += 1
+        let _a400 = seg.result.runs
+        var _i400 = 0
+        while _i400 < _a400.items.count {
+          let run: ShapingRun = _a400.items[_i400]
+          _i400 += 1
           let runEnd: Double = (run.start + run.numChars)
           let s: Double = ((seg.start > run.start) ? seg.start : run.start)
           let e: Double = ((seg.end < runEnd) ? seg.end : runEnd)
@@ -2706,11 +2706,11 @@ public func shaping_breakMayShape(_ items: JsArray<any U_BreakItem_br_BreakItem_
         }
         // ts: packages/layout/src/shaping.ts:1431
         do {
-          let _a394 = (it as! BreakItem_text).opportunities
-          var _i394 = 0
-          while _i394 < _a394.items.count {
-            let o: Double = _a394.items[_i394]
-            _i394 += 1
+          let _a401 = (it as! BreakItem_text).opportunities
+          var _i401 = 0
+          while _i401 < _a401.items.count {
+            let o: Double = _a401.items[_i401]
+            _i401 += 1
             let why: JsString? = try at(o)
             // ts: packages/layout/src/shaping.ts:1433
             if (why != nil) {
@@ -2720,11 +2720,11 @@ public func shaping_breakMayShape(_ items: JsArray<any U_BreakItem_br_BreakItem_
         }
         // ts: packages/layout/src/shaping.ts:1435
         do {
-          let _a395 = (it as! BreakItem_text).leads
-          var _i395 = 0
-          while _i395 < _a395.items.count {
-            let o: Double = _a395.items[_i395]
-            _i395 += 1
+          let _a402 = (it as! BreakItem_text).leads
+          var _i402 = 0
+          while _i402 < _a402.items.count {
+            let o: Double = _a402.items[_i402]
+            _i402 += 1
             let why: JsString? = try at(o)
             // ts: packages/layout/src/shaping.ts:1437
             if (why != nil) {
@@ -2736,11 +2736,11 @@ public func shaping_breakMayShape(_ items: JsArray<any U_BreakItem_br_BreakItem_
         if anywhere.anywhere {
           // ts: packages/layout/src/shaping.ts:1440
           do {
-            let _a396 = try jsUnwrap(jsAt(anywhere.graphemes, i))
-            var _i396 = 0
-            while _i396 < _a396.items.count {
-              let o: Double = _a396.items[_i396]
-              _i396 += 1
+            let _a403 = try jsUnwrap(jsAt(anywhere.graphemes, i))
+            var _i403 = 0
+            while _i403 < _a403.items.count {
+              let o: Double = _a403.items[_i403]
+              _i403 += 1
               let why: JsString? = try at(o)
               // ts: packages/layout/src/shaping.ts:1442
               if (why != nil) {
@@ -2766,11 +2766,11 @@ public func shaping_recomputePosition(_ b: LineBuild) throws -> Void {
   var p: Double = 0.0
   // ts: packages/layout/src/shaping.ts:1455
   do {
-    let _a397 = b.results
-    var _i397 = 0
-    while _i397 < _a397.items.count {
-      let r: MutableResult = _a397.items[_i397]
-      _i397 += 1
+    let _a404 = b.results
+    var _i404 = 0
+    while _i404 < _a404.items.count {
+      let r: MutableResult = _a404.items[_i404]
+      _i404 += 1
       p = (p + r.width)
     }
   }
@@ -3268,11 +3268,11 @@ public func shaping_breakOneLine(_ b: LineBuild) throws -> BrokenLine {
   let results: JsArray<BreakResult> = JsArray<BreakResult>([])
   // ts: packages/layout/src/shaping.ts:1799
   do {
-    let _a398 = b.results
-    var _i398 = 0
-    while _i398 < _a398.items.count {
-      let r: MutableResult = _a398.items[_i398]
-      _i398 += 1
+    let _a405 = b.results
+    var _i405 = 0
+    while _i405 < _a405.items.count {
+      let r: MutableResult = _a405.items[_i405]
+      _i405 += 1
       _ = jsPush(results, BreakResult(r.index, r.start, r.end, r.width, r.hyphen, r.view, r.canBreakAfter, r.mayBreakInside))
     }
   }
@@ -3341,11 +3341,11 @@ public func shaping_shapedText(_ faces: JsStringMap<ShapedFace>, _ shaper: Glyph
     }
     // ts: packages/layout/src/shaping.ts:1877
     do {
-      let _a399 = try jsUnwrap(cached)
-      var _i399 = 0
-      while _i399 < _a399.items.count {
-        let c: CachedItem = _a399.items[_i399]
-        _i399 += 1
+      let _a406 = try jsUnwrap(cached)
+      var _i406 = 0
+      while _i406 < _a406.items.count {
+        let c: CachedItem = _a406.items[_i406]
+        _i406 += 1
         // ts: packages/layout/src/shaping.ts:1877
         if try (((((c.size == size) && (c.letterSpacing == letterSpacing)) && (c.wordSpacing == wordSpacing)) && (c.smallCapsSize == smallCapsSize)) && text_sameNumeric(c.variantNumeric, variantNumeric)) {
           return c.out
@@ -3482,11 +3482,11 @@ public func shaping_pieceGlyphs(_ measurer: TextMeasurer, _ textIn: JsString, _ 
   var seg: JsString = S.s0
   // ts: packages/layout/src/shaping.ts:1976
   do {
-    let _a400 = jsCodePoints(textIn)
-    var _i400 = 0
-    while _i400 < _a400.items.count {
-      let ch: JsString = _a400.items[_i400]
-      _i400 += 1
+    let _a407 = jsCodePoints(textIn)
+    var _i407 = 0
+    while _i407 < _a407.items.count {
+      let ch: JsString = _a407.items[_i407]
+      _i407 += 1
       // ts: packages/layout/src/shaping.ts:1977
       if (ch == S.s1) {
         // ts: packages/layout/src/shaping.ts:1978
@@ -3519,18 +3519,18 @@ public func shaping_pieceGlyphs(_ measurer: TextMeasurer, _ textIn: JsString, _ 
   var pen: Double = 0.0
   // ts: packages/layout/src/shaping.ts:1997
   do {
-    let _a401 = (s as! ShapedItem_okTrue).result.runs
-    var _i401 = 0
-    while _i401 < _a401.items.count {
-      let run: ShapingRun = _a401.items[_i401]
-      _i401 += 1
+    let _a408 = (s as! ShapedItem_okTrue).result.runs
+    var _i408 = 0
+    while _i408 < _a408.items.count {
+      let run: ShapingRun = _a408.items[_i408]
+      _i408 += 1
       // ts: packages/layout/src/shaping.ts:1998
       do {
-        let _a402 = run.glyphs
-        var _i402 = 0
-        while _i402 < _a402.items.count {
-          let g: ShapingGlyph = _a402.items[_i402]
-          _i402 += 1
+        let _a409 = run.glyphs
+        var _i409 = 0
+        while _i409 < _a409.items.count {
+          let g: ShapingGlyph = _a409.items[_i409]
+          _i409 += 1
           let at: Double = (run.start + g.ci)
           // ts: packages/layout/src/shaping.ts:2000
           if ((at < from) || (at >= to)) {
@@ -3605,11 +3605,11 @@ public func shaping_latinScopedMeasurer(_ measurer: TextMeasurer, _ latinCheckSk
 public func shaping_firstOutsideLatinOf(_ text: JsString) throws -> Double {
   // ts: packages/layout/src/shaping.ts:2064
   do {
-    let _a403 = jsCodePoints(text)
-    var _i403 = 0
-    while _i403 < _a403.items.count {
-      let ch: JsString = _a403.items[_i403]
-      _i403 += 1
+    let _a410 = jsCodePoints(text)
+    var _i410 = 0
+    while _i410 < _a410.items.count {
+      let ch: JsString = _a410.items[_i410]
+      _i410 += 1
       // ts: packages/layout/src/shaping.ts:2064
       if try (!scriptData_isLatinText(ch)) {
         return try jsUnwrap(jsCodePointAt0(ch))

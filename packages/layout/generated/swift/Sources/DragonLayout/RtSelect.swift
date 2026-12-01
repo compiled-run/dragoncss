@@ -248,11 +248,11 @@ public func rtSelect_indexZoomed(_ m: JsStringMap<LayoutBox>, _ b: LayoutBox) th
   _ = m.set(b.id, b)
   // ts: packages/layout/src/rt-select.ts:167
   do {
-    let _a346 = b.children
-    var _i346 = 0
-    while _i346 < _a346.items.count {
-      let c: any U_ControlBox_InlineBox_LayoutBox_LineBreak_ReplacedLeaf_TextLeaf = _a346.items[_i346]
-      _i346 += 1
+    let _a353 = b.children
+    var _i353 = 0
+    while _i353 < _a353.items.count {
+      let c: any U_ControlBox_InlineBox_LayoutBox_LineBreak_ReplacedLeaf_TextLeaf = _a353.items[_i353]
+      _i353 += 1
       // ts: packages/layout/src/rt-select.ts:167
       if (c.kind == S.s_box) {
         try rtSelect_indexZoomed(m, (c as! LayoutBox))
@@ -265,11 +265,11 @@ public func rtSelect_indexZoomed(_ m: JsStringMap<LayoutBox>, _ b: LayoutBox) th
 public func rtSelect_listed(_ ids: JsArray<JsString>, _ id: JsString) throws -> Bool {
   // ts: packages/layout/src/rt-select.ts:171
   do {
-    let _a347 = ids
-    var _i347 = 0
-    while _i347 < _a347.items.count {
-      let p: JsString = _a347.items[_i347]
-      _i347 += 1
+    let _a354 = ids
+    var _i354 = 0
+    while _i354 < _a354.items.count {
+      let p: JsString = _a354.items[_i354]
+      _i354 += 1
       // ts: packages/layout/src/rt-select.ts:171
       if (p == id) {
         return true
@@ -327,11 +327,11 @@ public func rtSelect_lineBlock(_ s: SelectState, _ b: LayoutBox, _ parent: Doubl
   let first: Double = jsLength(s.nodes)
   // ts: packages/layout/src/rt-select.ts:207
   do {
-    let _a348 = zb.children
-    var _i348 = 0
-    while _i348 < _a348.items.count {
-      let c: any U_ControlBox_InlineBox_LayoutBox_LineBreak_ReplacedLeaf_TextLeaf = _a348.items[_i348]
-      _i348 += 1
+    let _a355 = zb.children
+    var _i355 = 0
+    while _i355 < _a355.items.count {
+      let c: any U_ControlBox_InlineBox_LayoutBox_LineBreak_ReplacedLeaf_TextLeaf = _a355.items[_i355]
+      _i355 += 1
       // ts: packages/layout/src/rt-select.ts:208
       if (c.kind != S.s_text) {
         continue
@@ -342,19 +342,19 @@ public func rtSelect_lineBlock(_ s: SelectState, _ b: LayoutBox, _ parent: Doubl
   }
   // ts: packages/layout/src/rt-select.ts:212
   do {
-    let _a349 = try inline_placeLines(s.ctx, zb, width)
-    var _i349 = 0
-    while _i349 < _a349.items.count {
-      let line: PlacedLine = _a349.items[_i349]
-      _i349 += 1
+    let _a356 = try inline_placeLines(s.ctx, zb, width)
+    var _i356 = 0
+    while _i356 < _a356.items.count {
+      let line: PlacedLine = _a356.items[_i356]
+      _i356 += 1
       let pieces: JsArray<SelectPiece> = JsArray<SelectPiece>([])
       // ts: packages/layout/src/rt-select.ts:214
       do {
-        let _a350 = line.pieces
-        var _i350 = 0
-        while _i350 < _a350.items.count {
-          let p: LinePiece = _a350.items[_i350]
-          _i350 += 1
+        let _a357 = line.pieces
+        var _i357 = 0
+        while _i357 < _a357.items.count {
+          let p: LinePiece = _a357.items[_i357]
+          _i357 += 1
           let leaf: TextLeaf? = jsAt(zLeaves, p.leaf)
           // ts: packages/layout/src/rt-select.ts:216
           if (leaf == nil) {
@@ -422,11 +422,11 @@ public func rtSelect_blockOf(_ s: SelectState, _ b: LayoutBox, _ parent: Double)
   var leaves: Bool = false
   // ts: packages/layout/src/rt-select.ts:250
   do {
-    let _a351 = b.children
-    var _i351 = 0
-    while _i351 < _a351.items.count {
-      let c: any U_ControlBox_InlineBox_LayoutBox_LineBreak_ReplacedLeaf_TextLeaf = _a351.items[_i351]
-      _i351 += 1
+    let _a358 = b.children
+    var _i358 = 0
+    while _i358 < _a358.items.count {
+      let c: any U_ControlBox_InlineBox_LayoutBox_LineBreak_ReplacedLeaf_TextLeaf = _a358.items[_i358]
+      _i358 += 1
       // ts: packages/layout/src/rt-select.ts:250
       if (c.kind == S.s_text) {
         leaves = true
@@ -441,11 +441,11 @@ public func rtSelect_blockOf(_ s: SelectState, _ b: LayoutBox, _ parent: Double)
   } else {
     // ts: packages/layout/src/rt-select.ts:256
     do {
-      let _a352 = b.children
-      var _i352 = 0
-      while _i352 < _a352.items.count {
-        let c: any U_ControlBox_InlineBox_LayoutBox_LineBreak_ReplacedLeaf_TextLeaf = _a352.items[_i352]
-        _i352 += 1
+      let _a359 = b.children
+      var _i359 = 0
+      while _i359 < _a359.items.count {
+        let c: any U_ControlBox_InlineBox_LayoutBox_LineBreak_ReplacedLeaf_TextLeaf = _a359.items[_i359]
+        _i359 += 1
         // ts: packages/layout/src/rt-select.ts:256
         if (c.kind == S.s_box) {
           _ = try jsPush(blk.children, rtSelect_blockOf(s, (c as! LayoutBox), within))
@@ -496,11 +496,11 @@ public func rtSelect_boxRefusal(_ b: LayoutBox) throws -> JsString? {
   }
   // ts: packages/layout/src/rt-select.ts:274
   do {
-    let _a353 = b.children
-    var _i353 = 0
-    while _i353 < _a353.items.count {
-      let c: any U_ControlBox_InlineBox_LayoutBox_LineBreak_ReplacedLeaf_TextLeaf = _a353.items[_i353]
-      _i353 += 1
+    let _a360 = b.children
+    var _i360 = 0
+    while _i360 < _a360.items.count {
+      let c: any U_ControlBox_InlineBox_LayoutBox_LineBreak_ReplacedLeaf_TextLeaf = _a360.items[_i360]
+      _i360 += 1
       // ts: packages/layout/src/rt-select.ts:275
       if (c.kind == S.s_replaced) {
         return jsConcat((c as! ReplacedLeaf).id, S.s101)
@@ -569,22 +569,22 @@ public func rtSelect_selectionTableOf(_ input: LayoutInput, _ measurer: TextMeas
   let nodes: JsArray<SelectNode> = JsArray<SelectNode>([])
   // ts: packages/layout/src/rt-select.ts:313
   do {
-    let _a354 = s.nodes
-    var _i354 = 0
-    while _i354 < _a354.items.count {
-      let n: NodeDraft = _a354.items[_i354]
-      _i354 += 1
+    let _a361 = s.nodes
+    var _i361 = 0
+    while _i361 < _a361.items.count {
+      let n: NodeDraft = _a361.items[_i361]
+      _i361 += 1
       _ = jsPush(nodes, SelectNode(n.kind, n.id, n.parent, n.end, n.block, n.paragraph, n.selectable, n.text, n.from, n.to))
     }
   }
   let blocks: JsArray<SelectBlock> = JsArray<SelectBlock>([])
   // ts: packages/layout/src/rt-select.ts:315
   do {
-    let _a355 = s.blocks
-    var _i355 = 0
-    while _i355 < _a355.items.count {
-      let b: BlockDraft = _a355.items[_i355]
-      _i355 += 1
+    let _a362 = s.blocks
+    var _i362 = 0
+    while _i362 < _a362.items.count {
+      let b: BlockDraft = _a362.items[_i362]
+      _i362 += 1
       _ = jsPush(blocks, SelectBlock(b.node, b.left, b.right, b.top, b.bottom, b.children, b.firstLine, b.lastLine))
     }
   }
@@ -615,11 +615,11 @@ public func rtSelect_lineEnd(_ line: SelectLine) throws -> Caret {
 public func rtSelect_caretOnLine(_ line: SelectLine, _ x: Double) throws -> Caret {
   // ts: packages/layout/src/rt-select.ts:336
   do {
-    let _a356 = line.pieces
-    var _i356 = 0
-    while _i356 < _a356.items.count {
-      let p: SelectPiece = _a356.items[_i356]
-      _i356 += 1
+    let _a363 = line.pieces
+    var _i363 = 0
+    while _i363 < _a363.items.count {
+      let p: SelectPiece = _a363.items[_i363]
+      _i363 += 1
       // ts: packages/layout/src/rt-select.ts:337
       do {
         var k: Double = 0.0
@@ -677,11 +677,11 @@ public func rtSelect_caretAt(_ t: SelectTable, _ x: Double, _ y: Double) throws 
       var next: Double = try jsUnwrap(jsAt(blk.children, (jsLength(blk.children) - 1.0)))
       // ts: packages/layout/src/rt-select.ts:363
       do {
-        let _a357 = blk.children
-        var _i357 = 0
-        while _i357 < _a357.items.count {
-          let c: Double = _a357.items[_i357]
-          _i357 += 1
+        let _a364 = blk.children
+        var _i364 = 0
+        while _i364 < _a364.items.count {
+          let c: Double = _a364.items[_i364]
+          _i364 += 1
           // ts: packages/layout/src/rt-select.ts:364
           if try (y < jsUnwrap(jsAt(t.blocks, c)).bottom) {
             next = c
@@ -758,11 +758,11 @@ public func rtSelect_hitElement(_ t: SelectTable, _ x: Double, _ y: Double) thro
       var next: Double = -1.0
       // ts: packages/layout/src/rt-select.ts:401
       do {
-        let _a358 = try jsUnwrap(jsAt(t.blocks, b)).children
-        var _i358 = 0
-        while _i358 < _a358.items.count {
-          let c: Double = _a358.items[_i358]
-          _i358 += 1
+        let _a365 = try jsUnwrap(jsAt(t.blocks, b)).children
+        var _i365 = 0
+        while _i365 < _a365.items.count {
+          let c: Double = _a365.items[_i365]
+          _i365 += 1
           let k: SelectBlock = try jsUnwrap(jsAt(t.blocks, c))
           // ts: packages/layout/src/rt-select.ts:403
           if ((((x >= k.left) && (x < k.right)) && (y >= k.top)) && (y < k.bottom)) {
@@ -829,18 +829,18 @@ public func rtSelect_pxToLu(_ v: Double) throws -> Double {
 public func rtSelect_caretRect(_ t: SelectTable, _ c: Caret) throws -> CaretRect {
   // ts: packages/layout/src/rt-select.ts:448
   do {
-    let _a359 = t.lines
-    var _i359 = 0
-    while _i359 < _a359.items.count {
-      let line: SelectLine = _a359.items[_i359]
-      _i359 += 1
+    let _a366 = t.lines
+    var _i366 = 0
+    while _i366 < _a366.items.count {
+      let line: SelectLine = _a366.items[_i366]
+      _i366 += 1
       // ts: packages/layout/src/rt-select.ts:449
       do {
-        let _a360 = line.pieces
-        var _i360 = 0
-        while _i360 < _a360.items.count {
-          let p: SelectPiece = _a360.items[_i360]
-          _i360 += 1
+        let _a367 = line.pieces
+        var _i367 = 0
+        while _i367 < _a367.items.count {
+          let p: SelectPiece = _a367.items[_i367]
+          _i367 += 1
           // ts: packages/layout/src/rt-select.ts:450
           if (((p.node == c.node) && (c.offset >= p.start)) && (c.offset <= p.end)) {
             return try CaretRect(jsUnwrap(jsAt(p.carets, (c.offset - p.start))), p.textTop, p.textHeight)
@@ -863,11 +863,11 @@ public func rtSelect_codePoints(_ text: JsString, _ from: Double, _ to: Double) 
   var k: Double = 0.0
   // ts: packages/layout/src/rt-select.ts:464
   do {
-    let _a361 = jsCodePoints(text)
-    var _i361 = 0
-    while _i361 < _a361.items.count {
-      let ch: JsString = _a361.items[_i361]
-      _i361 += 1
+    let _a368 = jsCodePoints(text)
+    var _i368 = 0
+    while _i368 < _a368.items.count {
+      let ch: JsString = _a368.items[_i368]
+      _i368 += 1
       // ts: packages/layout/src/rt-select.ts:465
       if ((k >= from) && (k < to)) {
         out += ch
@@ -993,11 +993,11 @@ public func rtSelect_codePointCount(_ text: JsString) throws -> Double {
   var n: Double = 0.0
   // ts: packages/layout/src/rt-select.ts:553
   do {
-    let _a362 = jsCodePoints(text)
-    var _i362 = 0
-    while _i362 < _a362.items.count {
-      let ch: JsString = _a362.items[_i362]
-      _i362 += 1
+    let _a369 = jsCodePoints(text)
+    var _i369 = 0
+    while _i369 < _a369.items.count {
+      let ch: JsString = _a369.items[_i369]
+      _i369 += 1
       // ts: packages/layout/src/rt-select.ts:553
       if try (jsUnwrap(jsCodePointAt0(ch)) >= 0.0) {
         n += 1.0
