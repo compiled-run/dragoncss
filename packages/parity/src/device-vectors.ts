@@ -123,7 +123,7 @@ const CHUNK_BYTES = 16 * 1024 * 1024;
  * Runs every suite of both corpora on the device; returns the device lane's run, judged against the host lane's run. The host run
  * may still be running (parity:lanes overlaps the host lanes with the devices): it is awaited only for the verdict.
  */
-export async function runDeviceVectors(h: DeviceHandle, target: TargetConfig, host: HostRun | null | Promise<HostRun | null>): Promise<HostRun & { readonly device: string }> {
+export async function runDeviceVectors(h: DeviceHandle, target: TargetConfig, host: HostRun | null | Promise<HostRun | null>, log: (line: string) => void = () => {}): Promise<HostRun & { readonly device: string }> {
   const t = await translate();
   let exec: Exec;
   let toolchain: string;
@@ -189,11 +189,27 @@ export async function runDeviceVectors(h: DeviceHandle, target: TargetConfig, ho
   // One corpus at a time: holding both through the suites peaked at 2.5 GB of live heap, one at a time at 1.9 GB.
   const run1 = <C extends 'p1' | 'extended'>(corpus: C, build: () => Corpus): { readonly digest: string; readonly results: DeviceSuiteResult[] } => {
     const c = build();
-    return { digest: c.digest, results: t.runSuites(c, exec, `${tag}-${corpus}`).map((r) => ({ ...r, corpus })) };
+    const seconds: number[] = [];
+    const timed: Exec = (mode, input, output) => {
+      const s0 = performance.now();
+      try {
+        return exec(mode, input, output);
+      } finally {
+        seconds.push((performance.now() - s0) / 1000);
+      }
+    };
+    const results = t.runSuites(c, timed, `${tag}-${corpus}`).map((r) => ({ ...r, corpus }));
+    log(suiteSecondsLine(corpus, results, seconds, t.SUITE_TIMEOUT_MS));
+    return { digest: c.digest, results };
   };
   const p1 = run1('p1', t.buildCorpus);
   const x = run1('extended', t.buildExtendedCorpus);
   return { ...judgeDeviceVectors(target, [...p1.results, ...x.results], { p1: p1.digest, extended: x.digest }, await host), toolchain, device: h.spec.name };
+}
+
+/** One corpus's suites with the seconds each took on the device, in run order, against the per-suite limit. */
+export function suiteSecondsLine(corpus: string, results: readonly { readonly name: string }[], seconds: readonly number[], limitMs: number): string {
+  return `layout-vectors-device ${corpus} suite seconds (limit ${limitMs / 1000} s): ${results.map((r, i) => `${r.name} ${seconds[i]?.toFixed(1) ?? '?'}`).join(', ')}`;
 }
 
 export type DeviceSuiteResult = { readonly corpus: 'p1' | 'extended'; readonly name: string; readonly total: number; readonly pass: number; readonly cause: string | null; readonly mismatches: readonly { index: number; expected: string; got: string }[] };
