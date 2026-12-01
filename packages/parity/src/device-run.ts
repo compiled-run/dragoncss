@@ -391,9 +391,14 @@ export function runtimeMountPending(images: readonly RuntimeImage[], build: stri
  * CoreSimulator's launch hosts, which dropped 23F77 from simctl or shut down the booted simulator (device-lanes run 46269568643).
  */
 export function runtimesUnsettled(images: readonly RuntimeImage[], build: string = IOS_RUNTIME.build): string | null {
+  return otherRuntimesListed(images, build) ?? runtimeMountPending(images, build);
+}
+
+/** Null when no runtime image of another build is listed, else the ones that are. */
+export function otherRuntimesListed(images: readonly RuntimeImage[], build: string = IOS_RUNTIME.build): string | null {
   const others = images.filter((i) => i.build !== build);
-  if (others.length > 0) return `${others.length} other runtime image${others.length === 1 ? ' is' : 's are'} still listed (${others.map((i) => `${i.build} ${i.state}`).join(', ')})`;
-  return runtimeMountPending(images, build);
+  if (others.length === 0) return null;
+  return `${others.length} other runtime image${others.length === 1 ? ' is' : 's are'} still listed (${others.map((i) => `${i.build} ${i.state}`).join(', ')})`;
 }
 
 /** The runtime images to delete before a boot: every image of another build that is not already being deleted. */
@@ -444,16 +449,30 @@ export function runtimeListedElsewhere(rts: readonly SimRuntime[], images: reado
 export async function awaitRuntimesSettled(): Promise<void> {
   const owned = deletesOtherRuntimes();
   const listed = (images: readonly RuntimeImage[]): string | null => runtimeListedElsewhere(simctlJson<{ runtimes: SimRuntime[] }>(['runtimes']).runtimes, images);
-  const pending = (images: readonly RuntimeImage[]): string | null => (owned ? runtimesUnsettled(images) ?? listed(images) : runtimeMountPending(images));
+  await awaitRuntimes('settle', owned, (images) => (owned ? runtimesUnsettled(images) ?? listed(images) : runtimeMountPending(images)));
+}
+
+/**
+ * Deletes every other build's runtime image and waits until none is listed, before the pinned runtime is downloaded. Deleting them
+ * after the download knocked the pinned image off its cryptex mount onto a plain copy, in 5 of 9 iOS jobs over device-lanes runs
+ * 46424896778, 46493097057 and 46588852174; in two the cryptex mount never came back and the settle wait ran out.
+ */
+export async function clearOtherRuntimes(): Promise<void> {
+  if (!deletesOtherRuntimes()) throw new Error('DRAGON_DELETE_OTHER_RUNTIMES is not 1: this host does not own its simulator runtimes, so none are deleted');
+  await awaitRuntimes('clear', true, (images) => otherRuntimesListed(images));
+}
+
+async function awaitRuntimes(goal: 'settle' | 'clear', owned: boolean, pending: (images: readonly RuntimeImage[]) => string | null): Promise<void> {
+  const what = goal === 'settle' ? 'the simulator runtimes to settle' : "the other builds' simulator runtimes to be deleted";
   const started = performance.now();
   let images = runtimeImages();
   let why = pending(images);
   let waited: string | null = why;
-  if (why !== null) console.log(`device-run: waiting for the simulator runtimes to settle: ${why}`);
+  if (why !== null) console.log(`device-run: waiting for ${what}: ${why}`);
   // A settled poll counts once the next agrees: its CoreSimulator listing can attach a second image of the build (run 46424896778).
   let settledPolls = why === null ? 1 : 0;
   while (settledPolls < 2) {
-    if (performance.now() - started > RUNTIME_SETTLE_WAIT_MS) throw new Error(`the simulator runtimes did not settle within ${RUNTIME_SETTLE_WAIT_MS / 60_000} min: ${why ?? waited} (tooling fault)`);
+    if (performance.now() - started > RUNTIME_SETTLE_WAIT_MS) throw new Error(`the simulator runtimes did not ${goal === 'settle' ? 'settle' : 'clear'} within ${RUNTIME_SETTLE_WAIT_MS / 60_000} min: ${why ?? waited} (tooling fault)`);
     if (owned) for (const id of runtimesToDelete(images)) exec('xcrun', ['simctl', 'runtime', 'delete', id], { allowFailure: 'an image simdiskimaged cannot delete yet stays listed, and the wait names it' });
     await sleep(10_000);
     images = runtimeImages();
@@ -461,7 +480,7 @@ export async function awaitRuntimesSettled(): Promise<void> {
     if (why !== null) waited = why;
     settledPolls = why === null ? settledPolls + 1 : 0;
   }
-  console.log(`device-run: the simulator runtimes settled after ${Math.round((performance.now() - started) / 1000)} s${waited === null ? '' : `; the last wait was: ${waited}`}`);
+  console.log(`device-run: the simulator runtimes ${goal === 'settle' ? 'settled' : 'cleared'} after ${Math.round((performance.now() - started) / 1000)} s${waited === null ? '' : `; the last wait was: ${waited}`}`);
 }
 
 /** The device type profile scale (capabilities.plist ArtworkDeviceScaleFactor), independent of the app. */

@@ -57,11 +57,11 @@ fun rtKeyframes_completeKeyframes(group: KeyframeGroup): JsArray<PropertyKeyfram
   }
   // ts: packages/layout/src/rt-keyframes.ts:52
   run {
-    val _a341 = group.keyframes
-    var _i341 = 0
-    while (_i341 < _a341.size) {
-      val k: PropertyKeyframe = _a341[_i341]
-      _i341++
+    val _a348 = group.keyframes
+    var _i348 = 0
+    while (_i348 < _a348.size) {
+      val k: PropertyKeyframe = _a348[_i348]
+      _i348++
       jsPush(out, k)
     }
   }
@@ -139,11 +139,11 @@ fun rtKeyframes_sampleKeyframes(keyframes: JsArray<PropertyKeyframe>, underlying
   var result: InterpolatedValue? = null
   // ts: packages/layout/src/rt-keyframes.ts:99
   run {
-    val _a342 = rtKeyframes_keyframeSegments(keyframes)
-    var _i342 = 0
-    while (_i342 < _a342.size) {
-      val s: KeyframeSegment = _a342[_i342]
-      _i342++
+    val _a349 = rtKeyframes_keyframeSegments(keyframes)
+    var _i349 = 0
+    while (_i349 < _a349.size) {
+      val s: KeyframeSegment = _a349[_i349]
+      _i349++
       // ts: packages/layout/src/rt-keyframes.ts:100
       if ((!((fraction >= s.applyFrom) && (fraction < s.applyTo)))) {
         continue
@@ -181,11 +181,11 @@ fun rtKeyframes_groupFromRule(rule: JsArray<RuleKeyframe>, defaultEasing: Easing
     var next: Double = rtEasing_INFINITY
     // ts: packages/layout/src/rt-keyframes.ts:145
     run {
-      val _a343 = rule
-      var _i343 = 0
-      while (_i343 < _a343.size) {
-        val k: RuleKeyframe = _a343[_i343]
-        _i343++
+      val _a350 = rule
+      var _i350 = 0
+      while (_i350 < _a350.size) {
+        val k: RuleKeyframe = _a350[_i350]
+        _i350++
         // ts: packages/layout/src/rt-keyframes.ts:145
         if (((k.offset > last) && (k.offset < next))) {
           next = k.offset
@@ -194,11 +194,11 @@ fun rtKeyframes_groupFromRule(rule: JsArray<RuleKeyframe>, defaultEasing: Easing
     }
     // ts: packages/layout/src/rt-keyframes.ts:146
     run {
-      val _a344 = rule
-      var _i344 = 0
-      while (_i344 < _a344.size) {
-        val k: RuleKeyframe = _a344[_i344]
-        _i344++
+      val _a351 = rule
+      var _i351 = 0
+      while (_i351 < _a351.size) {
+        val k: RuleKeyframe = _a351[_i351]
+        _i351++
         // ts: packages/layout/src/rt-keyframes.ts:146
         if ((k.offset == next)) {
           jsPush(sorted, k)
@@ -214,11 +214,11 @@ fun rtKeyframes_groupFromRule(rule: JsArray<RuleKeyframe>, defaultEasing: Easing
   val easings: JsArray<Easing> = jsArrayOf<Easing>()
   // ts: packages/layout/src/rt-keyframes.ts:151
   run {
-    val _a345 = sorted
-    var _i345 = 0
-    while (_i345 < _a345.size) {
-      val k: RuleKeyframe = _a345[_i345]
-      _i345++
+    val _a352 = sorted
+    var _i352 = 0
+    while (_i352 < _a352.size) {
+      val k: RuleKeyframe = _a352[_i352]
+      _i352++
       jsPush(easings, (if (k.hasEasing) k.easing else defaultEasing))
     }
   }
