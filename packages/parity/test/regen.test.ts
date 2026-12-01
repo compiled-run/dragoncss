@@ -320,6 +320,21 @@ describe('pnpm regen chain', () => {
     expect(await run({ gen: 4 * GIB, other: 3 * GIB })).toBe(2);
   });
 
+  it('holds a step whose restore found a blob missing until its peak fits, as it runs instead', async () => {
+    const GIB = 1024 ** 3;
+    const v = await warm();
+    v.set({ 'out/a': 'stale', 'data/c': 'c2' });
+    const a = v.store.get('gen', [...v.store.entries.keys()].find((k) => k.startsWith('gen\0'))!.split('\0')[1]!)!.outputs['out/a']!;
+    v.blobs.delete(a);
+    // other, the longest recorded, starts first; gen's restore then fails, and its 4 GiB does not fit beside other's 3.
+    v.store.put('other', 'an older key', { outputs: {}, inputs: {}, restorable: false, ms: 900, peak: 3 * GIB });
+    v.store.put('gen', 'an older key', { outputs: {}, inputs: {}, restorable: false, peak: 4 * GIB });
+    v.maxLive = 0;
+    expect((await regen(CHAIN, { ...opts, jobs: 2, memory: 5 * GIB }, v.io())).ok).toBe(true);
+    expect(v.ran).toEqual(['other', 'gen']);
+    expect(v.maxLive).toBe(1);
+  });
+
   it("records a run's peak memory, its processes' M trace lines added up", async () => {
     const w = new World(SOURCES, { ...IMPL, gen: (f) => (f.trace('M\t1000\nA\t/r\t["node","/r/tools/gen.ts"]\nM\t234'), f.set('out/a', `A(${f.get('data/a/x')})`)) });
     expect((await regen([CHAIN[0]!], opts, w.io())).ok).toBe(true);

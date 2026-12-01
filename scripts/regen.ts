@@ -633,6 +633,8 @@ export async function regen(steps: readonly Step[], opts: Options, io: Io, maxPa
   // Each step's last recorded peak memory, kept current as steps run: with opts.memory a step starts beside running ones only
   // when the peaks fit, and a step with no recorded peak runs alone.
   const peaks = new Map(steps.map((s) => [s.name, io.store.latest(s.name)?.peak ?? null]));
+  // Recorded entries (step and key) whose restore found a blob missing: the step runs instead.
+  const unrestorable = new Set<string>();
   const start = io.snapshot();
   const t0 = io.now();
   // Entries recorded by this run: --force trusts only these.
@@ -740,8 +742,9 @@ export async function regen(steps: readonly Step[], opts: Options, io: Io, maxPa
           if (blocked) continue;
           const outputs = outputsOf(s, tree);
           const hit = lookup(s.name, ins.key);
+          const restores = hit !== null && hit.restorable && !unrestorable.has(`${s.name}\0${ins.key}`);
           // A step its record skips or restores starts no process.
-          if (opts.explain !== true && !(hit !== null && (hit.restorable || sameMap(hit.outputs, outputs))) && !fits(s)) continue;
+          if (opts.explain !== true && !(restores || (hit !== null && sameMap(hit.outputs, outputs))) && !fits(s)) continue;
           pending.splice(i, 1);
           if (hit !== null && sameMap(hit.outputs, outputs)) {
             records.push({ pass, step: s.name, action: 'skipped', ms: 0, changed: 0, why: 'unchanged' });
@@ -757,7 +760,7 @@ export async function regen(steps: readonly Step[], opts: Options, io: Io, maxPa
             started = true;
             break;
           }
-          if (hit !== null && hit.restorable) {
+          if (restores) {
             const ts = io.now();
             const files: Record<string, string | null> = { ...hit.outputs };
             for (const p of Object.keys(outputs)) if (!(p in hit.outputs)) files[p] = null;
@@ -779,6 +782,12 @@ export async function regen(steps: readonly Step[], opts: Options, io: Io, maxPa
               break;
             }
             io.log(`${s.name}: a recorded output blob is missing; running it`);
+            // It runs instead, so it waits for memory like any step that runs.
+            unrestorable.add(`${s.name}\0${ins.key}`);
+            if (!fits(s)) {
+              pending.splice(i, 0, s);
+              continue;
+            }
           }
           ran++;
           const ts = io.now();
