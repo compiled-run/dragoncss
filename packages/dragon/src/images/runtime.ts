@@ -163,6 +163,68 @@ function exactFit(tree: LayoutBox, id: string, rect: LayoutRect | undefined): re
   return inline > 0 && st.maxHeight.value > 0 ? [inline * 64, st.maxHeight.value * 64] : null;
 }
 
+/** One step of a tree's outcome at a device, in order: an img refused with its message, or (refuse undefined) an img that follows. */
+type FollowStep = { readonly id: string; readonly refuse?: string };
+
+/** The layout input's tree and root font size as a string, equal exactly when they are equal (a non-finite number or -0 kept apart). */
+function treeKey(tree: LayoutBox, rootFontSize: number): string {
+  return JSON.stringify([tree, rootFontSize], (_, v: unknown) => (typeof v === 'number' && (!Number.isFinite(v) || Object.is(v, -0)) ? { '#number': Object.is(v, -0) ? '-0' : String(v) } : v));
+}
+
+/** What laying one tree out at one device proves about its runtimeSrc imgs (runtimeLayoutRefusals), as steps to apply in order. */
+function followOutcome(tree: LayoutBox, rootFontSize: number, leaves: readonly string[], d: LayoutDevice, faults: CompilerFaults, fontFallbacks: Readonly<Record<string, string>>): FollowStep[] {
+  const steps: FollowStep[] = [];
+  const refuse = (id: string, message: string): void => {
+    steps.push({ id, refuse: message });
+  };
+  const viewport = { width: d.width, height: d.height };
+  const at = (root: LayoutBox): DeviceLayout => d.layout({ viewport, devicePixelRatio: d.dpr, viewportUnits: { small: viewport, large: viewport, dynamic: viewport }, safeArea: { top: 0, right: 0, bottom: 0, left: 0 }, rootFontSize, root }, fontFallbacks);
+  const stopped = (r: Extract<DeviceLayout, { kind: 'refused' }>, where: string): void => {
+    if (r.code === 'runtime-image-size') refuse(r.nodeId, `<img> ${r.nodeId} has a src set at run time, and ${r.detail}`);
+    // A layout stopped before the img proves nothing about it.
+    else for (const id of leaves) refuse(id, `<img> ${id} has a src set at run time, and the build could not lay the page out at ${d.width}x${d.height}${where} (${r.code} at ${r.nodeId}), so nothing proves its box does not follow its image`);
+  };
+  // An img whose first refused read is a used size may follow its image: laid out again with it following, until none is read.
+  const here = new Set<string>();
+  let base: DeviceLayout = at(tree);
+  while (base.kind === 'refused' && base.code === 'runtime-image-size' && leaves.includes(base.nodeId) && !here.has(base.nodeId)) {
+    here.add(base.nodeId);
+    base = at(withFollowedImages(tree, here));
+  }
+  if (base.kind === 'refused') {
+    stopped(base, '');
+    return steps;
+  }
+  if (here.size === 0) return steps;
+  const sized = anchorSized(tree);
+  if (sized !== null) {
+    for (const id of here) refuse(id, `<img> ${id} has a src set at run time, and ${sized} is sized by anchor-size(), whose anchor's width the image could change: only block sizes may follow the image`);
+    return steps;
+  }
+  const loading = base.rects;
+  for (const id of here) {
+    const fit = exactFit(tree, id, loading.get(id));
+    for (const sample of fit === null ? FOLLOW_SAMPLES : [...FOLLOW_SAMPLES, fit]) {
+      const sizes = new Map([...here].map((h) => [h, h === id ? sample : ([0, 0] as const)] as const));
+      const r = at(withNaturals(tree, sizes) as LayoutBox);
+      const named = `${sample[0]}x${sample[1]}`;
+      if (r.kind === 'refused') {
+        stopped(r, ` with ${id}'s image ${named}`);
+        continue;
+      }
+      if (faults.runtimeFollowsWidthUnchecked) continue;
+      for (const [box, b] of loading) {
+        const now = r.rects.get(box);
+        if (now !== undefined && now.x === b.x && now.width === b.width) continue;
+        refuse(id, `<img> ${id} has a src set at run time, and its image changes the inline size or position of ${box} (at ${d.width}x${d.height}, its border box is ${b.width / 64}px wide at x ${b.x / 64} while the image loads and ${now === undefined ? 'absent' : `${now.width / 64}px wide at x ${now.x / 64}`} with a ${named} image): only block sizes may follow the image`);
+        break;
+      }
+    }
+    steps.push({ id });
+  }
+  return steps;
+}
+
 /**
  * Lays every lowered tree holding a runtimeSrc img out at every device and at each of its band's edge widths, refusing every img
  * whose size the layout reads from its image, except one whose only read is REPL-r2a's (a used size with a definite inline size,
@@ -173,6 +235,7 @@ export function runtimeLayoutRefusals(trees: readonly { readonly tree: LayoutBox
   const reported = new Set<string>();
   const refusedIds = new Set<string>();
   const follows = new Set<string>();
+  const outcomes = new Map<string, readonly FollowStep[]>();
   const refuse = (root: ResolvedElement, id: string, message: string): void => {
     refusedIds.add(id);
     if (reported.has(`${id}|${message}`)) return;
@@ -186,52 +249,19 @@ export function runtimeLayoutRefusals(trees: readonly { readonly tree: LayoutBox
       for (const id of leaves) refuse(t.resolved, id, `<img> ${id} has a src set at run time, and this compile lays nothing out at build time, so nothing proves its box does not follow its image`);
       continue;
     }
-    const edges = t.band === null ? [] : layout.devices.flatMap((d) => bandEdgeWidths(t.band as Band, layout.devices).map((width) => ({ ...d, width })));
-    for (const d of [...layout.devices, ...edges]) {
-      const viewport = { width: d.width, height: d.height };
-      const at = (tree: LayoutBox): DeviceLayout => d.layout({ viewport, devicePixelRatio: d.dpr, viewportUnits: { small: viewport, large: viewport, dynamic: viewport }, safeArea: { top: 0, right: 0, bottom: 0, left: 0 }, rootFontSize: t.rootFontSize, root: tree }, fontFallbacks);
-      const stopped = (r: Extract<DeviceLayout, { kind: 'refused' }>, where: string): void => {
-        if (r.code === 'runtime-image-size') refuse(t.resolved, r.nodeId, `<img> ${r.nodeId} has a src set at run time, and ${r.detail}`);
-        // A layout stopped before the img proves nothing about it.
-        else for (const id of leaves) refuse(t.resolved, id, `<img> ${id} has a src set at run time, and the build could not lay the page out at ${d.width}x${d.height}${where} (${r.code} at ${r.nodeId}), so nothing proves its box does not follow its image`);
-      };
-      // An img whose first refused read is a used size may follow its image: laid out again with it following, until none is read.
-      const here = new Set<string>();
-      let base: DeviceLayout = at(t.tree);
-      while (base.kind === 'refused' && base.code === 'runtime-image-size' && leaves.includes(base.nodeId) && !here.has(base.nodeId)) {
-        here.add(base.nodeId);
-        base = at(withFollowedImages(t.tree, here));
+    const edges = t.band === null ? [] : layout.devices.flatMap((d, i) => bandEdgeWidths(t.band as Band, layout.devices).map((width) => ({ d: { ...d, width }, i })));
+    const tree = treeKey(t.tree, t.rootFontSize);
+    for (const { d, i } of [...layout.devices.map((d, i) => ({ d, i })), ...edges]) {
+      // States that lower to the same tree lay out the same at a device: each distinct tree and device is laid out once.
+      const key = `${i} ${d.width} ${tree}`;
+      let found = outcomes.get(key);
+      if (found === undefined) {
+        found = followOutcome(t.tree, t.rootFontSize, leaves, d, faults, fontFallbacks);
+        outcomes.set(key, found);
       }
-      if (base.kind === 'refused') {
-        stopped(base, '');
-        continue;
-      }
-      if (here.size === 0) continue;
-      const sized = anchorSized(t.tree);
-      if (sized !== null) {
-        for (const id of here) refuse(t.resolved, id, `<img> ${id} has a src set at run time, and ${sized} is sized by anchor-size(), whose anchor's width the image could change: only block sizes may follow the image`);
-        continue;
-      }
-      const loading = base.rects;
-      for (const id of here) {
-        const fit = exactFit(t.tree, id, loading.get(id));
-        for (const sample of fit === null ? FOLLOW_SAMPLES : [...FOLLOW_SAMPLES, fit]) {
-          const sizes = new Map([...here].map((h) => [h, h === id ? sample : ([0, 0] as const)] as const));
-          const r = at(withNaturals(t.tree, sizes) as LayoutBox);
-          const named = `${sample[0]}x${sample[1]}`;
-          if (r.kind === 'refused') {
-            stopped(r, ` with ${id}'s image ${named}`);
-            continue;
-          }
-          if (faults.runtimeFollowsWidthUnchecked) continue;
-          for (const [box, b] of loading) {
-            const now = r.rects.get(box);
-            if (now !== undefined && now.x === b.x && now.width === b.width) continue;
-            refuse(t.resolved, id, `<img> ${id} has a src set at run time, and its image changes the inline size or position of ${box} (at ${d.width}x${d.height}, its border box is ${b.width / 64}px wide at x ${b.x / 64} while the image loads and ${now === undefined ? 'absent' : `${now.width / 64}px wide at x ${now.x / 64}`} with a ${named} image): only block sizes may follow the image`);
-            break;
-          }
-        }
-        follows.add(id);
+      for (const o of found) {
+        if (o.refuse === undefined) follows.add(o.id);
+        else refuse(t.resolved, o.id, o.refuse);
       }
     }
   }
