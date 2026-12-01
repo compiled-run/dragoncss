@@ -306,10 +306,53 @@ function inCornerBox(s: ShadowShape, x: number, y: number): boolean {
   return false;
 }
 
+/** The squared normalized distance insideShape compares with 1, at point (px, py) from a corner's centre (cx, cy). */
+function cornerDistance(px: number, py: number, cx: number, cy: number, rx: number, ry: number): number {
+  const nx = (px - cx) / rx;
+  const ny = (py - cy) / ry;
+  return nx * nx + ny * ny;
+}
+
+/**
+ * Whether every sample insideShape tests in pixel (x, y), one wholly inside the shape's rect, is inside each rounded corner (1),
+ * outside one (0), or neither is known (-1). Rounding to nearest keeps order, so the distance computed at a sample is no larger
+ * than at the pixel's corner farthest from a corner's centre and no smaller than at the nearest: those bound all 256.
+ */
+function cornerSide(s: ShadowShape, x: number, y: number): number {
+  let inside = true;
+  for (let k = 0; k < 4; k++) {
+    const rx = at(s.radii, k);
+    const ry = at(s.radii, k + 4);
+    if (!(rx > 0 && ry > 0)) continue;
+    const right = k === 1 || k === 2;
+    const bottom = k === 2 || k === 3;
+    const cx = right ? s.right - rx : s.left + rx;
+    const cy = bottom ? s.bottom - ry : s.top + ry;
+    // The pixel's sides nearer and farther from the centre along each axis, on the corner's side of it.
+    const farX = right ? x + 1 : x;
+    const farY = bottom ? y + 1 : y;
+    const nearX = right ? x : x + 1;
+    const nearY = bottom ? y : y + 1;
+    const beyondX = right ? farX > cx : farX < cx;
+    const beyondY = bottom ? farY > cy : farY < cy;
+    if (!beyondX || !beyondY) continue;
+    // Every sample beyond the centre on both axes: one wholly outside the ellipse is outside the shape.
+    const allBeyond = (right ? nearX >= cx : nearX <= cx) && (bottom ? nearY >= cy : nearY <= cy);
+    if (allBeyond && cornerDistance(nearX, nearY, cx, cy, rx, ry) > 1) return 0;
+    if (cornerDistance(farX, farY, cx, cy, rx, ry) > 1) inside = false;
+  }
+  return inside ? 1 : -1;
+}
+
 /** The 8-bit coverage of pixel (x, y) by a shape: 16 x 16 samples, 256 of 256 being 255. */
 export function shapeCoverage(s: ShadowShape, x: number, y: number): number {
   if (x + 1 <= s.left || x >= s.right || y + 1 <= s.top || y >= s.bottom) return 0;
-  if (x >= s.left && x + 1 <= s.right && y >= s.top && y + 1 <= s.bottom && !inCornerBox(s, x, y)) return 255;
+  if (x >= s.left && x + 1 <= s.right && y >= s.top && y + 1 <= s.bottom) {
+    if (!inCornerBox(s, x, y)) return 255;
+    const side = cornerSide(s, x, y);
+    if (side === 1) return 255;
+    if (side === 0) return 0;
+  }
   let n = 0;
   for (let j = 0; j < SUPERSAMPLE; j++) {
     const sy = y + (j + 0.5) / SUPERSAMPLE;

@@ -48,6 +48,41 @@ describe('paint-shadow: shapes', () => {
     expect(shapeCoverage(c, 0, 0)).toBe(0);
     expect(shapeCoverage(c, 3, 3)).toBe(255);
   });
+  it('answers a corner pixel wholly inside or outside its arc without sampling it, as all 256 samples would', () => {
+    // Each sample inside the rect and every rounded corner's ellipse, counted as the supersampled coverage counts them.
+    type Shape = { left: number; top: number; right: number; bottom: number; radii: readonly number[] };
+    const inside = (s: Shape, x: number, y: number): boolean => {
+      if (x < s.left || x >= s.right || y < s.top || y >= s.bottom) return false;
+      for (let k = 0; k < 4; k++) {
+        const rx = s.radii[k] as number;
+        const ry = s.radii[k + 4] as number;
+        if (!(rx > 0 && ry > 0)) continue;
+        const cx = k === 1 || k === 2 ? s.right - rx : s.left + rx;
+        const cy = k === 2 || k === 3 ? s.bottom - ry : s.top + ry;
+        const beyond = (k === 1 || k === 2 ? x > cx : x < cx) && (k === 2 || k === 3 ? y > cy : y < cy);
+        const nx = (x - cx) / rx;
+        const ny = (y - cy) / ry;
+        if (beyond && nx * nx + ny * ny > 1) return false;
+      }
+      return true;
+    };
+    const sampled = (s: Shape, x: number, y: number): number => {
+      let n = 0;
+      for (let j = 0; j < 16; j++) for (let i = 0; i < 16; i++) if (inside(s, x + (i + 0.5) / 16, y + (j + 0.5) / 16)) n++;
+      return n === 256 ? 255 : Math.floor((n * 255) / 256 + 0.5);
+    };
+    const shapes: Shape[] = [
+      { left: 0, top: 0, right: 90, bottom: 60, radii: [42, 42, 42, 42, 42, 42, 42, 42] },
+      { left: 0.25, top: 1.5, right: 70.75, bottom: 50.5, radii: [30.5, 12, 0, 7.25, 20, 12, 0, 33.75] },
+      { left: -3.1, top: 2.7, right: 40.9, bottom: 30.2, radii: [22, 22, 22, 22, 13.75, 13.75, 13.75, 13.75] },
+      { left: 0, top: 0, right: 9, bottom: 9, radii: [0.5, 3, 4.5, 4.5, 0.5, 3, 4.5, 4.5] },
+    ];
+    for (const s of shapes) {
+      for (let y = Math.floor(s.top) - 1; y <= Math.ceil(s.bottom); y++) {
+        for (let x = Math.floor(s.left) - 1; x <= Math.ceil(s.right); x++) expect(shapeCoverage(s, x, y), `${JSON.stringify(s)} at ${x},${y}`).toBe(sampled(s, x, y));
+      }
+    }
+  });
 });
 
 describe('paint-shadow: layers', () => {
