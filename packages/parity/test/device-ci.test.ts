@@ -1,6 +1,6 @@
 // CI device lanes (device-ci.ts): the pinned iOS runtime, the host's Android image, the CI memory reserve, and the merge of
 // per-device outcomes, which refuses a missing, repeated or foreign outcome instead of merging a subset.
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
@@ -12,7 +12,7 @@ import { allRunFailures } from '../src/device-lanes.ts';
 import { lanesFile, laneSources, checkLaneParity } from '../src/lanes.ts';
 import { nativeTargets } from '../src/targets.ts';
 import type { DeviceEvidence } from '../src/device-evidence.ts';
-import { androidImage, deletesOtherRuntimes, DEVICE_MATRIX, hostCrashReports, iosHostCrash, IOS_RUNTIME, IOS_SIM_CALL_MS, lastHostLine, memoryReserve, MEMORY_RESERVE, pickIosRuntime, type RuntimeImage, runtimeListedElsewhere, runtimeMountPending, runtimesToDelete, runtimesUnsettled, runtimeUnlisted, simCallTimedOut, type SimRuntime } from '../src/device-run.ts';
+import { androidImage, clearOtherRuntimes, deletesOtherRuntimes, DEVICE_MATRIX, hostCrashReports, iosHostCrash, IOS_RUNTIME, IOS_SIM_CALL_MS, lastHostLine, memoryReserve, MEMORY_RESERVE, pickIosRuntime, type RuntimeImage, runtimeListedElsewhere, otherRuntimesListed, runtimeMountPending, runtimesToDelete, runtimesUnsettled, runtimeUnlisted, simCallTimedOut, type SimRuntime } from '../src/device-run.ts';
 
 const GIB = 1024 ** 3;
 const rt = (version: string, build: string, isAvailable = true): SimRuntime => ({ identifier: `com.apple.CoreSimulator.SimRuntime.iOS-${version.replace('.', '-')}`, version, buildversion: build, isAvailable, name: `iOS ${version}` });
@@ -78,6 +78,19 @@ describe('the settled runtime images', () => {
     expect(deletesOtherRuntimes({ DRAGON_DELETE_OTHER_RUNTIMES: '0' })).toBe(false);
     expect(deletesOtherRuntimes({ DRAGON_DELETE_OTHER_RUNTIMES: '1' })).toBe(true);
     for (const bad of ['', 'yes', '2']) expect(() => deletesOtherRuntimes({ DRAGON_DELETE_OTHER_RUNTIMES: bad })).toThrow('DRAGON_DELETE_OTHER_RUNTIMES must be 0 or 1');
+  });
+  it('is cleared, before the pinned download, once no other build is listed, whatever the pinned image is doing', () => {
+    expect(otherRuntimesListed([watch, tv])).toBe('2 other runtime images are still listed (24R362 Ready, 24J360 Deleting)');
+    expect(otherRuntimesListed([])).toBeNull();
+    expect(otherRuntimesListed([{ ...ios, state: 'Copying', mountPath: '/Library/Developer/CoreSimulator/Volumes/iOS_23F77' }])).toBeNull();
+  });
+  it('refuses to clear runtimes on a host the run does not own', async () => {
+    vi.stubEnv('DRAGON_DELETE_OTHER_RUNTIMES', '0');
+    try {
+      await expect(clearOtherRuntimes()).rejects.toThrow('DRAGON_DELETE_OTHER_RUNTIMES is not 1');
+    } finally {
+      vi.unstubAllEnvs();
+    }
   });
 });
 
