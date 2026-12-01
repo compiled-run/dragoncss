@@ -405,30 +405,37 @@ export function shapeType(s: ShadowShape): string {
   return ul === ll && uly === ury && ur === lr && lly === lry ? 'nine-patch' : 'complex';
 }
 
-/** SkMaskFilterBase draw_nine: the small mask expanded over outer, repeating column cx and row cy, the centre at 255. */
-function drawNine(mask: A8Mask, outer: IRect, cx: number, cy: number): A8Mask {
+/**
+ * SkMaskFilterBase draw_nine: the small mask expanded over outer, repeating column cx and row cy, the centre at 255. Only the part
+ * of outer inside need is made, when there is one: the pixels the caller reads, each the value the whole expansion has there.
+ */
+function drawNine(mask: A8Mask, outer: IRect, cx: number, cy: number, need: IRect | null): A8Mask {
   const mw = width(mask.bounds);
   const mh = height(mask.bounds);
   const innerLeft = outer.left + cx;
   const innerTop = outer.top + cy;
   const innerRight = outer.right + (cx + 1 - mw);
   const innerBottom = outer.bottom + (cy + 1 - mh);
-  const data = new Uint8Array(width(outer) * height(outer));
+  const left = need === null ? outer.left : maxNum(outer.left, need.left);
+  const top = need === null ? outer.top : maxNum(outer.top, need.top);
+  const right = need === null ? outer.right : maxNum(left, minNum(outer.right, need.right));
+  const bottom = need === null ? outer.bottom : maxNum(top, minNum(outer.bottom, need.bottom));
+  const data = new Uint8Array((right - left) * (bottom - top));
   let k = 0;
-  for (let y = outer.top; y < outer.bottom; y++) {
+  for (let y = top; y < bottom; y++) {
     const my = y < innerTop ? y - outer.top : y >= innerBottom ? y - outer.bottom + mh : cy;
-    for (let x = outer.left; x < outer.right; x++) {
+    for (let x = left; x < right; x++) {
       const mx = x < innerLeft ? x - outer.left : x >= innerRight ? x - outer.right + mw : cx;
       const centre = x >= innerLeft && x < innerRight && y >= innerTop && y < innerBottom;
       setByte(data, k, centre ? 255 : byteAt(mask.data, my * mw + mx));
       k++;
     }
   }
-  return { bounds: outer, data };
+  return { bounds: { left, top, right, bottom }, data };
 }
 
 /** SkBlurMaskFilterImpl::filterRRectToNine, or null when the rrect has no stretchable middle (Skia then takes the path). */
-function rrectNine(s: ShadowShape, sigma: number): A8Mask | null {
+function rrectNine(s: ShadowShape, sigma: number, need: IRect | null): A8Mask | null {
   const margin = boxBlurMargin(sigma);
   const leftUnstretched = ceilInt(maxNum(at(s.radii, 0), at(s.radii, 3))) + margin;
   const rightUnstretched = ceilInt(maxNum(at(s.radii, 1), at(s.radii, 2))) + margin;
@@ -444,7 +451,7 @@ function rrectNine(s: ShadowShape, sigma: number): A8Mask | null {
   const local: A8Mask = { bounds: { left: 0, top: 0, right: width(blurred.bounds), bottom: height(blurred.bounds) }, data: blurred.data };
   const src = roundOut(s.left, s.top, s.right, s.bottom);
   const outer: IRect = { left: src.left - margin, top: src.top - margin, right: src.right + margin, bottom: src.bottom + margin };
-  return drawNine(local, outer, margin + leftUnstretched, margin + topUnstretched);
+  return drawNine(local, outer, margin + leftUnstretched, margin + topUnstretched, need);
 }
 
 /**
@@ -460,14 +467,15 @@ function pathBlur(s: ShadowShape, hole: ShadowShape | null, m: ShadowTransform, 
 
 /** The coverage of a filled shape drawn with a normal blur of sigma, through the path Skia picks, rastered into a tile at clip. */
 export function blurredCoverage(s: ShadowShape, sigma: number, clip: IRect): A8Mask {
-  return coverageOf(s, IDENTITY_SHADOW_TRANSFORM, sigma, clip);
+  return coverageOf(s, IDENTITY_SHADOW_TRANSFORM, sigma, clip, null);
 }
 
 /**
  * blurredCoverage of a shape in the canvas's coordinates under the device matrix m, sigma being the device sigma: a rect or rrect is
  * mapped to the device (SkMatrix::mapRect, SkRRect::transform), a path is built first and its points mapped (SkPath::transform).
+ * need, when given, holds every pixel the caller reads; a nine-patch is expanded over those only.
  */
-function coverageOf(s: ShadowShape, m: ShadowTransform, sigma: number, clip: IRect): A8Mask {
+function coverageOf(s: ShadowShape, m: ShadowTransform, sigma: number, clip: IRect, need: IRect | null): A8Mask {
   const type = shapeType(s);
   if (type === 'empty') return { bounds: { left: 0, top: 0, right: 0, bottom: 0 }, data: new Uint8Array(0) };
   const ds = mapShape(s, m);
@@ -482,7 +490,7 @@ function coverageOf(s: ShadowShape, m: ShadowTransform, sigma: number, clip: IRe
     return pathBlur(s, null, m, sigma, clip);
   }
   if (type !== 'oval') {
-    const nine = rrectNine(ds, sigma);
+    const nine = rrectNine(ds, sigma, need);
     if (nine !== null) return nine;
   }
   return pathBlur(s, null, m, sigma, clip);
@@ -581,19 +589,20 @@ export function backdropAt(fills: readonly BackdropFill[], x: number, y: number)
   return [r, g, b];
 }
 
-/** The backdrop over bounds as an opaque layer, or no bytes without fills. */
-function backdropBytes(fills: readonly BackdropFill[] | null, bounds: IRect): Uint8Array {
+/** The backdrop over bounds as an opaque layer, filled in the regions only (the rest stays 0), or no bytes without fills. */
+function backdropBytes(fills: readonly BackdropFill[] | null, bounds: IRect, regions: readonly IRect[]): Uint8Array {
   if (fills === null) return new Uint8Array(0);
   const out = new Uint8Array(4 * width(bounds) * height(bounds));
-  let i = 0;
-  for (let y = bounds.top; y < bounds.bottom; y++) {
-    for (let x = bounds.left; x < bounds.right; x++) {
-      const c = backdropAt(fills, x, y);
-      setByte(out, i, at(c, 0));
-      setByte(out, i + 1, at(c, 1));
-      setByte(out, i + 2, at(c, 2));
-      setByte(out, i + 3, 255);
-      i += 4;
+  for (const r of regions) {
+    for (let y = r.top; y < r.bottom; y++) {
+      for (let x = r.left; x < r.right; x++) {
+        const c = backdropAt(fills, x, y);
+        const i = 4 * ((y - bounds.top) * width(bounds) + (x - bounds.left));
+        setByte(out, i, at(c, 0));
+        setByte(out, i + 1, at(c, 1));
+        setByte(out, i + 2, at(c, 2));
+        setByte(out, i + 3, 255);
+      }
     }
   }
   return out;
@@ -624,12 +633,20 @@ export function encodeOver(cr: number, cg: number, cb: number, br: number, bg: n
   throw new Error(`paint-shadow: no layer pixel composites to ${cr},${cg},${cb} over ${br},${bg},${bb}`);
 }
 
-/** A composited layer's values, in place; with a backdrop (back not empty), each pixel encoded over it from Chrome's colour in over. */
-function layerValues(layer: Uint8Array, over: Uint8Array, back: Uint8Array): Uint8Array {
+/**
+ * A composited layer's values over bounds, in place; with a backdrop (back not empty), each pixel of the regions encoded over it
+ * from Chrome's colour in over. A pixel outside them took no blit, so over is its backdrop and it encodes to 0, as it is.
+ */
+function layerValues(layer: Uint8Array, over: Uint8Array, back: Uint8Array, bounds: IRect, regions: readonly IRect[]): Uint8Array {
   if (back.length === 0) return layer;
-  for (let i = 0; i < layer.length; i += 4) {
-    const px = encodeOver(byteAt(over, i), byteAt(over, i + 1), byteAt(over, i + 2), byteAt(back, i), byteAt(back, i + 1), byteAt(back, i + 2), byteAt(layer, i + 3));
-    for (let k = 0; k < 4; k++) setByte(layer, i + k, at(px, k));
+  for (const r of regions) {
+    for (let y = r.top; y < r.bottom; y++) {
+      for (let x = r.left; x < r.right; x++) {
+        const i = 4 * ((y - bounds.top) * width(bounds) + (x - bounds.left));
+        const px = encodeOver(byteAt(over, i), byteAt(over, i + 1), byteAt(over, i + 2), byteAt(back, i), byteAt(back, i + 1), byteAt(back, i + 2), byteAt(layer, i + 3));
+        for (let k = 0; k < 4; k++) setByte(layer, i + k, at(px, k));
+      }
+    }
   }
   return layer;
 }
@@ -700,9 +717,31 @@ function tileMaskAt(cache: TileMask[], spread: ShadowShape, ox: number, oy: numb
   const y0 = ccTileStart(j, TILE);
   // The tile translate concatenated with the box's matrix, then the looper's offset pre-translated (SkM44 preTranslate).
   const m: ShadowTransform = { sx: map.sx, sy: map.sy, tx: f32(f32(map.sx * ox) + f32(map.tx - x0)), ty: f32(f32(map.sy * oy) + f32(map.ty - y0)), layered: map.layered };
-  const mask = tileCrop(moveMask(coverageOf(spread, m, sigma, localClip(i, j)), x0, y0), i, j);
+  const own = ownPixels(i, j);
+  const need: IRect = { left: own.left - x0, top: own.top - y0, right: own.right - x0, bottom: own.bottom - y0 };
+  const mask = tileCrop(moveMask(coverageOf(spread, m, sigma, localClip(i, j), need), x0, y0), i, j);
   cache.push({ i, j, mask });
   return mask;
+}
+
+/** Tile 0 of an axis holds every pixel before its first boundary, so its own pixels reach this far back. */
+const TILE_ZERO_REACH = 1073741824;
+
+/** The first pixel ccTileIndex places in tile i of an axis. */
+function firstPixelOf(i: number): number {
+  let v = ccTileStart(i, TILE);
+  while (ccTileIndex(v, TILE) < i) v++;
+  return v;
+}
+
+/** The page pixels ccTileIndex places in tile (i, j): the only ones tileCrop keeps of its mask. */
+function ownPixels(i: number, j: number): IRect {
+  return {
+    left: i === 0 ? -TILE_ZERO_REACH : firstPixelOf(i),
+    top: j === 0 ? -TILE_ZERO_REACH : firstPixelOf(j),
+    right: firstPixelOf(i + 1),
+    bottom: firstPixelOf(j + 1),
+  };
 }
 
 /**
@@ -756,14 +795,17 @@ function outerLayer(left: number, top: number, right: number, bottom: number, ra
   }
   if (bounds === null) return { left: 0, top: 0, right: 0, bottom: 0, rgba: new Uint8Array(0) };
   const b = bounds;
-  const layer = new Uint8Array(4 * width(b) * height(b));
-  const back = backdropBytes(backdrop, b);
-  const over = backdropBytes(backdrop, b);
   // ClipToBorderEdge: the border box, inset by one device px when the background is opaque, clipped out.
   const inset = opaqueBackground ? 1 : 0;
   const clipOut = spreadShape(left, top, right, bottom, border.radii, -inset, NO_SHADOW_FAULTS);
   const identity = isTranslate(map) && map.tx === 0 && map.ty === 0;
   const deviceClipOut = mapShape(clipOut, map);
+  // Every shadow leaves the wholly clipped-out middle at 0 and its backdrop unblitted, which encodes to 0: none of it is computed.
+  const skip = faults.shadowNotClippedOut ? [] : clippedMiddle(identity ? clipOut : deviceClipOut, b);
+  const band = bandOf(b, skip);
+  const layer = new Uint8Array(4 * width(b) * height(b));
+  const back = backdropBytes(backdrop, b, band);
+  const over = backdropBytes(backdrop, b, band);
   for (let k = shadows.length - 1; k >= 0; k--) {
     const sh = shadows[k] as ShadowInput;
     const shape = shapes[k] as ShadowShape;
@@ -773,16 +815,69 @@ function outerLayer(left: number, top: number, right: number, bottom: number, ra
     const ox = at(offsets, 2 * k);
     const oy = at(offsets, 2 * k + 1);
     const cache: TileMask[] = [];
-    compositeOnto(layer, over, b, b, sh, (x, y) => {
+    const coverage = (x: number, y: number): number => {
       const m = tileMaskAt(cache, spread, ox, oy, sigma, x, y, map);
       const c = maskAt(m, x, y);
       if (c === 0 || faults.shadowNotClippedOut) return c;
       if (!rounded && identity) return x >= clipOut.left && x < clipOut.right && y >= clipOut.top && y < clipOut.bottom ? 0 : c;
       return mulDiv255Round(c, 255 - shapeCoverage(deviceClipOut, x, y));
-    });
+    };
+    for (const region of band) compositeOnto(layer, over, b, region, sh, coverage);
   }
   // A layered box's shadows reach the backdrop in one platform composite, which rounds as Chrome's layer composite does.
-  return { left: b.left, top: b.top, right: b.right, bottom: b.bottom, rgba: map.layered ? layer : layerValues(layer, over, back) };
+  return { left: b.left, top: b.top, right: b.right, bottom: b.bottom, rgba: map.layered ? layer : layerValues(layer, over, back, b, band) };
+}
+
+/**
+ * The pixels of bounds a clip-out shape covers wholly, as rects: inside its edges and outside every rounded corner's box (a pixel
+ * is in one only when it is near both of the corner's edges), so the coverage callback answers 0 there for every shadow
+ * (shapeCoverage 255, or the rect test). The rows clear of the corners at full width, and the columns clear of them at full height.
+ */
+function clippedMiddle(s: ShadowShape, bounds: IRect): IRect[] {
+  const left = ceilInt(s.left);
+  const right = floorOf(s.right);
+  const top = ceilInt(s.top);
+  const bottom = floorOf(s.bottom);
+  const innerLeft = ceilInt(s.left + maxNum(at(s.radii, 0), at(s.radii, 3)));
+  const innerRight = floorOf(s.right - maxNum(at(s.radii, 1), at(s.radii, 2)));
+  const innerTop = ceilInt(s.top + maxNum(at(s.radii, 4), at(s.radii, 5)));
+  const innerBottom = floorOf(s.bottom - maxNum(at(s.radii, 7), at(s.radii, 6)));
+  const out: IRect[] = [];
+  const rows: IRect = { left, top: innerTop, right, bottom: innerBottom };
+  const columns: IRect = { left: innerLeft, top, right: innerRight, bottom };
+  for (const r of [rows, columns]) {
+    const c = intersectRect(r, bounds);
+    if (c.left < c.right && c.top < c.bottom) out.push(c);
+  }
+  return out;
+}
+
+function intersectRect(a: IRect, b: IRect): IRect {
+  return { left: maxNum(a.left, b.left), top: maxNum(a.top, b.top), right: minNum(a.right, b.right), bottom: minNum(a.bottom, b.bottom) };
+}
+
+/** bounds less each rect of skip, as non-overlapping rects: what remains of each piece above, below, left and right of a skip rect. */
+function bandOf(bounds: IRect, skip: readonly IRect[]): IRect[] {
+  let pieces: IRect[] = [bounds];
+  for (const s of skip) {
+    const next: IRect[] = [];
+    for (const p of pieces) {
+      const c = intersectRect(p, s);
+      if (!(c.left < c.right && c.top < c.bottom)) {
+        next.push(p);
+        continue;
+      }
+      const above: IRect = { left: p.left, top: p.top, right: p.right, bottom: c.top };
+      const below: IRect = { left: p.left, top: c.bottom, right: p.right, bottom: p.bottom };
+      const before: IRect = { left: p.left, top: c.top, right: c.left, bottom: c.bottom };
+      const after: IRect = { left: c.right, top: c.top, right: p.right, bottom: c.bottom };
+      for (const r of [above, below, before, after]) {
+        if (r.left < r.right && r.top < r.bottom) next.push(r);
+      }
+    }
+    pieces = next;
+  }
+  return pieces;
 }
 
 /**
@@ -811,8 +906,8 @@ function insetLayer(left: number, top: number, right: number, bottom: number, bo
   const bounds: ShadowShape = { left: pl, top: pt, right: pr, bottom: pb, radii: rounded ? innerRadii : [0, 0, 0, 0, 0, 0, 0, 0] };
   if (width(b) === 0 || height(b) === 0) return { left: pl, top: pt, right: pl, bottom: pt, rgba: new Uint8Array(0) };
   const layer = new Uint8Array(4 * width(b) * height(b));
-  const back = backdropBytes(backdrop, b);
-  const over = backdropBytes(backdrop, b);
+  const back = backdropBytes(backdrop, b, [b]);
+  const over = backdropBytes(backdrop, b, [b]);
   const clipAt = (x: number, y: number): number => (rounded ? shapeCoverage(bounds, x, y) : 255);
   for (let k = shadows.length - 1; k >= 0; k--) {
     const sh = shadows[k] as ShadowInput;
@@ -861,7 +956,7 @@ function insetLayer(left: number, top: number, right: number, bottom: number, bo
       return mulDiv255Round(maskAt(m, x, y), clipAt(x, y));
     });
   }
-  return { left: b.left, top: b.top, right: b.right, bottom: b.bottom, rgba: layerValues(layer, over, back) };
+  return { left: b.left, top: b.top, right: b.right, bottom: b.bottom, rgba: layerValues(layer, over, back, b, [b]) };
 }
 
 // ---------------------------------------------------------------------------------------------------------------------
@@ -954,7 +1049,7 @@ export function textShadowLayerOverTexts(cps: readonly number[], xs: readonly nu
   if (bounds === null) return { left: 0, top: 0, right: 0, bottom: 0, rgba: new Uint8Array(0) };
   const b = bounds;
   const layer = new Uint8Array(4 * width(b) * height(b));
-  const back = backdropBytes(backdrop, b);
+  const back = backdropBytes(backdrop, b, [b]);
   const glyphInk = new Uint8Array(under.length === 0 ? 0 : width(b) * height(b));
   for (const u of under) {
     if (!isByte(u.r) || !isByte(u.g) || !isByte(u.b)) throw new Error(`paint-shadow: a text colour ${u.r},${u.g},${u.b} is not RGB8`);
@@ -988,10 +1083,10 @@ export function textShadowLayerOverTexts(cps: readonly number[], xs: readonly nu
       compositeOnto(layer, over, b, m.bounds, sh, (x, y) => maskAt(m, x, y));
     }
   }
-  if (under.length === 0) return { left: b.left, top: b.top, right: b.right, bottom: b.bottom, rgba: layerValues(layer, over, back) };
+  if (under.length === 0) return { left: b.left, top: b.top, right: b.right, bottom: b.bottom, rgba: layerValues(layer, over, back, b, [b]) };
   // Where an earlier glyph has ink, the layer pixel is opaque wherever it paints at all.
   for (let p = 0; p < glyphInk.length; p++) if (byteAt(glyphInk, p) !== 0 && byteAt(layer, 4 * p + 3) !== 0) setByte(layer, 4 * p + 3, 255);
-  return { left: b.left, top: b.top, right: b.right, bottom: b.bottom, rgba: layerValues(layer, over, back) };
+  return { left: b.left, top: b.top, right: b.right, bottom: b.bottom, rgba: layerValues(layer, over, back, b, [b]) };
 }
 
 /** Marks every pixel of bounds where a mask has coverage. */

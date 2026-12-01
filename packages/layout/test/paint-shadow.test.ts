@@ -2,6 +2,7 @@
 // shape takes, the A8 colour blit (measured exact against Chrome 145: approxMulDiv255 of the premultiplied colour, then the
 // destination scaled by 256 - alpha), the clip-out of outer shadows, the inset layer, the planted faults, and the committed paint
 // vectors the translated Swift and Kotlin reproduce bit for bit (translate/test/paint-roots.test.ts).
+import { createHash } from 'node:crypto';
 import { readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -313,6 +314,43 @@ describe('paint-shadow: a box under its own scale and translate', () => {
     const fills: BackdropFill[] = [{ left: 0, top: 0, right: 200, bottom: 160, radii: SQUARE, r: 251, g: 248, b: 241, a: 255 }];
     expect(outerShadowLayerOverMapped(40, 40, 140, 90, ROUND, true, two, 2, NO_SHADOW_FAULTS, fills, m)).toEqual(outerShadowLayerMapped(40, 40, 140, 90, ROUND, true, two, 2, NO_SHADOW_FAULTS, m));
     expect(outerShadowLayerOverMapped(40, 40, 140, 90, ROUND, true, two, 2, NO_SHADOW_FAULTS, fills, { ...m, layered: false })).not.toEqual(outerShadowLayerMapped(40, 40, 140, 90, ROUND, true, two, 2, NO_SHADOW_FAULTS, m));
+  });
+});
+
+describe('paint-shadow: an outer layer is computed only over the band that can carry shadow', () => {
+  // sha256 of each layer as the painter made it before it skipped the clipped-out middle (master 3da70bc963b); the bytes must not move.
+  const notes = [shadow({ y: 1, blur: 2, a: 15 }), shadow({ y: 4, blur: 14, a: 13 })];
+  const backdrop: BackdropFill[] = [
+    { left: -1e7, top: -1e7, right: 1e7, bottom: 1e7, radii: SQUARE, r: 251, g: 248, b: 241, a: 255 },
+    { left: 0, top: 0, right: 1206, bottom: 2622, radii: SQUARE, r: 240, g: 236, b: 228, a: 128 },
+  ];
+  const r42 = [42, 42, 42, 42, 42, 42, 42, 42];
+  const sha = (l: ShadowLayer): string => createHash('sha256').update(l.rgba).digest('hex');
+  const cases: [string, () => ShadowLayer, string][] = [
+    ['a notes card, opaque', () => outerShadowLayerOver(60, 230, 1146, 2016, r42, true, notes, 3, NO_SHADOW_FAULTS, backdrop), '2b9eef9806e4ab406a9497f5dc829b31517b4f3f6f6c07ab986518f103e8bcfa'],
+    ['a notes card, translucent', () => outerShadowLayerOver(60, 230, 1146, 2016, r42, false, notes, 3, NO_SHADOW_FAULTS, backdrop), 'cf5c0e7a454f2b4c3db08e80649b41c1776d60856ab4b2e4da86cfcd2d978b2d'],
+    [
+      'a card under a scale',
+      () => outerShadowLayerOverMapped(60, 230, 1146, 2016, r42, true, notes, 3, NO_SHADOW_FAULTS, backdrop, { sx: 0.97, sy: 0.97, tx: 3.5, ty: 2.25, layered: false }),
+      'd48175a8b2ad28c954ec2e333f6153ac36ad8c8c7ac7c46943a00a9a9c295b0b',
+    ],
+    [
+      'a square box with an offset shadow',
+      () => outerShadowLayer(40, 40, 1240, 1640, SQUARE, true, [shadow({ x: 6, y: 12, blur: 30, spread: 4, r: 30, g: 20, b: 90, a: 140 })], 2, NO_SHADOW_FAULTS),
+      '16260a7f5a155dbc825ebc0908af0e0b3ae5f87c0d2b0ec92d1d934a6029c4af',
+    ],
+    ['a box reaching through tile 0 into negative px', () => outerShadowLayer(-30, -20, 900, 1400, [24, 60, 24, 60, 24, 60, 24, 60], true, notes, 2.625, NO_SHADOW_FAULTS), 'b4ab344ac33cb1319e23c0be768b1338ce596caa9bd1cdc36dd5474be9198728'],
+    [
+      'a layered box with uneven radii',
+      () => outerShadowLayerMapped(10, 10, 1100, 1300, [10, 50, 30, 0, 10, 50, 30, 0], false, notes, 3, NO_SHADOW_FAULTS, { sx: 1.5, sy: 1.25, tx: -7, ty: 0, layered: true }),
+      '2e2082213f46763a9ac5a260d9aa209f5de0e17d1a4c381abc01d331345e6c83',
+    ],
+  ];
+  for (const [name, layer, expected] of cases) it(`${name}: the same bytes`, () => expect(sha(layer())).toBe(expected));
+
+  it('leaves the clipped-out middle of an opaque card at 0', () => {
+    const l = outerShadowLayerOver(60, 230, 1146, 2016, r42, true, notes, 3, NO_SHADOW_FAULTS, backdrop);
+    for (const [x, y] of [[600, 1100], [110, 1100], [1095, 1100], [600, 280], [600, 1965]] as const) expect(px(l, x, y)).toEqual([0, 0, 0, 0]);
   });
 });
 
