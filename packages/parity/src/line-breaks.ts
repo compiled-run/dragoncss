@@ -8,7 +8,7 @@ import { existsSync, mkdirSync, readdirSync, readFileSync, renameSync, rmSync, w
 import { join } from 'node:path';
 import type { Page } from 'playwright';
 import type { ControlBox, Ctx, InlineChild, LayoutBox, LayoutInput, LayoutRect, ListMarker, LU, PlacedLine, TextFont, TextLeaf, TextMeasurer } from '@dragon/layout';
-import { absoluteRects, clampedInput, controlAsBox, fromCssPx, layout, inlineLeaves, leafFontOf, markerTextId, NO_ENGINE_FAULTS, NO_GRID_FAULTS, NORMAL_NUMERIC, placeLines, resolveBorder, resolvedInput, resolvePadding, snapEdges } from '@dragon/layout';
+import { absoluteRects, clampedInput, controlAsBox, fromCssPx, layout, inlineLeaves, leafFontOf, markerTextId, newCtx, NO_ENGINE_FAULTS, NO_GRID_FAULTS, NORMAL_NUMERIC, placeLines, resolveBorder, resolvedInput, resolvePadding, snapEdges } from '@dragon/layout';
 import type { TextTransform } from 'dragon';
 import { applyTextTransform, NO_FAULTS } from 'dragon';
 import { dprLabel } from './dpr.ts';
@@ -110,7 +110,7 @@ export function engineTextLines(input: LayoutInput, measurer: TextMeasurer): Eng
     cache.set(id, w);
     return w;
   };
-  const ctx: Ctx = { measurer, devicePixelRatio: zoomed.devicePixelRatio, faults: NO_ENGINE_FAULTS, gridFaults: NO_GRID_FAULTS, ifcs: new Map(), widthDependence: [], lineEdges: 'width' };
+  const ctx: Ctx = newCtx(measurer, zoomed.devicePixelRatio, NO_ENGINE_FAULTS, NO_GRID_FAULTS, 'width');
   const out: EngineText[] = [];
   for (const r of boxes) {
     if (isLine(r)) continue;
@@ -597,7 +597,7 @@ func dragonBreaks(_ input: LayoutInput, _ measurer: TextMeasurer) throws -> Stri
       fatalError("rect \(id) is not a node of the layout input")
     }
     guard let pId = zParent[id], let p = zBoxes[pId] else { fatalError("text \(id) has no container") }
-    let ctx = Ctx(measurer, zoomed.devicePixelRatio, block_NO_ENGINE_FAULTS, grid_NO_GRID_FAULTS, JsObjectMap<LayoutBox, Ifc>(), JsArray<JsString>(), JsString("width"))
+    let ctx = try block_newCtx(measurer, zoomed.devicePixelRatio, block_NO_ENGINE_FAULTS, grid_NO_GRID_FAULTS, JsString("width"))
     let ifc = try inline_buildIfc(ctx, p)
     let leaves = ifc.leaves.items
     guard let li = leaves.firstIndex(where: { $0.id.description == id }) else { fatalError("no leaf \(id)") }
@@ -708,7 +708,7 @@ fun dragonBreaks(input: LayoutInput, measurer: TextMeasurer): String {
     }
     val pId = zParent[id] ?: throw IllegalStateException("text " + id + " has no container")
     val p = zBoxes[pId] ?: throw IllegalStateException("no container " + pId)
-    val ctx = Ctx(measurer, zoomed.devicePixelRatio, block_NO_ENGINE_FAULTS, grid_NO_GRID_FAULTS, JsObjectMap<LayoutBox, Ifc>(), JsArray<String>(), "width")
+    val ctx = block_newCtx(measurer, zoomed.devicePixelRatio, block_NO_ENGINE_FAULTS, grid_NO_GRID_FAULTS, "width")
     val ifc = inline_buildIfc(ctx, p)
     val leaves = ifc.leaves
     val li = leaves.indexOfFirst { it.id == id }
