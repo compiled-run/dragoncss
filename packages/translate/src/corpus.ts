@@ -388,7 +388,9 @@ export function libraryCases(): string[] {
 
 /**
  * Texts the harness's JSON reader must read to the same answer natively: edge cases, then library lines broken in one place.
- * None is empty or holds a line break, since a native run reads one case per non-empty line.
+ * None is empty or holds a line break, since a native run reads one case per non-empty line. No break cuts between the two
+ * halves of a surrogate pair: the corpus file is UTF-8, so a lone surrogate would reach the native run as U+FFFD and the case
+ * would test the file, not the reader (escaped lone surrogates, `\ud83d`, are edge cases above).
  */
 const JSON_EDGES = [
   'null', 'nul', '0', '-0', '-', '01', '1.', '1.5e', '1e+', '1E-7', '-1.25e+300', '1e400', '123456789012345678901234567890', '""', '"a', '"\\u00e9"', '"\\ud83d\\ude00"',
@@ -401,10 +403,16 @@ export function jsonCases(): string[] {
   const r = new Rng(CORPUS_SPEC.seed * 41);
   const out = [...JSON_EDGES];
   const lines = libraryCases();
-  for (let k = 0; k < 2000; k++) {
+  const splitsPair = (s: string, i: number) => {
+    const before = s.charCodeAt(i - 1);
+    const after = s.charCodeAt(i);
+    return before >= 0xd800 && before <= 0xdbff && after >= 0xdc00 && after <= 0xdfff;
+  };
+  while (out.length < JSON_EDGES.length + 2000) {
     const line = r.pick(lines);
     const at = 1 + r.int(line.length - 1);
     const how = r.int(3);
+    if (splitsPair(line, at) || (how !== 0 && splitsPair(line, at + 1))) continue;
     out.push(how === 0 ? line.slice(0, at) : how === 1 ? line.slice(0, at) + line.slice(at + 1) : line.slice(0, at) + r.pick(JSON_BREAKS) + line.slice(at + 1));
   }
   return out;
