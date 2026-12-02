@@ -699,12 +699,12 @@ public func rtSelect_selectableFrom(_ t: SelectTable, _ i: Double) throws -> Car
   // ts: packages/layout/src/rt-select.ts:375
   do {
     var k: Double = i
-    loop26: while (k < jsLength(t.nodes)) {
-      loop26_body: do {
+    loop27: while (k < jsLength(t.nodes)) {
+      loop27_body: do {
         let n: SelectNode = try jsUnwrap(jsAt(t.nodes, k))
         // ts: packages/layout/src/rt-select.ts:377
         if (!n.selectable) {
-          break loop26_body
+          break loop27_body
         }
         // ts: packages/layout/src/rt-select.ts:378
         if (n.kind == S.s_text) {
@@ -726,12 +726,12 @@ public func rtSelect_selectableBefore(_ t: SelectTable, _ i: Double) throws -> C
   // ts: packages/layout/src/rt-select.ts:386
   do {
     var k: Double = (i - 1.0)
-    loop27: while (k >= 0.0) {
-      loop27_body: do {
+    loop28: while (k >= 0.0) {
+      loop28_body: do {
         let n: SelectNode = try jsUnwrap(jsAt(t.nodes, k))
         // ts: packages/layout/src/rt-select.ts:388
         if (!n.selectable) {
-          break loop27_body
+          break loop28_body
         }
         // ts: packages/layout/src/rt-select.ts:389
         if (n.kind == S.s_text) {

@@ -2101,12 +2101,12 @@ public func rtHit_atomicInk(_ s: TableState, _ at: Double) throws -> Void {
     // ts: packages/layout/src/rt-hit.ts:1255
     do {
       var d: Double = (at + 1.0)
-      loop31: while (d < jsLength(s.nodes)) {
-        loop31_body: do {
+      loop32: while (d < jsLength(s.nodes)) {
+        loop32_body: do {
           let n: HitNode = try jsUnwrap(jsAt(s.nodes, d))
           // ts: packages/layout/src/rt-hit.ts:1257
           if try ((n.kind == S.s_box) && rtHit_ownLayer(n)) {
-            break loop31_body
+            break loop32_body
           }
           var p: Double = n.parent
           var inked: Bool = true
@@ -2121,7 +2121,7 @@ public func rtHit_atomicInk(_ s: TableState, _ at: Double) throws -> Void {
           }
           // ts: packages/layout/src/rt-hit.ts:1265
           if ((!inked) || (p != at)) {
-            break loop31_body
+            break loop32_body
           }
           // ts: packages/layout/src/rt-hit.ts:1266
           if (n.x < x0) {
@@ -2141,7 +2141,7 @@ public func rtHit_atomicInk(_ s: TableState, _ at: Double) throws -> Void {
           }
           // ts: packages/layout/src/rt-hit.ts:1270
           if (n.kind != S.s_text) {
-            break loop31_body
+            break loop32_body
           }
           // ts: packages/layout/src/rt-hit.ts:1271
           if (n.inkLeft < x0) {
@@ -2548,13 +2548,13 @@ public func rtHit_addCorners(_ out: JsArray<HitPoint>, _ n: HitNode, _ width: Do
       // ts: packages/layout/src/rt-hit.ts:1558
       do {
         var k: Double = 0.0
-        loop25: while (k < 4.0) {
-          loop25_body: do {
+        loop26: while (k < 4.0) {
+          loop26_body: do {
             let rw: Double = try (rtHit_radiusAt(n.radii, ((pass * 8.0) + k)) * rtHit_LU_PX)
             let rh: Double = try (rtHit_radiusAt(n.radii, (((pass * 8.0) + 4.0) + k)) * rtHit_LU_PX)
             // ts: packages/layout/src/rt-hit.ts:1561
             if ((rw <= 0.0) || (rh <= 0.0)) {
-              break loop25_body
+              break loop26_body
             }
             let west: Bool = ((k == 0.0) || (k == 3.0))
             let north: Bool = ((k == 0.0) || (k == 1.0))

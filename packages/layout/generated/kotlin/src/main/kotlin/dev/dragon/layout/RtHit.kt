@@ -1947,12 +1947,12 @@ fun rtHit_atomicInk(s: TableState, at: Double): Unit {
     // ts: packages/layout/src/rt-hit.ts:1255
     run {
       var d: Double = (at + 1.0)
-      loop31@ while ((d < jsLength(s.nodes))) {
-        loop31_body@ do {
+      loop32@ while ((d < jsLength(s.nodes))) {
+        loop32_body@ do {
           val n: HitNode = jsUnwrap(jsAt(s.nodes, d))
           // ts: packages/layout/src/rt-hit.ts:1257
           if ((jsStrEq(n.kind, "box") && rtHit_ownLayer(n))) {
-            break@loop31_body
+            break@loop32_body
           }
           var p: Double = n.parent
           var inked: Boolean = true
@@ -1967,7 +1967,7 @@ fun rtHit_atomicInk(s: TableState, at: Double): Unit {
           }
           // ts: packages/layout/src/rt-hit.ts:1265
           if (((!inked) || (p != at))) {
-            break@loop31_body
+            break@loop32_body
           }
           // ts: packages/layout/src/rt-hit.ts:1266
           if ((n.x < x0)) {
@@ -1987,7 +1987,7 @@ fun rtHit_atomicInk(s: TableState, at: Double): Unit {
           }
           // ts: packages/layout/src/rt-hit.ts:1270
           if (!jsStrEq(n.kind, "text")) {
-            break@loop31_body
+            break@loop32_body
           }
           // ts: packages/layout/src/rt-hit.ts:1271
           if ((n.inkLeft < x0)) {
@@ -2394,13 +2394,13 @@ fun rtHit_addCorners(out: JsArray<HitPoint>, n: HitNode, width: Double, height: 
       // ts: packages/layout/src/rt-hit.ts:1558
       run {
         var k: Double = 0.0
-        loop25@ while ((k < 4.0)) {
-          loop25_body@ do {
+        loop26@ while ((k < 4.0)) {
+          loop26_body@ do {
             val rw: Double = (rtHit_radiusAt(n.radii, ((pass * 8.0) + k)) * rtHit_LU_PX)
             val rh: Double = (rtHit_radiusAt(n.radii, (((pass * 8.0) + 4.0) + k)) * rtHit_LU_PX)
             // ts: packages/layout/src/rt-hit.ts:1561
             if (((rw <= 0.0) || (rh <= 0.0))) {
-              break@loop25_body
+              break@loop26_body
             }
             val west: Boolean = ((k == 0.0) || (k == 3.0))
             val north: Boolean = ((k == 0.0) || (k == 1.0))
