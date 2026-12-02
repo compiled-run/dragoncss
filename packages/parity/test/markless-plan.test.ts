@@ -306,7 +306,6 @@ describe('the layout plan of a Markless export', () => {
     };
     // The probe narrows as the root widens, so each page's calls change with the width and trusting one layout (the planted fault) loses some.
     const CASES: readonly (readonly [string, string, string])[] = [
-      ['a line edge where the text is not safe to break', 'officers affirm the official waffle office fifty fiords', '.probe { word-break: break-all; }'],
       ['a soft hyphen', 'extra\u00adordinary circum\u00adstances con\u00adtinue', ''],
       ['a text-overflow ellipsis', 'a long line that the box cuts with an ellipsis', '.probe { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }'],
       ['a font size in vw', 'Field notes', '.probe { font-size: 4vw; }'],
@@ -321,6 +320,31 @@ describe('the layout plan of a Markless export', () => {
         expect(exported(page, 'first')).not.toBe(every);
       });
     }
+    // Each measuring call of an export (a plan's calls, fallbacks, metrics and lengths), keyed by where in the export it sits.
+    const recorded = (json: string): Set<string> => {
+      const out = new Set<string>();
+      const walk = (v: unknown, at: string): void => {
+        if (Array.isArray(v)) v.forEach((x, i) => walk(x, `${at}/${i}`));
+        else if (v !== null && typeof v === 'object')
+          for (const [k, x] of Object.entries(v)) {
+            if (['calls', 'fallbacks', 'metrics', 'lengths'].includes(k) && Array.isArray(x)) for (const c of x) out.add(`${at}/${k} ${JSON.stringify(c)}`);
+            else walk(x, `${at}/${k}`);
+          }
+      };
+      walk(JSON.parse(json), '');
+      return out;
+    };
+    const withoutCalls = (json: string): string => JSON.stringify(JSON.parse(json), (k, v: unknown) => (['calls', 'fallbacks', 'metrics', 'lengths'].includes(k) && Array.isArray(v) ? [] : v));
+    it('shapes every line edge any width could shape where the text is not safe to break, so its calls hold every width\'s, and the planted fault that shapes none ahead is caught', () => {
+      const page = withProbe('officers affirm the official waffle office fifty fiords', '.probe { word-break: break-all; }');
+      const every = exported(page, 'every');
+      const own = exported(page, undefined);
+      const held = recorded(own);
+      expect([...recorded(every)].filter((c) => !held.has(c))).toEqual([]);
+      expect(withoutCalls(own)).toBe(withoutCalls(every));
+      expect(exported(page, 'check')).toBe(own);
+      expect(() => exported(page, 'trust')).toThrow(/which the plan's recording does not hold/);
+    });
     it('stands one layout for every width on a page whose calls cannot change, as at every width', () => {
       const page = withProbe('Field notes on basil and thyme', '');
       expect(exported(page, undefined)).toBe(exported(page, 'every'));

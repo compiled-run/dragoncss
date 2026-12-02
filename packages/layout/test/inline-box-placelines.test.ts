@@ -57,7 +57,7 @@ function compare(label: string, raw: LayoutInput, faults: EngineFaults, shaped: 
   const valid = validateLayoutInput(raw);
   if (!valid.ok) throw new Error(`${label}: invalid input ${JSON.stringify(valid.errors)}`);
   const zoomed = zoomInput(valid.input, faults);
-  const ctx = { measurer: shaped ?? ahemMeasurer, devicePixelRatio: zoomed.devicePixelRatio, faults, gridFaults: NO_GRID_FAULTS, ifcs: new Map(), widthDependence: [] };
+  const ctx = { measurer: shaped ?? ahemMeasurer, devicePixelRatio: zoomed.devicePixelRatio, faults, gridFaults: NO_GRID_FAULTS, ifcs: new Map(), widthDependence: [], lineEdges: 'width' as const };
   let n = 0;
   for (const b of containers(zoomed.root, [])) {
     for (const w of [0 as LU, 1 as LU, fromCssPx(37.5), fromCssPx(zoomed.viewport.width)]) {

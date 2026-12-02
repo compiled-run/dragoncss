@@ -4,7 +4,8 @@
 // The text is recorded at one viewport height: a page whose text changes with the height is refused.
 import { pathToFileURL } from 'node:url';
 import type { CalcExpr, ControlBox, FontData, FontLengths, FontMetrics, FontSpec, InlineChild, LayoutBox, LayoutInput, LayoutStyle, LineHeightValue, ReplacedLeaf, TextMeasurer } from '@dragon/layout';
-import { layout } from '@dragon/layout';
+import type { LineEdges } from '@dragon/layout';
+import { layoutForPlan } from '@dragon/layout';
 import type { InteractionProgram, NativeProgram, NativeStyleTarget, StateProgram } from 'dragon';
 import { interactionProgramAt, programAt } from 'dragon';
 import type { DensityResult } from './markless-plan-workers.ts';
@@ -285,8 +286,11 @@ export function densityThrown(r: Extract<DensityResult, { readonly error: string
 
 /**
  * One ratio's recording: every variant at every PLAN_WIDTHS root width, then checked at PLAN_HEIGHTS' heights. A layout whose
- * measuring calls cannot change with the root width (layout's widthDependence) stands for every width. DRAGON_PLAN_WIDTHS=every
- * lays out each width, the proof that it changes no byte; =first trusts every first layout, the planted fault that proof must catch.
+ * measuring calls cannot change with the root width (layout's widthDependence) stands for every width; a line edge shaped again where
+ * the text is not safe to break does not count, since the layout shapes each such edge any width could (layoutForPlan 'shape').
+ * DRAGON_PLAN_WIDTHS=every lays out each width with no edge shaped ahead, the export the default's must contain; =check records as
+ * the default does, then lays out each width and throws at a call the recording lacks; =first trusts every first layout, the planted
+ * fault =every's bytes catch; =trust shapes no edge ahead and then checks as =check does, the planted fault that check must catch.
  */
 export function recordDensity(t: NativeStyleTarget, sp: StateProgram, system: SystemFonts, bundled: readonly string[], authorFiles: ReadonlyMap<string, Uint8Array>, dpr: number, height: number, checkHeights = true, familyFallbacks: Readonly<Record<string, string>> = {}): PlanDensity {
   const widthsMode = process.env['DRAGON_PLAN_WIDTHS'];
@@ -308,21 +312,27 @@ export function recordDensity(t: NativeStyleTarget, sp: StateProgram, system: Sy
       lengths.set(`${family}@${size}`, [family, size, l.xHeight, l.capHeight, l.zeroWidth]);
     },
   };
-  const lay = (m: TextMeasurer, vi: number, width: number, h: number): boolean => {
+  const lay = (m: TextMeasurer, vi: number, width: number, h: number, lineEdges: LineEdges): string | null => {
     const v = sp.variants[vi] as StateProgram['variants'][number];
     const viewport = { width, height: h };
     const input: LayoutInput = { viewport, devicePixelRatio: dpr, viewportUnits: { small: viewport, large: viewport, dynamic: viewport }, safeArea: { top: 0, right: 0, bottom: 0, left: 0 }, rootFontSize: v.rootFontSize, root: v.root };
-    const r = layout(input, m);
+    const r = layoutForPlan(input, m, lineEdges);
     recordingProgress.onLayout();
     if (r.kind !== 'ok') throw new Error(`${t}: the engine refused variant ${vi} at ${width} x ${h} css px and ${dpr}x: ${r.unsupported.code} at ${r.unsupported.nodeId}`);
-    return widthsMode === 'first' || (widthsMode !== 'every' && r.widthDependence === null);
+    return r.widthDependence;
+  };
+  // A layout stands for every width when nothing reads the width, or when only unsafe line edges do and it then shapes each of them.
+  const stands = (m: TextMeasurer, vi: number, width: number, h: number, first: boolean): boolean => {
+    if (lay(m, vi, width, h, 'width') === null || widthsMode === 'first') return true;
+    if (widthsMode === 'every' || !first || lay(m, vi, width, h, 'trust') !== null) return false;
+    if (widthsMode !== 'trust') lay(m, vi, width, h, 'shape');
+    return true;
   };
   const m = systemMeasurer(system, sp, bundled, dpr, authorFiles, recorder, familyFallbacks);
   const widths = planWidths(dpr);
   sp.variants.forEach((_, vi) => {
-    for (const width of widths) if (lay(m, vi, width, height)) break;
+    for (const [i, width] of widths.entries()) if (stands(m, vi, width, height, i === 0)) break;
   });
-  if (!checkHeights) return { dpr, calls: [...calls.values()], ...(fallbacks.size === 0 ? {} : { fallbacks: [...fallbacks.values()] }), metrics: [...metrics.values()], lengths: [...lengths.values()] };
   const unrecorded: string[] = [];
   const check: MeasurerRecorder = {
     shape(call) {
@@ -339,9 +349,17 @@ export function recordDensity(t: NativeStyleTarget, sp: StateProgram, system: Sy
     },
   };
   const strict = systemMeasurer(system, sp, bundled, dpr, authorFiles, check, familyFallbacks);
+  if (widthsMode === 'check' || widthsMode === 'trust')
+    sp.variants.forEach((_, vi) => {
+      for (const width of widths) {
+        lay(strict, vi, width, height, 'width');
+        if (unrecorded.length > 0) throw new Error(`${t}: variant ${vi} at ${width} x ${height} css px and ${dpr}x ${unrecorded[0]}, which the plan's recording does not hold`);
+      }
+    });
+  if (!checkHeights) return { dpr, calls: [...calls.values()], ...(fallbacks.size === 0 ? {} : { fallbacks: [...fallbacks.values()] }), metrics: [...metrics.values()], lengths: [...lengths.values()] };
   sp.variants.forEach((_, vi) => {
-    for (const h of [PLAN_HEIGHTS.min, PLAN_HEIGHTS.max]) for (const width of widths) {
-      const whole = lay(strict, vi, width, h);
+    for (const h of [PLAN_HEIGHTS.min, PLAN_HEIGHTS.max]) for (const [i, width] of widths.entries()) {
+      const whole = stands(strict, vi, width, h, i === 0);
       if (unrecorded.length > 0) throw new Error(`${t}: variant ${vi} at ${width} x ${h} css px and ${dpr}x ${unrecorded[0]}, which it does not at height ${height}; the plan records text at one viewport height, so a page whose text depends on the height (a font size in vh, vmin or vmax, a text box sized by the height) has none`);
       if (whole) break;
     }

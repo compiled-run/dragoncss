@@ -1405,7 +1405,7 @@ function itemBreakable(b: LineBuild, index: number, offset: number): boolean {
 }
 
 /** Why breaking the items at some width can shape text again (a reshaped line edge, a generated hyphen, Han kerning), else null. */
-export function breakMayShape(items: readonly BreakItem[], accurateEnd: boolean, anywhere: AnywhereBreak): string | null {
+export function breakMayShape(items: readonly BreakItem[], accurateEnd: boolean, anywhere: AnywhereBreak, unsafeEdges: boolean): string | null {
   for (let i = 0; i < items.length; i++) {
     const it = items[i] as BreakItem;
     if (it.kind !== 'text') continue;
@@ -1416,6 +1416,7 @@ export function breakMayShape(items: readonly BreakItem[], accurateEnd: boolean,
       if (o > r.start && (units[o - 1] as number) === SOFT_HYPHEN) return 'a soft hyphen';
       if (o < r.end && maybeHanKerningClose(units[o] as number)) return 'Han kerning at a break';
       if (o > r.start && maybeHanKerningClose(units[o - 1] as number)) return 'Han kerning at a break';
+      if (!unsafeEdges) return null;
       if (o < r.end && it.offset + o !== 0 && cachedNextSafeToBreakOffset(r, o) !== o) return 'a line can start where the text is not safe to break';
       if (o <= r.start || o >= r.end) return null;
       let e = o;
@@ -1444,6 +1445,46 @@ export function breakMayShape(items: readonly BreakItem[], accurateEnd: boolean,
     }
   }
   return null;
+}
+
+/** Shapes each unsafe line start, end and crossing line any width's breaks could reshape, so a one-width recording holds every width's calls. */
+export function shapeEveryUnsafeEdge(items: readonly BreakItem[], anywhere: AnywhereBreak): void {
+  for (let i = 0; i < items.length; i++) {
+    const it = items[i] as BreakItem;
+    if (it.kind !== 'text') continue;
+    const r = it.result;
+    if (r.missing >= 0) continue;
+    const units = it.item.units;
+    const breaks: number[] = [r.start, r.end];
+    for (const o of it.opportunities) breaks.push(o);
+    for (const o of it.leads) breaks.push(o);
+    if (anywhere.anywhere) for (const o of anywhere.graphemes[i] as readonly number[]) breaks.push(o);
+    const starts: number[] = [];
+    const ends: number[] = [];
+    for (const o of breaks) {
+      if (o < r.start || o > r.end) continue;
+      if (o < r.end) starts.push(o);
+      if (o < r.end && o + 1 < r.end) ends.push(o + 1);
+      // A line breaking after spaces can end at any offset back through them.
+      for (let e = o; e > r.start; e--) {
+        if (e < r.end) ends.push(e);
+        if (!isBreakableSpace(units[e - 1] as number)) break;
+      }
+    }
+    const firstSafe = (s: number): number => (it.offset + s !== 0 ? cachedNextSafeToBreakOffset(r, s) : s);
+    for (const s of starts) {
+      const fs = firstSafe(s);
+      if (fs === s) continue;
+      shapeRange(it.item, s, fs, true, false, false);
+      for (const e of ends) if (e > s && e <= fs) shapeRange(it.item, s, e, true, false, false);
+    }
+    for (const e of ends) {
+      const ls = cachedPreviousSafeToBreakOffset(r, e);
+      if (ls === e) continue;
+      shapeRange(it.item, ls, e, false, false, false);
+      for (const s of starts) if (s < e && ls < firstSafe(s)) shapeRange(it.item, s, e, false, false, false);
+    }
+  }
 }
 
 function emptyResult(index: number, offset: number, canBreakAfter: boolean): MutableResult {

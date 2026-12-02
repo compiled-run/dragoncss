@@ -3615,7 +3615,7 @@ function planTextLines(input: LayoutInput, measurer: TextMeasurer, boxes: readon
     widths.set(id, w);
     return w;
   };
-  const ctx: Ctx = { measurer, devicePixelRatio: zoomed.devicePixelRatio, faults: NO_ENGINE_FAULTS, gridFaults: NO_GRID_FAULTS, ifcs: new Map(), widthDependence: [] };
+  const ctx: Ctx = { measurer, devicePixelRatio: zoomed.devicePixelRatio, faults: NO_ENGINE_FAULTS, gridFaults: NO_GRID_FAULTS, ifcs: new Map(), widthDependence: [], lineEdges: 'width' };
   const out: PlanText[] = [];
   for (const r of boxes) {
     if (isLineRect(r)) continue;

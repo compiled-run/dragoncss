@@ -8,7 +8,7 @@ import type { Edges, Frag, OutOfFlow, StaticAxis } from './box.ts';
 import { containsAbsolute, hasPercent, isScrollContainer, NO_STRETCH, resolveBorder, resolveLength, resolveMarginWith, resolvePaddingWith } from './box.ts';
 import type { EnvironmentDependencies } from './environment.ts';
 import { applyEnvironment, environmentDependencies, textReadsViewport, resolveEnvironment } from './environment.ts';
-import type { Ctx, EngineFaults } from './block.ts';
+import type { Ctx, EngineFaults, LineEdges } from './block.ts';
 import { blockLevelInlineSize, directionOf, layoutContents, NO_ENGINE_FAULTS } from './block.ts';
 import type { GridFaults } from './grid.ts';
 import { NO_GRID_FAULTS } from './grid.ts';
@@ -83,15 +83,24 @@ export function stickyConstraints(given: LayoutInput, measurer: TextMeasurer): r
   return layoutWithInflow(given, measurer, NO_ENGINE_FAULTS, NO_GRID_FAULTS).sticky;
 }
 
+/** layout for a plan's recording: lineEdges says how it treats a line edge shaped again where the text is not safe to break (Ctx). */
+export function layoutForPlan(input: LayoutInput, measurer: TextMeasurer, lineEdges: LineEdges): LayoutResult {
+  return layoutWithEdges(input, measurer, NO_ENGINE_FAULTS, NO_GRID_FAULTS, lineEdges).result;
+}
+
 /** layoutWithGridFaults with the inflow bounds of its grid scroll containers (overflow.ts). */
 export function layoutWithInflow(given: LayoutInput, measurer: TextMeasurer, faults: EngineFaults, gridFaults: GridFaults): LayoutWithInflow {
+  return layoutWithEdges(given, measurer, faults, gridFaults, 'width');
+}
+
+function layoutWithEdges(given: LayoutInput, measurer: TextMeasurer, faults: EngineFaults, gridFaults: GridFaults, lineEdges: LineEdges): LayoutWithInflow {
   const m = layoutMeasurer(measurer, faults);
   try {
     const input = resolvedInput(given, measurer, faults);
     const root = input.root;
     const icbWidth = fromCssPx(input.viewport.width);
     const icbHeight = fromCssPx(input.viewport.height);
-    const ctx: Ctx = { measurer: m, devicePixelRatio: input.devicePixelRatio, faults, gridFaults, ifcs: new Map(), widthDependence: [] };
+    const ctx: Ctx = { measurer: m, devicePixelRatio: input.devicePixelRatio, faults, gridFaults, ifcs: new Map(), widthDependence: [], lineEdges };
     const icbDirection = directionOf(ctx, root);
     // The root element establishes a block formatting context in the initial containing block.
     const inline = blockLevelInlineSize(ctx, root, icbWidth, icbDirection, { bfcLineOffset: ZERO, borderBoxWidth: icbWidth, lineLeft: ZERO, newFormattingContext: true, textAlign: 'start' });

@@ -148,7 +148,7 @@ function engine(c: Case, dpr: number, direction: 'ltr' | 'rtl'): Seen {
   const unit = LU_PER_PX * dpr;
   const rect = absoluteRects(out.boxes).get(c.id) as LayoutRect;
   const content = rect.width - (pl + pr) * unit;
-  const ctx = { measurer: m.measurer, devicePixelRatio: 1, faults: NO_ENGINE_FAULTS, gridFaults: NO_GRID_FAULTS, ifcs: new Map(), widthDependence: [] };
+  const ctx = { measurer: m.measurer, devicePixelRatio: 1, faults: NO_ENGINE_FAULTS, gridFaults: NO_GRID_FAULTS, ifcs: new Map(), widthDependence: [], lineEdges: 'width' as const };
   const texts = inlineLeaves(zoomed).map((t) => t.text);
   const lines: PlacedLine[] = placeLines(ctx, zoomed, content as LU);
   const advance = c.size * unit;
