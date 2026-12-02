@@ -258,9 +258,13 @@ const SESSION_BOXES = 4096;
 /** After a layout: when more than SESSION_BOXES boxes were made or used since the last turn, turns; returns whether it turned. */
 function turnJsonKeep(keep: JsonKeep): boolean {
   if (keep.now.boxCount <= SESSION_BOXES) return false;
+  turnJsonNow(keep);
+  return true;
+}
+
+function turnJsonNow(keep: JsonKeep): void {
   keep.last = keep.now;
   keep.now = newJsonGen();
-  return true;
 }
 
 /** Whether two parts of JSON nodes are the same: the same node, or equal scalars (a zero's sign counts). */
@@ -4454,8 +4458,11 @@ export function runMarklessRowsLayoutWithPlan(line: string, sent: ParsedMarkless
 export type MarklessSession = {
   readonly sent: ParsedMarklessPlan;
   readonly json: JsonKeep;
-  readonly measurers: Map<string, SessionMeasurer>;
+  measurers: Map<string, SessionMeasurer>;
   layouts: Map<string, KeptLayouts>;
+  /** Calls, and boxes laid out with kept layouts, since the session last turned (turnSession). */
+  calls: number;
+  laidOut: number;
   environments: number;
   /** Each line's answer, by the line: a layout reads only its line, the plan and the measurer, so the same line answers the same. */
   answers: Map<string, string>;
@@ -4474,7 +4481,7 @@ const SESSION_ENVIRONMENTS = 8;
 const SESSION_ANSWERS = 64;
 
 export function newMarklessSession(sent: ParsedMarklessPlan): MarklessSession {
-  return { sent, json: newJsonKeep(), measurers: new Map(), layouts: new Map(), environments: 0, answers: new Map(), lastAnswers: new Map(), answerCount: 0, shaper: null };
+  return { sent, json: newJsonKeep(), measurers: new Map(), layouts: new Map(), calls: 0, laidOut: 0, environments: 0, answers: new Map(), lastAnswers: new Map(), answerCount: 0, shaper: null };
 }
 
 /** runMarklessLayoutWithPlan of `line`, in the page's session. */
@@ -4537,8 +4544,28 @@ function keepAnswer(session: MarklessSession, key: string, out: string): void {
   session.answerCount++;
 }
 
+/**
+ * The most calls, and boxes laid out with kept layouts, between turns. What a session keeps grows with what its calls make: JSON
+ * nodes are counted (SESSION_BOXES), but a refused call's nodes, a tree made anew each call (an img's given natural size), the
+ * layouts kept of them and the texts a measurer has shaped are not; these bound them.
+ */
+const SESSION_CALLS = 256;
+const SESSION_LAID_OUT = 32768;
+
+/**
+ * After a call: when the JSON nodes are past SESSION_BOXES, or the calls or boxes laid out since the last turn are past their bounds,
+ * the session turns. What its JSON nodes made since becomes the last, and the kept layouts and the measurers, with the texts they
+ * shaped, are dropped. The next layout of each environment is made anew.
+ */
 function turnSession(session: MarklessSession): void {
-  if (turnJsonKeep(session.json)) dropLayouts(session);
+  session.calls++;
+  const full = session.calls >= SESSION_CALLS || session.laidOut >= SESSION_LAID_OUT;
+  if (!turnJsonKeep(session.json) && !full) return;
+  if (full) turnJsonNow(session.json);
+  dropLayouts(session);
+  session.measurers = new Map();
+  session.calls = 0;
+  session.laidOut = 0;
 }
 
 function dropLayouts(session: MarklessSession): void {
@@ -5109,6 +5136,7 @@ function marklessLayout(o: JsonObj, live: GlyphShaper | null, session: MarklessS
     // REPL-r1: a row's copy is named <template id>@<row key>, so a stop inside a row names the row.
     if (r.kind !== 'ok') return fail(`the engine refused the plan at ${r.unsupported.nodeId}${holds(r.unsupported.nodeId, '@') ? ' (a row: <template id>@<row key>)' : ''}: ${r.unsupported.code} ${r.unsupported.detail}`);
     const boxes = r.boxes;
+    if (session !== null && kept !== null) session.laidOut += boxes.length;
     const abs = absoluteRects(boxes);
     const styles = new Map<string, LayoutStyle>();
     planStyles(input.root, styles);
