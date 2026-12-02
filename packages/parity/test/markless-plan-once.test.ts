@@ -137,7 +137,7 @@ describe('a Markless plan sent once', () => {
     expect(harness.runMarklessLayoutWithPlan(whole(fields, x.plan), sent)).toBe('["harness-error","$.plan: the plan was sent once, and the line gives it again"]');
     const broken = harness.parseMarklessPlan(JSON.stringify(x.plan).slice(1));
     expect(broken.plan).toBeNull();
-    expect(harness.runMarklessLayoutWithPlan(without(fields), broken)).toBe('["harness-error","$.plan: the plan sent once did not parse"]');
+    expect(harness.runMarklessLayoutWithPlan(without(fields), broken)).toBe('["harness-error","$.plan: the plan sent once is not JSON: trailing characters"]');
     expect(harness.runMarklessLayoutWithPlan(without({ ...fields, entries: [x.assignments.length] }), sent)).toBe(`["harness-error","$.entries[0]: ${x.assignments.length} is not an assignment of the plan sent"]`);
     expect(harness.runMarklessLayoutWithPlan('[]', sent)).toBe('["harness-error","$: expected an object"]');
   });

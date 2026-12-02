@@ -4137,16 +4137,17 @@ function layoutObj(parsed: JsonValue): JsonObj {
 
 /**
  * A Markless plan a host parses once and lays out many times (runMarklessLayoutWithPlan, runMarklessRowsLayoutWithPlan), so a
- * layout does not read the plan's text again: the plan's value, or null when its text does not parse, where the host sends the
- * whole line instead and is answered as before.
+ * layout does not read the plan's text again: the plan's value, or null with the reason its text is not JSON, which each
+ * layout from it answers. Anything else the reading throws (a host out of memory) is thrown to the host, not taken for bad text.
  */
-export type ParsedMarklessPlan = { readonly plan: JsonValue | null };
+export type ParsedMarklessPlan = { readonly plan: JsonValue | null; readonly fault: string };
 
 export function parseMarklessPlan(text: string): ParsedMarklessPlan {
   try {
-    return { plan: parseJson(text) };
+    return { plan: parseJson(text), fault: '' };
   } catch (e) {
-    return { plan: null };
+    if (e instanceof HarnessError) return { plan: null, fault: e.detail };
+    throw e;
   }
 }
 
@@ -4160,7 +4161,7 @@ function withPlan(line: string, sent: ParsedMarklessPlan): JsonValue {
   if (parsed.kind !== 'obj') return fail('$: expected an object');
   if (parsed.values.has('plan')) fail('$.plan: the plan was sent once, and the line gives it again');
   const given = sent.plan;
-  if (given === null) return fail('$.plan: the plan sent once did not parse');
+  if (given === null) return fail(`$.plan: the plan sent once is not JSON: ${sent.fault}`);
   let plan: JsonValue = given;
   if (parsed.values.has('entries')) {
     if (given.kind !== 'obj') return fail('$.plan: expected an object');
