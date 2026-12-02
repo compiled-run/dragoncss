@@ -148,6 +148,26 @@ describe('a Markless page session', () => {
     }
   });
 
+  it('answers a line it has answered from that answer, and lays it out again for another shaper', () => {
+    delete process.env['DRAGON_STATE_GROUPS'];
+    const x = exportOf('rows.native-style-input.json').targets.ios!;
+    const sent = harness.parseMarklessPlan(JSON.stringify(x.plan));
+    const real = systemFontsFor('ios', x.dpr).shaper as unknown as { shape(...a: unknown[]): number[]; fallback(...a: unknown[]): string };
+    // Another shaper: every glyph twice as wide, so a row's typed title breaks and measures differently.
+    const wide = { shape: (...a: unknown[]): number[] => real.shape(...a).map((v, i) => (i % 7 === 2 ? v * 2 : v)), fallback: (...a: unknown[]): string => real.fallback(...a) };
+    const repeat = x.planRepeats![0]!;
+    const line = JSON.stringify({ assignment: 1, dpr: x.dpr, viewport: x.viewport, safeArea: SAFE, rows: [{ parent: repeat.parent, template: repeat.template, rows: [{ key: 'a', assignment: 1, texts: [['h6:text0', 'Groceries, bread, eggs, milk and a very long list of other things to buy tonight']] }] }] });
+    const session = harness.newMarklessSession(sent);
+    const narrow = harness.runMarklessRowsLayoutWithPlan(line, sent, real as never);
+    const wider = harness.runMarklessRowsLayoutWithPlan(line, sent, wide as never);
+    expect(narrow.startsWith('["ok"')).toBe(true);
+    expect(wider).not.toBe(narrow);
+    expect(harness.runMarklessRowsLayoutInSession(line, session, real as never)).toBe(narrow);
+    expect(harness.runMarklessRowsLayoutInSession(line, session, real as never)).toBe(narrow);
+    expect(harness.runMarklessRowsLayoutInSession(line, session, wide as never)).toBe(wider);
+    expect(harness.runMarklessRowsLayoutInSession(line, session, real as never)).toBe(narrow);
+  });
+
   it("PLANTED: a session that keeps a row's box by its id rather than by the node it was decoded from answers a typed title stale", () => {
     delete process.env['DRAGON_STATE_GROUPS'];
     const x = exportOf('rows.native-style-input.json').targets.ios!;
