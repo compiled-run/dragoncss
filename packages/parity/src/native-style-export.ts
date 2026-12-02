@@ -108,6 +108,14 @@ export type ExportTarget = {
   /** With a plan, from a Markless input, per assignment: each Dragon id the plan's geometry names, with the input's id for it. */
   readonly planNames?: readonly (readonly (readonly [string, string])[])[];
   /**
+   * With a plan, from a Markless input, per plan entry: the earliest entry of the same table (the page's, or one group's block)
+   * that lays out the same, or the entry itself. Two entries lay out the same when their layout inputs are equal: the same layout
+   * tree (boxes, layout styles, texts and fonts), the same plan facts and the same planNames, apart from the colours of borders
+   * with no dashed or dotted side, which the layout answer does not carry. Derived from the inputs, never from laid-out geometry:
+   * a host that has laid the representative out can repaint the entry without laying it out or resolving its styles again.
+   */
+  readonly planSameLayout?: readonly number[];
+  /**
    * With a plan, when the sheet has transitions or animations: Dragon's animator tables (layout/src/rt-animator.ts) over the
    * program's assignments, by Dragon id, which a phone runs with the plan's layout as the page moves between assignments.
    */
@@ -560,6 +568,44 @@ export function nativeStyleExport(styles: NativeStyles, component: string, sourc
   };
 }
 
+/** A plan's blocks of entries: the page table's, then each group's (factored states); without groups, one block of every entry. */
+export function planTables(plan: MarklessPlan): { readonly first: number; readonly count: number; readonly group: number | null }[] {
+  const groups = plan.groups ?? [];
+  if (groups.length === 0) return [{ first: 0, count: plan.assignments.length, group: null }];
+  return [{ first: 0, count: (groups[0] as { first: number }).first, group: null }, ...groups.map((g, k) => ({ first: g.first, count: g.count, group: k }))];
+}
+
+const DASH_STYLES: ReadonlySet<string> = new Set(['dashed', 'dotted']);
+
+/** ExportTarget planSameLayout over a target's plan as it stands, or undefined without a plan. */
+export function samePlanLayout(x: Pick<ExportTarget, 'plan' | 'planNames' | 'groups'>): number[] | undefined {
+  const plan = x.plan;
+  if (plan === undefined) return undefined;
+  const variantIds = new Map<string, number>();
+  const variantOf = plan.variants.map((v, i) => {
+    const key = JSON.stringify(v);
+    const seen = variantIds.get(key);
+    if (seen !== undefined) return seen;
+    variantIds.set(key, i);
+    return i;
+  });
+  const out: number[] = plan.assignments.map((_, e) => e);
+  for (const table of planTables(plan)) {
+    const names = table.group === null ? x.planNames : x.groups?.[table.group]?.planNames;
+    const firstOf = new Map<string, number>();
+    for (let e = table.first; e < table.first + table.count; e++) {
+      const entry = plan.assignments[e] as PlanAssignment;
+      // A border with no dashed or dotted side gives the layout answer nothing (harness.ts planDashed); any other field counts.
+      const dashed = entry.dashed.filter((d) => (d[1] as readonly string[]).some((s) => DASH_STYLES.has(s)));
+      const key = JSON.stringify([{ ...entry, variant: variantOf[entry.variant], dashed }, names?.[e - table.first] ?? []]);
+      const seen = firstOf.get(key);
+      if (seen === undefined) firstOf.set(key, e);
+      else out[e] = seen;
+    }
+  }
+  return out;
+}
+
 const isRecord = (v: unknown): v is Record<string, unknown> => typeof v === 'object' && v !== null && !Array.isArray(v);
 const isNumber = (v: unknown): v is number => typeof v === 'number' && Number.isFinite(v);
 
@@ -587,7 +633,8 @@ function sharedPlanEntries(x: ExportTarget): ExportTarget {
     return k;
   };
   const levels = x.interaction.levels.map((l) => (l.planAssignments === undefined ? l : { ...l, planAssignments: l.planAssignments.map(shared) }));
-  return { ...x, plan: { ...plan, assignments: entries }, ...(x.planNames === undefined ? {} : { planNames: names }), interaction: { ...x.interaction, levels } };
+  const out = { ...x, plan: { ...plan, assignments: entries }, ...(x.planNames === undefined ? {} : { planNames: names }), interaction: { ...x.interaction, levels } };
+  return x.planSameLayout === undefined ? out : { ...out, planSameLayout: samePlanLayout(out) as number[] };
 }
 
 /** A target as sharedPlanEntries wrote it, with a plan entry and names again for each interaction state, after the assignments'. */
@@ -612,7 +659,8 @@ function unsharedPlanEntries(x: Record<string, unknown>, fail: (what: string) =>
       }),
     };
   });
-  return { ...x, plan: { ...plan, assignments: full }, ...(fullNames === undefined ? {} : { planNames: fullNames }), interaction: { ...interaction, levels } };
+  const out = { ...x, plan: { ...plan, assignments: full }, ...(fullNames === undefined ? {} : { planNames: fullNames }), interaction: { ...interaction, levels } };
+  return x['planSameLayout'] === undefined ? out : { ...out, planSameLayout: samePlanLayout(out as unknown as ExportTarget) };
 }
 
 /**
