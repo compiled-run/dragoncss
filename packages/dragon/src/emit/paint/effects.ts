@@ -712,6 +712,22 @@ const KOTLIN_MEMBERS = String.raw`  /** Chrome's paint alpha byte of the box's o
   var dragonEffectsScale = 1.0
 `;
 
+// Pure Kotlin, so native-backends.test.ts runs it on the JVM against a key set whose size() overcounts its iterator.
+const KOTLIN_LIVE_KEYS = String.raw`/**
+ * A weak map's live keys, copied through its iterator, which holds each key it hands out. toList() trusts size() and then calls
+ * next(), and the collector can clear an entry in between (NoSuchElementException).
+ */
+fun <K> dragonLiveKeys(keys: Collection<K>): List<K> {
+  val live = ArrayList<K>()
+  val it = keys.iterator()
+  while (it.hasNext()) live.add(it.next())
+  return live
+}
+`;
+
+/** The weak-map key copy of the Android group overlays, for the JVM test. */
+export const liveKeysKotlinSource = (): string => `package dev.dragon.views\n\n${KOTLIN_LIVE_KEYS}`;
+
 const KOTLIN = String.raw`package dev.dragon.views
 
 import android.content.Context
@@ -787,10 +803,14 @@ object DragonGroups {
   var backdropSkip: Set<View> = emptySet()
 }
 
+${KOTLIN_LIVE_KEYS}
+/** The live overlays, copied so marking them cannot disturb the map. */
+fun dragonLiveGroups(): List<DragonGroupView> = dragonLiveKeys(DragonGroups.all.keys)
+
 /** A box's layout or paint changed: every overlay's composite is stale (DragonBoxView.invalidate calls this). */
 fun dragonGroupsChanged() {
   if (DragonGroups.computing > 0) return
-  for (g in DragonGroups.all.keys.toList()) g.dragonMarkDirty()
+  for (g in dragonLiveGroups()) g.dragonMarkDirty()
 }
 
 /**
@@ -982,7 +1002,7 @@ class DragonGroupView(ctx: Context, val dragonTree: DragonTree, val dragonGroupB
       DragonGroups.computing--
     }
     // A group painted after this one captures this overlay in its backdrop.
-    for (o in DragonGroups.all.keys.toList()) if (o !== this && o.dragonPainters.contains(g.dragonId)) o.dragonMarkDirty()
+    for (o in dragonLiveGroups()) if (o !== this && o.dragonPainters.contains(g.dragonId)) o.dragonMarkDirty()
   }
 
   private fun dragonCompute(g: DragonBoxView, t: DragonTree, host: ViewGroup) {
