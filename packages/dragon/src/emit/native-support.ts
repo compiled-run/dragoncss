@@ -3475,29 +3475,27 @@ export function inputFunctions(lang: Lang, root: import('@dragon/layout').Layout
   // GEN-c: a list item's marker in the translated ListMarker's field order (input.ts): id, kind, symbol, text, font, lineHeight.
   const marker = (m: import('@dragon/layout').ListMarker | null): string =>
     m === null ? none : `ListMarker(${str(m.id)}, ${str(m.kind)}, ${m.symbol === null ? none : str(m.symbol)}, ${m.text === null ? none : str(m.text)}, ${fontSpecValue(lang, m.font)}, ${lineHeightValue(lang, m.lineHeight)})`;
-  // A control box's facts (input.ts ControlKind), in the translated ControlKind_<kind> types.
-  const controlKind = (c: import('@dragon/layout').ControlKind): string =>
-    c.kind === 'range'
-      ? `ControlKind_range(${str('range')}, ${doubleLit(c.defaultInlineSize)})`
-      : c.kind === 'slider-thumb'
-        ? `ControlKind_sliderThumb(${str('slider-thumb')}, ${doubleLit(c.ratio)})`
-        : c.kind === 'button-block'
-          ? `ControlKind_buttonBlock(${str('button-block')})`
-          : c.kind === 'text-field'
-            ? `ControlKind_textField(${str('text-field')}, ${doubleLit(c.size)}, ${fontSpecValue(lang, c.font)}, ${lineHeightValue(lang, c.lineHeight)}, ${str(c.avgChar)}, ${c.cancelButton === null ? none : `CancelButton(${doubleLit(c.cancelButton.marginStart)}, ${doubleLit(c.cancelButton.marginEnd)})`})`
-            : c.kind === 'text-area'
-              ? `ControlKind_textArea(${str('text-area')}, ${doubleLit(c.cols)}, ${doubleLit(c.rows)}, ${fontSpecValue(lang, c.font)}, ${lineHeightValue(lang, c.lineHeight)}, ${str(c.avgChar)}, ${doubleLit(c.scrollbarInline)}, ${doubleLit(c.scrollbarBlock)})`
-              : c.kind === 'text-editor'
-                ? `ControlKind_textEditor(${str('text-editor')})`
-                : c.kind === 'text-placeholder'
-                  ? `ControlKind_textPlaceholder(${str('text-placeholder')})`
-                  : c.kind === 'fieldset'
-                    ? `ControlKind_fieldset(${str('fieldset')})`
-                    : c.kind === 'legend'
-                      ? `ControlKind_legend(${str('legend')})`
-                      : c.kind === 'select-menulist'
-                        ? `ControlKind_selectMenulist(${str('select-menulist')}, ${fontSpecValue(lang, c.font)}, ${lineHeightValue(lang, c.lineHeight)}, ${doubleLit(c.arrowWidth)}, ${lang === 'swift' ? `JsArray<TextLeaf>([${c.options.map(inline).join(', ')}])` : `jsArrayOf<TextLeaf>(${c.options.map(inline).join(', ')})`})`
-                        : `ControlKind_selectInner(${str('select-inner')})`;
+  // A control box's facts (input.ts ControlKind), in the translated ControlKind_<kind> types; a new kind fails to compile here.
+  const controlKind = (c: import('@dragon/layout').ControlKind): string => {
+    switch (c.kind) {
+      case 'range': return `ControlKind_range(${str('range')}, ${doubleLit(c.defaultInlineSize)})`;
+      case 'slider-thumb': return `ControlKind_sliderThumb(${str('slider-thumb')}, ${doubleLit(c.ratio)})`;
+      case 'button-block': return `ControlKind_buttonBlock(${str('button-block')})`;
+      case 'text-field': return `ControlKind_textField(${str('text-field')}, ${doubleLit(c.size)}, ${fontSpecValue(lang, c.font)}, ${lineHeightValue(lang, c.lineHeight)}, ${str(c.avgChar)}, ${c.cancelButton === null ? none : `CancelButton(${doubleLit(c.cancelButton.marginStart)}, ${doubleLit(c.cancelButton.marginEnd)})`})`;
+      case 'text-area': return `ControlKind_textArea(${str('text-area')}, ${doubleLit(c.cols)}, ${doubleLit(c.rows)}, ${fontSpecValue(lang, c.font)}, ${lineHeightValue(lang, c.lineHeight)}, ${str(c.avgChar)}, ${doubleLit(c.scrollbarInline)}, ${doubleLit(c.scrollbarBlock)})`;
+      case 'text-editor': return `ControlKind_textEditor(${str('text-editor')})`;
+      case 'text-placeholder': return `ControlKind_textPlaceholder(${str('text-placeholder')})`;
+      case 'fieldset': return `ControlKind_fieldset(${str('fieldset')})`;
+      case 'legend': return `ControlKind_legend(${str('legend')})`;
+      case 'theme-leaf': return `ControlKind_themeLeaf(${str('theme-leaf')})`;
+      case 'select-menulist': return `ControlKind_selectMenulist(${str('select-menulist')}, ${fontSpecValue(lang, c.font)}, ${lineHeightValue(lang, c.lineHeight)}, ${doubleLit(c.arrowWidth)}, ${lang === 'swift' ? `JsArray<TextLeaf>([${c.options.map(inline).join(', ')}])` : `jsArrayOf<TextLeaf>(${c.options.map(inline).join(', ')})`})`;
+      case 'select-inner': return `ControlKind_selectInner(${str('select-inner')})`;
+      default: {
+        const unknown: never = c;
+        throw new Error(`a control kind the native input does not write: ${JSON.stringify(unknown)}`);
+      }
+    }
+  };
   const visit = (b: import('@dragon/layout').LayoutBox | import('@dragon/layout').ControlBox): string => {
     const name = `${prefix}Box${n++}`;
     const kids = b.children.map((c) => (c.kind === 'box' || c.kind === 'control' ? `${visit(c)}()` : c.kind === 'replaced' ? replaced(c) : inline(c)));
