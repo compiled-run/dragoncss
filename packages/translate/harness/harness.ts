@@ -231,6 +231,10 @@ type JsonGen = {
   readonly ids: Map<JsonValue, Map<string, boolean>>;
   readonly leaves: Map<JsonValue, Map<string, boolean>>;
   readonly grouped: Map<string, JsonValue>;
+  /** Each plan assignment's parts, by its JSON node. */
+  readonly assignments: Map<JsonValue, PlanAssignmentParts>;
+  /** The box with an id in a row's variant tree (boxJson), by the tree and the id. */
+  readonly found: Map<JsonValue, Map<string, JsonObj>>;
   boxCount: number;
 };
 
@@ -238,7 +242,7 @@ type JsonGen = {
 type JsonKeep = { now: JsonGen; last: JsonGen };
 
 function newJsonGen(): JsonGen {
-  return { made: new Map(), boxes: new Map(), ids: new Map(), leaves: new Map(), grouped: new Map(), boxCount: 0 };
+  return { made: new Map(), boxes: new Map(), ids: new Map(), leaves: new Map(), grouped: new Map(), assignments: new Map(), found: new Map(), boxCount: 0 };
 }
 
 function newJsonKeep(): JsonKeep {
@@ -351,6 +355,37 @@ function keptIds(keep: JsonKeep, v: JsonValue, leaves: boolean): Map<string, boo
   }
   now.set(v, ids);
   return ids;
+}
+
+/** planAssignment, kept by the assignment's JSON node: its parts read only that node and the plan's slots and variants. */
+function keptAssignment(keep: JsonKeep | null, plan: JsonObj, k: number): PlanAssignmentParts {
+  if (keep === null) return planAssignment(plan, k);
+  const assignments = arr(field(plan, 'assignments', '$.plan'), '$.plan.assignments');
+  const a = Number.isInteger(k) && k >= 0 && k < assignments.length ? assignments[k] : undefined;
+  if (a === undefined) return planAssignment(plan, k);
+  const had = keep.now.assignments.get(a);
+  if (had !== undefined) return had;
+  const before = keep.last.assignments.get(a);
+  const made = before !== undefined ? before : planAssignment(plan, k);
+  keep.now.assignments.set(a, made);
+  return made;
+}
+
+/** boxJson, kept by the tree, which never changes once made. */
+function keptBoxJson(keep: JsonKeep | null, v: JsonValue, id: string): JsonObj | null {
+  if (keep === null) return boxJson(v, id);
+  let now = keep.now.found.get(v);
+  if (now === undefined) {
+    now = new Map<string, JsonObj>();
+    keep.now.found.set(v, now);
+  }
+  const had = now.get(id);
+  if (had !== undefined) return had;
+  const last = keep.last.found.get(v);
+  const before = last === undefined ? undefined : last.get(id);
+  const made = before !== undefined ? before : boxJson(v, id);
+  if (made !== null) now.set(id, made);
+  return made;
 }
 
 /** Whether a tree holds a text leaf these texts name; without a session, true. */
@@ -3650,7 +3685,11 @@ function planTextLines(input: LayoutInput, measurer: TextMeasurer, boxes: readon
   };
   walk(zoomed.root);
   const rects = new Map<string, LayoutRect>();
-  for (const r of boxes) if (!isLineRect(r)) rects.set(r.id, r);
+  const lineRects = new Map<LayoutRect, boolean>();
+  for (const r of boxes) {
+    if (isLineRect(r)) lineRects.set(r, true);
+    else rects.set(r.id, r);
+  }
   const widths = new Map<string, LU>();
   const contentWidth = (id: string): LU => {
     const hit = widths.get(id);
@@ -3671,14 +3710,14 @@ function planTextLines(input: LayoutInput, measurer: TextMeasurer, boxes: readon
   const linesOf = new Map<string, LayoutRect[]>();
   for (const b of boxes) {
     const parent = b.parent;
-    if (parent === null || !isLineRect(b)) continue;
+    if (parent === null || !lineRects.has(b)) continue;
     const had = linesOf.get(parent);
     if (had === undefined) linesOf.set(parent, [b]);
     else had.push(b);
   }
   const out: PlanText[] = [];
   for (const r of boxes) {
-    if (isLineRect(r)) continue;
+    if (lineRects.has(r)) continue;
     const listed = linesOf.get(r.id);
     const pieces: LayoutRect[] = listed === undefined ? [] : listed;
     const marker = markers.get(r.id);
@@ -4462,21 +4501,39 @@ function sameShaper(a: GlyphShaper | null, b: GlyphShaper | null): boolean {
   return b !== null && a === b;
 }
 
-/** The session's measurer of `density` at ratio `dpr`; a new shaper makes it again, with every layout made with the old one dropped. */
-function sessionMeasurer(session: MarklessSession, faces: ReadonlyMap<string, FontData>, density: PlanDensity, dpr: number, live: GlyphShaper | null): SessionMeasurer {
-  const key = `${live === null ? 'recorded' : 'live'} ${h(dpr)}`;
-  const had = session.measurers.get(key);
-  if (had !== undefined && sameShaper(had.live, live)) return had;
-  if (had !== undefined) dropLayouts(session);
-  const made: SessionMeasurer = { live, measurer: planMeasurer(faces, density, live) };
-  session.measurers.set(key, made);
-  return made;
+function measurerKey(dpr: number, live: GlyphShaper | null): string {
+  return `${live === null ? 'recorded' : 'live'} ${h(dpr)}`;
+}
+
+/** The measurer the session made at ratio `dpr` with this shaper, or null. */
+function keptMeasurer(session: MarklessSession, dpr: number, live: GlyphShaper | null): TextMeasurer | null {
+  const had = session.measurers.get(measurerKey(dpr, live));
+  return had !== undefined && sameShaper(had.live, live) ? had.measurer : null;
+}
+
+/**
+ * The measurer of the plan's density at ratio `dpr`, kept in the session when there is one; a new shaper makes it again, with
+ * every layout made with the old one dropped.
+ */
+function densityMeasurer(plan: JsonObj, dpr: number, live: GlyphShaper | null, session: MarklessSession | null): TextMeasurer {
+  const faces = planFaces(plan);
+  let density: PlanDensity | null = null;
+  arr(field(plan, 'densities', '$.plan'), '$.plan.densities').forEach((d, i) => {
+    const at = `$.plan.densities[${i}]`;
+    if (density === null && numField(obj(d, planDensityKeys(d), at), 'dpr', at) === dpr) density = planDensity(d, at);
+  });
+  if (density === null) return fail(`the plan holds no text measured at ratio ${dpr}`);
+  const measurer = planMeasurer(faces, density, live);
+  if (session === null) return measurer;
+  if (session.measurers.has(measurerKey(dpr, live))) dropLayouts(session);
+  session.measurers.set(measurerKey(dpr, live), { live, measurer });
+  return measurer;
 }
 
 /** The layouts the session keeps for this measurer and environment. */
-function sessionLayouts(session: MarklessSession, m: SessionMeasurer, input: LayoutInput): KeptLayouts {
+function sessionLayouts(session: MarklessSession, live: GlyphShaper | null, input: LayoutInput): KeptLayouts {
   const s = input.safeArea;
-  const key = `${m.live === null ? 'recorded' : 'live'} ${h(input.devicePixelRatio)} ${h(input.viewport.width)} ${h(input.viewport.height)} ${h(s.top)} ${h(s.right)} ${h(s.bottom)} ${h(s.left)} ${h(input.rootFontSize)}`;
+  const key = `${measurerKey(input.devicePixelRatio, live)} ${h(input.viewport.width)} ${h(input.viewport.height)} ${h(s.top)} ${h(s.right)} ${h(s.bottom)} ${h(s.left)} ${h(input.rootFontSize)}`;
   const had = session.layouts.get(key);
   if (had !== undefined) return had;
   if (session.environments >= SESSION_ENVIRONMENTS) dropLayouts(session);
@@ -4642,7 +4699,7 @@ function withRows(v: JsonValue, lists: ReadonlyMap<string, RowList>, sink: RowSi
         for (const row of list.rows) {
           const used = new Map<string, boolean>();
           for (const tid of list.template) {
-            const source = boxJson(row.variant, tid);
+            const source = keptBoxJson(keep, row.variant, tid);
             if (source === null) return fail(`$.rows: the variant of row ${row.key} has no box ${tid}`);
             items.push(rowCopy(source, row, sink, used, false, keep));
           }
@@ -4804,7 +4861,7 @@ function groupedRoot(page: JsonValue, trees: readonly JsonValue[], groups: reado
 /** Each group's current entry, given as the group's own assignment index, as its plan assignment. */
 type GroupEntries = { readonly groups: readonly PlanGroup[]; readonly entries: readonly PlanAssignmentParts[] };
 
-function groupEntries(plan: JsonObj, given: JsonValue): GroupEntries {
+function groupEntries(plan: JsonObj, given: JsonValue, keep: JsonKeep | null): GroupEntries {
   const groups = planGroups(plan);
   const ks = arr(given, '$.groups');
   if (ks.length !== groups.length) fail(`$.groups: the plan has ${groups.length} groups, and the line gives ${ks.length} entries`);
@@ -4813,14 +4870,14 @@ function groupEntries(plan: JsonObj, given: JsonValue): GroupEntries {
     const g = groups[gi] as PlanGroup;
     const k = num(ks[gi] as JsonValue, `$.groups[${gi}]`);
     if (!Number.isInteger(k) || k < 0 || k >= g.count) fail(`$.groups[${gi}]: ${k} is not an entry of group ${gi}`);
-    entries.push(planAssignment(plan, g.first + k));
+    entries.push(keptAssignment(keep, plan, g.first + k));
   }
   return { groups, entries };
 }
 
 /** The page entry's parts with each owned node's dashed border, scroller and checkbox from its group's entry. */
-function groupedParts(plan: JsonObj, page: PlanAssignmentParts, given: JsonValue): PlanAssignmentParts {
-  const ge: GroupEntries = groupEntries(plan, given);
+function groupedParts(plan: JsonObj, page: PlanAssignmentParts, given: JsonValue, keep: JsonKeep | null): PlanAssignmentParts {
+  const ge: GroupEntries = groupEntries(plan, given, keep);
   const groups = ge.groups;
   const entries = ge.entries;
   if (page.fields.length > 0) fail('$.groups: a plan with slots has no groups');
@@ -4845,7 +4902,7 @@ function groupedParts(plan: JsonObj, page: PlanAssignmentParts, given: JsonValue
 
 /** The page entry's layout tree with each group's owned boxes from its entry, as JSON (groupedRoot). */
 function groupedRootJson(plan: JsonObj, page: PlanAssignmentParts, given: JsonValue, keep: JsonKeep | null): JsonValue {
-  const ge: GroupEntries = groupEntries(plan, given);
+  const ge: GroupEntries = groupEntries(plan, given, keep);
   const trees: JsonValue[] = [];
   let key = `${page.variant}`;
   for (let gi = 0; gi < ge.entries.length; gi++) {
@@ -4961,18 +5018,12 @@ function marklessLayout(o: JsonObj, live: GlyphShaper | null, session: MarklessS
     const plan = planObj(field(o, 'plan', '$'));
     const values = slotValues(o, planSlots(plan));
     const dpr = numField(o, 'dpr', '$');
-    const faces = planFaces(plan);
-    let density: PlanDensity | null = null;
-    arr(field(plan, 'densities', '$.plan'), '$.plan.densities').forEach((d, i) => {
-      const at = `$.plan.densities[${i}]`;
-      if (density === null && numField(obj(d, planDensityKeys(d), at), 'dpr', at) === dpr) density = planDensity(d, at);
-    });
-    if (density === null) return fail(`the plan holds no text measured at ratio ${dpr}`);
-    const sm = session === null ? null : sessionMeasurer(session, faces, density, dpr, live);
-    const measurer = sm === null ? planMeasurer(faces, density, live) : sm.measurer;
+    // A session keeps the measurer it made from this same plan's faces and density, which read nothing else.
+    const had = session === null ? null : keptMeasurer(session, dpr, live);
+    const measurer = had !== null ? had : densityMeasurer(plan, dpr, live, session);
     const keep = session === null ? null : session.json;
-    const pageParts = planAssignment(plan, numField(o, 'assignment', '$'));
-    const parts = o.values.has('groups') ? groupedParts(plan, pageParts, field(o, 'groups', '$')) : pageParts;
+    const pageParts = keptAssignment(keep, plan, numField(o, 'assignment', '$'));
+    const parts = o.values.has('groups') ? groupedParts(plan, pageParts, field(o, 'groups', '$'), keep) : pageParts;
     const spliced = live === null ? null : rowsVariant(plan, parts, field(o, 'rows', '$'), values, o.values.has('texts') ? field(o, 'texts', '$') : null, o.values.has('groups') ? groupedRootJson(plan, pageParts, field(o, 'groups', '$'), keep) : null, keep);
     const variant = spliced === null ? (o.values.has('groups') ? groupedVariant(plan, pageParts, field(o, 'groups', '$'), keep) : slottedVariant(plan, parts.variant, parts.fields, parts.refusals, values, keep)) : spliced.variant;
     const viewport = decodeViewport(field(o, 'viewport', '$'), '$.viewport');
@@ -5002,7 +5053,7 @@ function marklessLayout(o: JsonObj, live: GlyphShaper | null, session: MarklessS
     const scrollers = spliced === null ? parts.scrollers : spliced.scrollers;
 
     const faults = o.values.has('faults') ? decodeFaults(field(o, 'faults', '$')) : NO_ENGINE_FAULTS;
-    const kept = sm === null || session === null || o.values.has('faults') ? null : sessionLayouts(session, sm, input);
+    const kept = session === null || o.values.has('faults') ? null : sessionLayouts(session, live, input);
     const placed = kept === null ? layoutWithInflow(input, measurer, faults, NO_GRID_FAULTS) : layoutWithInflowKept(input, measurer, kept);
     const r = placed.result;
     // REPL-r1: a row's copy is named <template id>@<row key>, so a stop inside a row names the row.
@@ -5217,7 +5268,7 @@ function rowsVariant(plan: JsonObj, parts: PlanAssignmentParts, rowsValue: JsonV
       if (holds(key, '@')) fail(`${rat}.key: a row key holds no @`);
       if (keys.has(key)) fail(`${rat}.key: row key ${key} is listed twice`);
       keys.set(key, true);
-      const own = planAssignment(plan, k);
+      const own = keptAssignment(keep, plan, k);
       const rowValues = withSlots ? slotList(field(ro, 'slots', rat), slots, `${rat}.slots`) : [];
       const variant = slotted(plan) ? slottedRoot(variantRootJson(plan, own.variant), own.fields, own.refusals, rowValues, `${rat}.slots`, keep) : variantRootJson(plan, own.variant);
       const entry: RowEntry = { key, at: rat, parts: own, variant, texts, leaves, values: rowValues };
