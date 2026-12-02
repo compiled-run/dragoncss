@@ -17,6 +17,8 @@ const harness = (await import(new URL('../../translate/harness/harness.ts', impo
   runMarklessRowsLayoutWithPlan(line: string, sent: Parsed, shaper: Shaper): string;
 };
 
+const { bitsHex } = (await import(new URL('../../translate/harness/host.ts', import.meta.url).href)) as { bitsHex(x: number): string };
+
 const DIR = 'examples/markless-styles/input';
 const INPUTS = readdirSync(repoPath(DIR)).filter((f) => f.endsWith('.native-style-input.json')).sort();
 const SAFE = { top: 0, right: 0, bottom: 0, left: 0 };
@@ -51,7 +53,8 @@ describe('a Markless plan sent once', () => {
         const text = JSON.stringify(x.plan);
         const sent = harness.parseMarklessPlan(text);
         expect(sent.plan, `${file} ${t}`).not.toBeNull();
-        const slots = x.slots === undefined || x.slots.length === 0 ? {} : { slots: x.slots.map(() => '0000000000000000') };
+        // A slotted page is laid out at each slot's initial value, as the build lays it out.
+        const slots = exported.slots === undefined || exported.slots.length === 0 ? {} : { slots: exported.slots.map((s) => bitsHex(s.initial)) };
         for (let k = 0; k < x.assignments.length; k++) {
           for (const flags of [{}, { sticky: true, textAreas: true }]) {
             const fields = { assignment: k, dpr: x.dpr, viewport: x.viewport, safeArea: SAFE, ...slots, ...flags };
