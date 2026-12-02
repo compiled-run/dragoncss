@@ -55,11 +55,11 @@ fun position_isAbsolutelyPositioned(box: U_ControlBox_LayoutBox_ReplacedLeaf): B
 fun position_checkOutOfFlowSiblings(ctx: Ctx, box: LayoutBox): Unit {
   // ts: packages/layout/src/position.ts:45
   run {
-    val _a258 = box.children
-    var _i258 = 0
-    while (_i258 < _a258.size) {
-      val k: U_ControlBox_InlineBox_LayoutBox_LineBreak_ReplacedLeaf_TextLeaf = _a258[_i258]
-      _i258++
+    val _a260 = box.children
+    var _i260 = 0
+    while (_i260 < _a260.size) {
+      val k: U_ControlBox_InlineBox_LayoutBox_LineBreak_ReplacedLeaf_TextLeaf = _a260[_i260]
+      _i260++
       // ts: packages/layout/src/position.ts:46
       if ((jsStrEq(k.kind, "replaced") && position_isOutOfFlow(ctx, (k as ReplacedLeaf)))) {
         unsupported_unsupported("replaced-out-of-flow", (k as ReplacedLeaf).id, "CSS 2.2 \u00a710.3.8, \u00a710.6.5", ("absolutely positioned replaced " + (k as ReplacedLeaf).id + " is not supported"))
@@ -77,12 +77,12 @@ fun position_checkOutOfFlowSiblings(ctx: Ctx, box: LayoutBox): Unit {
   // ts: packages/layout/src/position.ts:52
   run {
     var i: Double = 0.0
-    loop37@ while ((i < jsLength(box.children))) {
-      loop37_body@ do {
+    loop43@ while ((i < jsLength(box.children))) {
+      loop43_body@ do {
         val oof: U_ControlBox_InlineBox_LayoutBox_LineBreak_ReplacedLeaf_TextLeaf = jsUnwrap(jsAt(box.children, i))
         // ts: packages/layout/src/position.ts:54
         if ((!jsStrEq(oof.kind, "box") || (!position_isOutOfFlow(ctx, (oof as LayoutBox))))) {
-          break@loop37_body
+          break@loop43_body
         }
         // ts: packages/layout/src/position.ts:55
         if ((position_inlineRunBeside(ctx, box, i, -1.0) || position_inlineRunBeside(ctx, box, i, 1.0))) {
@@ -99,12 +99,12 @@ fun position_inlineRunBeside(ctx: Ctx, box: LayoutBox, index: Double, step: Doub
   // ts: packages/layout/src/position.ts:63
   run {
     var i: Double = (index + step)
-    loop45@ while (((i >= 0.0) && (i < jsLength(box.children)))) {
-      loop45_body@ do {
+    loop54@ while (((i >= 0.0) && (i < jsLength(box.children)))) {
+      loop54_body@ do {
         val k: U_ControlBox_InlineBox_LayoutBox_LineBreak_ReplacedLeaf_TextLeaf = jsUnwrap(jsAt(box.children, i))
         // ts: packages/layout/src/position.ts:65
         if ((jsStrEq(k.kind, "box") && (position_isOutOfFlow(ctx, (k as LayoutBox)) || !jsStrEq((k as LayoutBox).style.float, "none")))) {
-          break@loop45_body
+          break@loop54_body
         }
         // ts: packages/layout/src/position.ts:66
         if (((!jsStrEq(k.kind, "box") && !jsStrEq((k as U_ControlBox_InlineBox_LineBreak_ReplacedLeaf_TextLeaf).kind, "control")) && !jsStrEq((k as U_InlineBox_LineBreak_ReplacedLeaf_TextLeaf).kind, "replaced"))) {
@@ -131,11 +131,11 @@ fun position_inset(v: U_Auto_LengthCalc_Percent_Px, basis: Double, faults: Engin
 fun position_checkControlSubtree(ctx: Ctx, box: LayoutBox): Unit {
   // ts: packages/layout/src/position.ts:79
   run {
-    val _a259 = box.children
-    var _i259 = 0
-    while (_i259 < _a259.size) {
-      val k: U_ControlBox_InlineBox_LayoutBox_LineBreak_ReplacedLeaf_TextLeaf = _a259[_i259]
-      _i259++
+    val _a261 = box.children
+    var _i261 = 0
+    while (_i261 < _a261.size) {
+      val k: U_ControlBox_InlineBox_LayoutBox_LineBreak_ReplacedLeaf_TextLeaf = _a261[_i261]
+      _i261++
       // ts: packages/layout/src/position.ts:80
       if ((!jsStrEq(k.kind, "box") && !jsStrEq((k as U_ControlBox_InlineBox_LineBreak_ReplacedLeaf_TextLeaf).kind, "control"))) {
         continue

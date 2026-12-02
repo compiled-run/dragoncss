@@ -233,11 +233,11 @@ fun rtAnimator_findStyle(b: U_ControlBox_LayoutBox, id: String): LayoutStyle? {
   }
   // ts: packages/layout/src/rt-animator.ts:211
   run {
-    val _a272 = b.children
-    var _i272 = 0
-    while (_i272 < _a272.size) {
-      val c: U_ControlBox_InlineBox_LayoutBox_LineBreak_ReplacedLeaf_TextLeaf = _a272[_i272]
-      _i272++
+    val _a274 = b.children
+    var _i274 = 0
+    while (_i274 < _a274.size) {
+      val c: U_ControlBox_InlineBox_LayoutBox_LineBreak_ReplacedLeaf_TextLeaf = _a274[_i274]
+      _i274++
       // ts: packages/layout/src/rt-animator.ts:212
       if ((jsStrEq(c.kind, "replaced") && jsStrEq((c as ReplacedLeaf).id, id))) {
         return (c as ReplacedLeaf).style
@@ -376,11 +376,11 @@ fun rtAnimator_lengthBase(resolved: LayoutInput, node: String, property: String)
 fun rtAnimator_rendered(t: AnimTables, node: String, i: Double): Boolean {
   // ts: packages/layout/src/rt-animator.ts:267
   run {
-    val _a273 = t.rendered
-    var _i273 = 0
-    while (_i273 < _a273.size) {
-      val r: RenderedTable = _a273[_i273]
-      _i273++
+    val _a275 = t.rendered
+    var _i275 = 0
+    while (_i275 < _a275.size) {
+      val r: RenderedTable = _a275[_i275]
+      _i275++
       // ts: packages/layout/src/rt-animator.ts:268
       if (!jsStrEq(r.node, node)) {
         continue
@@ -437,20 +437,20 @@ fun rtAnimator_rulesFor(t: AnimTables, property: String): JsArray<KeyframesRule>
     val keyframes: JsArray<RuleKeyframe> = jsArrayOf<RuleKeyframe>()
     // ts: packages/layout/src/rt-animator.ts:300
     run {
-      val _a274 = r.blocks
-      var _i274 = 0
-      while (_i274 < _a274.size) {
-        val bl: KeyframeBlock = _a274[_i274]
-        _i274++
+      val _a276 = r.blocks
+      var _i276 = 0
+      while (_i276 < _a276.size) {
+        val bl: KeyframeBlock = _a276[_i276]
+        _i276++
         var sets: Boolean = false
         var value: AnimatedValue = rtAnimator_EMPTY
         // ts: packages/layout/src/rt-animator.ts:303
         run {
-          val _a275 = bl.values
-          var _i275 = 0
-          while (_i275 < _a275.size) {
-            val v: KeyframeValue = _a275[_i275]
-            _i275++
+          val _a277 = bl.values
+          var _i277 = 0
+          while (_i277 < _a277.size) {
+            val v: KeyframeValue = _a277[_i277]
+            _i277++
             // ts: packages/layout/src/rt-animator.ts:304
             if (!jsStrEq(v.property, property)) {
               continue
@@ -462,11 +462,11 @@ fun rtAnimator_rulesFor(t: AnimTables, property: String): JsArray<KeyframesRule>
         }
         // ts: packages/layout/src/rt-animator.ts:309
         run {
-          val _a276 = bl.offsets
-          var _i276 = 0
-          while (_i276 < _a276.size) {
-            val offset: Double = _a276[_i276]
-            _i276++
+          val _a278 = bl.offsets
+          var _i278 = 0
+          while (_i278 < _a278.size) {
+            val offset: Double = _a278[_i278]
+            _i278++
             jsPush(keyframes, RuleKeyframe(offset, bl.hasEasing, (if (bl.hasEasing) rtAnimator_easingOf(bl.easing) else rtEasing_LINEAR), sets, value))
           }
         }
@@ -480,22 +480,22 @@ fun rtAnimator_rulesFor(t: AnimTables, property: String): JsArray<KeyframesRule>
 fun rtAnimator_ruleSetsByName(rules: JsArray<KeyframesRule>, name: String): Boolean {
   // ts: packages/layout/src/rt-animator.ts:317
   run {
-    val _a277 = rules
-    var _i277 = 0
-    while (_i277 < _a277.size) {
-      val r: KeyframesRule = _a277[_i277]
-      _i277++
+    val _a279 = rules
+    var _i279 = 0
+    while (_i279 < _a279.size) {
+      val r: KeyframesRule = _a279[_i279]
+      _i279++
       // ts: packages/layout/src/rt-animator.ts:318
       if (!jsStrEq(r.name, name)) {
         continue
       }
       // ts: packages/layout/src/rt-animator.ts:319
       run {
-        val _a278 = r.keyframes
-        var _i278 = 0
-        while (_i278 < _a278.size) {
-          val k: RuleKeyframe = _a278[_i278]
-          _i278++
+        val _a280 = r.keyframes
+        var _i280 = 0
+        while (_i280 < _a280.size) {
+          val k: RuleKeyframe = _a280[_i280]
+          _i280++
           // ts: packages/layout/src/rt-animator.ts:319
           if (k.sets) {
             return true
@@ -512,11 +512,11 @@ fun rtAnimator_sampleKeys(list: JsArray<RunningAnimation>, faults: RtFaults): Js
   val out: JsArray<Double> = jsArrayOf<Double>()
   // ts: packages/layout/src/rt-animator.ts:329
   run {
-    val _a279 = list
-    var _i279 = 0
-    while (_i279 < _a279.size) {
-      val a: RunningAnimation = _a279[_i279]
-      _i279++
+    val _a281 = list
+    var _i281 = 0
+    while (_i281 < _a281.size) {
+      val a: RunningAnimation = _a281[_i281]
+      _i281++
       val c: ComputedTiming = rtTiming_computeSecondsTiming(a.timing, a.held.seconds, faults)
       jsPush(out, (if ((c.currentIteration == null)) (0.0 / 0.0) else jsUnwrap(c.currentIteration)))
       jsPush(out, (if ((c.progress == null)) (0.0 / 0.0) else jsUnwrap(c.progress)))
@@ -729,11 +729,11 @@ fun rtAnimator_animationEvents(before: AnimatorState, after: AnimatorState, t: A
         if ((was != null)) {
           // ts: packages/layout/src/rt-animator.ts:481
           run {
-            val _a280 = jsUnwrap(was)
-            var _i280 = 0
-            while (_i280 < _a280.size) {
-              val b: RunningAnimation = _a280[_i280]
-              _i280++
+            val _a282 = jsUnwrap(was)
+            var _i282 = 0
+            while (_i282 < _a282.size) {
+              val b: RunningAnimation = _a282[_i282]
+              _i282++
               // ts: packages/layout/src/rt-animator.ts:482
               if (((now != null) && (rtAnimator_sameAnimation(jsUnwrap(now), b, faults) != null))) {
                 continue
@@ -750,11 +750,11 @@ fun rtAnimator_animationEvents(before: AnimatorState, after: AnimatorState, t: A
         if ((now != null)) {
           // ts: packages/layout/src/rt-animator.ts:488
           run {
-            val _a281 = jsUnwrap(now)
-            var _i281 = 0
-            while (_i281 < _a281.size) {
-              val a: RunningAnimation = _a281[_i281]
-              _i281++
+            val _a283 = jsUnwrap(now)
+            var _i283 = 0
+            while (_i283 < _a283.size) {
+              val a: RunningAnimation = _a283[_i283]
+              _i283++
               val norm: NormalizedTiming = rtTiming_normalizeSeconds(a.timing)
               val start: Double = rtAnimator_clampInterval((-norm.startDelay), norm.activeDuration)
               val end: Double = rtAnimator_clampInterval((norm.endTime - norm.startDelay), norm.activeDuration)
@@ -790,11 +790,11 @@ fun rtAnimator_animationEvents(before: AnimatorState, after: AnimatorState, t: A
   }
   // ts: packages/layout/src/rt-animator.ts:514
   run {
-    val _a282 = rest
-    var _i282 = 0
-    while (_i282 < _a282.size) {
-      val e: AnimationEventRecord = _a282[_i282]
-      _i282++
+    val _a284 = rest
+    var _i284 = 0
+    while (_i284 < _a284.size) {
+      val e: AnimationEventRecord = _a284[_i284]
+      _i284++
       jsPush(out, e)
     }
   }
@@ -805,11 +805,11 @@ fun rtAnimator_animationEvents(before: AnimatorState, after: AnimatorState, t: A
 fun rtAnimator_animatorBusy(s: AnimatorState): Boolean {
   // ts: packages/layout/src/rt-animator.ts:520
   run {
-    val _a283 = s.transitions
-    var _i283 = 0
-    while (_i283 < _a283.size) {
-      val r: RunningTransition? = _a283[_i283]
-      _i283++
+    val _a285 = s.transitions
+    var _i285 = 0
+    while (_i285 < _a285.size) {
+      val r: RunningTransition? = _a285[_i285]
+      _i285++
       // ts: packages/layout/src/rt-animator.ts:520
       if (((r != null) && (!rtTransition_transitionFinished(jsUnwrap(r))))) {
         return true
@@ -818,18 +818,18 @@ fun rtAnimator_animatorBusy(s: AnimatorState): Boolean {
   }
   // ts: packages/layout/src/rt-animator.ts:521
   run {
-    val _a284 = s.lists
-    var _i284 = 0
-    while (_i284 < _a284.size) {
-      val l: JsArray<RunningAnimation> = _a284[_i284]
-      _i284++
+    val _a286 = s.lists
+    var _i286 = 0
+    while (_i286 < _a286.size) {
+      val l: JsArray<RunningAnimation> = _a286[_i286]
+      _i286++
       // ts: packages/layout/src/rt-animator.ts:521
       run {
-        val _a285 = l
-        var _i285 = 0
-        while (_i285 < _a285.size) {
-          val a: RunningAnimation = _a285[_i285]
-          _i285++
+        val _a287 = l
+        var _i287 = 0
+        while (_i287 < _a287.size) {
+          val a: RunningAnimation = _a287[_i287]
+          _i287++
           // ts: packages/layout/src/rt-animator.ts:521
           if (((!a.paused) && (!rtAnimations_animationFinished(a)))) {
             return true
@@ -876,11 +876,11 @@ fun rtAnimator_animatorFrame(s: AnimatorState, t: AnimTables, faults: RtFaults):
   var k: Double = 0.0
   // ts: packages/layout/src/rt-animator.ts:544
   run {
-    val _a286 = s.transitions
-    var _i286 = 0
-    while (_i286 < _a286.size) {
-      val r: RunningTransition? = _a286[_i286]
-      _i286++
+    val _a288 = s.transitions
+    var _i288 = 0
+    while (_i288 < _a288.size) {
+      val r: RunningTransition? = _a288[_i288]
+      _i288++
       val sl: SlotTable? = jsAt(t.slots, k)
       k += 1.0
       // ts: packages/layout/src/rt-animator.ts:547
@@ -922,11 +922,11 @@ fun rtAnimator_closureFrame(frame: JsArray<FrameEntry>, t: AnimTables, anim: Ani
   }
   // ts: packages/layout/src/rt-animator.ts:567
   run {
-    val _a287 = t.closure
-    var _i287 = 0
-    while (_i287 < _a287.size) {
-      val c: ClosureTable = _a287[_i287]
-      _i287++
+    val _a289 = t.closure
+    var _i289 = 0
+    while (_i289 < _a289.size) {
+      val c: ClosureTable = _a289[_i289]
+      _i289++
       val i: Double = rtAnimator_indexOfEntry(frame, c.source.node, c.source.property)
       val src: FrameEntry? = jsAt(frame, i)
       // ts: packages/layout/src/rt-animator.ts:570
@@ -935,11 +935,11 @@ fun rtAnimator_closureFrame(frame: JsArray<FrameEntry>, t: AnimTables, anim: Ani
       }
       // ts: packages/layout/src/rt-animator.ts:571
       run {
-        val _a288 = c.writes
-        var _i288 = 0
-        while (_i288 < _a288.size) {
-          val w: TrackRef = _a288[_i288]
-          _i288++
+        val _a290 = c.writes
+        var _i290 = 0
+        while (_i290 < _a290.size) {
+          val w: TrackRef = _a290[_i290]
+          _i290++
           // ts: packages/layout/src/rt-animator.ts:571
           if ((rtAnimator_indexOfEntry(out, w.node, w.property) < 0.0)) {
             out = jsConcatArrays(listOf(out, jsArrayOf<FrameEntry>(FrameEntry(w.node, w.property, jsUnwrap(src).value))))
@@ -956,11 +956,11 @@ fun rtAnimator_frameColors(frame: JsArray<FrameEntry>, t: AnimTables, anim: Anim
   val out: JsArray<ColorWrite> = jsArrayOf<ColorWrite>()
   // ts: packages/layout/src/rt-animator.ts:579
   run {
-    val _a289 = rtAnimator_closureFrame(frame, t, anim)
-    var _i289 = 0
-    while (_i289 < _a289.size) {
-      val e: FrameEntry = _a289[_i289]
-      _i289++
+    val _a291 = rtAnimator_closureFrame(frame, t, anim)
+    var _i291 = 0
+    while (_i291 < _a291.size) {
+      val e: FrameEntry = _a291[_i291]
+      _i291++
       // ts: packages/layout/src/rt-animator.ts:579
       if (jsStrEq(e.value.kind, "color")) {
         jsPush(out, ColorWrite(e.node, e.property, rtInterpolate_colorRgba8(e.value.color)))
@@ -974,11 +974,11 @@ fun rtAnimator_frameColors(frame: JsArray<FrameEntry>, t: AnimTables, anim: Anim
 fun rtAnimator_tableValue(t: AnimTables, node: String, property: String, i: Double): AnimatedValue? {
   // ts: packages/layout/src/rt-animator.ts:585
   run {
-    val _a290 = t.slots
-    var _i290 = 0
-    while (_i290 < _a290.size) {
-      val sl: SlotTable = _a290[_i290]
-      _i290++
+    val _a292 = t.slots
+    var _i292 = 0
+    while (_i292 < _a292.size) {
+      val sl: SlotTable = _a292[_i292]
+      _i292++
       // ts: packages/layout/src/rt-animator.ts:586
       if ((!jsStrEq(sl.node, node) || !jsStrEq(sl.property, property))) {
         continue
@@ -989,11 +989,11 @@ fun rtAnimator_tableValue(t: AnimTables, node: String, property: String, i: Doub
   }
   // ts: packages/layout/src/rt-animator.ts:590
   run {
-    val _a291 = t.bases
-    var _i291 = 0
-    while (_i291 < _a291.size) {
-      val b: BaseTable = _a291[_i291]
-      _i291++
+    val _a293 = t.bases
+    var _i293 = 0
+    while (_i293 < _a293.size) {
+      val b: BaseTable = _a293[_i293]
+      _i293++
       // ts: packages/layout/src/rt-animator.ts:591
       if ((!jsStrEq(b.node, node) || !jsStrEq(b.property, property))) {
         continue
@@ -1010,11 +1010,11 @@ fun rtAnimator_frameTransforms(s: AnimatorState, t: AnimTables, frame: JsArray<F
   val out: JsArray<TransformWrite> = jsArrayOf<TransformWrite>()
   // ts: packages/layout/src/rt-animator.ts:605
   run {
-    val _a292 = t.origins
-    var _i292 = 0
-    while (_i292 < _a292.size) {
-      val o: OriginTable = _a292[_i292]
-      _i292++
+    val _a294 = t.origins
+    var _i294 = 0
+    while (_i294 < _a294.size) {
+      val o: OriginTable = _a294[_i294]
+      _i294++
       val origin: TransformOrigin? = jsAt(o.values, s.current)
       // ts: packages/layout/src/rt-animator.ts:607
       if ((origin == null)) {
@@ -1141,11 +1141,11 @@ fun rtAnimator_withLength(s: LayoutStyle, property: String, l: LengthValue, rang
 fun rtAnimator_rangeOf(t: AnimTables, node: String, property: String): String {
   // ts: packages/layout/src/rt-animator.ts:652
   run {
-    val _a293 = t.slots
-    var _i293 = 0
-    while (_i293 < _a293.size) {
-      val sl: SlotTable = _a293[_i293]
-      _i293++
+    val _a295 = t.slots
+    var _i295 = 0
+    while (_i295 < _a295.size) {
+      val sl: SlotTable = _a295[_i295]
+      _i295++
       // ts: packages/layout/src/rt-animator.ts:652
       if ((jsStrEq(sl.node, node) && jsStrEq(sl.property, property))) {
         return sl.range
@@ -1154,11 +1154,11 @@ fun rtAnimator_rangeOf(t: AnimTables, node: String, property: String): String {
   }
   // ts: packages/layout/src/rt-animator.ts:653
   run {
-    val _a294 = t.bases
-    var _i294 = 0
-    while (_i294 < _a294.size) {
-      val b: BaseTable = _a294[_i294]
-      _i294++
+    val _a296 = t.bases
+    var _i296 = 0
+    while (_i296 < _a296.size) {
+      val b: BaseTable = _a296[_i296]
+      _i296++
       // ts: packages/layout/src/rt-animator.ts:653
       if ((jsStrEq(b.node, node) && jsStrEq(b.property, property))) {
         return b.range
@@ -1173,11 +1173,11 @@ fun rtAnimator_patchStyle(id: String, s: LayoutStyle, frame: JsArray<FrameEntry>
   var style: LayoutStyle = s
   // ts: packages/layout/src/rt-animator.ts:659
   run {
-    val _a295 = frame
-    var _i295 = 0
-    while (_i295 < _a295.size) {
-      val e: FrameEntry = _a295[_i295]
-      _i295++
+    val _a297 = frame
+    var _i297 = 0
+    while (_i297 < _a297.size) {
+      val e: FrameEntry = _a297[_i297]
+      _i297++
       // ts: packages/layout/src/rt-animator.ts:659
       if ((jsStrEq(e.node, id) && jsStrEq(e.value.kind, "length"))) {
         style = rtAnimator_withLength(style, e.property, e.value.length, rtAnimator_rangeOf(t, e.node, e.property))
@@ -1230,11 +1230,11 @@ fun rtAnimator_patchInput(input: LayoutInput, frame: JsArray<FrameEntry>, t: Ani
   var any: Boolean = false
   // ts: packages/layout/src/rt-animator.ts:689
   run {
-    val _a296 = frame
-    var _i296 = 0
-    while (_i296 < _a296.size) {
-      val e: FrameEntry = _a296[_i296]
-      _i296++
+    val _a298 = frame
+    var _i298 = 0
+    while (_i298 < _a298.size) {
+      val e: FrameEntry = _a298[_i298]
+      _i298++
       // ts: packages/layout/src/rt-animator.ts:689
       if (jsStrEq(e.value.kind, "length")) {
         any = true

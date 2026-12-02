@@ -382,11 +382,11 @@ fun replaced_followedImageUnder(n: U_ControlBox_InlineBox_LayoutBox_LineBreak_Re
   }
   // ts: packages/layout/src/replaced.ts:314
   run {
-    val _a260 = (n as U_ControlBox_LayoutBox).children
-    var _i260 = 0
-    while (_i260 < _a260.size) {
-      val c: U_ControlBox_InlineBox_LayoutBox_LineBreak_ReplacedLeaf_TextLeaf = _a260[_i260]
-      _i260++
+    val _a262 = (n as U_ControlBox_LayoutBox).children
+    var _i262 = 0
+    while (_i262 < _a262.size) {
+      val c: U_ControlBox_InlineBox_LayoutBox_LineBreak_ReplacedLeaf_TextLeaf = _a262[_i262]
+      _i262++
       val f: String? = replaced_followedImageUnder(c)
       // ts: packages/layout/src/replaced.ts:316
       if ((f != null)) {
