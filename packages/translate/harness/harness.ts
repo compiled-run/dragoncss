@@ -92,7 +92,7 @@ import type { LayoutRect } from '../../layout/src/layout.ts';
 import type { StickyConstraint, TextAreaRow } from '../../layout/src/layout.ts';
 import { absoluteRects, layout, layoutWithFaults, layoutWithInflow, layoutWithInflowKept, resolvedInput, resolvedInputKept, stickyShift } from '../../layout/src/layout.ts';
 import type { Ctx, KeptLayouts } from '../../layout/src/block.ts';
-import { newCtx, newKeptLayouts, NO_ENGINE_FAULTS } from '../../layout/src/block.ts';
+import { keptCtx, newCtx, newKeptLayouts, NO_ENGINE_FAULTS } from '../../layout/src/block.ts';
 import { NO_GRID_FAULTS } from '../../layout/src/grid.ts';
 import type { Edges } from '../../layout/src/box.ts';
 import { resolveBorder, resolvePadding } from '../../layout/src/box.ts';
@@ -3666,15 +3666,21 @@ function planTextLines(input: LayoutInput, measurer: TextMeasurer, boxes: readon
     widths.set(id, w);
     return w;
   };
-  const ctx: Ctx = newCtx(measurer, zoomed.devicePixelRatio, NO_ENGINE_FAULTS, NO_GRID_FAULTS, 'width');
+  const ctx: Ctx = kept === null ? newCtx(measurer, zoomed.devicePixelRatio, NO_ENGINE_FAULTS, NO_GRID_FAULTS, 'width') : keptCtx(measurer, zoomed.devicePixelRatio, kept);
+  // Each text's line rects, in layout order.
+  const linesOf = new Map<string, LayoutRect[]>();
+  for (const b of boxes) {
+    const parent = b.parent;
+    if (parent === null || !isLineRect(b)) continue;
+    const had = linesOf.get(parent);
+    if (had === undefined) linesOf.set(parent, [b]);
+    else had.push(b);
+  }
   const out: PlanText[] = [];
   for (const r of boxes) {
     if (isLineRect(r)) continue;
-    const pieces: LayoutRect[] = [];
-    for (const b of boxes) {
-      const parent = b.parent;
-      if (parent !== null && parent === r.id && isLineRect(b)) pieces.push(b);
-    }
+    const listed = linesOf.get(r.id);
+    const pieces: LayoutRect[] = listed === undefined ? [] : listed;
     const marker = markers.get(r.id);
     if (marker !== undefined) {
       const piece = pieces[0];
