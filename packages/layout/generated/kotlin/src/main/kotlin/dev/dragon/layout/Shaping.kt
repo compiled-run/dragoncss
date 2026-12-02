@@ -496,11 +496,11 @@ fun shaping_numericFeatures(v: VariantNumeric): JsArray<Double> {
   val out: JsArray<Double> = jsArrayOf<Double>()
   // ts: packages/layout/src/shaping.ts:53
   run {
-    val _a372 = tags
-    var _i372 = 0
-    while (_i372 < _a372.size) {
-      val tag: Double = _a372[_i372]
-      _i372++
+    val _a373 = tags
+    var _i373 = 0
+    while (_i373 < _a373.size) {
+      val tag: Double = _a373[_i373]
+      _i373++
       jsPush(out, tag)
       jsPush(out, 1.0)
       jsPush(out, 0.0)
@@ -515,11 +515,11 @@ fun shaping_utf16Units(text: String): JsArray<Double> {
   val out: JsArray<Double> = jsArrayOf<Double>()
   // ts: packages/layout/src/shaping.ts:133
   run {
-    val _a373 = jsCodePoints(text)
-    var _i373 = 0
-    while (_i373 < _a373.size) {
-      val ch: String = _a373[_i373]
-      _i373++
+    val _a374 = jsCodePoints(text)
+    var _i374 = 0
+    while (_i374 < _a374.size) {
+      val ch: String = _a374[_i374]
+      _i374++
       val cp: Double = jsUnwrap(jsCodePointAt0(ch))
       jsPush(out, cp)
       // ts: packages/layout/src/shaping.ts:136
@@ -598,11 +598,11 @@ fun shaping_getScripts(cp: Double): JsArray<Double> {
   var dst: JsArray<Double> = jsArrayOf<Double>()
   // ts: packages/layout/src/shaping.ts:171
   run {
-    val _a374 = scriptData_scriptExtensions(cp)
-    var _i374 = 0
-    while (_i374 < _a374.size) {
-      val s: Double = _a374[_i374]
-      _i374++
+    val _a375 = scriptData_scriptExtensions(cp)
+    var _i375 = 0
+    while (_i375 < _a375.size) {
+      val s: Double = _a375[_i375]
+      _i375++
       jsPush(dst, s)
     }
   }
@@ -759,11 +759,11 @@ fun shaping_fixupStack(st: ScriptRunState, resolved: Double, excludeLast: Boolea
 fun shaping_refusalOf(units: JsArray<Double>): String {
   // ts: packages/layout/src/shaping.ts:260
   run {
-    val _a375 = units
-    var _i375 = 0
-    while (_i375 < _a375.size) {
-      val cp: Double = _a375[_i375]
-      _i375++
+    val _a376 = units
+    var _i376 = 0
+    while (_i376 < _a376.size) {
+      val cp: Double = _a376[_i376]
+      _i376++
       // ts: packages/layout/src/shaping.ts:261
       if ((cp < 0.0)) {
         continue
@@ -804,12 +804,12 @@ fun shaping_segmentText(text: String): U_SegmentResult_okFalse_SegmentResult_okT
   // ts: packages/layout/src/shaping.ts:281
   run {
     var pos: Double = 0.0
-    loop39@ while ((pos < jsLength(units))) {
-      loop39_body@ do {
+    loop40@ while ((pos < jsLength(units))) {
+      loop40_body@ do {
         val cp: Double = jsUnwrap(jsAt(units, pos))
         // ts: packages/layout/src/shaping.ts:283
         if ((cp < 0.0)) {
-          break@loop39_body
+          break@loop40_body
         }
         var next: JsArray<Double> = shaping_getScripts(cp)
         val b: Double = scriptData_bracketIndex(cp)
@@ -835,23 +835,23 @@ fun shaping_segmentText(text: String): U_SegmentResult_okFalse_SegmentResult_okT
           // ts: packages/layout/src/shaping.ts:297
           run {
             var k: Double = (jsLength(st.brackets) - 1.0)
-            loop40@ while ((k >= 0.0)) {
-              loop40_body@ do {
+            loop41@ while ((k >= 0.0)) {
+              loop41_body@ do {
                 val rec: BracketRec = jsUnwrap(jsAt(st.brackets, k))
                 // ts: packages/layout/src/shaping.ts:299
                 if ((rec.ch != pair)) {
-                  break@loop40_body
+                  break@loop41_body
                 }
                 var script: Double = rec.script
                 // ts: packages/layout/src/shaping.ts:301
                 if ((((script == scriptData_USCRIPT_HAN) || (script == scriptData_USCRIPT_HIRAGANA)) || (script == scriptData_USCRIPT_BOPOMOFO))) {
                   // ts: packages/layout/src/shaping.ts:302
                   run {
-                    val _a376 = st.currentSet
-                    var _i376 = 0
-                    while (_i376 < _a376.size) {
-                      val s: Double = _a376[_i376]
-                      _i376++
+                    val _a377 = st.currentSet
+                    var _i377 = 0
+                    while (_i377 < _a377.size) {
+                      val s: Double = _a377[_i377]
+                      _i377++
                       // ts: packages/layout/src/shaping.ts:303
                       if ((((s == scriptData_USCRIPT_HAN) || (s == scriptData_USCRIPT_HIRAGANA)) || (s == scriptData_USCRIPT_BOPOMOFO))) {
                         script = s
@@ -876,7 +876,7 @@ fun shaping_segmentText(text: String): U_SegmentResult_okFalse_SegmentResult_okT
                 }
                 st.brackets = kept
                 st.fixupDepth = (if (((st.fixupDepth - popped) > 0.0)) (st.fixupDepth - popped) else 0.0)
-                break@loop40
+                break@loop41
               } while (false)
               k -= 1.0
             }
@@ -1090,11 +1090,11 @@ fun shaping_hanKerningFeatures(item: ShapeItem, start: Double, end: Double, isLi
   val features: JsArray<Double> = jsArrayOf<Double>()
   // ts: packages/layout/src/shaping.ts:455
   run {
-    val _a377 = indices
-    var _i377 = 0
-    while (_i377 < _a377.size) {
-      val i: Double = _a377[_i377]
-      _i377++
+    val _a378 = indices
+    var _i378 = 0
+    while (_i378 < _a378.size) {
+      val i: Double = _a378[_i378]
+      _i378++
       jsPush(features, shaping_TAG_HALT)
       jsPush(features, 1.0)
       jsPush(features, i)
@@ -1117,11 +1117,11 @@ fun shaping_makeItem(input: ItemInput): U_ItemResult_okFalse_ItemResult_okTrue {
   if ((input.smallCapsSize >= 0.0)) {
     // ts: packages/layout/src/shaping.ts:541
     run {
-      val _a378 = jsCodePoints(input.text)
-      var _i378 = 0
-      while (_i378 < _a378.size) {
-        val ch: String = _a378[_i378]
-        _i378++
+      val _a379 = jsCodePoints(input.text)
+      var _i379 = 0
+      while (_i379 < _a379.size) {
+        val ch: String = _a379[_i379]
+        _i379++
         val cp: Double = jsUnwrap(jsCodePointAt0(ch))
         val drawn: Double = text_smallCapsCodePoint(cp)
         // ts: packages/layout/src/shaping.ts:544
@@ -1144,11 +1144,11 @@ fun shaping_makeItem(input: ItemInput): U_ItemResult_okFalse_ItemResult_okTrue {
   if (((jsFround(input.letterSpacing) != 0.0) && (!input.faults.ligaturesKept))) {
     // ts: packages/layout/src/shaping.ts:557
     run {
-      val _a379 = jsArrayOf<Double>(shaping_TAG_LIGA, shaping_TAG_CLIG, shaping_TAG_CALT)
-      var _i379 = 0
-      while (_i379 < _a379.size) {
-        val tag: Double = _a379[_i379]
-        _i379++
+      val _a380 = jsArrayOf<Double>(shaping_TAG_LIGA, shaping_TAG_CLIG, shaping_TAG_CALT)
+      var _i380 = 0
+      while (_i380 < _a380.size) {
+        val tag: Double = _a380[_i380]
+        _i380++
         jsPush(features, tag)
         jsPush(features, 0.0)
         jsPush(features, 0.0)
@@ -1164,11 +1164,11 @@ fun shaping_makeItem(input: ItemInput): U_ItemResult_okFalse_ItemResult_okTrue {
   if ((!input.faults.numericFeaturesDropped)) {
     // ts: packages/layout/src/shaping.ts:568
     run {
-      val _a380 = shaping_numericFeatures(input.variantNumeric)
-      var _i380 = 0
-      while (_i380 < _a380.size) {
-        val f: Double = _a380[_i380]
-        _i380++
+      val _a381 = shaping_numericFeatures(input.variantNumeric)
+      var _i381 = 0
+      while (_i381 < _a381.size) {
+        val f: Double = _a381[_i381]
+        _i381++
         jsPush(features, f)
       }
     }
@@ -1183,11 +1183,11 @@ fun shaping_sumAdvances(advances: JsArray<Double>, faults: ShapingFaults, clampN
     var w: Double = 0.0
     // ts: packages/layout/src/shaping.ts:583
     run {
-      val _a381 = advances
-      var _i381 = 0
-      while (_i381 < _a381.size) {
-        val a: Double = _a381[_i381]
-        _i381++
+      val _a382 = advances
+      var _i382 = 0
+      while (_i382 < _a382.size) {
+        val a: Double = _a382[_i382]
+        _i382++
         w = units_floatAdd(w, units_inlineToFloat(a))
       }
     }
@@ -1196,11 +1196,11 @@ fun shaping_sumAdvances(advances: JsArray<Double>, faults: ShapingFaults, clampN
   var total: Double = 0.0
   // ts: packages/layout/src/shaping.ts:587
   run {
-    val _a382 = advances
-    var _i382 = 0
-    while (_i382 < _a382.size) {
-      val a: Double = _a382[_i382]
-      _i382++
+    val _a383 = advances
+    var _i383 = 0
+    while (_i383 < _a383.size) {
+      val a: Double = _a383[_i383]
+      _i383++
       total = (total + a)
     }
   }
@@ -1277,11 +1277,11 @@ fun shaping_caseRanges(item: ShapeItem, start: Double, end: Double): JsArray<Cas
   val out: JsArray<CaseRange> = jsArrayOf<CaseRange>()
   // ts: packages/layout/src/shaping.ts:643
   run {
-    val _a383 = item.segments
-    var _i383 = 0
-    while (_i383 < _a383.size) {
-      val seg: ScriptSegment = _a383[_i383]
-      _i383++
+    val _a384 = item.segments
+    var _i384 = 0
+    while (_i384 < _a384.size) {
+      val seg: ScriptSegment = _a384[_i384]
+      _i384++
       val s: Double = (if ((seg.start > start)) seg.start else start)
       val e: Double = (if ((seg.end < end)) seg.end else end)
       // ts: packages/layout/src/shaping.ts:646
@@ -1297,11 +1297,11 @@ fun shaping_caseRanges(item: ShapeItem, start: Double, end: Double): JsArray<Cas
       // ts: packages/layout/src/shaping.ts:652
       run {
         var i: Double = (s + 1.0)
-        loop47@ while ((i <= e)) {
-          loop47_body@ do {
+        loop48@ while ((i <= e)) {
+          loop48_body@ do {
             // ts: packages/layout/src/shaping.ts:653
             if (((i < e) && (shaping_isSmallCapsLower(item, i) == shaping_isSmallCapsLower(item, from)))) {
-              break@loop47_body
+              break@loop48_body
             }
             jsPush(out, CaseRange(seg, from, i, shaping_isSmallCapsLower(item, from)))
             from = i
@@ -1328,11 +1328,11 @@ fun shaping_notdefRanges(g: JsArray<Double>, start: Double, end: Double): JsArra
   // ts: packages/layout/src/shaping.ts:672
   run {
     var o: Double = 0.0
-    loop48@ while ((o < jsLength(g))) {
-      loop48_body@ do {
+    loop49@ while ((o < jsLength(g))) {
+      loop49_body@ do {
         // ts: packages/layout/src/shaping.ts:673
         if ((jsUnwrap(jsAt(g, o)) != 0.0)) {
-          break@loop48_body
+          break@loop49_body
         }
         val cluster: Double = jsUnwrap(jsAt(g, (o + 1.0)))
         var next: Double = end
@@ -1384,12 +1384,12 @@ fun shaping_pushRun(item: ShapeItem, runs: JsArray<ShapingRun>, g: JsArray<Doubl
   // ts: packages/layout/src/shaping.ts:706
   run {
     var o: Double = 0.0
-    loop49@ while ((o < jsLength(g))) {
-      loop49_body@ do {
+    loop50@ while ((o < jsLength(g))) {
+      loop50_body@ do {
         val cluster: Double = jsUnwrap(jsAt(g, (o + 1.0)))
         // ts: packages/layout/src/shaping.ts:708
         if (((cluster < from) || (cluster >= to))) {
-          break@loop49_body
+          break@loop50_body
         }
         val gid: Double = jsUnwrap(jsAt(g, o))
         val flags: Double = jsUnwrap(jsAt(g, (o + 6.0)))
@@ -1417,11 +1417,11 @@ fun shaping_shapeRange(item: ShapeItem, start: Double, end: Double, isLineStart:
   val unsafe: JsArray<Double> = jsArrayOf<Double>()
   // ts: packages/layout/src/shaping.ts:731
   run {
-    val _a384 = shaping_caseRanges(item, start, end)
-    var _i384 = 0
-    while (_i384 < _a384.size) {
-      val ranges: CaseRange = _a384[_i384]
-      _i384++
+    val _a385 = shaping_caseRanges(item, start, end)
+    var _i385 = 0
+    while (_i385 < _a385.size) {
+      val ranges: CaseRange = _a385[_i385]
+      _i385++
       val seg: ScriptSegment = ranges.seg
       val s: Double = ranges.start
       val e: Double = ranges.end
@@ -1429,17 +1429,7 @@ fun shaping_shapeRange(item: ShapeItem, start: Double, end: Double, isLineStart:
       val features: JsArray<Double> = jsArrayOf<Double>()
       // ts: packages/layout/src/shaping.ts:737
       run {
-        val _a385 = item.features
-        var _i385 = 0
-        while (_i385 < _a385.size) {
-          val f: Double = _a385[_i385]
-          _i385++
-          jsPush(features, f)
-        }
-      }
-      // ts: packages/layout/src/shaping.ts:738
-      run {
-        val _a386 = extra.features
+        val _a386 = item.features
         var _i386 = 0
         while (_i386 < _a386.size) {
           val f: Double = _a386[_i386]
@@ -1447,13 +1437,23 @@ fun shaping_shapeRange(item: ShapeItem, start: Double, end: Double, isLineStart:
           jsPush(features, f)
         }
       }
-      // ts: packages/layout/src/shaping.ts:739
+      // ts: packages/layout/src/shaping.ts:738
       run {
-        val _a387 = extra.unsafeBefore
+        val _a387 = extra.features
         var _i387 = 0
         while (_i387 < _a387.size) {
-          val u: Double = _a387[_i387]
+          val f: Double = _a387[_i387]
           _i387++
+          jsPush(features, f)
+        }
+      }
+      // ts: packages/layout/src/shaping.ts:739
+      run {
+        val _a388 = extra.unsafeBefore
+        var _i388 = 0
+        while (_i388 < _a388.size) {
+          val u: Double = _a388[_i388]
+          _i388++
           jsPush(unsafe, u)
         }
       }
@@ -1495,18 +1495,18 @@ fun shaping_shapeRange(item: ShapeItem, start: Double, end: Double, isLineStart:
   }
   // ts: packages/layout/src/shaping.ts:761
   run {
-    val _a388 = unsafe
-    var _i388 = 0
-    while (_i388 < _a388.size) {
-      val offset: Double = _a388[_i388]
-      _i388++
+    val _a389 = unsafe
+    var _i389 = 0
+    while (_i389 < _a389.size) {
+      val offset: Double = _a389[_i389]
+      _i389++
       // ts: packages/layout/src/shaping.ts:762
       run {
-        val _a389 = runs
-        var _i389 = 0
-        while (_i389 < _a389.size) {
-          val run: ShapingRun = _a389[_i389]
-          _i389++
+        val _a390 = runs
+        var _i390 = 0
+        while (_i390 < _a390.size) {
+          val run: ShapingRun = _a390[_i390]
+          _i390++
           val ro: Double = (offset - run.start)
           // ts: packages/layout/src/shaping.ts:764
           if (((ro < 0.0) || (ro >= run.numChars))) {
@@ -1514,11 +1514,11 @@ fun shaping_shapeRange(item: ShapeItem, start: Double, end: Double, isLineStart:
           }
           // ts: packages/layout/src/shaping.ts:765
           run {
-            val _a390 = run.glyphs
-            var _i390 = 0
-            while (_i390 < _a390.size) {
-              val g: ShapingGlyph = _a390[_i390]
-              _i390++
+            val _a391 = run.glyphs
+            var _i391 = 0
+            while (_i391 < _a391.size) {
+              val g: ShapingGlyph = _a391[_i391]
+              _i391++
               // ts: packages/layout/src/shaping.ts:765
               if ((g.ci == ro)) {
                 g.safe = false
@@ -1538,18 +1538,18 @@ fun shaping_shapeRange(item: ShapeItem, start: Double, end: Double, isLineStart:
   var lastRaw: Double = 0.0
   // ts: packages/layout/src/shaping.ts:776
   run {
-    val _a391 = runs
-    var _i391 = 0
-    while (_i391 < _a391.size) {
-      val run: ShapingRun = _a391[_i391]
-      _i391++
+    val _a392 = runs
+    var _i392 = 0
+    while (_i392 < _a392.size) {
+      val run: ShapingRun = _a392[_i392]
+      _i392++
       // ts: packages/layout/src/shaping.ts:777
       run {
-        val _a392 = run.glyphs
-        var _i392 = 0
-        while (_i392 < _a392.size) {
-          val g: ShapingGlyph = _a392[_i392]
-          _i392++
+        val _a393 = run.glyphs
+        var _i393 = 0
+        while (_i393 < _a393.size) {
+          val g: ShapingGlyph = _a393[_i393]
+          _i393++
           val idx: Double = ((run.start + g.ci) - start)
           // ts: packages/layout/src/shaping.ts:779
           if ((jsLength(safe) <= idx)) {
@@ -1684,18 +1684,18 @@ fun shaping_viewWidth(segments: JsArray<ViewSegment>, faults: ShapingFaults): Do
   var width: Double = 0.0
   // ts: packages/layout/src/shaping.ts:863
   run {
-    val _a393 = segments
-    var _i393 = 0
-    while (_i393 < _a393.size) {
-      val seg: ViewSegment = _a393[_i393]
-      _i393++
+    val _a394 = segments
+    var _i394 = 0
+    while (_i394 < _a394.size) {
+      val seg: ViewSegment = _a394[_i394]
+      _i394++
       // ts: packages/layout/src/shaping.ts:864
       run {
-        val _a394 = seg.result.runs
-        var _i394 = 0
-        while (_i394 < _a394.size) {
-          val run: ShapingRun = _a394[_i394]
-          _i394++
+        val _a395 = seg.result.runs
+        var _i395 = 0
+        while (_i395 < _a395.size) {
+          val run: ShapingRun = _a395[_i395]
+          _i395++
           val runEnd: Double = (run.start + run.numChars)
           val s: Double = (if ((seg.start > run.start)) seg.start else run.start)
           val e: Double = (if ((seg.end < runEnd)) seg.end else runEnd)
@@ -1711,11 +1711,11 @@ fun shaping_viewWidth(segments: JsArray<ViewSegment>, faults: ShapingFaults): Do
             val advances: JsArray<Double> = jsArrayOf<Double>()
             // ts: packages/layout/src/shaping.ts:874
             run {
-              val _a395 = run.glyphs
-              var _i395 = 0
-              while (_i395 < _a395.size) {
-                val g: ShapingGlyph = _a395[_i395]
-                _i395++
+              val _a396 = run.glyphs
+              var _i396 = 0
+              while (_i396 < _a396.size) {
+                val g: ShapingGlyph = _a396[_i396]
+                _i396++
                 val c: Double = (run.start + g.ci)
                 // ts: packages/layout/src/shaping.ts:876
                 if (((c >= s) && (c < e))) {
@@ -1762,11 +1762,11 @@ fun shaping_snapped(segments: JsArray<ViewSegment>, faults: ShapingFaults): Doub
 fun shaping_missingIn(results: JsArray<ShapeResult>): Double {
   // ts: packages/layout/src/shaping.ts:907
   run {
-    val _a396 = results
-    var _i396 = 0
-    while (_i396 < _a396.size) {
-      val r: ShapeResult = _a396[_i396]
-      _i396++
+    val _a397 = results
+    var _i397 = 0
+    while (_i397 < _a397.size) {
+      val r: ShapeResult = _a397[_i397]
+      _i397++
       // ts: packages/layout/src/shaping.ts:907
       if ((r.missing >= 0.0)) {
         return r.missing
@@ -2021,11 +2021,11 @@ fun shaping_viewLine(item: ShapeItem, segments: JsArray<ViewSegment>, end: Doubl
   val shaped: JsArray<ShapeResult> = jsArrayOf<ShapeResult>()
   // ts: packages/layout/src/shaping.ts:1096
   run {
-    val _a397 = segments
-    var _i397 = 0
-    while (_i397 < _a397.size) {
-      val s: ViewSegment = _a397[_i397]
-      _i397++
+    val _a398 = segments
+    var _i398 = 0
+    while (_i398 < _a398.size) {
+      val s: ViewSegment = _a398[_i398]
+      _i398++
       jsPush(shaped, s.result)
     }
   }
@@ -2240,11 +2240,11 @@ fun shaping_subView(view: LineView, start: Double, end: Double): LineView {
   val out: JsArray<ViewSegment> = jsArrayOf<ViewSegment>()
   // ts: packages/layout/src/shaping.ts:1235
   run {
-    val _a398 = view.segments
-    var _i398 = 0
-    while (_i398 < _a398.size) {
-      val s: ViewSegment = _a398[_i398]
-      _i398++
+    val _a399 = view.segments
+    var _i399 = 0
+    while (_i399 < _a399.size) {
+      val s: ViewSegment = _a399[_i399]
+      _i399++
       val a: Double = (if ((s.start > start)) s.start else start)
       val b: Double = (if ((s.end < end)) s.end else end)
       // ts: packages/layout/src/shaping.ts:1238
@@ -2261,18 +2261,18 @@ fun shaping_justifiedViewWidth(item: ShapeItem, view: LineView, base: Double, ex
   var width: Double = 0.0
   // ts: packages/layout/src/shaping.ts:1251
   run {
-    val _a399 = view.segments
-    var _i399 = 0
-    while (_i399 < _a399.size) {
-      val seg: ViewSegment = _a399[_i399]
-      _i399++
+    val _a400 = view.segments
+    var _i400 = 0
+    while (_i400 < _a400.size) {
+      val seg: ViewSegment = _a400[_i400]
+      _i400++
       // ts: packages/layout/src/shaping.ts:1252
       run {
-        val _a400 = seg.result.runs
-        var _i400 = 0
-        while (_i400 < _a400.size) {
-          val run: ShapingRun = _a400[_i400]
-          _i400++
+        val _a401 = seg.result.runs
+        var _i401 = 0
+        while (_i401 < _a401.size) {
+          val run: ShapingRun = _a401[_i401]
+          _i401++
           val runEnd: Double = (run.start + run.numChars)
           val s: Double = (if ((seg.start > run.start)) seg.start else run.start)
           val e: Double = (if ((seg.end < runEnd)) seg.end else runEnd)
@@ -2284,13 +2284,13 @@ fun shaping_justifiedViewWidth(item: ShapeItem, view: LineView, base: Double, ex
           // ts: packages/layout/src/shaping.ts:1258
           run {
             var k: Double = 0.0
-            loop59@ while ((k < jsLength(run.glyphs))) {
-              loop59_body@ do {
+            loop60@ while ((k < jsLength(run.glyphs))) {
+              loop60_body@ do {
                 val g: ShapingGlyph = jsUnwrap(jsAt(run.glyphs, k))
                 val c: Double = (run.start + g.ci)
                 // ts: packages/layout/src/shaping.ts:1261
                 if (((c < s) || (c >= e))) {
-                  break@loop59_body
+                  break@loop60_body
                 }
                 val next: ShapingGlyph? = jsAt(run.glyphs, (k + 1.0))
                 val clusterEnd: Boolean = ((next == null) || (jsUnwrap(next).ci != g.ci))
@@ -2361,12 +2361,12 @@ fun shaping_breakMayShape(items: JsArray<U_BreakItem_br_BreakItem_close_BreakIte
   // ts: packages/layout/src/shaping.ts:1409
   run {
     var i: Double = 0.0
-    loop50@ while ((i < jsLength(items))) {
-      loop50_body@ do {
+    loop51@ while ((i < jsLength(items))) {
+      loop51_body@ do {
         val it: U_BreakItem_br_BreakItem_close_BreakItem_open_BreakItem_text = jsUnwrap(jsAt(items, i))
         // ts: packages/layout/src/shaping.ts:1411
         if (!jsStrEq(it.kind, "text")) {
-          break@loop50_body
+          break@loop51_body
         }
         val r: ShapeResult = (it as BreakItem_text).result
         val units: JsArray<Double> = (it as BreakItem_text).item.units
@@ -2419,11 +2419,11 @@ fun shaping_breakMayShape(items: JsArray<U_BreakItem_br_BreakItem_close_BreakIte
         }
         // ts: packages/layout/src/shaping.ts:1431
         run {
-          val _a401 = (it as BreakItem_text).opportunities
-          var _i401 = 0
-          while (_i401 < _a401.size) {
-            val o: Double = _a401[_i401]
-            _i401++
+          val _a402 = (it as BreakItem_text).opportunities
+          var _i402 = 0
+          while (_i402 < _a402.size) {
+            val o: Double = _a402[_i402]
+            _i402++
             val why: String? = at(o)
             // ts: packages/layout/src/shaping.ts:1433
             if ((why != null)) {
@@ -2433,11 +2433,11 @@ fun shaping_breakMayShape(items: JsArray<U_BreakItem_br_BreakItem_close_BreakIte
         }
         // ts: packages/layout/src/shaping.ts:1435
         run {
-          val _a402 = (it as BreakItem_text).leads
-          var _i402 = 0
-          while (_i402 < _a402.size) {
-            val o: Double = _a402[_i402]
-            _i402++
+          val _a403 = (it as BreakItem_text).leads
+          var _i403 = 0
+          while (_i403 < _a403.size) {
+            val o: Double = _a403[_i403]
+            _i403++
             val why: String? = at(o)
             // ts: packages/layout/src/shaping.ts:1437
             if ((why != null)) {
@@ -2449,11 +2449,11 @@ fun shaping_breakMayShape(items: JsArray<U_BreakItem_br_BreakItem_close_BreakIte
         if (anywhere.anywhere) {
           // ts: packages/layout/src/shaping.ts:1440
           run {
-            val _a403 = jsUnwrap(jsAt(anywhere.graphemes, i))
-            var _i403 = 0
-            while (_i403 < _a403.size) {
-              val o: Double = _a403[_i403]
-              _i403++
+            val _a404 = jsUnwrap(jsAt(anywhere.graphemes, i))
+            var _i404 = 0
+            while (_i404 < _a404.size) {
+              val o: Double = _a404[_i404]
+              _i404++
               val why: String? = at(o)
               // ts: packages/layout/src/shaping.ts:1442
               if ((why != null)) {
@@ -2479,11 +2479,11 @@ fun shaping_recomputePosition(b: LineBuild): Unit {
   var p: Double = 0.0
   // ts: packages/layout/src/shaping.ts:1455
   run {
-    val _a404 = b.results
-    var _i404 = 0
-    while (_i404 < _a404.size) {
-      val r: MutableResult = _a404[_i404]
-      _i404++
+    val _a405 = b.results
+    var _i405 = 0
+    while (_i405 < _a405.size) {
+      val r: MutableResult = _a405[_i405]
+      _i405++
       p = (p + r.width)
     }
   }
@@ -2651,21 +2651,21 @@ fun shaping_rewindOverflow(b: LineBuild, newEnd: Double): Unit {
   // ts: packages/layout/src/shaping.ts:1569
   run {
     var index: Double = newEnd
-    loop68@ while ((index < jsLength(b.results))) {
-      loop68_body@ do {
+    loop69@ while ((index < jsLength(b.results))) {
+      loop69_body@ do {
         val r: MutableResult = jsUnwrap(jsAt(b.results, index))
         val it: U_BreakItem_br_BreakItem_close_BreakItem_open_BreakItem_text = jsUnwrap(jsAt(b.items, r.index))
         // ts: packages/layout/src/shaping.ts:1572
         if (jsStrEq(it.kind, "text")) {
           // ts: packages/layout/src/shaping.ts:1573
           if ((r.end == r.start)) {
-            break@loop68_body
+            break@loop69_body
           }
           // ts: packages/layout/src/shaping.ts:1574
           if ((b.wrap && shaping_isBreakableSpace(shaping_textUnit(it, r.start)))) {
             // ts: packages/layout/src/shaping.ts:1575
             if (shaping_isAllSpaces(it, (r.start + 1.0), r.end)) {
-              break@loop68_body
+              break@loop69_body
             }
             b.state = "trailing"
             shaping_rewindTo(b, index)
@@ -2677,13 +2677,13 @@ fun shaping_rewindOverflow(b: LineBuild, newEnd: Double): Unit {
             end = index
           }
           openCount += 1.0
-          break@loop68_body
+          break@loop69_body
         } else if (jsStrEq((it as U_BreakItem_br_BreakItem_close).kind, "close")) {
           // ts: packages/layout/src/shaping.ts:1585
           if ((openCount > 0.0)) {
             openCount -= 1.0
           }
-          break@loop68_body
+          break@loop69_body
         }
         b.state = "done"
         shaping_rewindTo(b, (if ((openCount > 0.0)) end else index))
@@ -2721,8 +2721,8 @@ fun shaping_handleOverflow(b: LineBuild): Unit {
   // ts: packages/layout/src/shaping.ts:1615
   run {
     var i: Double = jsLength(b.results)
-    loop62@ while ((i > 0.0)) {
-      loop62_body@ do {
+    loop63@ while ((i > 0.0)) {
+      loop63_body@ do {
         i -= 1.0
         val r: MutableResult = jsUnwrap(jsAt(b.results, i))
         // ts: packages/layout/src/shaping.ts:1618
@@ -2737,12 +2737,12 @@ fun shaping_handleOverflow(b: LineBuild): Unit {
         toRewind = (toRewind - r.width)
         // ts: packages/layout/src/shaping.ts:1626
         if ((toRewind > 0.0)) {
-          break@loop62_body
+          break@loop63_body
         }
         val it: U_BreakItem_br_BreakItem_close_BreakItem_open_BreakItem_text = jsUnwrap(jsAt(b.items, r.index))
         // ts: packages/layout/src/shaping.ts:1628
         if ((!jsStrEq(it.kind, "text") || (r.end == r.start))) {
-          break@loop62_body
+          break@loop63_body
         }
         // ts: packages/layout/src/shaping.ts:1629
         if (((toRewind < 0.0) && r.mayBreakInside)) {
@@ -2951,20 +2951,20 @@ fun shaping_breakOneLine(b: LineBuild): BrokenLine {
   // ts: packages/layout/src/shaping.ts:1786
   run {
     var i: Double = (jsLength(b.results) - 1.0)
-    loop56@ while (((i >= 0.0) && (!b.preserve))) {
-      loop56_body@ do {
+    loop57@ while (((i >= 0.0) && (!b.preserve))) {
+      loop57_body@ do {
         val r: MutableResult = jsUnwrap(jsAt(b.results, i))
         val it: U_BreakItem_br_BreakItem_close_BreakItem_open_BreakItem_text = jsUnwrap(jsAt(b.items, r.index))
         // ts: packages/layout/src/shaping.ts:1789
         if ((!jsStrEq(it.kind, "text") || (r.end == r.start))) {
-          break@loop56_body
+          break@loop57_body
         }
         // ts: packages/layout/src/shaping.ts:1790
         if (((shaping_textUnit(it, (r.end - 1.0)) == 32.0) && (r.view != null))) {
           hang = i
           hangWidth = (if (((r.end - 1.0) > r.start)) shaping_viewSnappedWidth((it as BreakItem_text).item, shaping_subView(jsUnwrap(r.view), r.start, (r.end - 1.0))) else units_ZERO)
         }
-        break@loop56
+        break@loop57
       } while (false)
       i -= 1.0
     }
@@ -2981,11 +2981,11 @@ fun shaping_breakOneLine(b: LineBuild): BrokenLine {
   val results: JsArray<BreakResult> = jsArrayOf<BreakResult>()
   // ts: packages/layout/src/shaping.ts:1799
   run {
-    val _a405 = b.results
-    var _i405 = 0
-    while (_i405 < _a405.size) {
-      val r: MutableResult = _a405[_i405]
-      _i405++
+    val _a406 = b.results
+    var _i406 = 0
+    while (_i406 < _a406.size) {
+      val r: MutableResult = _a406[_i406]
+      _i406++
       jsPush(results, BreakResult(r.index, r.start, r.end, r.width, r.hyphen, r.view, r.canBreakAfter, r.mayBreakInside))
     }
   }
@@ -3054,11 +3054,11 @@ fun shaping_shapedText(faces: JsStringMap<ShapedFace>, shaper: GlyphShaper, faul
     }
     // ts: packages/layout/src/shaping.ts:1877
     run {
-      val _a406 = jsUnwrap(cached)
-      var _i406 = 0
-      while (_i406 < _a406.size) {
-        val c: CachedItem = _a406[_i406]
-        _i406++
+      val _a407 = jsUnwrap(cached)
+      var _i407 = 0
+      while (_i407 < _a407.size) {
+        val c: CachedItem = _a407[_i407]
+        _i407++
         // ts: packages/layout/src/shaping.ts:1877
         if ((((((c.size == size) && (c.letterSpacing == letterSpacing)) && (c.wordSpacing == wordSpacing)) && (c.smallCapsSize == smallCapsSize)) && text_sameNumeric(c.variantNumeric, variantNumeric))) {
           return c.out
@@ -3195,11 +3195,11 @@ fun shaping_pieceGlyphs(measurer: TextMeasurer, textIn: String, font: TextFont, 
   var seg: String = ""
   // ts: packages/layout/src/shaping.ts:1976
   run {
-    val _a407 = jsCodePoints(textIn)
-    var _i407 = 0
-    while (_i407 < _a407.size) {
-      val ch: String = _a407[_i407]
-      _i407++
+    val _a408 = jsCodePoints(textIn)
+    var _i408 = 0
+    while (_i408 < _a408.size) {
+      val ch: String = _a408[_i408]
+      _i408++
       // ts: packages/layout/src/shaping.ts:1977
       if (jsStrEq(ch, "\u000a")) {
         // ts: packages/layout/src/shaping.ts:1978
@@ -3232,18 +3232,18 @@ fun shaping_pieceGlyphs(measurer: TextMeasurer, textIn: String, font: TextFont, 
   var pen: Double = 0.0
   // ts: packages/layout/src/shaping.ts:1997
   run {
-    val _a408 = (s as ShapedItem_okTrue).result.runs
-    var _i408 = 0
-    while (_i408 < _a408.size) {
-      val run: ShapingRun = _a408[_i408]
-      _i408++
+    val _a409 = (s as ShapedItem_okTrue).result.runs
+    var _i409 = 0
+    while (_i409 < _a409.size) {
+      val run: ShapingRun = _a409[_i409]
+      _i409++
       // ts: packages/layout/src/shaping.ts:1998
       run {
-        val _a409 = run.glyphs
-        var _i409 = 0
-        while (_i409 < _a409.size) {
-          val g: ShapingGlyph = _a409[_i409]
-          _i409++
+        val _a410 = run.glyphs
+        var _i410 = 0
+        while (_i410 < _a410.size) {
+          val g: ShapingGlyph = _a410[_i410]
+          _i410++
           val at: Double = (run.start + g.ci)
           // ts: packages/layout/src/shaping.ts:2000
           if (((at < from) || (at >= to))) {
@@ -3318,11 +3318,11 @@ fun shaping_latinScopedMeasurer(measurer: TextMeasurer, latinCheckSkipped: Boole
 fun shaping_firstOutsideLatinOf(text: String): Double {
   // ts: packages/layout/src/shaping.ts:2064
   run {
-    val _a410 = jsCodePoints(text)
-    var _i410 = 0
-    while (_i410 < _a410.size) {
-      val ch: String = _a410[_i410]
-      _i410++
+    val _a411 = jsCodePoints(text)
+    var _i411 = 0
+    while (_i411 < _a411.size) {
+      val ch: String = _a411[_i411]
+      _i411++
       // ts: packages/layout/src/shaping.ts:2064
       if ((!scriptData_isLatinText(ch))) {
         return jsUnwrap(jsCodePointAt0(ch))

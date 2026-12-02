@@ -524,12 +524,12 @@ public func anchor_layoutAnchored(_ ctx: Ctx, _ box: LayoutBox, _ cb: Containing
   // ts: packages/layout/src/anchor.ts:431
   do {
     var i: Double = 0.0
-    loop32: while (i < tried) {
-      loop32_body: do {
+    loop33: while (i < tried) {
+      loop33_body: do {
         let p: Anchor_Placed = try ((i == 0.0) ? base : anchor_placeOption(ctx, box, jsUnwrap(jsAt(options, i)), jsUnwrap(a).anchor, cb, staticX, staticY, anchors))
         // ts: packages/layout/src/anchor.ts:433
         if p.overflows {
-          break loop32_body
+          break loop33_body
         }
         // ts: packages/layout/src/anchor.ts:434
         if try (jsUnwrap(a).order == S.s_normal) {

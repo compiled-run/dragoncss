@@ -604,11 +604,11 @@ fun rtHit_foreground(ctx: HitCtx, i: Double): Double {
   val kids: JsArray<Double> = rtHit_reversedChildren(ctx, i)
   // ts: packages/layout/src/rt-hit.ts:424
   run {
-    val _a302 = kids
-    var _i302 = 0
-    while (_i302 < _a302.size) {
-      val c: Double = _a302[_i302]
-      _i302++
+    val _a303 = kids
+    var _i303 = 0
+    while (_i303 < _a303.size) {
+      val c: Double = _a303[_i303]
+      _i303++
       val k: HitNode = rtHit_node(ctx, c)
       // ts: packages/layout/src/rt-hit.ts:426
       if (jsStrEq(k.kind, "box")) {
@@ -650,11 +650,11 @@ fun rtHit_lineHit(ctx: HitCtx, block: HitNode, line: HitNode, at: Double): Doubl
   }
   // ts: packages/layout/src/rt-hit.ts:455
   run {
-    val _a303 = jsUnwrap(own)
-    var _i303 = 0
-    while (_i303 < _a303.size) {
-      val c: Double = _a303[_i303]
-      _i303++
+    val _a304 = jsUnwrap(own)
+    var _i304 = 0
+    while (_i304 < _a304.size) {
+      val c: Double = _a304[_i304]
+      _i304++
       val t: HitNode = rtHit_node(ctx, c)
       val left: Double = (if ((t.inkLeft < t.x)) t.inkLeft else t.x)
       val right: Double = (if ((t.inkRight > (t.x + t.width))) t.inkRight else (t.x + t.width))
@@ -684,11 +684,11 @@ fun rtHit_lineHit(ctx: HitCtx, block: HitNode, line: HitNode, at: Double): Doubl
   }
   // ts: packages/layout/src/rt-hit.ts:468
   run {
-    val _a304 = jsUnwrap(own)
-    var _i304 = 0
-    while (_i304 < _a304.size) {
-      val c: Double = _a304[_i304]
-      _i304++
+    val _a305 = jsUnwrap(own)
+    var _i305 = 0
+    while (_i305 < _a305.size) {
+      val c: Double = _a305[_i305]
+      _i305++
       val t: HitNode = rtHit_node(ctx, c)
       // ts: packages/layout/src/rt-hit.ts:470
       if (jsStrEq(t.kind, "box")) {
@@ -723,11 +723,11 @@ fun rtHit_backgrounds(ctx: HitCtx, i: Double): Double {
   if ((!(n.clips && (!rtHit_insideClip(ctx, n, i))))) {
     // ts: packages/layout/src/rt-hit.ts:486
     run {
-      val _a305 = rtHit_reversedChildren(ctx, i)
-      var _i305 = 0
-      while (_i305 < _a305.size) {
-        val c: Double = _a305[_i305]
-        _i305++
+      val _a306 = rtHit_reversedChildren(ctx, i)
+      var _i306 = 0
+      while (_i306 < _a306.size) {
+        val c: Double = _a306[_i306]
+        _i306++
         val k: HitNode = rtHit_node(ctx, c)
         // ts: packages/layout/src/rt-hit.ts:488
         if (((!jsStrEq(k.kind, "box") || rtHit_ownLayer(k)) || k.atomic)) {
@@ -762,11 +762,11 @@ fun rtHit_allPhases(ctx: HitCtx, i: Double): Double {
   if ((!(n.clips && (!rtHit_insideClip(ctx, n, i))))) {
     // ts: packages/layout/src/rt-hit.ts:508
     run {
-      val _a306 = rtHit_reversedChildren(ctx, i)
-      var _i306 = 0
-      while (_i306 < _a306.size) {
-        val c: Double = _a306[_i306]
-        _i306++
+      val _a307 = rtHit_reversedChildren(ctx, i)
+      var _i307 = 0
+      while (_i307 < _a307.size) {
+        val c: Double = _a307[_i307]
+        _i307++
         val k: HitNode = rtHit_node(ctx, c)
         // ts: packages/layout/src/rt-hit.ts:510
         if (((!jsStrEq(k.kind, "box") || rtHit_ownLayer(k)) || k.atomic)) {
@@ -924,11 +924,11 @@ fun rtHit_prepareHit(nodes: JsArray<HitNode>, faults: HitFaults): HitPrepared {
     }
     // ts: packages/layout/src/rt-hit.ts:609
     run {
-      val _a307 = jsUnwrap(own)
-      var _i307 = 0
-      while (_i307 < _a307.size) {
-        val c: Double = _a307[_i307]
-        _i307++
+      val _a308 = jsUnwrap(own)
+      var _i308 = 0
+      while (_i308 < _a308.size) {
+        val c: Double = _a308[_i308]
+        _i308++
         val n: HitNode = nodeOf(c)
         // ts: packages/layout/src/rt-hit.ts:611
         if ((jsStrEq(n.kind, "box") && rtHit_ownLayer(n))) {
@@ -947,13 +947,13 @@ fun rtHit_prepareHit(nodes: JsArray<HitNode>, faults: HitFaults): HitPrepared {
     itemsOf(items, context)
     // ts: packages/layout/src/rt-hit.ts:618
     run {
-      val _a308 = jsSort(jsSlice(items, 0.0), fun(a: Double, b: Double): Double {
+      val _a309 = jsSort(jsSlice(items, 0.0), fun(a: Double, b: Double): Double {
     return (nodeOf(a).z - nodeOf(b).z)
 })
-      var _i308 = 0
-      while (_i308 < _a308.size) {
-        val c: Double = _a308[_i308]
-        _i308++
+      var _i309 = 0
+      while (_i309 < _a309.size) {
+        val c: Double = _a309[_i309]
+        _i309++
         jsPush(layers, c)
         // ts: packages/layout/src/rt-hit.ts:620
         if (nodeOf(c).context) {
@@ -973,11 +973,11 @@ fun rtHit_prepareHit(nodes: JsArray<HitNode>, faults: HitFaults): HitPrepared {
     val byLine: JsArray<JsArray<Double>> = jsArrayOf<JsArray<Double>>()
     // ts: packages/layout/src/rt-hit.ts:629
     run {
-      val _a309 = own
-      var _i309 = 0
-      while (_i309 < _a309.size) {
-        val c: Double = _a309[_i309]
-        _i309++
+      val _a310 = own
+      var _i310 = 0
+      while (_i310 < _a310.size) {
+        val c: Double = _a310[_i310]
+        _i310++
         val t: HitNode? = jsAt(nodes, c)
         // ts: packages/layout/src/rt-hit.ts:631
         if ((((t == null) || jsStrEq(jsUnwrap(t).kind, "line")) || (jsUnwrap(t).line < 0.0))) {
@@ -992,11 +992,11 @@ fun rtHit_prepareHit(nodes: JsArray<HitNode>, faults: HitFaults): HitPrepared {
     }
     // ts: packages/layout/src/rt-hit.ts:635
     run {
-      val _a310 = own
-      var _i310 = 0
-      while (_i310 < _a310.size) {
-        val c: Double = _a310[_i310]
-        _i310++
+      val _a311 = own
+      var _i311 = 0
+      while (_i311 < _a311.size) {
+        val c: Double = _a311[_i311]
+        _i311++
         val l: HitNode? = jsAt(nodes, c)
         // ts: packages/layout/src/rt-hit.ts:637
         if (((l == null) || !jsStrEq(jsUnwrap(l).kind, "line"))) {
@@ -1010,11 +1010,11 @@ fun rtHit_prepareHit(nodes: JsArray<HitNode>, faults: HitFaults): HitPrepared {
         val dest: JsArray<Double> = jsUnwrap(jsAt(lineTexts, c))
         // ts: packages/layout/src/rt-hit.ts:641
         run {
-          val _a311 = jsUnwrap(texts)
-          var _i311 = 0
-          while (_i311 < _a311.size) {
-            val x: Double = _a311[_i311]
-            _i311++
+          val _a312 = jsUnwrap(texts)
+          var _i312 = 0
+          while (_i312 < _a312.size) {
+            val x: Double = _a312[_i312]
+            _i312++
             jsPush(dest, x)
           }
         }
@@ -1070,11 +1070,11 @@ fun rtHit_hitAt(prepared: HitPrepared, px: Double, py: Double): Double {
   val ctx: HitCtx = HitCtx(prepared.nodes, prepared.children, prepared.lineTexts, prepared.spaces.of, rtHit_locationsAt(prepared, px, py), prepared.faults)
   // ts: packages/layout/src/rt-hit.ts:691
   run {
-    val _a312 = prepared.layers
-    var _i312 = 0
-    while (_i312 < _a312.size) {
-      val l: Double = _a312[_i312]
-      _i312++
+    val _a313 = prepared.layers
+    var _i313 = 0
+    while (_i313 < _a313.size) {
+      val l: Double = _a313[_i313]
+      _i313++
       // ts: packages/layout/src/rt-hit.ts:692
       if ((!rtHit_layerVisible(ctx, l))) {
         continue
@@ -1123,11 +1123,11 @@ fun rtHit_activationTarget(nodes: JsArray<HitNode>, activation: JsArray<Boolean>
 fun rtHit_hitTransformRefusal(id: String, ops: JsArray<TransformOp>): String? {
   // ts: packages/layout/src/rt-hit.ts:741
   run {
-    val _a313 = ops
-    var _i313 = 0
-    while (_i313 < _a313.size) {
-      val o: TransformOp = _a313[_i313]
-      _i313++
+    val _a314 = ops
+    var _i314 = 0
+    while (_i314 < _a314.size) {
+      val o: TransformOp = _a314[_i314]
+      _i314++
       // ts: packages/layout/src/rt-hit.ts:742
       if ((jsStrEq(o.fn, "rotate") && (o.angle != 0.0))) {
         return (id + " rotates, and the hit table models scale and translate transforms only (SELD-R2b)")
@@ -1141,11 +1141,11 @@ fun rtHit_hitTransformRefusal(id: String, ops: JsArray<TransformOp>): String? {
   var scaled: Boolean = false
   // ts: packages/layout/src/rt-hit.ts:747
   run {
-    val _a314 = ops
-    var _i314 = 0
-    while (_i314 < _a314.size) {
-      val o: TransformOp = _a314[_i314]
-      _i314++
+    val _a315 = ops
+    var _i315 = 0
+    while (_i315 < _a315.size) {
+      val o: TransformOp = _a315[_i315]
+      _i315++
       // ts: packages/layout/src/rt-hit.ts:748
       if ((scaled && ((jsStrEq(o.fn, "translate") || jsStrEq(o.fn, "translateX")) || jsStrEq(o.fn, "translateY")))) {
         return (id + " translates after it scales, and the hit table models a translate before a scale only (SELD-R2b)")
@@ -1243,11 +1243,11 @@ fun rtHit_indexZoomed(m: JsStringMap<LayoutBox>, r: JsStringMap<LayoutStyle>, b:
   m.set(b.id, b)
   // ts: packages/layout/src/rt-hit.ts:847
   run {
-    val _a315 = b.children
-    var _i315 = 0
-    while (_i315 < _a315.size) {
-      val c: U_ControlBox_InlineBox_LayoutBox_LineBreak_ReplacedLeaf_TextLeaf = _a315[_i315]
-      _i315++
+    val _a316 = b.children
+    var _i316 = 0
+    while (_i316 < _a316.size) {
+      val c: U_ControlBox_InlineBox_LayoutBox_LineBreak_ReplacedLeaf_TextLeaf = _a316[_i316]
+      _i316++
       // ts: packages/layout/src/rt-hit.ts:848
       if (jsStrEq(c.kind, "box")) {
         rtHit_indexZoomed(m, r, (c as LayoutBox))
@@ -1268,11 +1268,11 @@ fun rtHit_fragmentOrders(s: TableState, container: LayoutBox): JsStringMap<Doubl
   val inFlow: JsStringMap<Boolean> = JsStringMap<Boolean>()
   // ts: packages/layout/src/rt-hit.ts:867
   run {
-    val _a316 = container.children
-    var _i316 = 0
-    while (_i316 < _a316.size) {
-      val c: U_ControlBox_InlineBox_LayoutBox_LineBreak_ReplacedLeaf_TextLeaf = _a316[_i316]
-      _i316++
+    val _a317 = container.children
+    var _i317 = 0
+    while (_i317 < _a317.size) {
+      val c: U_ControlBox_InlineBox_LayoutBox_LineBreak_ReplacedLeaf_TextLeaf = _a317[_i317]
+      _i317++
       // ts: packages/layout/src/rt-hit.ts:868
       if ((((jsStrEq(c.kind, "box") || jsStrEq((c as U_ControlBox_InlineBox_LineBreak_ReplacedLeaf_TextLeaf).kind, "control")) || jsStrEq((c as U_InlineBox_LineBreak_ReplacedLeaf_TextLeaf).kind, "replaced")) && !jsStrEq((c as U_ControlBox_LayoutBox_ReplacedLeaf).style.position, "absolute"))) {
         inFlow.set((c as U_ControlBox_LayoutBox_ReplacedLeaf).id, true)
@@ -1285,11 +1285,11 @@ fun rtHit_fragmentOrders(s: TableState, container: LayoutBox): JsStringMap<Doubl
   var main: Double = 0.0
   // ts: packages/layout/src/rt-hit.ts:874
   run {
-    val _a317 = s.boxes
-    var _i317 = 0
-    while (_i317 < _a317.size) {
-      val x: LayoutRect = _a317[_i317]
-      _i317++
+    val _a318 = s.boxes
+    var _i318 = 0
+    while (_i318 < _a318.size) {
+      val x: LayoutRect = _a318[_i318]
+      _i318++
       val parent: String? = x.parent
       // ts: packages/layout/src/rt-hit.ts:876
       if ((((parent == null) || !jsStrEq(jsUnwrap(parent), container.id)) || (!inFlow.has(x.id)))) {
@@ -1334,18 +1334,18 @@ fun rtHit_fragmentOrders(s: TableState, container: LayoutBox): JsStringMap<Doubl
   var k: Double = 0.0
   // ts: packages/layout/src/rt-hit.ts:902
   run {
-    val _a318 = ordered
-    var _i318 = 0
-    while (_i318 < _a318.size) {
-      val line: JsArray<LayoutRect> = _a318[_i318]
-      _i318++
+    val _a319 = ordered
+    var _i319 = 0
+    while (_i319 < _a319.size) {
+      val line: JsArray<LayoutRect> = _a319[_i319]
+      _i319++
       // ts: packages/layout/src/rt-hit.ts:903
       run {
-        val _a319 = line
-        var _i319 = 0
-        while (_i319 < _a319.size) {
-          val r: LayoutRect = _a319[_i319]
-          _i319++
+        val _a320 = line
+        var _i320 = 0
+        while (_i320 < _a320.size) {
+          val r: LayoutRect = _a320[_i320]
+          _i320++
           out.set(r.id, k)
           k += 1.0
         }
@@ -1360,11 +1360,11 @@ fun rtHit_gridOrders(s: TableState, container: LayoutBox): JsStringMap<Double> {
   val inFlow: JsStringMap<Boolean> = JsStringMap<Boolean>()
   // ts: packages/layout/src/rt-hit.ts:917
   run {
-    val _a320 = container.children
-    var _i320 = 0
-    while (_i320 < _a320.size) {
-      val c: U_ControlBox_InlineBox_LayoutBox_LineBreak_ReplacedLeaf_TextLeaf = _a320[_i320]
-      _i320++
+    val _a321 = container.children
+    var _i321 = 0
+    while (_i321 < _a321.size) {
+      val c: U_ControlBox_InlineBox_LayoutBox_LineBreak_ReplacedLeaf_TextLeaf = _a321[_i321]
+      _i321++
       // ts: packages/layout/src/rt-hit.ts:918
       if (((jsStrEq(c.kind, "box") || jsStrEq((c as U_ControlBox_InlineBox_LineBreak_ReplacedLeaf_TextLeaf).kind, "replaced")) && !jsStrEq((c as U_LayoutBox_ReplacedLeaf).style.position, "absolute"))) {
         inFlow.set((c as U_LayoutBox_ReplacedLeaf).id, true)
@@ -1375,11 +1375,11 @@ fun rtHit_gridOrders(s: TableState, container: LayoutBox): JsStringMap<Double> {
   var k: Double = 0.0
   // ts: packages/layout/src/rt-hit.ts:922
   run {
-    val _a321 = s.boxes
-    var _i321 = 0
-    while (_i321 < _a321.size) {
-      val x: LayoutRect = _a321[_i321]
-      _i321++
+    val _a322 = s.boxes
+    var _i322 = 0
+    while (_i322 < _a322.size) {
+      val x: LayoutRect = _a322[_i322]
+      _i322++
       val parent: String? = x.parent
       // ts: packages/layout/src/rt-hit.ts:924
       if ((((parent == null) || !jsStrEq(jsUnwrap(parent), container.id)) || (!inFlow.has(x.id)))) {
@@ -1397,11 +1397,11 @@ fun rtHit_inkAbove(leaf: TextLeaf): Boolean {
   var full: Boolean = false
   // ts: packages/layout/src/rt-hit.ts:934
   run {
-    val _a322 = jsCodePoints(leaf.text)
-    var _i322 = 0
-    while (_i322 < _a322.size) {
-      val ch: String = _a322[_i322]
-      _i322++
+    val _a323 = jsCodePoints(leaf.text)
+    var _i323 = 0
+    while (_i323 < _a323.size) {
+      val ch: String = _a323[_i323]
+      _i323++
       val cp: Double? = jsCodePointAt0(ch)
       // ts: packages/layout/src/rt-hit.ts:936
       if ((cp == null)) {
@@ -1424,11 +1424,11 @@ fun rtHit_inkAbove(leaf: TextLeaf): Boolean {
 fun rtHit_hasPartialInk(leaf: TextLeaf): Boolean {
   // ts: packages/layout/src/rt-hit.ts:944
   run {
-    val _a323 = jsCodePoints(leaf.text)
-    var _i323 = 0
-    while (_i323 < _a323.size) {
-      val ch: String = _a323[_i323]
-      _i323++
+    val _a324 = jsCodePoints(leaf.text)
+    var _i324 = 0
+    while (_i324 < _a324.size) {
+      val ch: String = _a324[_i324]
+      _i324++
       val cp: Double? = jsCodePointAt0(ch)
       // ts: packages/layout/src/rt-hit.ts:946
       if (((cp != null) && (jsUnwrap(cp) == 112.0))) {
@@ -1452,11 +1452,11 @@ fun rtHit_inlineNodes(s: TableState, b: LayoutBox, parent: Double, target: Doubl
   val zLeaves: JsArray<TextLeaf> = jsArrayOf<TextLeaf>()
   // ts: packages/layout/src/rt-hit.ts:969
   run {
-    val _a324 = zb.children
-    var _i324 = 0
-    while (_i324 < _a324.size) {
-      val c: U_ControlBox_InlineBox_LayoutBox_LineBreak_ReplacedLeaf_TextLeaf = _a324[_i324]
-      _i324++
+    val _a325 = zb.children
+    var _i325 = 0
+    while (_i325 < _a325.size) {
+      val c: U_ControlBox_InlineBox_LayoutBox_LineBreak_ReplacedLeaf_TextLeaf = _a325[_i325]
+      _i325++
       // ts: packages/layout/src/rt-hit.ts:970
       if (jsStrEq(c.kind, "text")) {
         jsPush(zLeaves, (c as TextLeaf))
@@ -1475,11 +1475,11 @@ fun rtHit_inlineNodes(s: TableState, b: LayoutBox, parent: Double, target: Doubl
   val size: Double = jsUnwrap(first).font.size
   // ts: packages/layout/src/rt-hit.ts:982
   run {
-    val _a325 = zLeaves
-    var _i325 = 0
-    while (_i325 < _a325.size) {
-      val l: TextLeaf = _a325[_i325]
-      _i325++
+    val _a326 = zLeaves
+    var _i326 = 0
+    while (_i326 < _a326.size) {
+      val l: TextLeaf = _a326[_i326]
+      _i326++
       // ts: packages/layout/src/rt-hit.ts:983
       if ((l.font.size != size)) {
         throw HitError((b.id + ": text leaves of two font sizes; one inline formatting context holds one font"))
@@ -1489,11 +1489,11 @@ fun rtHit_inlineNodes(s: TableState, b: LayoutBox, parent: Double, target: Doubl
   val pieces: JsArray<HitPiece> = jsArrayOf<HitPiece>()
   // ts: packages/layout/src/rt-hit.ts:987
   run {
-    val _a326 = leaves
-    var _i326 = 0
-    while (_i326 < _a326.size) {
-      val leaf: TextLeaf = _a326[_i326]
-      _i326++
+    val _a327 = leaves
+    var _i327 = 0
+    while (_i327 < _a327.size) {
+      val leaf: TextLeaf = _a327[_i327]
+      _i327++
       val full: Boolean = rtHit_inkAbove(leaf)
       var j: Double = 0.0
       // ts: packages/layout/src/rt-hit.ts:990
@@ -1548,11 +1548,11 @@ fun rtHit_linePieces(s: TableState, b: LayoutBox, parent: Double, target: Double
   var x1: Double = (x0 + jsUnwrap(firstPiece).rect.width)
   // ts: packages/layout/src/rt-hit.ts:1023
   run {
-    val _a327 = own
-    var _i327 = 0
-    while (_i327 < _a327.size) {
-      val p: HitPiece = _a327[_i327]
-      _i327++
+    val _a328 = own
+    var _i328 = 0
+    while (_i328 < _a328.size) {
+      val p: HitPiece = _a328[_i328]
+      _i328++
       // ts: packages/layout/src/rt-hit.ts:1024
       if ((p.rect.x < x0)) {
         x0 = p.rect.x
@@ -1568,11 +1568,11 @@ fun rtHit_linePieces(s: TableState, b: LayoutBox, parent: Double, target: Double
   rtHit_pushNode(s, HitNode("line", parent, target, x0, y, (x1 - x0), run.lineHeight, false, 0.0, 0.0, 0.0, 0.0, false, false, false, false, 0.0, 0.0, k, 0.0, 0.0, 0.0, 0.0, pe, radii, false, false, 1.0, 1.0, 0.0, 0.0, 0.0), (b.id + ":hitline" + jsNumberToString(k)), false)
   // ts: packages/layout/src/rt-hit.ts:1030
   run {
-    val _a328 = own
-    var _i328 = 0
-    while (_i328 < _a328.size) {
-      val p: HitPiece = _a328[_i328]
-      _i328++
+    val _a329 = own
+    var _i329 = 0
+    while (_i329 < _a329.size) {
+      val p: HitPiece = _a329[_i329]
+      _i329++
       rtHit_textNode(s, parent, target, pe, p.rect, run.ascent, em, p.full, k)
     }
   }
@@ -1650,11 +1650,11 @@ fun rtHit_boxNodes(s: TableState, b: LayoutBox, parent: Double, orders: JsString
   var kids: Double = 0.0
   // ts: packages/layout/src/rt-hit.ts:1103
   run {
-    val _a329 = b.children
-    var _i329 = 0
-    while (_i329 < _a329.size) {
-      val child: U_ControlBox_InlineBox_LayoutBox_LineBreak_ReplacedLeaf_TextLeaf = _a329[_i329]
-      _i329++
+    val _a330 = b.children
+    var _i330 = 0
+    while (_i330 < _a330.size) {
+      val child: U_ControlBox_InlineBox_LayoutBox_LineBreak_ReplacedLeaf_TextLeaf = _a330[_i330]
+      _i330++
       val c: U_InlineBox_LayoutBox_LineBreak_ReplacedLeaf_TextLeaf = (if (jsStrEq(child.kind, "control")) rtHit_hitControlBox((child as ControlBox)) else (child as U_InlineBox_LayoutBox_LineBreak_ReplacedLeaf_TextLeaf))
       // ts: packages/layout/src/rt-hit.ts:1105
       if (jsStrEq(c.kind, "text")) {
@@ -1698,11 +1698,11 @@ fun rtHit_boxNodes(s: TableState, b: LayoutBox, parent: Double, orders: JsString
     val childOrders: JsStringMap<Double>? = (if ((jsStrEq(d, "flex") || jsStrEq(d, "inline-flex"))) rtHit_fragmentOrders(s, b) else (if ((jsStrEq(d, "grid") || jsStrEq(d, "inline-grid"))) rtHit_gridOrders(s, b) else null))
     // ts: packages/layout/src/rt-hit.ts:1122
     run {
-      val _a330 = b.children
-      var _i330 = 0
-      while (_i330 < _a330.size) {
-        val c: U_ControlBox_InlineBox_LayoutBox_LineBreak_ReplacedLeaf_TextLeaf = _a330[_i330]
-        _i330++
+      val _a331 = b.children
+      var _i331 = 0
+      while (_i331 < _a331.size) {
+        val c: U_ControlBox_InlineBox_LayoutBox_LineBreak_ReplacedLeaf_TextLeaf = _a331[_i331]
+        _i331++
         // ts: packages/layout/src/rt-hit.ts:1123
         if (jsStrEq(c.kind, "box")) {
           rtHit_boxNodes(s, (c as LayoutBox), i, childOrders, own, pe, sx, sy, snapX0, snapY0, -1.0)
@@ -1763,11 +1763,11 @@ fun rtHit_inlineAtomicNodes(s: TableState, b: LayoutBox, parent: Double, target:
   val zLeaves: JsArray<TextLeaf> = jsArrayOf<TextLeaf>()
   // ts: packages/layout/src/rt-hit.ts:1168
   run {
-    val _a331 = zb.children
-    var _i331 = 0
-    while (_i331 < _a331.size) {
-      val c: U_ControlBox_InlineBox_LayoutBox_LineBreak_ReplacedLeaf_TextLeaf = _a331[_i331]
-      _i331++
+    val _a332 = zb.children
+    var _i332 = 0
+    while (_i332 < _a332.size) {
+      val c: U_ControlBox_InlineBox_LayoutBox_LineBreak_ReplacedLeaf_TextLeaf = _a332[_i332]
+      _i332++
       // ts: packages/layout/src/rt-hit.ts:1169
       if (jsStrEq(c.kind, "text")) {
         jsPush(zLeaves, (c as TextLeaf))
@@ -1778,11 +1778,11 @@ fun rtHit_inlineAtomicNodes(s: TableState, b: LayoutBox, parent: Double, target:
   val full: JsArray<Boolean> = jsArrayOf<Boolean>()
   // ts: packages/layout/src/rt-hit.ts:1173
   run {
-    val _a332 = leaves
-    var _i332 = 0
-    while (_i332 < _a332.size) {
-      val leaf: TextLeaf = _a332[_i332]
-      _i332++
+    val _a333 = leaves
+    var _i333 = 0
+    while (_i333 < _a333.size) {
+      val leaf: TextLeaf = _a333[_i333]
+      _i333++
       jsPush(full, rtHit_inkAbove(leaf))
     }
   }
@@ -1803,11 +1803,11 @@ fun rtHit_inlineAtomicNodes(s: TableState, b: LayoutBox, parent: Double, target:
       val items: JsArray<LineItem> = jsArrayOf<LineItem>()
       // ts: packages/layout/src/rt-hit.ts:1183
       run {
-        val _a333 = jsUnwrap(l).line.pieces
-        var _i333 = 0
-        while (_i333 < _a333.size) {
-          val p: LinePiece = _a333[_i333]
-          _i333++
+        val _a334 = jsUnwrap(l).line.pieces
+        var _i334 = 0
+        while (_i334 < _a334.size) {
+          val p: LinePiece = _a334[_i334]
+          _i334++
           jsPush(items, rtHit_pieceItem(s, b, leaves, leafAt, pieceCount, p, left, top))
         }
       }
@@ -1865,11 +1865,11 @@ fun rtHit_inlineAtomicNodes(s: TableState, b: LayoutBox, parent: Double, target:
       rtHit_pushNode(s, HitNode("line", parent, target, jsUnwrap(first).start, ly, (jsUnwrap(last).end - jsUnwrap(first).start), jsUnwrap(l).line.height, false, 0.0, 0.0, 0.0, 0.0, false, false, false, false, 0.0, 0.0, k, 0.0, 0.0, 0.0, 0.0, pe, radii, false, false, 1.0, 1.0, 0.0, 0.0, 0.0), (b.id + ":hitline" + jsNumberToString(k)), false)
       // ts: packages/layout/src/rt-hit.ts:1209
       run {
-        val _a334 = ordered
-        var _i334 = 0
-        while (_i334 < _a334.size) {
-          val it: LineItem = _a334[_i334]
-          _i334++
+        val _a335 = ordered
+        var _i335 = 0
+        while (_i335 < _a335.size) {
+          val it: LineItem = _a335[_i335]
+          _i335++
           // ts: packages/layout/src/rt-hit.ts:1210
           if ((it.atom >= 0.0)) {
             val c: U_LayoutBox_ReplacedLeaf = jsUnwrap(jsAt(atoms, it.atom))
@@ -1947,12 +1947,12 @@ fun rtHit_atomicInk(s: TableState, at: Double): Unit {
     // ts: packages/layout/src/rt-hit.ts:1255
     run {
       var d: Double = (at + 1.0)
-      loop31@ while ((d < jsLength(s.nodes))) {
-        loop31_body@ do {
+      loop32@ while ((d < jsLength(s.nodes))) {
+        loop32_body@ do {
           val n: HitNode = jsUnwrap(jsAt(s.nodes, d))
           // ts: packages/layout/src/rt-hit.ts:1257
           if ((jsStrEq(n.kind, "box") && rtHit_ownLayer(n))) {
-            break@loop31_body
+            break@loop32_body
           }
           var p: Double = n.parent
           var inked: Boolean = true
@@ -1967,7 +1967,7 @@ fun rtHit_atomicInk(s: TableState, at: Double): Unit {
           }
           // ts: packages/layout/src/rt-hit.ts:1265
           if (((!inked) || (p != at))) {
-            break@loop31_body
+            break@loop32_body
           }
           // ts: packages/layout/src/rt-hit.ts:1266
           if ((n.x < x0)) {
@@ -1987,7 +1987,7 @@ fun rtHit_atomicInk(s: TableState, at: Double): Unit {
           }
           // ts: packages/layout/src/rt-hit.ts:1270
           if (!jsStrEq(n.kind, "text")) {
-            break@loop31_body
+            break@loop32_body
           }
           // ts: packages/layout/src/rt-hit.ts:1271
           if ((n.inkLeft < x0)) {
@@ -2147,11 +2147,11 @@ fun rtHit_clampRefusal(id: String): String {
 fun rtHit_boxHitRefusal(b: LayoutBox): String? {
   // ts: packages/layout/src/rt-hit.ts:1411
   run {
-    val _a335 = b.children
-    var _i335 = 0
-    while (_i335 < _a335.size) {
-      val child: U_ControlBox_InlineBox_LayoutBox_LineBreak_ReplacedLeaf_TextLeaf = _a335[_i335]
-      _i335++
+    val _a336 = b.children
+    var _i336 = 0
+    while (_i336 < _a336.size) {
+      val child: U_ControlBox_InlineBox_LayoutBox_LineBreak_ReplacedLeaf_TextLeaf = _a336[_i336]
+      _i336++
       // ts: packages/layout/src/rt-hit.ts:1412
       if ((jsStrEq(child.kind, "control") && (!rtHit_hitModelsControl((child as ControlBox))))) {
         return rtHit_controlRefusal((child as ControlBox).id)
@@ -2207,11 +2207,11 @@ fun rtHit_hitRefusal(input: LayoutInput): String? {
 fun rtHit_boxContextRefusal(b: LayoutBox, facts: JsStringMap<HitFact>): String? {
   // ts: packages/layout/src/rt-hit.ts:1439
   run {
-    val _a336 = b.children
-    var _i336 = 0
-    while (_i336 < _a336.size) {
-      val child: U_ControlBox_InlineBox_LayoutBox_LineBreak_ReplacedLeaf_TextLeaf = _a336[_i336]
-      _i336++
+    val _a337 = b.children
+    var _i337 = 0
+    while (_i337 < _a337.size) {
+      val child: U_ControlBox_InlineBox_LayoutBox_LineBreak_ReplacedLeaf_TextLeaf = _a337[_i337]
+      _i337++
       val c: U_InlineBox_LayoutBox_LineBreak_ReplacedLeaf_TextLeaf = (if (jsStrEq(child.kind, "control")) rtHit_hitControlBox((child as ControlBox)) else (child as U_InlineBox_LayoutBox_LineBreak_ReplacedLeaf_TextLeaf))
       // ts: packages/layout/src/rt-hit.ts:1441
       if ((((jsStrEq(c.kind, "box") || jsStrEq((c as U_InlineBox_LineBreak_ReplacedLeaf_TextLeaf).kind, "replaced")) && rtHit_isAtomicInline((c as U_LayoutBox_ReplacedLeaf))) && (b.strut != null))) {
@@ -2294,11 +2294,11 @@ fun rtHit_addAxis(out: JsArray<Double>, a: Double, b: Double): Unit {
   val values: JsArray<Double> = jsArrayOf<Double>(((a - rtHit_LU_PX) - 1.0), (a - rtHit_LU_PX), ((a - rtHit_LU_PX) + 1.0), (a - (rtHit_LU_PX / 2.0)), (a + (rtHit_LU_PX / 2.0)), rtEasing_floorOf(((a + b) / 2.0)), (b - (rtHit_LU_PX / 2.0)), (b - 1.0), b, (b + (rtHit_LU_PX / 2.0)), (b + 1.0))
   // ts: packages/layout/src/rt-hit.ts:1498
   run {
-    val _a337 = values
-    var _i337 = 0
-    while (_i337 < _a337.size) {
-      val v: Double = _a337[_i337]
-      _i337++
+    val _a338 = values
+    var _i338 = 0
+    while (_i338 < _a338.size) {
+      val v: Double = _a338[_i338]
+      _i338++
       jsPush(out, v)
     }
   }
@@ -2341,18 +2341,18 @@ fun rtHit_addMappedAxis(out: JsArray<Double>, nodes: JsArray<HitNode>, spaces: H
 fun rtHit_cross(out: JsArray<HitPoint>, xs: JsArray<Double>, ys: JsArray<Double>, width: Double, height: Double): Unit {
   // ts: packages/layout/src/rt-hit.ts:1533
   run {
-    val _a338 = xs
-    var _i338 = 0
-    while (_i338 < _a338.size) {
-      val x: Double = _a338[_i338]
-      _i338++
+    val _a339 = xs
+    var _i339 = 0
+    while (_i339 < _a339.size) {
+      val x: Double = _a339[_i339]
+      _i339++
       // ts: packages/layout/src/rt-hit.ts:1534
       run {
-        val _a339 = ys
-        var _i339 = 0
-        while (_i339 < _a339.size) {
-          val y: Double = _a339[_i339]
-          _i339++
+        val _a340 = ys
+        var _i340 = 0
+        while (_i340 < _a340.size) {
+          val y: Double = _a340[_i340]
+          _i340++
           // ts: packages/layout/src/rt-hit.ts:1536
           if (((((x < 0.0) || (y < 0.0)) || (x >= (width - (rtHit_LU_PX / 2.0)))) || (y >= (height - (rtHit_LU_PX / 2.0))))) {
             continue
@@ -2394,13 +2394,13 @@ fun rtHit_addCorners(out: JsArray<HitPoint>, n: HitNode, width: Double, height: 
       // ts: packages/layout/src/rt-hit.ts:1558
       run {
         var k: Double = 0.0
-        loop25@ while ((k < 4.0)) {
-          loop25_body@ do {
+        loop26@ while ((k < 4.0)) {
+          loop26_body@ do {
             val rw: Double = (rtHit_radiusAt(n.radii, ((pass * 8.0) + k)) * rtHit_LU_PX)
             val rh: Double = (rtHit_radiusAt(n.radii, (((pass * 8.0) + 4.0) + k)) * rtHit_LU_PX)
             // ts: packages/layout/src/rt-hit.ts:1561
             if (((rw <= 0.0) || (rh <= 0.0))) {
-              break@loop25_body
+              break@loop26_body
             }
             val west: Boolean = ((k == 0.0) || (k == 3.0))
             val north: Boolean = ((k == 0.0) || (k == 1.0))
@@ -2422,11 +2422,11 @@ fun rtHit_addCorners(out: JsArray<HitPoint>, n: HitNode, width: Double, height: 
             }
             // ts: packages/layout/src/rt-hit.ts:1573
             run {
-              val _a340 = xs
-              var _i340 = 0
-              while (_i340 < _a340.size) {
-                val x: Double = _a340[_i340]
-                _i340++
+              val _a341 = xs
+              var _i341 = 0
+              while (_i341 < _a341.size) {
+                val x: Double = _a341[_i341]
+                _i341++
                 // ts: packages/layout/src/rt-hit.ts:1574
                 if (((rtEasing_floorOf((x / rtHit_LU_PX)) * rtHit_LU_PX) != x)) {
                   continue
@@ -2437,11 +2437,11 @@ fun rtHit_addCorners(out: JsArray<HitPoint>, n: HitNode, width: Double, height: 
             }
             // ts: packages/layout/src/rt-hit.ts:1579
             run {
-              val _a341 = ys
-              var _i341 = 0
-              while (_i341 < _a341.size) {
-                val y: Double = _a341[_i341]
-                _i341++
+              val _a342 = ys
+              var _i342 = 0
+              while (_i342 < _a342.size) {
+                val y: Double = _a342[_i342]
+                _i342++
                 // ts: packages/layout/src/rt-hit.ts:1580
                 if (((rtEasing_floorOf((y / rtHit_LU_PX)) * rtHit_LU_PX) != y)) {
                   continue
@@ -2513,11 +2513,11 @@ fun rtHit_hitGrid(t: HitTable, width: Double, height: Double): JsArray<HitPoint>
       rtHit_addCorners(local, n, rtHit_LOCAL_EXTENT, rtHit_LOCAL_EXTENT)
       // ts: packages/layout/src/rt-hit.ts:1628
       run {
-        val _a342 = local
-        var _i342 = 0
-        while (_i342 < _a342.size) {
-          val p: HitPoint = _a342[_i342]
-          _i342++
+        val _a343 = local
+        var _i343 = 0
+        while (_i343 < _a343.size) {
+          val p: HitPoint = _a343[_i343]
+          _i343++
           rtHit_cross(all, jsArrayOf<Double>(rtHit_edgeInRoot(t.nodes, spaces, jsUnwrap(space), true, p.x)), jsArrayOf<Double>(rtHit_edgeInRoot(t.nodes, spaces, jsUnwrap(space), false, p.y)), width, height)
         }
       }
@@ -2550,11 +2550,11 @@ fun rtHit_hitGrid(t: HitTable, width: Double, height: Double): JsArray<HitPoint>
   val out: JsArray<HitPoint> = jsArrayOf<HitPoint>()
   // ts: packages/layout/src/rt-hit.ts:1649
   run {
-    val _a343 = sorted
-    var _i343 = 0
-    while (_i343 < _a343.size) {
-      val p: HitPoint = _a343[_i343]
-      _i343++
+    val _a344 = sorted
+    var _i344 = 0
+    while (_i344 < _a344.size) {
+      val p: HitPoint = _a344[_i344]
+      _i344++
       val last: HitPoint? = (if ((jsLength(out) > 0.0)) jsAt(out, (jsLength(out) - 1.0)) else null)
       // ts: packages/layout/src/rt-hit.ts:1651
       if ((((last != null) && (jsUnwrap(last).x == p.x)) && (jsUnwrap(last).y == p.y))) {
@@ -2574,11 +2574,11 @@ fun rtHit_hitRuns(t: HitTable, grid: JsArray<HitPoint>, faults: HitFaults): Stri
   var count: Double = 0.0
   // ts: packages/layout/src/rt-hit.ts:1663
   run {
-    val _a344 = grid
-    var _i344 = 0
-    while (_i344 < _a344.size) {
-      val p: HitPoint = _a344[_i344]
-      _i344++
+    val _a345 = grid
+    var _i345 = 0
+    while (_i345 < _a345.size) {
+      val p: HitPoint = _a345[_i345]
+      _i345++
       val id: String? = jsAt(t.ids, rtHit_hitAt(prepared, p.x, p.y))
       // ts: packages/layout/src/rt-hit.ts:1665
       if ((id == null)) {

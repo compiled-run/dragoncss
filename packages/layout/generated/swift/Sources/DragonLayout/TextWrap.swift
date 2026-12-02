@@ -70,12 +70,12 @@ public func textWrap_scoreBreakPoints(_ candidates: JsArray<WrapCandidate>, _ av
       // ts: packages/layout/src/text-wrap.ts:62
       do {
         var start: Double = active
-        loop57: while (start < end) {
-          loop57_body: do {
+        loop58: while (start < end) {
+          loop58_body: do {
             let startScore: Double = try jsUnwrap(jsAt(scores, start))
             // ts: packages/layout/src/text-wrap.ts:64
             if (jsFround((startScore + bestHope)) >= best) {
-              break loop57_body
+              break loop58_body
             }
             let delta: Double = try jsFround((jsFround(jsUnwrap(jsAt(candidates, start)).posNoBreak) - startEdge))
             var widthScore: Double = 0.0

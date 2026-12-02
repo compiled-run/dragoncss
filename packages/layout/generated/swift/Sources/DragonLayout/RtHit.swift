@@ -758,11 +758,11 @@ public func rtHit_foreground(_ ctx: HitCtx, _ i: Double) throws -> Double {
   let kids: JsArray<Double> = try rtHit_reversedChildren(ctx, i)
   // ts: packages/layout/src/rt-hit.ts:424
   do {
-    let _a302 = kids
-    var _i302 = 0
-    while _i302 < _a302.items.count {
-      let c: Double = _a302.items[_i302]
-      _i302 += 1
+    let _a303 = kids
+    var _i303 = 0
+    while _i303 < _a303.items.count {
+      let c: Double = _a303.items[_i303]
+      _i303 += 1
       let k: HitNode = try rtHit_node(ctx, c)
       // ts: packages/layout/src/rt-hit.ts:426
       if (k.kind == S.s_box) {
@@ -804,11 +804,11 @@ public func rtHit_lineHit(_ ctx: HitCtx, _ block: HitNode, _ line: HitNode, _ at
   }
   // ts: packages/layout/src/rt-hit.ts:455
   do {
-    let _a303 = try jsUnwrap(own)
-    var _i303 = 0
-    while _i303 < _a303.items.count {
-      let c: Double = _a303.items[_i303]
-      _i303 += 1
+    let _a304 = try jsUnwrap(own)
+    var _i304 = 0
+    while _i304 < _a304.items.count {
+      let c: Double = _a304.items[_i304]
+      _i304 += 1
       let t: HitNode = try rtHit_node(ctx, c)
       let left: Double = ((t.inkLeft < t.x) ? t.inkLeft : t.x)
       let right: Double = ((t.inkRight > (t.x + t.width)) ? t.inkRight : (t.x + t.width))
@@ -838,11 +838,11 @@ public func rtHit_lineHit(_ ctx: HitCtx, _ block: HitNode, _ line: HitNode, _ at
   }
   // ts: packages/layout/src/rt-hit.ts:468
   do {
-    let _a304 = try jsUnwrap(own)
-    var _i304 = 0
-    while _i304 < _a304.items.count {
-      let c: Double = _a304.items[_i304]
-      _i304 += 1
+    let _a305 = try jsUnwrap(own)
+    var _i305 = 0
+    while _i305 < _a305.items.count {
+      let c: Double = _a305.items[_i305]
+      _i305 += 1
       let t: HitNode = try rtHit_node(ctx, c)
       // ts: packages/layout/src/rt-hit.ts:470
       if (t.kind == S.s_box) {
@@ -877,11 +877,11 @@ public func rtHit_backgrounds(_ ctx: HitCtx, _ i: Double) throws -> Double {
   if try (!(n.clips && (!rtHit_insideClip(ctx, n, i)))) {
     // ts: packages/layout/src/rt-hit.ts:486
     do {
-      let _a305 = try rtHit_reversedChildren(ctx, i)
-      var _i305 = 0
-      while _i305 < _a305.items.count {
-        let c: Double = _a305.items[_i305]
-        _i305 += 1
+      let _a306 = try rtHit_reversedChildren(ctx, i)
+      var _i306 = 0
+      while _i306 < _a306.items.count {
+        let c: Double = _a306.items[_i306]
+        _i306 += 1
         let k: HitNode = try rtHit_node(ctx, c)
         // ts: packages/layout/src/rt-hit.ts:488
         if try (((k.kind != S.s_box) || rtHit_ownLayer(k)) || k.atomic) {
@@ -916,11 +916,11 @@ public func rtHit_allPhases(_ ctx: HitCtx, _ i: Double) throws -> Double {
   if try (!(n.clips && (!rtHit_insideClip(ctx, n, i)))) {
     // ts: packages/layout/src/rt-hit.ts:508
     do {
-      let _a306 = try rtHit_reversedChildren(ctx, i)
-      var _i306 = 0
-      while _i306 < _a306.items.count {
-        let c: Double = _a306.items[_i306]
-        _i306 += 1
+      let _a307 = try rtHit_reversedChildren(ctx, i)
+      var _i307 = 0
+      while _i307 < _a307.items.count {
+        let c: Double = _a307.items[_i307]
+        _i307 += 1
         let k: HitNode = try rtHit_node(ctx, c)
         // ts: packages/layout/src/rt-hit.ts:510
         if try (((k.kind != S.s_box) || rtHit_ownLayer(k)) || k.atomic) {
@@ -1078,11 +1078,11 @@ public func rtHit_prepareHit(_ nodes: JsArray<HitNode>, _ faults: HitFaults) thr
     }
     // ts: packages/layout/src/rt-hit.ts:609
     do {
-      let _a307 = try jsUnwrap(own)
-      var _i307 = 0
-      while _i307 < _a307.items.count {
-        let c: Double = _a307.items[_i307]
-        _i307 += 1
+      let _a308 = try jsUnwrap(own)
+      var _i308 = 0
+      while _i308 < _a308.items.count {
+        let c: Double = _a308.items[_i308]
+        _i308 += 1
         let n: HitNode = try nodeOf(c)
         // ts: packages/layout/src/rt-hit.ts:611
         if try ((n.kind == S.s_box) && rtHit_ownLayer(n)) {
@@ -1101,13 +1101,13 @@ public func rtHit_prepareHit(_ nodes: JsArray<HitNode>, _ faults: HitFaults) thr
     try itemsOf(items, context)
     // ts: packages/layout/src/rt-hit.ts:618
     do {
-      let _a308 = try jsSort(jsSlice(items, 0.0), { (a: Double, b: Double) throws -> Double in
+      let _a309 = try jsSort(jsSlice(items, 0.0), { (a: Double, b: Double) throws -> Double in
     return try (nodeOf(a).z - nodeOf(b).z)
 })
-      var _i308 = 0
-      while _i308 < _a308.items.count {
-        let c: Double = _a308.items[_i308]
-        _i308 += 1
+      var _i309 = 0
+      while _i309 < _a309.items.count {
+        let c: Double = _a309.items[_i309]
+        _i309 += 1
         _ = jsPush(layers, c)
         // ts: packages/layout/src/rt-hit.ts:620
         if try nodeOf(c).context {
@@ -1127,11 +1127,11 @@ public func rtHit_prepareHit(_ nodes: JsArray<HitNode>, _ faults: HitFaults) thr
     let byLine: JsArray<JsArray<Double>> = JsArray<JsArray<Double>>([])
     // ts: packages/layout/src/rt-hit.ts:629
     do {
-      let _a309 = own
-      var _i309 = 0
-      while _i309 < _a309.items.count {
-        let c: Double = _a309.items[_i309]
-        _i309 += 1
+      let _a310 = own
+      var _i310 = 0
+      while _i310 < _a310.items.count {
+        let c: Double = _a310.items[_i310]
+        _i310 += 1
         let t: HitNode? = jsAt(nodes, c)
         // ts: packages/layout/src/rt-hit.ts:631
         if try (((t == nil) || (jsUnwrap(t).kind == S.s_line)) || (jsUnwrap(t).line < 0.0)) {
@@ -1146,11 +1146,11 @@ public func rtHit_prepareHit(_ nodes: JsArray<HitNode>, _ faults: HitFaults) thr
     }
     // ts: packages/layout/src/rt-hit.ts:635
     do {
-      let _a310 = own
-      var _i310 = 0
-      while _i310 < _a310.items.count {
-        let c: Double = _a310.items[_i310]
-        _i310 += 1
+      let _a311 = own
+      var _i311 = 0
+      while _i311 < _a311.items.count {
+        let c: Double = _a311.items[_i311]
+        _i311 += 1
         let l: HitNode? = jsAt(nodes, c)
         // ts: packages/layout/src/rt-hit.ts:637
         if try ((l == nil) || (jsUnwrap(l).kind != S.s_line)) {
@@ -1164,11 +1164,11 @@ public func rtHit_prepareHit(_ nodes: JsArray<HitNode>, _ faults: HitFaults) thr
         let dest: JsArray<Double> = try jsUnwrap(jsAt(lineTexts, c))
         // ts: packages/layout/src/rt-hit.ts:641
         do {
-          let _a311 = try jsUnwrap(texts)
-          var _i311 = 0
-          while _i311 < _a311.items.count {
-            let x: Double = _a311.items[_i311]
-            _i311 += 1
+          let _a312 = try jsUnwrap(texts)
+          var _i312 = 0
+          while _i312 < _a312.items.count {
+            let x: Double = _a312.items[_i312]
+            _i312 += 1
             _ = jsPush(dest, x)
           }
         }
@@ -1224,11 +1224,11 @@ public func rtHit_hitAt(_ prepared: HitPrepared, _ px: Double, _ py: Double) thr
   let ctx: HitCtx = try HitCtx(prepared.nodes, prepared.children, prepared.lineTexts, prepared.spaces.of, rtHit_locationsAt(prepared, px, py), prepared.faults)
   // ts: packages/layout/src/rt-hit.ts:691
   do {
-    let _a312 = prepared.layers
-    var _i312 = 0
-    while _i312 < _a312.items.count {
-      let l: Double = _a312.items[_i312]
-      _i312 += 1
+    let _a313 = prepared.layers
+    var _i313 = 0
+    while _i313 < _a313.items.count {
+      let l: Double = _a313.items[_i313]
+      _i313 += 1
       // ts: packages/layout/src/rt-hit.ts:692
       if try (!rtHit_layerVisible(ctx, l)) {
         continue
@@ -1277,11 +1277,11 @@ public func rtHit_activationTarget(_ nodes: JsArray<HitNode>, _ activation: JsAr
 public func rtHit_hitTransformRefusal(_ id: JsString, _ ops: JsArray<TransformOp>) throws -> JsString? {
   // ts: packages/layout/src/rt-hit.ts:741
   do {
-    let _a313 = ops
-    var _i313 = 0
-    while _i313 < _a313.items.count {
-      let o: TransformOp = _a313.items[_i313]
-      _i313 += 1
+    let _a314 = ops
+    var _i314 = 0
+    while _i314 < _a314.items.count {
+      let o: TransformOp = _a314.items[_i314]
+      _i314 += 1
       // ts: packages/layout/src/rt-hit.ts:742
       if ((o.fn == S.s_rotate) && (o.angle != 0.0)) {
         return jsConcat(id, S.s189)
@@ -1295,11 +1295,11 @@ public func rtHit_hitTransformRefusal(_ id: JsString, _ ops: JsArray<TransformOp
   var scaled: Bool = false
   // ts: packages/layout/src/rt-hit.ts:747
   do {
-    let _a314 = ops
-    var _i314 = 0
-    while _i314 < _a314.items.count {
-      let o: TransformOp = _a314.items[_i314]
-      _i314 += 1
+    let _a315 = ops
+    var _i315 = 0
+    while _i315 < _a315.items.count {
+      let o: TransformOp = _a315.items[_i315]
+      _i315 += 1
       // ts: packages/layout/src/rt-hit.ts:748
       if (scaled && (((o.fn == S.s_translate) || (o.fn == S.s_translateX)) || (o.fn == S.s_translateY))) {
         return jsConcat(id, S.s201)
@@ -1397,11 +1397,11 @@ public func rtHit_indexZoomed(_ m: JsStringMap<LayoutBox>, _ r: JsStringMap<Layo
   _ = m.set(b.id, b)
   // ts: packages/layout/src/rt-hit.ts:847
   do {
-    let _a315 = b.children
-    var _i315 = 0
-    while _i315 < _a315.items.count {
-      let c: any U_ControlBox_InlineBox_LayoutBox_LineBreak_ReplacedLeaf_TextLeaf = _a315.items[_i315]
-      _i315 += 1
+    let _a316 = b.children
+    var _i316 = 0
+    while _i316 < _a316.items.count {
+      let c: any U_ControlBox_InlineBox_LayoutBox_LineBreak_ReplacedLeaf_TextLeaf = _a316.items[_i316]
+      _i316 += 1
       // ts: packages/layout/src/rt-hit.ts:848
       if (c.kind == S.s_box) {
         try rtHit_indexZoomed(m, r, (c as! LayoutBox))
@@ -1422,11 +1422,11 @@ public func rtHit_fragmentOrders(_ s: TableState, _ container: LayoutBox) throws
   let inFlow: JsStringMap<Bool> = JsStringMap<Bool>()
   // ts: packages/layout/src/rt-hit.ts:867
   do {
-    let _a316 = container.children
-    var _i316 = 0
-    while _i316 < _a316.items.count {
-      let c: any U_ControlBox_InlineBox_LayoutBox_LineBreak_ReplacedLeaf_TextLeaf = _a316.items[_i316]
-      _i316 += 1
+    let _a317 = container.children
+    var _i317 = 0
+    while _i317 < _a317.items.count {
+      let c: any U_ControlBox_InlineBox_LayoutBox_LineBreak_ReplacedLeaf_TextLeaf = _a317.items[_i317]
+      _i317 += 1
       // ts: packages/layout/src/rt-hit.ts:868
       if ((((c.kind == S.s_box) || ((c as! any U_ControlBox_InlineBox_LineBreak_ReplacedLeaf_TextLeaf).kind == S.s_control)) || ((c as! any U_InlineBox_LineBreak_ReplacedLeaf_TextLeaf).kind == S.s_replaced)) && ((c as! any U_ControlBox_LayoutBox_ReplacedLeaf).style.position != S.s_absolute)) {
         _ = inFlow.set((c as! any U_ControlBox_LayoutBox_ReplacedLeaf).id, true)
@@ -1439,11 +1439,11 @@ public func rtHit_fragmentOrders(_ s: TableState, _ container: LayoutBox) throws
   var main: Double = 0.0
   // ts: packages/layout/src/rt-hit.ts:874
   do {
-    let _a317 = s.boxes
-    var _i317 = 0
-    while _i317 < _a317.items.count {
-      let x: LayoutRect = _a317.items[_i317]
-      _i317 += 1
+    let _a318 = s.boxes
+    var _i318 = 0
+    while _i318 < _a318.items.count {
+      let x: LayoutRect = _a318.items[_i318]
+      _i318 += 1
       let parent: JsString? = x.parent
       // ts: packages/layout/src/rt-hit.ts:876
       if try (((parent == nil) || (jsUnwrap(parent) != container.id)) || (!inFlow.has(x.id))) {
@@ -1488,18 +1488,18 @@ public func rtHit_fragmentOrders(_ s: TableState, _ container: LayoutBox) throws
   var k: Double = 0.0
   // ts: packages/layout/src/rt-hit.ts:902
   do {
-    let _a318 = ordered
-    var _i318 = 0
-    while _i318 < _a318.items.count {
-      let line: JsArray<LayoutRect> = _a318.items[_i318]
-      _i318 += 1
+    let _a319 = ordered
+    var _i319 = 0
+    while _i319 < _a319.items.count {
+      let line: JsArray<LayoutRect> = _a319.items[_i319]
+      _i319 += 1
       // ts: packages/layout/src/rt-hit.ts:903
       do {
-        let _a319 = line
-        var _i319 = 0
-        while _i319 < _a319.items.count {
-          let r: LayoutRect = _a319.items[_i319]
-          _i319 += 1
+        let _a320 = line
+        var _i320 = 0
+        while _i320 < _a320.items.count {
+          let r: LayoutRect = _a320.items[_i320]
+          _i320 += 1
           _ = out.set(r.id, k)
           k += 1.0
         }
@@ -1514,11 +1514,11 @@ public func rtHit_gridOrders(_ s: TableState, _ container: LayoutBox) throws -> 
   let inFlow: JsStringMap<Bool> = JsStringMap<Bool>()
   // ts: packages/layout/src/rt-hit.ts:917
   do {
-    let _a320 = container.children
-    var _i320 = 0
-    while _i320 < _a320.items.count {
-      let c: any U_ControlBox_InlineBox_LayoutBox_LineBreak_ReplacedLeaf_TextLeaf = _a320.items[_i320]
-      _i320 += 1
+    let _a321 = container.children
+    var _i321 = 0
+    while _i321 < _a321.items.count {
+      let c: any U_ControlBox_InlineBox_LayoutBox_LineBreak_ReplacedLeaf_TextLeaf = _a321.items[_i321]
+      _i321 += 1
       // ts: packages/layout/src/rt-hit.ts:918
       if (((c.kind == S.s_box) || ((c as! any U_ControlBox_InlineBox_LineBreak_ReplacedLeaf_TextLeaf).kind == S.s_replaced)) && ((c as! any U_LayoutBox_ReplacedLeaf).style.position != S.s_absolute)) {
         _ = inFlow.set((c as! any U_LayoutBox_ReplacedLeaf).id, true)
@@ -1529,11 +1529,11 @@ public func rtHit_gridOrders(_ s: TableState, _ container: LayoutBox) throws -> 
   var k: Double = 0.0
   // ts: packages/layout/src/rt-hit.ts:922
   do {
-    let _a321 = s.boxes
-    var _i321 = 0
-    while _i321 < _a321.items.count {
-      let x: LayoutRect = _a321.items[_i321]
-      _i321 += 1
+    let _a322 = s.boxes
+    var _i322 = 0
+    while _i322 < _a322.items.count {
+      let x: LayoutRect = _a322.items[_i322]
+      _i322 += 1
       let parent: JsString? = x.parent
       // ts: packages/layout/src/rt-hit.ts:924
       if try (((parent == nil) || (jsUnwrap(parent) != container.id)) || (!inFlow.has(x.id))) {
@@ -1551,11 +1551,11 @@ public func rtHit_inkAbove(_ leaf: TextLeaf) throws -> Bool {
   var full: Bool = false
   // ts: packages/layout/src/rt-hit.ts:934
   do {
-    let _a322 = jsCodePoints(leaf.text)
-    var _i322 = 0
-    while _i322 < _a322.items.count {
-      let ch: JsString = _a322.items[_i322]
-      _i322 += 1
+    let _a323 = jsCodePoints(leaf.text)
+    var _i323 = 0
+    while _i323 < _a323.items.count {
+      let ch: JsString = _a323.items[_i323]
+      _i323 += 1
       let cp: Double? = jsCodePointAt0(ch)
       // ts: packages/layout/src/rt-hit.ts:936
       if (cp == nil) {
@@ -1578,11 +1578,11 @@ public func rtHit_inkAbove(_ leaf: TextLeaf) throws -> Bool {
 public func rtHit_hasPartialInk(_ leaf: TextLeaf) throws -> Bool {
   // ts: packages/layout/src/rt-hit.ts:944
   do {
-    let _a323 = jsCodePoints(leaf.text)
-    var _i323 = 0
-    while _i323 < _a323.items.count {
-      let ch: JsString = _a323.items[_i323]
-      _i323 += 1
+    let _a324 = jsCodePoints(leaf.text)
+    var _i324 = 0
+    while _i324 < _a324.items.count {
+      let ch: JsString = _a324.items[_i324]
+      _i324 += 1
       let cp: Double? = jsCodePointAt0(ch)
       // ts: packages/layout/src/rt-hit.ts:946
       if try ((cp != nil) && (jsUnwrap(cp) == 112.0)) {
@@ -1606,11 +1606,11 @@ public func rtHit_inlineNodes(_ s: TableState, _ b: LayoutBox, _ parent: Double,
   let zLeaves: JsArray<TextLeaf> = JsArray<TextLeaf>([])
   // ts: packages/layout/src/rt-hit.ts:969
   do {
-    let _a324 = zb.children
-    var _i324 = 0
-    while _i324 < _a324.items.count {
-      let c: any U_ControlBox_InlineBox_LayoutBox_LineBreak_ReplacedLeaf_TextLeaf = _a324.items[_i324]
-      _i324 += 1
+    let _a325 = zb.children
+    var _i325 = 0
+    while _i325 < _a325.items.count {
+      let c: any U_ControlBox_InlineBox_LayoutBox_LineBreak_ReplacedLeaf_TextLeaf = _a325.items[_i325]
+      _i325 += 1
       // ts: packages/layout/src/rt-hit.ts:970
       if (c.kind == S.s_text) {
         _ = jsPush(zLeaves, (c as! TextLeaf))
@@ -1629,11 +1629,11 @@ public func rtHit_inlineNodes(_ s: TableState, _ b: LayoutBox, _ parent: Double,
   let size: Double = try jsUnwrap(first).font.size
   // ts: packages/layout/src/rt-hit.ts:982
   do {
-    let _a325 = zLeaves
-    var _i325 = 0
-    while _i325 < _a325.items.count {
-      let l: TextLeaf = _a325.items[_i325]
-      _i325 += 1
+    let _a326 = zLeaves
+    var _i326 = 0
+    while _i326 < _a326.items.count {
+      let l: TextLeaf = _a326.items[_i326]
+      _i326 += 1
       // ts: packages/layout/src/rt-hit.ts:983
       if (l.font.size != size) {
         throw try HitError(jsConcat(b.id, S.s313))
@@ -1643,11 +1643,11 @@ public func rtHit_inlineNodes(_ s: TableState, _ b: LayoutBox, _ parent: Double,
   let pieces: JsArray<HitPiece> = JsArray<HitPiece>([])
   // ts: packages/layout/src/rt-hit.ts:987
   do {
-    let _a326 = leaves
-    var _i326 = 0
-    while _i326 < _a326.items.count {
-      let leaf: TextLeaf = _a326.items[_i326]
-      _i326 += 1
+    let _a327 = leaves
+    var _i327 = 0
+    while _i327 < _a327.items.count {
+      let leaf: TextLeaf = _a327.items[_i327]
+      _i327 += 1
       let full: Bool = try rtHit_inkAbove(leaf)
       var j: Double = 0.0
       // ts: packages/layout/src/rt-hit.ts:990
@@ -1702,11 +1702,11 @@ public func rtHit_linePieces(_ s: TableState, _ b: LayoutBox, _ parent: Double, 
   var x1: Double = try (x0 + jsUnwrap(firstPiece).rect.width)
   // ts: packages/layout/src/rt-hit.ts:1023
   do {
-    let _a327 = own
-    var _i327 = 0
-    while _i327 < _a327.items.count {
-      let p: HitPiece = _a327.items[_i327]
-      _i327 += 1
+    let _a328 = own
+    var _i328 = 0
+    while _i328 < _a328.items.count {
+      let p: HitPiece = _a328.items[_i328]
+      _i328 += 1
       // ts: packages/layout/src/rt-hit.ts:1024
       if (p.rect.x < x0) {
         x0 = p.rect.x
@@ -1722,11 +1722,11 @@ public func rtHit_linePieces(_ s: TableState, _ b: LayoutBox, _ parent: Double, 
   try rtHit_pushNode(s, HitNode(S.s_line, parent, target, x0, y, (x1 - x0), run.lineHeight, false, 0.0, 0.0, 0.0, 0.0, false, false, false, false, 0.0, 0.0, k, 0.0, 0.0, 0.0, 0.0, pe, radii, false, false, 1.0, 1.0, 0.0, 0.0, 0.0), jsConcat(b.id, S.s316, jsNumberToString(k)), false)
   // ts: packages/layout/src/rt-hit.ts:1030
   do {
-    let _a328 = own
-    var _i328 = 0
-    while _i328 < _a328.items.count {
-      let p: HitPiece = _a328.items[_i328]
-      _i328 += 1
+    let _a329 = own
+    var _i329 = 0
+    while _i329 < _a329.items.count {
+      let p: HitPiece = _a329.items[_i329]
+      _i329 += 1
       try rtHit_textNode(s, parent, target, pe, p.rect, run.ascent, em, p.full, k)
     }
   }
@@ -1804,11 +1804,11 @@ public func rtHit_boxNodes(_ s: TableState, _ b: LayoutBox, _ parent: Double, _ 
   var kids: Double = 0.0
   // ts: packages/layout/src/rt-hit.ts:1103
   do {
-    let _a329 = b.children
-    var _i329 = 0
-    while _i329 < _a329.items.count {
-      let child: any U_ControlBox_InlineBox_LayoutBox_LineBreak_ReplacedLeaf_TextLeaf = _a329.items[_i329]
-      _i329 += 1
+    let _a330 = b.children
+    var _i330 = 0
+    while _i330 < _a330.items.count {
+      let child: any U_ControlBox_InlineBox_LayoutBox_LineBreak_ReplacedLeaf_TextLeaf = _a330.items[_i330]
+      _i330 += 1
       let c: any U_InlineBox_LayoutBox_LineBreak_ReplacedLeaf_TextLeaf = try ((child.kind == S.s_control) ? (rtHit_hitControlBox((child as! ControlBox)) as any U_InlineBox_LayoutBox_LineBreak_ReplacedLeaf_TextLeaf) : ((child as! any U_InlineBox_LayoutBox_LineBreak_ReplacedLeaf_TextLeaf) as any U_InlineBox_LayoutBox_LineBreak_ReplacedLeaf_TextLeaf))
       // ts: packages/layout/src/rt-hit.ts:1105
       if (c.kind == S.s_text) {
@@ -1852,11 +1852,11 @@ public func rtHit_boxNodes(_ s: TableState, _ b: LayoutBox, _ parent: Double, _ 
     let childOrders: JsStringMap<Double>? = try (((d == S.s_flex) || (d == S.s_inline_flex)) ? (rtHit_fragmentOrders(s, b) as JsStringMap<Double>?) : ((((d == S.s_grid) || (d == S.s_inline_grid)) ? (rtHit_gridOrders(s, b) as JsStringMap<Double>?) : (nil as JsStringMap<Double>?)) as JsStringMap<Double>?))
     // ts: packages/layout/src/rt-hit.ts:1122
     do {
-      let _a330 = b.children
-      var _i330 = 0
-      while _i330 < _a330.items.count {
-        let c: any U_ControlBox_InlineBox_LayoutBox_LineBreak_ReplacedLeaf_TextLeaf = _a330.items[_i330]
-        _i330 += 1
+      let _a331 = b.children
+      var _i331 = 0
+      while _i331 < _a331.items.count {
+        let c: any U_ControlBox_InlineBox_LayoutBox_LineBreak_ReplacedLeaf_TextLeaf = _a331.items[_i331]
+        _i331 += 1
         // ts: packages/layout/src/rt-hit.ts:1123
         if (c.kind == S.s_box) {
           try rtHit_boxNodes(s, (c as! LayoutBox), i, childOrders, own, pe, sx, sy, snapX0, snapY0, -1.0)
@@ -1917,11 +1917,11 @@ public func rtHit_inlineAtomicNodes(_ s: TableState, _ b: LayoutBox, _ parent: D
   let zLeaves: JsArray<TextLeaf> = JsArray<TextLeaf>([])
   // ts: packages/layout/src/rt-hit.ts:1168
   do {
-    let _a331 = zb.children
-    var _i331 = 0
-    while _i331 < _a331.items.count {
-      let c: any U_ControlBox_InlineBox_LayoutBox_LineBreak_ReplacedLeaf_TextLeaf = _a331.items[_i331]
-      _i331 += 1
+    let _a332 = zb.children
+    var _i332 = 0
+    while _i332 < _a332.items.count {
+      let c: any U_ControlBox_InlineBox_LayoutBox_LineBreak_ReplacedLeaf_TextLeaf = _a332.items[_i332]
+      _i332 += 1
       // ts: packages/layout/src/rt-hit.ts:1169
       if (c.kind == S.s_text) {
         _ = jsPush(zLeaves, (c as! TextLeaf))
@@ -1932,11 +1932,11 @@ public func rtHit_inlineAtomicNodes(_ s: TableState, _ b: LayoutBox, _ parent: D
   let full: JsArray<Bool> = JsArray<Bool>([])
   // ts: packages/layout/src/rt-hit.ts:1173
   do {
-    let _a332 = leaves
-    var _i332 = 0
-    while _i332 < _a332.items.count {
-      let leaf: TextLeaf = _a332.items[_i332]
-      _i332 += 1
+    let _a333 = leaves
+    var _i333 = 0
+    while _i333 < _a333.items.count {
+      let leaf: TextLeaf = _a333.items[_i333]
+      _i333 += 1
       _ = try jsPush(full, rtHit_inkAbove(leaf))
     }
   }
@@ -1957,11 +1957,11 @@ public func rtHit_inlineAtomicNodes(_ s: TableState, _ b: LayoutBox, _ parent: D
       let items: JsArray<LineItem> = JsArray<LineItem>([])
       // ts: packages/layout/src/rt-hit.ts:1183
       do {
-        let _a333 = try jsUnwrap(l).line.pieces
-        var _i333 = 0
-        while _i333 < _a333.items.count {
-          let p: LinePiece = _a333.items[_i333]
-          _i333 += 1
+        let _a334 = try jsUnwrap(l).line.pieces
+        var _i334 = 0
+        while _i334 < _a334.items.count {
+          let p: LinePiece = _a334.items[_i334]
+          _i334 += 1
           _ = try jsPush(items, rtHit_pieceItem(s, b, leaves, leafAt, pieceCount, p, left, top))
         }
       }
@@ -2019,11 +2019,11 @@ public func rtHit_inlineAtomicNodes(_ s: TableState, _ b: LayoutBox, _ parent: D
       try rtHit_pushNode(s, HitNode(S.s_line, parent, target, jsUnwrap(first).start, ly, (jsUnwrap(last).end - jsUnwrap(first).start), jsUnwrap(l).line.height, false, 0.0, 0.0, 0.0, 0.0, false, false, false, false, 0.0, 0.0, k, 0.0, 0.0, 0.0, 0.0, pe, radii, false, false, 1.0, 1.0, 0.0, 0.0, 0.0), jsConcat(b.id, S.s316, jsNumberToString(k)), false)
       // ts: packages/layout/src/rt-hit.ts:1209
       do {
-        let _a334 = ordered
-        var _i334 = 0
-        while _i334 < _a334.items.count {
-          let it: LineItem = _a334.items[_i334]
-          _i334 += 1
+        let _a335 = ordered
+        var _i335 = 0
+        while _i335 < _a335.items.count {
+          let it: LineItem = _a335.items[_i335]
+          _i335 += 1
           // ts: packages/layout/src/rt-hit.ts:1210
           if (it.atom >= 0.0) {
             let c: any U_LayoutBox_ReplacedLeaf = try jsUnwrap(jsAt(atoms, it.atom))
@@ -2101,12 +2101,12 @@ public func rtHit_atomicInk(_ s: TableState, _ at: Double) throws -> Void {
     // ts: packages/layout/src/rt-hit.ts:1255
     do {
       var d: Double = (at + 1.0)
-      loop31: while (d < jsLength(s.nodes)) {
-        loop31_body: do {
+      loop32: while (d < jsLength(s.nodes)) {
+        loop32_body: do {
           let n: HitNode = try jsUnwrap(jsAt(s.nodes, d))
           // ts: packages/layout/src/rt-hit.ts:1257
           if try ((n.kind == S.s_box) && rtHit_ownLayer(n)) {
-            break loop31_body
+            break loop32_body
           }
           var p: Double = n.parent
           var inked: Bool = true
@@ -2121,7 +2121,7 @@ public func rtHit_atomicInk(_ s: TableState, _ at: Double) throws -> Void {
           }
           // ts: packages/layout/src/rt-hit.ts:1265
           if ((!inked) || (p != at)) {
-            break loop31_body
+            break loop32_body
           }
           // ts: packages/layout/src/rt-hit.ts:1266
           if (n.x < x0) {
@@ -2141,7 +2141,7 @@ public func rtHit_atomicInk(_ s: TableState, _ at: Double) throws -> Void {
           }
           // ts: packages/layout/src/rt-hit.ts:1270
           if (n.kind != S.s_text) {
-            break loop31_body
+            break loop32_body
           }
           // ts: packages/layout/src/rt-hit.ts:1271
           if (n.inkLeft < x0) {
@@ -2301,11 +2301,11 @@ public func rtHit_clampRefusal(_ id: JsString) throws -> JsString {
 public func rtHit_boxHitRefusal(_ b: LayoutBox) throws -> JsString? {
   // ts: packages/layout/src/rt-hit.ts:1411
   do {
-    let _a335 = b.children
-    var _i335 = 0
-    while _i335 < _a335.items.count {
-      let child: any U_ControlBox_InlineBox_LayoutBox_LineBreak_ReplacedLeaf_TextLeaf = _a335.items[_i335]
-      _i335 += 1
+    let _a336 = b.children
+    var _i336 = 0
+    while _i336 < _a336.items.count {
+      let child: any U_ControlBox_InlineBox_LayoutBox_LineBreak_ReplacedLeaf_TextLeaf = _a336.items[_i336]
+      _i336 += 1
       // ts: packages/layout/src/rt-hit.ts:1412
       if try ((child.kind == S.s_control) && (!rtHit_hitModelsControl((child as! ControlBox)))) {
         return try rtHit_controlRefusal((child as! ControlBox).id)
@@ -2361,11 +2361,11 @@ public func rtHit_hitRefusal(_ input: LayoutInput) throws -> JsString? {
 public func rtHit_boxContextRefusal(_ b: LayoutBox, _ facts: JsStringMap<HitFact>) throws -> JsString? {
   // ts: packages/layout/src/rt-hit.ts:1439
   do {
-    let _a336 = b.children
-    var _i336 = 0
-    while _i336 < _a336.items.count {
-      let child: any U_ControlBox_InlineBox_LayoutBox_LineBreak_ReplacedLeaf_TextLeaf = _a336.items[_i336]
-      _i336 += 1
+    let _a337 = b.children
+    var _i337 = 0
+    while _i337 < _a337.items.count {
+      let child: any U_ControlBox_InlineBox_LayoutBox_LineBreak_ReplacedLeaf_TextLeaf = _a337.items[_i337]
+      _i337 += 1
       let c: any U_InlineBox_LayoutBox_LineBreak_ReplacedLeaf_TextLeaf = try ((child.kind == S.s_control) ? (rtHit_hitControlBox((child as! ControlBox)) as any U_InlineBox_LayoutBox_LineBreak_ReplacedLeaf_TextLeaf) : ((child as! any U_InlineBox_LayoutBox_LineBreak_ReplacedLeaf_TextLeaf) as any U_InlineBox_LayoutBox_LineBreak_ReplacedLeaf_TextLeaf))
       // ts: packages/layout/src/rt-hit.ts:1441
       if try ((((c.kind == S.s_box) || ((c as! any U_InlineBox_LineBreak_ReplacedLeaf_TextLeaf).kind == S.s_replaced)) && rtHit_isAtomicInline((c as! any U_LayoutBox_ReplacedLeaf))) && (b.strut != nil)) {
@@ -2448,11 +2448,11 @@ public func rtHit_addAxis(_ out: JsArray<Double>, _ a: Double, _ b: Double) thro
   let values: JsArray<Double> = try JsArray<Double>([((a - rtHit_LU_PX) - 1.0), (a - rtHit_LU_PX), ((a - rtHit_LU_PX) + 1.0), (a - (rtHit_LU_PX / 2.0)), (a + (rtHit_LU_PX / 2.0)), rtEasing_floorOf(((a + b) / 2.0)), (b - (rtHit_LU_PX / 2.0)), (b - 1.0), b, (b + (rtHit_LU_PX / 2.0)), (b + 1.0)])
   // ts: packages/layout/src/rt-hit.ts:1498
   do {
-    let _a337 = values
-    var _i337 = 0
-    while _i337 < _a337.items.count {
-      let v: Double = _a337.items[_i337]
-      _i337 += 1
+    let _a338 = values
+    var _i338 = 0
+    while _i338 < _a338.items.count {
+      let v: Double = _a338.items[_i338]
+      _i338 += 1
       _ = jsPush(out, v)
     }
   }
@@ -2495,18 +2495,18 @@ public func rtHit_addMappedAxis(_ out: JsArray<Double>, _ nodes: JsArray<HitNode
 public func rtHit_cross(_ out: JsArray<HitPoint>, _ xs: JsArray<Double>, _ ys: JsArray<Double>, _ width: Double, _ height: Double) throws -> Void {
   // ts: packages/layout/src/rt-hit.ts:1533
   do {
-    let _a338 = xs
-    var _i338 = 0
-    while _i338 < _a338.items.count {
-      let x: Double = _a338.items[_i338]
-      _i338 += 1
+    let _a339 = xs
+    var _i339 = 0
+    while _i339 < _a339.items.count {
+      let x: Double = _a339.items[_i339]
+      _i339 += 1
       // ts: packages/layout/src/rt-hit.ts:1534
       do {
-        let _a339 = ys
-        var _i339 = 0
-        while _i339 < _a339.items.count {
-          let y: Double = _a339.items[_i339]
-          _i339 += 1
+        let _a340 = ys
+        var _i340 = 0
+        while _i340 < _a340.items.count {
+          let y: Double = _a340.items[_i340]
+          _i340 += 1
           // ts: packages/layout/src/rt-hit.ts:1536
           if ((((x < 0.0) || (y < 0.0)) || (x >= (width - (rtHit_LU_PX / 2.0)))) || (y >= (height - (rtHit_LU_PX / 2.0)))) {
             continue
@@ -2548,13 +2548,13 @@ public func rtHit_addCorners(_ out: JsArray<HitPoint>, _ n: HitNode, _ width: Do
       // ts: packages/layout/src/rt-hit.ts:1558
       do {
         var k: Double = 0.0
-        loop25: while (k < 4.0) {
-          loop25_body: do {
+        loop26: while (k < 4.0) {
+          loop26_body: do {
             let rw: Double = try (rtHit_radiusAt(n.radii, ((pass * 8.0) + k)) * rtHit_LU_PX)
             let rh: Double = try (rtHit_radiusAt(n.radii, (((pass * 8.0) + 4.0) + k)) * rtHit_LU_PX)
             // ts: packages/layout/src/rt-hit.ts:1561
             if ((rw <= 0.0) || (rh <= 0.0)) {
-              break loop25_body
+              break loop26_body
             }
             let west: Bool = ((k == 0.0) || (k == 3.0))
             let north: Bool = ((k == 0.0) || (k == 1.0))
@@ -2576,11 +2576,11 @@ public func rtHit_addCorners(_ out: JsArray<HitPoint>, _ n: HitNode, _ width: Do
             }
             // ts: packages/layout/src/rt-hit.ts:1573
             do {
-              let _a340 = xs
-              var _i340 = 0
-              while _i340 < _a340.items.count {
-                let x: Double = _a340.items[_i340]
-                _i340 += 1
+              let _a341 = xs
+              var _i341 = 0
+              while _i341 < _a341.items.count {
+                let x: Double = _a341.items[_i341]
+                _i341 += 1
                 // ts: packages/layout/src/rt-hit.ts:1574
                 if try ((rtEasing_floorOf((x / rtHit_LU_PX)) * rtHit_LU_PX) != x) {
                   continue
@@ -2591,11 +2591,11 @@ public func rtHit_addCorners(_ out: JsArray<HitPoint>, _ n: HitNode, _ width: Do
             }
             // ts: packages/layout/src/rt-hit.ts:1579
             do {
-              let _a341 = ys
-              var _i341 = 0
-              while _i341 < _a341.items.count {
-                let y: Double = _a341.items[_i341]
-                _i341 += 1
+              let _a342 = ys
+              var _i342 = 0
+              while _i342 < _a342.items.count {
+                let y: Double = _a342.items[_i342]
+                _i342 += 1
                 // ts: packages/layout/src/rt-hit.ts:1580
                 if try ((rtEasing_floorOf((y / rtHit_LU_PX)) * rtHit_LU_PX) != y) {
                   continue
@@ -2667,11 +2667,11 @@ public func rtHit_hitGrid(_ t: HitTable, _ width: Double, _ height: Double) thro
       try rtHit_addCorners(local, n, rtHit_LOCAL_EXTENT, rtHit_LOCAL_EXTENT)
       // ts: packages/layout/src/rt-hit.ts:1628
       do {
-        let _a342 = local
-        var _i342 = 0
-        while _i342 < _a342.items.count {
-          let p: HitPoint = _a342.items[_i342]
-          _i342 += 1
+        let _a343 = local
+        var _i343 = 0
+        while _i343 < _a343.items.count {
+          let p: HitPoint = _a343.items[_i343]
+          _i343 += 1
           try rtHit_cross(all, JsArray<Double>([rtHit_edgeInRoot(t.nodes, spaces, jsUnwrap(space), true, p.x)]), JsArray<Double>([rtHit_edgeInRoot(t.nodes, spaces, jsUnwrap(space), false, p.y)]), width, height)
         }
       }
@@ -2704,11 +2704,11 @@ public func rtHit_hitGrid(_ t: HitTable, _ width: Double, _ height: Double) thro
   let out: JsArray<HitPoint> = JsArray<HitPoint>([])
   // ts: packages/layout/src/rt-hit.ts:1649
   do {
-    let _a343 = sorted
-    var _i343 = 0
-    while _i343 < _a343.items.count {
-      let p: HitPoint = _a343.items[_i343]
-      _i343 += 1
+    let _a344 = sorted
+    var _i344 = 0
+    while _i344 < _a344.items.count {
+      let p: HitPoint = _a344.items[_i344]
+      _i344 += 1
       let last: HitPoint? = ((jsLength(out) > 0.0) ? (jsAt(out, (jsLength(out) - 1.0)) as HitPoint?) : (nil as HitPoint?))
       // ts: packages/layout/src/rt-hit.ts:1651
       if try (((last != nil) && (jsUnwrap(last).x == p.x)) && (jsUnwrap(last).y == p.y)) {
@@ -2728,11 +2728,11 @@ public func rtHit_hitRuns(_ t: HitTable, _ grid: JsArray<HitPoint>, _ faults: Hi
   var count: Double = 0.0
   // ts: packages/layout/src/rt-hit.ts:1663
   do {
-    let _a344 = grid
-    var _i344 = 0
-    while _i344 < _a344.items.count {
-      let p: HitPoint = _a344.items[_i344]
-      _i344 += 1
+    let _a345 = grid
+    var _i345 = 0
+    while _i345 < _a345.items.count {
+      let p: HitPoint = _a345.items[_i345]
+      _i345 += 1
       let id: JsString? = try jsAt(t.ids, rtHit_hitAt(prepared, p.x, p.y))
       // ts: packages/layout/src/rt-hit.ts:1665
       if (id == nil) {

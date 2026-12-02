@@ -480,8 +480,8 @@ public func layout_placeOutOfFlow(_ ctx: Ctx, _ input: LayoutInput, _ out: Place
   // ts: packages/layout/src/layout.ts:321
   do {
     var i: Double = 0.0
-    loop28: while (i < jsLength(out.pending)) {
-      loop28_body: do {
+    loop29: while (i < jsLength(out.pending)) {
+      loop29_body: do {
         let p: Pending = try jsUnwrap(jsAt(out.pending, i))
         // ts: packages/layout/src/layout.ts:324
         if try (!anchor_anchorsPlaced(p.oof.box.style, out.absolute)) {
@@ -490,7 +490,7 @@ public func layout_placeOutOfFlow(_ ctx: Ctx, _ input: LayoutInput, _ out: Place
             try unsupported_unsupported(S.s_anchor_order, p.oof.box.id, S.s727, jsConcat(S.s633, p.oof.box.id, S.s119))
           }
           _ = jsPush(out.pending, Pending(p.oof, p.parent, p.originX, p.originY, placed))
-          break loop28_body
+          break loop29_body
         }
         placed += 1.0
         let area: AreaRect? = p.oof.area

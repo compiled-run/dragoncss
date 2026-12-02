@@ -3104,8 +3104,8 @@ func harness_parseString(_ c: Cursor) throws -> JsString {
   let out: JsArray<Double> = JsArray<Double>([])
   // ts: packages/translate/harness/harness.ts:269
   do {
-    loop36: while true {
-      loop36_body: do {
+    loop37: while true {
+      loop37_body: do {
         let ch: Double = try harness_peek(c)
         // ts: packages/translate/harness/harness.ts:271
         if (ch == -1.0) {
@@ -3123,7 +3123,7 @@ func harness_parseString(_ c: Cursor) throws -> JsString {
         // ts: packages/translate/harness/harness.ts:275
         if (ch != 92.0) {
           _ = jsPush(out, ch)
-          break loop36_body
+          break loop37_body
         }
         let e: Double = try harness_peek(c)
         c.pos += 1.0
@@ -3223,14 +3223,14 @@ func harness_parseArray(_ c: Cursor) throws -> any U_JsonArr_JsonBool_JsonNull_J
   }
   // ts: packages/translate/harness/harness.ts:334
   do {
-    loop35: while true {
-      loop35_body: do {
+    loop36: while true {
+      loop36_body: do {
         _ = try jsPush(items, harness_parseValue(c))
         try harness_skipWs(c)
         // ts: packages/translate/harness/harness.ts:337
         if try (harness_peek(c) == 44.0) {
           c.pos += 1.0
-          break loop35_body
+          break loop36_body
         }
         try harness_expect(c, 93.0)
         return JsonArr(HS.s_arr, items)
@@ -3252,8 +3252,8 @@ func harness_parseObject(_ c: Cursor) throws -> any U_JsonArr_JsonBool_JsonNull_
   }
   // ts: packages/translate/harness/harness.ts:355
   do {
-    loop34: while true {
-      loop34_body: do {
+    loop35: while true {
+      loop35_body: do {
         try harness_skipWs(c)
         let key: JsString = try harness_parseString(c)
         try harness_skipWs(c)
@@ -3269,7 +3269,7 @@ func harness_parseObject(_ c: Cursor) throws -> any U_JsonArr_JsonBool_JsonNull_
         // ts: packages/translate/harness/harness.ts:365
         if try (harness_peek(c) == 44.0) {
           c.pos += 1.0
-          break loop34_body
+          break loop35_body
         }
         try harness_expect(c, 125.0)
         return JsonObj(HS.s_obj, keys, values)
@@ -4731,11 +4731,11 @@ func harness_replayMeasurer(_ s: Shaping, _ faults: EngineFaults) throws -> Text
     // ts: packages/translate/harness/harness.ts:1615
     do {
       var i: Double = 0.0
-      loop28: while (i < jsLength(units)) {
-        loop28_body: do {
+      loop29: while (i < jsLength(units)) {
+        loop29_body: do {
           // ts: packages/translate/harness/harness.ts:1616
           if try (jsUnwrap(jsAt(units, i)) < 0.0) {
-            break loop28_body
+            break loop29_body
           }
           // ts: packages/translate/harness/harness.ts:1617
           if (k == codePoint) {
@@ -9258,13 +9258,13 @@ func harness_groupedRoot(_ page: any U_JsonArr_JsonBool_JsonNull_JsonNum_JsonObj
     // ts: packages/translate/harness/harness.ts:4547
     do {
       var ti: Double = 0.0
-      loop39: while (ti < jsLength(indexes)) {
-        loop39_body: do {
+      loop40: while (ti < jsLength(indexes)) {
+        loop40_body: do {
           let t: BoxIndex = try jsUnwrap(jsAt(indexes, ti))
           let box: JsonObj? = t.boxes.get(id)
           // ts: packages/translate/harness/harness.ts:4550
           if ((box == nil) || (t === own)) {
-            break loop39_body
+            break loop40_body
           }
           let others: JsArray<JsString> = JsArray<JsString>([])
           let ks: JsArray<any U_JsonArr_JsonBool_JsonNull_JsonNum_JsonObj_JsonStr> = try harness_arr(harness_field(jsUnwrap(box), HS.s_children, at), jsConcat(at, HS.s459))
@@ -9290,21 +9290,21 @@ func harness_groupedRoot(_ page: any U_JsonArr_JsonBool_JsonNull_JsonNum_JsonObj
     // ts: packages/translate/harness/harness.ts:4561
     do {
       var i: Double = 0.0
-      loop40: while (i < jsLength(order)) {
-        loop40_body: do {
+      loop41: while (i < jsLength(order)) {
+        loop41_body: do {
           let key: JsString = try jsUnwrap(jsAt(order, i))
           let leaf: (any U_JsonArr_JsonBool_JsonNull_JsonNum_JsonObj_JsonStr)? = leaves.get(key)
           // ts: packages/translate/harness/harness.ts:4564
           if (leaf != nil) {
             _ = try jsPush(items, jsUnwrap(leaf))
-            break loop40_body
+            break loop41_body
           }
           let childOwner: BoxIndex = try jsUnwrap(jsAt(indexes, ownerOf(key)))
           let child: JsonObj? = childOwner.boxes.get(key)
           let under: JsString? = childOwner.parents.get(key)
           // ts: packages/translate/harness/harness.ts:4571
           if try (((child == nil) || (under == nil)) || (jsUnwrap(under) != id)) {
-            break loop40_body
+            break loop41_body
           }
           _ = try jsPush(items, ((harness_kindOf(jsUnwrap(child), at) == HS.s_box) ? (compose(key) as any U_JsonArr_JsonBool_JsonNull_JsonNum_JsonObj_JsonStr) : (jsUnwrap(child) as any U_JsonArr_JsonBool_JsonNull_JsonNum_JsonObj_JsonStr)))
         }

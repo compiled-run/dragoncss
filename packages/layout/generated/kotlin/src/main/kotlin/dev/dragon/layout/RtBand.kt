@@ -182,11 +182,11 @@ fun rtBand_atomHolds(atom: BandAtom, width: Double, height: Double, env: BandEnv
     }
     // ts: packages/layout/src/rt-band.ts:129
     run {
-      val _a296 = atom.comparisons
-      var _i296 = 0
-      while (_i296 < _a296.size) {
-        val c: BandComparison = _a296[_i296]
-        _i296++
+      val _a297 = atom.comparisons
+      var _i297 = 0
+      while (_i297 < _a297.size) {
+        val c: BandComparison = _a297[_i297]
+        _i297++
         val holds: Boolean = (if ((c.num == 1.0)) rtBand_compareScale(rtBand_twoDecimals(actual), rtBand_twoDecimals(c.value), c.op) else rtBand_compareScale(actual, c.value, c.op))
         // ts: packages/layout/src/rt-band.ts:131
         if ((!holds)) {
@@ -209,11 +209,11 @@ fun rtBand_atomHolds(atom: BandAtom, width: Double, height: Double, env: BandEnv
     }
     // ts: packages/layout/src/rt-band.ts:139
     run {
-      val _a297 = atom.comparisons
-      var _i297 = 0
-      while (_i297 < _a297.size) {
-        val c: BandComparison = _a297[_i297]
-        _i297++
+      val _a298 = atom.comparisons
+      var _i298 = 0
+      while (_i298 < _a298.size) {
+        val c: BandComparison = _a298[_i298]
+        _i298++
         // ts: packages/layout/src/rt-band.ts:139
         if ((!rtBand_compareMedia(actual, c.value, c.op, faults))) {
           return false
@@ -238,11 +238,11 @@ fun rtBand_atomHolds(atom: BandAtom, width: Double, height: Double, env: BandEnv
   }
   // ts: packages/layout/src/rt-band.ts:151
   run {
-    val _a298 = atom.comparisons
-    var _i298 = 0
-    while (_i298 < _a298.size) {
-      val c: BandComparison = _a298[_i298]
-      _i298++
+    val _a299 = atom.comparisons
+    var _i299 = 0
+    while (_i299 < _a299.size) {
+      val c: BandComparison = _a299[_i299]
+      _i299++
       // ts: packages/layout/src/rt-band.ts:151
       if ((!rtBand_compareMedia((w * c.den), (h * c.num), c.op, faults))) {
         return false
@@ -257,11 +257,11 @@ fun rtBand_truthVector(table: BandTable, width: Double, height: Double, env: Ban
   val out: JsArray<Boolean> = jsArrayOf<Boolean>()
   // ts: packages/layout/src/rt-band.ts:158
   run {
-    val _a299 = table.atoms
-    var _i299 = 0
-    while (_i299 < _a299.size) {
-      val a: BandAtom = _a299[_i299]
-      _i299++
+    val _a300 = table.atoms
+    var _i300 = 0
+    while (_i300 < _a300.size) {
+      val a: BandAtom = _a300[_i300]
+      _i300++
       jsPush(out, rtBand_atomHolds(a, width, height, env, faults))
     }
   }
@@ -302,11 +302,11 @@ fun rtBand_bandIndex(table: BandTable, width: Double, height: Double, env: BandE
   var bits: String = ""
   // ts: packages/layout/src/rt-band.ts:173
   run {
-    val _a300 = v
-    var _i300 = 0
-    while (_i300 < _a300.size) {
-      val x: Boolean = _a300[_i300]
-      _i300++
+    val _a301 = v
+    var _i301 = 0
+    while (_i301 < _a301.size) {
+      val x: Boolean = _a301[_i301]
+      _i301++
       bits += (if (x) "1" else "0")
     }
   }
@@ -345,11 +345,11 @@ fun rtBand_androidPointerReadings(sources: JsArray<Double>, faults: BandFaults):
   var anyHover: Boolean = false
   // ts: packages/layout/src/rt-band.ts:221
   run {
-    val _a301 = sources
-    var _i301 = 0
-    while (_i301 < _a301.size) {
-      val s: Double = _a301[_i301]
-      _i301++
+    val _a302 = sources
+    var _i302 = 0
+    while (_i302 < _a302.size) {
+      val s: Double = _a302[_i302]
+      _i302++
       // ts: packages/layout/src/rt-band.ts:222
       if ((((rtBand_hasSource(s, rtBand_SOURCE_MOUSE) || rtBand_hasSource(s, rtBand_SOURCE_STYLUS)) || rtBand_hasSource(s, rtBand_SOURCE_TOUCHPAD)) || rtBand_hasSource(s, rtBand_SOURCE_TRACKBALL))) {
         anyFine = true
