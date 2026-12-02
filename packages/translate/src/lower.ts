@@ -19,6 +19,7 @@ const HOST_FUNCS: Readonly<Record<string, Builtin>> = {
   hexBits: 'hostHexBits',
   parseNumber: 'hostParseNumber',
   fromCodePoints: 'hostFromCodePoint',
+  scanJson: 'hostScanJson',
 };
 
 export type LowerOptions = {
