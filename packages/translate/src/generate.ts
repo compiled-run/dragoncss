@@ -220,8 +220,14 @@ export function swiftFiles(l: Lowered, fault: Fault | null = null): Files {
   out.set(`${src}/Prelude.swift`, header('//', 'the Swift prelude (native-strategy.md 1.4-1.6)', digest) + swiftPrelude(preludeFault(fault)));
   out.set(`${src}/Strings.swift`, header('//', `the string literals of packages/layout/src (sources ${sourcesDigest(engine)})`, digest)
     + `public enum S {\n${[...S.entries()].map(([s, n]) => `  public static let ${n} = JsString(${swiftStringLiteral(s)})`).join('\n')}\n}\n`);
+  const harnessOnly = harness.decls.filter((d): d is UnionDecl => d.kind === 'union' && !engineUnions.has(d.name));
+  // The union base lives in the engine module, which cannot name the harness's own types.
+  for (const u of harnessOnly) {
+    const f = u.common.find((x) => x.name !== 'kind');
+    if (f !== undefined) throw new Error(`harness union ${u.name} shares field ${f.name}; only kind can be shared by a harness-only union`);
+  }
   out.set(`${src}/Unions.swift`, header('//', `the union types of packages/layout/src (sources ${sourcesDigest(engine)})`, digest)
-    + [...engineUnions.values()].map((u) => em.unionDecl(u)).join('\n\n') + '\n');
+    + [em.unionBase([...engineUnions.values(), ...harnessOnly]), ...[...engineUnions.values()].map((u) => em.unionDecl(u))].join('\n\n') + '\n');
   for (const s of engine.sources) {
     const ds = declsIn(engine, s.file);
     if (ds.length === 0) continue;
@@ -233,7 +239,7 @@ export function swiftFiles(l: Lowered, fault: Fault | null = null): Files {
   const HS = stringNames(harness.strings);
   const hem = new SwiftEmitter({ access: '', stringsEnum: 'HS', strings: HS }, classes);
   const hsrc = 'Sources/DragonLayoutHarness';
-  const hUnions = harness.decls.filter((d): d is UnionDecl => d.kind === 'union' && !engineUnions.has(d.name));
+  const hUnions = harnessOnly;
   const hDecls = declsIn(harness, harnessRel);
   const importLine = '#if canImport(DragonLayout)\nimport DragonLayout\n#endif\n\n';
   out.set(`${hsrc}/Harness.swift`, header('//', sourceWhat(harness, harnessRel), digest) + importLine
