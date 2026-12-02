@@ -4451,20 +4451,37 @@ export function runMarklessRowsLayoutWithPlan(line: string, sent: ParsedMarkless
  * change to the root; and per measurer, viewport, safe area and root font size, the layouts made of each node (block.ts
  * KeptLayouts), which a node not made new answers from. When the JSON nodes turn (SESSION_BOXES), the layouts are dropped too.
  */
-export type MarklessSession = { readonly sent: ParsedMarklessPlan; readonly json: JsonKeep; readonly measurers: Map<string, SessionMeasurer>; layouts: Map<string, KeptLayouts>; environments: number };
+export type MarklessSession = {
+  readonly sent: ParsedMarklessPlan;
+  readonly json: JsonKeep;
+  readonly measurers: Map<string, SessionMeasurer>;
+  layouts: Map<string, KeptLayouts>;
+  environments: number;
+  /** Each line's answer, by the line: a layout reads only its line, the plan and the measurer, so the same line answers the same. */
+  answers: Map<string, string>;
+  lastAnswers: Map<string, string>;
+  answerCount: number;
+  /** The shaper the kept rows answers were made with; another drops them. */
+  shaper: GlyphShaper | null;
+};
 
 /** A ratio's measurer and the shaper it shapes live text with (null: recorded shapes only). */
 type SessionMeasurer = { readonly live: GlyphShaper | null; readonly measurer: TextMeasurer };
 
 /** The most environments a session keeps layouts for; one more drops them all. */
 const SESSION_ENVIRONMENTS = 8;
+/** The most answers a session keeps between turns of its answers, as with SESSION_BOXES. */
+const SESSION_ANSWERS = 64;
 
 export function newMarklessSession(sent: ParsedMarklessPlan): MarklessSession {
-  return { sent, json: newJsonKeep(), measurers: new Map(), layouts: new Map(), environments: 0 };
+  return { sent, json: newJsonKeep(), measurers: new Map(), layouts: new Map(), environments: 0, answers: new Map(), lastAnswers: new Map(), answerCount: 0, shaper: null };
 }
 
 /** runMarklessLayoutWithPlan of `line`, in the page's session. */
 export function runMarklessLayoutInSession(line: string, session: MarklessSession): string {
+  const key = `layout ${line}`;
+  const had = keptAnswer(session, key);
+  if (had !== null) return had;
   let out = '';
   try {
     out = marklessLayout(layoutObj(withPlan(line, session.sent)), null, session);
@@ -4472,11 +4489,21 @@ export function runMarklessLayoutInSession(line: string, session: MarklessSessio
     out = e instanceof HarnessError ? `["harness-error",${q(e.detail)}]` : '["threw"]';
   }
   turnSession(session);
+  keepAnswer(session, key, out);
   return out;
 }
 
 /** runMarklessRowsLayoutWithPlan of `line`, in the page's session. */
 export function runMarklessRowsLayoutInSession(line: string, session: MarklessSession, shaper: GlyphShaper): string {
+  const key = `rows ${line}`;
+  if (!sameShaper(session.shaper, shaper)) {
+    session.answers = new Map();
+    session.lastAnswers = new Map();
+    session.answerCount = 0;
+    session.shaper = shaper;
+  }
+  const had = keptAnswer(session, key);
+  if (had !== null) return had;
   let out = '';
   try {
     out = marklessLayout(rowsLayoutObj(withPlan(line, session.sent)), shaper, session);
@@ -4484,7 +4511,30 @@ export function runMarklessRowsLayoutInSession(line: string, session: MarklessSe
     out = e instanceof HarnessError ? `["harness-error",${q(e.detail)}]` : '["threw"]';
   }
   turnSession(session);
+  keepAnswer(session, key, out);
   return out;
+}
+
+/** The answer the session gave this line since its answers last turned, or before it; null if none. */
+function keptAnswer(session: MarklessSession, key: string): string | null {
+  const now = session.answers.get(key);
+  if (now !== undefined) return now;
+  const before = session.lastAnswers.get(key);
+  if (before === undefined) return null;
+  keepAnswer(session, key, before);
+  return before;
+}
+
+/** Keeps a line's answer, except one that threw outside the harness's own refusals (a host out of memory), which may not recur. */
+function keepAnswer(session: MarklessSession, key: string, out: string): void {
+  if (out === '["threw"]') return;
+  if (session.answerCount >= SESSION_ANSWERS) {
+    session.lastAnswers = session.answers;
+    session.answers = new Map();
+    session.answerCount = 0;
+  }
+  session.answers.set(key, out);
+  session.answerCount++;
 }
 
 function turnSession(session: MarklessSession): void {
