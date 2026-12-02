@@ -217,6 +217,13 @@ describe('the harness JSON reader', () => {
     for (const t of EDGES) same(t, JSON.stringify(t));
   });
 
+  it('reads a number token longer than the engine takes as call arguments', () => {
+    // The code-point reader above spread the token into one call and threw a RangeError here, so this checks the value itself.
+    const long = `1${'0'.repeat(300)}.${'0'.repeat(1_000_000)}`;
+    expect(parseJson(long)).toEqual({ kind: 'num', num: 1e300 });
+    expect(parseJson(`[${long}]`)).toEqual(parseJson('[1e300]'));
+  });
+
   it('reads every example plan and input exactly as before, and every text cut short or broken in it', () => {
     const dirs = ['examples/markless-styles/input', 'packages/translate/test'].map((d) => join(ROOT, d));
     const texts: string[] = [];

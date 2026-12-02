@@ -125,7 +125,7 @@ export function scanJson(text: string, strs: string[], nums: number[]): number[]
       if (peekAt(0) === 0x2b || peekAt(0) === 0x2d) pos++;
       digits();
     }
-    return Number(String.fromCodePoint(...cps.slice(start, pos)));
+    return Number(fromCodePoints(cps.slice(start, pos)));
   };
   const word = (w: readonly number[]): void => {
     for (const cp of w) expect(cp);
