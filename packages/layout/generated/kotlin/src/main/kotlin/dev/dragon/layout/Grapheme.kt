@@ -72,12 +72,12 @@ fun grapheme_pictographicZwjBefore(cps: JsArray<Double>, i: Double): Boolean {
   // ts: packages/layout/src/grapheme.ts:54
   run {
     var j: Double = (i - 2.0)
-    loop68@ while ((j >= 0.0)) {
-      loop68_body@ do {
+    loop69@ while ((j >= 0.0)) {
+      loop69_body@ do {
         val cp: Double = jsUnwrap(jsAt(cps, j))
         // ts: packages/layout/src/grapheme.ts:56
         if ((grapheme_graphemeBreakProperty(cp) == graphemeData_GCB_EXTEND)) {
-          break@loop68_body
+          break@loop69_body
         }
         return grapheme_isPictographic(cp)
       } while (false)

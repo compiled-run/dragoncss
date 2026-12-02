@@ -294,6 +294,20 @@ describe('a calculated line height is built as the engine\'s LineHeightCalc (non
     const root = { kind: 'box', id: 'p', boxType: 'element', style: rest, strut: null, marker: null, children: [] } as const;
     for (const lang of ['swift', 'kotlin'] as const) expect(() => inputFunctions(lang, root as never, 't'), lang).toThrow('LayoutStyle.grid is missing');
   });
+  // An inline-block checkbox (controls-checkbox-inline) written as select-inner is no atomic inline on the device: every host
+  // crashed warming the case up with "words mixes boxes and inline content".
+  it('writes each field-less control kind as itself: a theme-leaf checkbox stays a theme-leaf', () => {
+    const base = nativeRoot();
+    const control = (kind: string) => ({ kind: 'control', id: 'c', boxType: 'element', style: { ...(base.style as object), display: 'inline-block' }, control: { kind }, strut: null, children: [] });
+    const types: Record<string, string> = { 'theme-leaf': 'ControlKind_themeLeaf', 'select-inner': 'ControlKind_selectInner', 'button-block': 'ControlKind_buttonBlock', 'text-editor': 'ControlKind_textEditor', 'text-placeholder': 'ControlKind_textPlaceholder', fieldset: 'ControlKind_fieldset', legend: 'ControlKind_legend' };
+    for (const lang of ['swift', 'kotlin'] as const) {
+      const q = lang === 'swift' ? (s: string) => `JsString("${s}")` : (s: string) => `"${s}"`;
+      for (const [kind, type] of Object.entries(types)) {
+        const src = inputFunctions(lang, { ...base, children: [control(kind)] } as never, 't').decls.join('\n');
+        expect(src, `${lang} ${kind}`).toContain(`${type}(${q(kind)})`);
+      }
+    }
+  });
 });
 
 // Review of #72 at 42fd630b81: an element whose computed transform differs between two reachable cases (a state change) moves

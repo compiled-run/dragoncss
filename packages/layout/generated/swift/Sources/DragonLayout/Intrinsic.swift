@@ -15,7 +15,7 @@ public func intrinsic_intrinsicContentInlineSize(_ ctx: Ctx, _ node: any U_Contr
   if ((node.kind == S.s_control) && ((node as! ControlBox).control.kind == S.s_text_field)) {
     // ts: packages/layout/src/intrinsic.ts:28
     if (((node as! ControlBox).control as! ControlKind_textField).avgChar == S.s_unmeasured) {
-      try unsupported_unsupported(S.s_text_field_avg_char, (node as! ControlBox).id, S.s749, jsConcat(S.s1229, kind, S.s262, (node as! ControlBox).id, S.s186))
+      try unsupported_unsupported(S.s_text_field_avg_char, (node as! ControlBox).id, S.s749, jsConcat(S.s1230, kind, S.s262, (node as! ControlBox).id, S.s186))
     }
     return try controls_textFieldInlineSize(ctx.measurer, ((node as! ControlBox).control as! ControlKind_textField))
   }
@@ -27,7 +27,7 @@ public func intrinsic_intrinsicContentInlineSize(_ ctx: Ctx, _ node: any U_Contr
   if ((node.kind == S.s_control) && ((node as! ControlBox).control.kind == S.s_text_area)) {
     // ts: packages/layout/src/intrinsic.ts:34
     if (((node as! ControlBox).control as! ControlKind_textArea).avgChar == S.s_unmeasured) {
-      try unsupported_unsupported(S.s_text_field_avg_char, (node as! ControlBox).id, S.s749, jsConcat(S.s1229, kind, S.s263, (node as! ControlBox).id, S.s186))
+      try unsupported_unsupported(S.s_text_field_avg_char, (node as! ControlBox).id, S.s749, jsConcat(S.s1230, kind, S.s263, (node as! ControlBox).id, S.s186))
     }
     return try controls_textAreaInlineSize(ctx.measurer, ((node as! ControlBox).control as! ControlKind_textArea))
   }
@@ -40,7 +40,7 @@ public func intrinsic_intrinsicContentInlineSize(_ ctx: Ctx, _ node: any U_Contr
   let kids: JsArray<any U_ControlBox_InlineBox_LayoutBox_LineBreak_ReplacedLeaf_TextLeaf> = box.children
   // ts: packages/layout/src/intrinsic.ts:44
   if (box.style.multicol != nil) {
-    try unsupported_unsupported(S.s_multicol, box.id, S.s743, jsConcat(S.s1229, kind, S.s261, box.id, S.s137))
+    try unsupported_unsupported(S.s_multicol, box.id, S.s743, jsConcat(S.s1230, kind, S.s261, box.id, S.s137))
   }
   // ts: packages/layout/src/intrinsic.ts:45
   if (box.style.display == S.s_flex) {

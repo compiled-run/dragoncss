@@ -7,7 +7,9 @@ import type { ControlBox, LayoutBox, LayoutInput, LayoutStyle, Overflow, Replace
 import { isScrollContainer } from '../src/box.ts';
 import type { PlacedLine } from '../src/inline.ts';
 import { ZERO } from '../src/units.ts';
-import { OverflowRefusal, PLACED_LINE_FIELDS, refuseLineLevelBoxes, scrollMetrics, scrollMetricsWithFaults, scrollRanges } from '../src/overflow.ts';
+import { OverflowRefusal, PLACED_LINE_FIELDS, refuseLineLevelBoxes, scrollMetrics, scrollMetricsOfPlaced, scrollMetricsWithFaults, scrollRanges, scrollRangesOfPlaced } from '../src/overflow.ts';
+import { layoutWithInflow } from '../src/layout.ts';
+import { NO_GRID_FAULTS } from '../src/grid.ts';
 import { ahemFont, box, br, control, divStyle, neutralEnvironment, pct, px, span, text } from './helpers.ts';
 
 const input = (children: (LayoutBox | ControlBox | ReplacedLeaf)[], html: Partial<LayoutStyle> = {}): LayoutInput => ({
@@ -147,6 +149,19 @@ describe('scrollable overflow (Blink ScrollableOverflowCalculator)', () => {
     expect(r.kind === 'refused' ? r.nodeId : '').toBe('k');
   });
 
+  it('decides scroll ranges and metrics from a layout the caller already made exactly as it would make it', () => {
+    const range = control('range', { kind: 'range', defaultInlineSize: 129 }, {});
+    const cases = [
+      input([box('s', sc('auto'), [box('c', { width: px(300), height: px(250) }, [])]), box('h', sc('hidden'), [text('t', 'x '.repeat(80))])]),
+      input([box('s', sc('auto'), [range])]),
+      input([box('w', { width: px(900), height: px(1400) }, [])]),
+    ];
+    for (const i of cases) {
+      const placed = layoutWithInflow(i, ahemMeasurer, NO_ENGINE_FAULTS, NO_GRID_FAULTS);
+      expect(scrollRangesOfPlaced(i, ahemMeasurer, NO_ENGINE_FAULTS, placed)).toEqual(scrollRanges(i, ahemMeasurer));
+      for (const d of ['ltr', 'rtl'] as const) expect(scrollMetricsOfPlaced(i, ahemMeasurer, d, NO_ENGINE_FAULTS, placed)).toEqual(scrollMetricsWithFaults(i, ahemMeasurer, d, NO_ENGINE_FAULTS));
+    }
+  });
   it('a block button is decided as the plain box it lays out as; any other control, or one that scrolls, is refused', () => {
     // Chrome's button with visible overflow adds its contents' overflow to its ancestors' as a plain box does (parity fixture
     // overflow-controls, its scroll metrics equal Chrome at DPR 1, 2, 3 and 2.625), so a 300 px button in a 100 px box scrolls 200 px.

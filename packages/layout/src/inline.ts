@@ -18,7 +18,7 @@ import type { FontMetrics } from './text.ts';
 import { AHEM_FACE_ID, AHEM_FONT_DATA, coveredIndex, NORMAL_NUMERIC, sameNumeric } from './text.ts';
 import { scriptCode, scriptExtensions, USCRIPT_COMMON, USCRIPT_INHERITED, USCRIPT_LATIN } from './script-data.ts';
 import type { AnywhereBreak, BreakItem, BreakResult, BrokenLine, LineView, ShapeItem } from './shaping.ts';
-import { breakItemLines, breakMayShape, justifiedViewWidth, subView } from './shaping.ts';
+import { breakItemLines, breakMayShape, justifiedViewWidth, shapeEveryUnsafeEdge, subView } from './shaping.ts';
 import type { FitFaults } from './linefit.ts';
 import { fitsAvailable, isHangingSpace } from './linefit.ts';
 import { unsupported } from './unsupported.ts';
@@ -1620,8 +1620,9 @@ function breakShapedLines(ctx: Ctx, box: LayoutBox, ifc: Ifc, available: LU, ind
   const wrap = firstLeaf === undefined || firstLeaf.textWrapMode === 'wrap';
   const anywhere: AnywhereBreak = { anywhere: ifc.anywhere, always: ifc.anywhere && ctx.faults.breakAnywhereAlways, graphemes: s.graphemes, graphemeAtEnd: s.graphemeAtEnd };
   if (atWidth && wrap && ctx.widthDependence.length === 0) {
-    const why = breakMayShape(s.items, needsAccurateEnd(ctx, box), anywhere);
+    const why = breakMayShape(s.items, needsAccurateEnd(ctx, box), anywhere, ctx.lineEdges === 'width');
     if (why !== null) widthDepends(ctx, `${box.id}: ${why}`);
+    else if (ctx.lineEdges === 'shape') shapeEveryUnsafeEdge(s.items, anywhere);
   }
   const r = breakItemLines(s.items, add(available, slack), wrap, needsAccurateEnd(ctx, box), !ctx.faults.fitWithoutEpsilon, ifc.mode === 'preserve', indent, ctx.faults.indentEveryLine, ctx.faults.indentAfterBr, anywhere);
   if (!r.ok) unsupported('line-break', box.id, 'css-text-3 §5', r.reason);

@@ -77,12 +77,12 @@ fun position_checkOutOfFlowSiblings(ctx: Ctx, box: LayoutBox): Unit {
   // ts: packages/layout/src/position.ts:52
   run {
     var i: Double = 0.0
-    loop34@ while ((i < jsLength(box.children))) {
-      loop34_body@ do {
+    loop37@ while ((i < jsLength(box.children))) {
+      loop37_body@ do {
         val oof: U_ControlBox_InlineBox_LayoutBox_LineBreak_ReplacedLeaf_TextLeaf = jsUnwrap(jsAt(box.children, i))
         // ts: packages/layout/src/position.ts:54
         if ((!jsStrEq(oof.kind, "box") || (!position_isOutOfFlow(ctx, (oof as LayoutBox))))) {
-          break@loop34_body
+          break@loop37_body
         }
         // ts: packages/layout/src/position.ts:55
         if ((position_inlineRunBeside(ctx, box, i, -1.0) || position_inlineRunBeside(ctx, box, i, 1.0))) {
@@ -99,12 +99,12 @@ fun position_inlineRunBeside(ctx: Ctx, box: LayoutBox, index: Double, step: Doub
   // ts: packages/layout/src/position.ts:63
   run {
     var i: Double = (index + step)
-    loop39@ while (((i >= 0.0) && (i < jsLength(box.children)))) {
-      loop39_body@ do {
+    loop45@ while (((i >= 0.0) && (i < jsLength(box.children)))) {
+      loop45_body@ do {
         val k: U_ControlBox_InlineBox_LayoutBox_LineBreak_ReplacedLeaf_TextLeaf = jsUnwrap(jsAt(box.children, i))
         // ts: packages/layout/src/position.ts:65
         if ((jsStrEq(k.kind, "box") && (position_isOutOfFlow(ctx, (k as LayoutBox)) || !jsStrEq((k as LayoutBox).style.float, "none")))) {
-          break@loop39_body
+          break@loop45_body
         }
         // ts: packages/layout/src/position.ts:66
         if (((!jsStrEq(k.kind, "box") && !jsStrEq((k as U_ControlBox_InlineBox_LineBreak_ReplacedLeaf_TextLeaf).kind, "control")) && !jsStrEq((k as U_InlineBox_LineBreak_ReplacedLeaf_TextLeaf).kind, "replaced"))) {

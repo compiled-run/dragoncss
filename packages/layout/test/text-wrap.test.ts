@@ -9,7 +9,7 @@ import { linePenaltyOf, scoreBreakPoints } from '../src/text-wrap.ts';
 import { ahemFont, box, neutralEnvironment, px, span, text } from './helpers.ts';
 import { UnsupportedSignal } from '../src/unsupported.ts';
 
-const ctx = (faults: EngineFaults = NO_ENGINE_FAULTS) => ({ measurer: ahemMeasurer, devicePixelRatio: 1, faults, gridFaults: NO_GRID_FAULTS, ifcs: new Map(), widthDependence: [] });
+const ctx = (faults: EngineFaults = NO_ENGINE_FAULTS) => ({ measurer: ahemMeasurer, devicePixelRatio: 1, faults, gridFaults: NO_GRID_FAULTS, ifcs: new Map(), widthDependence: [], lineEdges: 'width' as const });
 const BALANCE: TextWrapStyle = { kind: 'balance', zoom: 1 };
 const PRETTY: TextWrapStyle = { kind: 'pretty', zoom: 1 };
 

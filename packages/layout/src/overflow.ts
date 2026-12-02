@@ -12,7 +12,7 @@ import type { Ctx, EngineFaults, Strut } from './block.ts';
 import { directionOf, EMPTY_STRUT, NO_ENGINE_FAULTS } from './block.ts';
 import { NO_GRID_FAULTS } from './grid.ts';
 import { plainBox } from './controls.ts';
-import type { InflowBounds, LayoutRect } from './layout.ts';
+import type { InflowBounds, LayoutRect, LayoutWithInflow } from './layout.ts';
 import { absoluteRects, layoutMeasurer, layoutWithInflow, resolvedInput } from './layout.ts';
 import { UnsupportedSignal } from './unsupported.ts';
 import { placeLines } from './inline.ts';
@@ -105,14 +105,21 @@ type Index = {
 
 /** scrollMetrics with planted engine faults; only the parity harness's planted tests pass anything but NO_ENGINE_FAULTS. */
 export function scrollMetricsWithFaults(given: LayoutInput, measurer: TextMeasurer, viewportDirection: Direction, faults: EngineFaults): ScrollMetricsResult {
-  const placed = layoutWithInflow(given, measurer, faults, NO_GRID_FAULTS);
+  return scrollMetricsOfPlaced(given, measurer, viewportDirection, faults, layoutWithInflow(given, measurer, faults, NO_GRID_FAULTS));
+}
+
+/**
+ * scrollMetricsWithFaults from a layout the caller already made: placed must be layoutWithInflow(given, measurer, faults,
+ * NO_GRID_FAULTS), which this would otherwise make again.
+ */
+export function scrollMetricsOfPlaced(given: LayoutInput, measurer: TextMeasurer, viewportDirection: Direction, faults: EngineFaults, placed: LayoutWithInflow): ScrollMetricsResult {
   const r = placed.result;
   if (r.kind !== 'ok') return { kind: 'refused', nodeId: r.unsupported.nodeId, detail: `${r.unsupported.code}: ${r.unsupported.detail}` };
   const m = layoutMeasurer(measurer, faults);
   try {
     // The input as the layout above resolved it, with the caller's measurer.
     const input = resolvedInput(given, measurer, faults);
-    const ctx: Ctx = { measurer: m, devicePixelRatio: input.devicePixelRatio, faults, gridFaults: NO_GRID_FAULTS, ifcs: new Map(), widthDependence: [] };
+    const ctx: Ctx = { measurer: m, devicePixelRatio: input.devicePixelRatio, faults, gridFaults: NO_GRID_FAULTS, ifcs: new Map(), widthDependence: [], lineEdges: 'width' };
     const ix = indexOf(ctx, input, absoluteRects(r.boxes), placed.inflow);
     controlRefusal(ix);
     const containers: ScrollMetrics[] = [];
@@ -160,14 +167,21 @@ export function scrollRanges(input: LayoutInput, measurer: TextMeasurer): Scroll
  * viewport, and each container is decided on its own.
  */
 export function scrollRangesWithFaults(given: LayoutInput, measurer: TextMeasurer, faults: EngineFaults): ScrollRangesResult {
-  const placed = layoutWithInflow(given, measurer, faults, NO_GRID_FAULTS);
+  return scrollRangesOfPlaced(given, measurer, faults, layoutWithInflow(given, measurer, faults, NO_GRID_FAULTS));
+}
+
+/**
+ * scrollRangesWithFaults from a layout the caller already made: placed must be layoutWithInflow(given, measurer, faults,
+ * NO_GRID_FAULTS), which this would otherwise make again.
+ */
+export function scrollRangesOfPlaced(given: LayoutInput, measurer: TextMeasurer, faults: EngineFaults, placed: LayoutWithInflow): ScrollRangesResult {
   const r = placed.result;
   if (r.kind !== 'ok') return { kind: 'refused', nodeId: r.unsupported.nodeId, detail: `${r.unsupported.code}: ${r.unsupported.detail}` };
   let ix: Index;
   try {
     // The input as the layout above resolved it, with the caller's measurer (as scrollMetricsWithFaults).
     const input = resolvedInput(given, measurer, faults);
-    const ctx: Ctx = { measurer: layoutMeasurer(measurer, faults), devicePixelRatio: input.devicePixelRatio, faults, gridFaults: NO_GRID_FAULTS, ifcs: new Map(), widthDependence: [] };
+    const ctx: Ctx = { measurer: layoutMeasurer(measurer, faults), devicePixelRatio: input.devicePixelRatio, faults, gridFaults: NO_GRID_FAULTS, ifcs: new Map(), widthDependence: [], lineEdges: 'width' };
     ix = indexOf(ctx, input, absoluteRects(r.boxes), placed.inflow);
   } catch (e) {
     if (e instanceof UnsupportedSignal) return { kind: 'refused', nodeId: e.unsupported.nodeId, detail: `${e.unsupported.code}: ${e.unsupported.detail}` };

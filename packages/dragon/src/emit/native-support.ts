@@ -1083,7 +1083,7 @@ public final class DragonTree {
         bv.dragonScrollRefusal = scrollRefusals[id]
         // GEN-c: a symbol marker's paint rect and coverage from the translated paint-marker.ts, at its box's absolute LU origin.
         if let m = zMarkers[id], m.kind.description == "symbol" {
-          let mp = try paintMarker_markerSymbolPaint(Ctx(measurer, zoomed.devicePixelRatio, block_NO_ENGINE_FAULTS, grid_NO_GRID_FAULTS, JsObjectMap<LayoutBox, Ifc>(), JsArray<JsString>()), m, a.x, a.y)
+          let mp = try paintMarker_markerSymbolPaint(Ctx(measurer, zoomed.devicePixelRatio, block_NO_ENGINE_FAULTS, grid_NO_GRID_FAULTS, JsObjectMap<LayoutBox, Ifc>(), JsArray<JsString>(), JsString("width")), m, a.x, a.y)
           bv.dragonMarkerRect = [mp.left - e.left, mp.top - e.top, mp.right - mp.left, mp.bottom - mp.top]
           bv.dragonMarkerCoverage = mp.coverage.items
         }
@@ -1116,7 +1116,7 @@ public final class DragonTree {
     }
     for id in order {
       guard let tv = views[id] as? DragonTextView else { continue }
-      let ctx = Ctx(measurer, zoomed.devicePixelRatio, block_NO_ENGINE_FAULTS, grid_NO_GRID_FAULTS, JsObjectMap<LayoutBox, Ifc>(), JsArray<JsString>())
+      let ctx = Ctx(measurer, zoomed.devicePixelRatio, block_NO_ENGINE_FAULTS, grid_NO_GRID_FAULTS, JsObjectMap<LayoutBox, Ifc>(), JsArray<JsString>(), JsString("width"))
       // Dragon places every glyph from x (device px from the view's left): shaped, the glyph ids and advances are HarfBuzz's for
       // code points [from, to) (shaping_pieceGlyphs); otherwise cmap's ids advance by the instance size times the font-unit
       // advance / unitsPerEm, summed in float as textAdvanceAt does.
@@ -1278,7 +1278,7 @@ public final class DragonTree {
     }
     for (bId, idx) in fragments {
       guard let pId = zParent[bId], let p = zBoxes[pId], let be = edges[bId] else { fatalError("dragon: inline box \(bId) has no container") }
-      let ctx = Ctx(measurer, zoomed.devicePixelRatio, block_NO_ENGINE_FAULTS, grid_NO_GRID_FAULTS, JsObjectMap<LayoutBox, Ifc>(), JsArray<JsString>())
+      let ctx = Ctx(measurer, zoomed.devicePixelRatio, block_NO_ENGINE_FAULTS, grid_NO_GRID_FAULTS, JsObjectMap<LayoutBox, Ifc>(), JsArray<JsString>(), JsString("width"))
       let ifc = try inline_buildIfc(ctx, p)
       guard let b = ifc.boxes.items.firstIndex(where: { $0.id.description == bId }) else { fatalError("dragon: no inline box \(bId) in \(pId)") }
       var offsets: [Double] = []
@@ -2599,7 +2599,7 @@ class DragonTree(val context: Context) {
         v.dragonScrollRefusal = scrollRefusals[id]
         // GEN-c: a symbol marker's paint rect and coverage from the translated paint-marker.ts, at its box's absolute LU origin.
         if (marker != null && marker.kind == "symbol") {
-          val mp = paintMarker_markerSymbolPaint(Ctx(measurer, zoomed.devicePixelRatio, block_NO_ENGINE_FAULTS, grid_NO_GRID_FAULTS, JsObjectMap<LayoutBox, Ifc>(), JsArray<String>()), marker, a.x, a.y)
+          val mp = paintMarker_markerSymbolPaint(Ctx(measurer, zoomed.devicePixelRatio, block_NO_ENGINE_FAULTS, grid_NO_GRID_FAULTS, JsObjectMap<LayoutBox, Ifc>(), JsArray<String>(), "width"), marker, a.x, a.y)
           v.dragonMarkerRect = intArrayOf(dragonCheckedInt(mp.left - e.left, id + " marker x"), dragonCheckedInt(mp.top - e.top, id + " marker y"), dragonCheckedInt(mp.right - mp.left, id + " marker width"), dragonCheckedInt(mp.bottom - mp.top, id + " marker height"))
           v.dragonMarkerCoverage = mp.coverage.toList()
         }
@@ -2637,7 +2637,7 @@ class DragonTree(val context: Context) {
     }
     for (id in order) {
       val tv = views[id] as? DragonTextView ?: continue
-      val ctx = Ctx(measurer, zoomed.devicePixelRatio, block_NO_ENGINE_FAULTS, grid_NO_GRID_FAULTS, JsObjectMap<LayoutBox, Ifc>(), JsArray<String>())
+      val ctx = Ctx(measurer, zoomed.devicePixelRatio, block_NO_ENGINE_FAULTS, grid_NO_GRID_FAULTS, JsObjectMap<LayoutBox, Ifc>(), JsArray<String>(), "width")
       // Dragon places every glyph from x (device px from the view's left): shaped, the glyph ids and advances are HarfBuzz's for
       // code points [from, to) (shaping_pieceGlyphs); otherwise cmap's ids advance by the instance size times the font-unit
       // advance / unitsPerEm, summed in float as textAdvanceAt does.
@@ -2812,7 +2812,7 @@ class DragonTree(val context: Context) {
       val pId = zParent[bId] ?: throw IllegalStateException("dragon: inline box " + bId + " has no container")
       val p = zBoxes[pId] ?: throw IllegalStateException("dragon: no container " + pId)
       val be = edges[bId] ?: throw IllegalStateException("dragon: inline box " + bId + " is not placed")
-      val ctx = Ctx(measurer, zoomed.devicePixelRatio, block_NO_ENGINE_FAULTS, grid_NO_GRID_FAULTS, JsObjectMap<LayoutBox, Ifc>(), JsArray<String>())
+      val ctx = Ctx(measurer, zoomed.devicePixelRatio, block_NO_ENGINE_FAULTS, grid_NO_GRID_FAULTS, JsObjectMap<LayoutBox, Ifc>(), JsArray<String>(), "width")
       val ifc = inline_buildIfc(ctx, p)
       val b = ifc.boxes.indexOfFirst { it.id == bId }
       if (b < 0) throw IllegalStateException("dragon: no inline box " + bId + " in " + pId)
@@ -3475,29 +3475,27 @@ export function inputFunctions(lang: Lang, root: import('@dragon/layout').Layout
   // GEN-c: a list item's marker in the translated ListMarker's field order (input.ts): id, kind, symbol, text, font, lineHeight.
   const marker = (m: import('@dragon/layout').ListMarker | null): string =>
     m === null ? none : `ListMarker(${str(m.id)}, ${str(m.kind)}, ${m.symbol === null ? none : str(m.symbol)}, ${m.text === null ? none : str(m.text)}, ${fontSpecValue(lang, m.font)}, ${lineHeightValue(lang, m.lineHeight)})`;
-  // A control box's facts (input.ts ControlKind), in the translated ControlKind_<kind> types.
-  const controlKind = (c: import('@dragon/layout').ControlKind): string =>
-    c.kind === 'range'
-      ? `ControlKind_range(${str('range')}, ${doubleLit(c.defaultInlineSize)})`
-      : c.kind === 'slider-thumb'
-        ? `ControlKind_sliderThumb(${str('slider-thumb')}, ${doubleLit(c.ratio)})`
-        : c.kind === 'button-block'
-          ? `ControlKind_buttonBlock(${str('button-block')})`
-          : c.kind === 'text-field'
-            ? `ControlKind_textField(${str('text-field')}, ${doubleLit(c.size)}, ${fontSpecValue(lang, c.font)}, ${lineHeightValue(lang, c.lineHeight)}, ${str(c.avgChar)}, ${c.cancelButton === null ? none : `CancelButton(${doubleLit(c.cancelButton.marginStart)}, ${doubleLit(c.cancelButton.marginEnd)})`})`
-            : c.kind === 'text-area'
-              ? `ControlKind_textArea(${str('text-area')}, ${doubleLit(c.cols)}, ${doubleLit(c.rows)}, ${fontSpecValue(lang, c.font)}, ${lineHeightValue(lang, c.lineHeight)}, ${str(c.avgChar)}, ${doubleLit(c.scrollbarInline)}, ${doubleLit(c.scrollbarBlock)})`
-              : c.kind === 'text-editor'
-                ? `ControlKind_textEditor(${str('text-editor')})`
-                : c.kind === 'text-placeholder'
-                  ? `ControlKind_textPlaceholder(${str('text-placeholder')})`
-                  : c.kind === 'fieldset'
-                    ? `ControlKind_fieldset(${str('fieldset')})`
-                    : c.kind === 'legend'
-                      ? `ControlKind_legend(${str('legend')})`
-                      : c.kind === 'select-menulist'
-                        ? `ControlKind_selectMenulist(${str('select-menulist')}, ${fontSpecValue(lang, c.font)}, ${lineHeightValue(lang, c.lineHeight)}, ${doubleLit(c.arrowWidth)}, ${lang === 'swift' ? `JsArray<TextLeaf>([${c.options.map(inline).join(', ')}])` : `jsArrayOf<TextLeaf>(${c.options.map(inline).join(', ')})`})`
-                        : `ControlKind_selectInner(${str('select-inner')})`;
+  // A control box's facts (input.ts ControlKind), in the translated ControlKind_<kind> types; a new kind fails to compile here.
+  const controlKind = (c: import('@dragon/layout').ControlKind): string => {
+    switch (c.kind) {
+      case 'range': return `ControlKind_range(${str('range')}, ${doubleLit(c.defaultInlineSize)})`;
+      case 'slider-thumb': return `ControlKind_sliderThumb(${str('slider-thumb')}, ${doubleLit(c.ratio)})`;
+      case 'button-block': return `ControlKind_buttonBlock(${str('button-block')})`;
+      case 'text-field': return `ControlKind_textField(${str('text-field')}, ${doubleLit(c.size)}, ${fontSpecValue(lang, c.font)}, ${lineHeightValue(lang, c.lineHeight)}, ${str(c.avgChar)}, ${c.cancelButton === null ? none : `CancelButton(${doubleLit(c.cancelButton.marginStart)}, ${doubleLit(c.cancelButton.marginEnd)})`})`;
+      case 'text-area': return `ControlKind_textArea(${str('text-area')}, ${doubleLit(c.cols)}, ${doubleLit(c.rows)}, ${fontSpecValue(lang, c.font)}, ${lineHeightValue(lang, c.lineHeight)}, ${str(c.avgChar)}, ${doubleLit(c.scrollbarInline)}, ${doubleLit(c.scrollbarBlock)})`;
+      case 'text-editor': return `ControlKind_textEditor(${str('text-editor')})`;
+      case 'text-placeholder': return `ControlKind_textPlaceholder(${str('text-placeholder')})`;
+      case 'fieldset': return `ControlKind_fieldset(${str('fieldset')})`;
+      case 'legend': return `ControlKind_legend(${str('legend')})`;
+      case 'theme-leaf': return `ControlKind_themeLeaf(${str('theme-leaf')})`;
+      case 'select-menulist': return `ControlKind_selectMenulist(${str('select-menulist')}, ${fontSpecValue(lang, c.font)}, ${lineHeightValue(lang, c.lineHeight)}, ${doubleLit(c.arrowWidth)}, ${lang === 'swift' ? `JsArray<TextLeaf>([${c.options.map(inline).join(', ')}])` : `jsArrayOf<TextLeaf>(${c.options.map(inline).join(', ')})`})`;
+      case 'select-inner': return `ControlKind_selectInner(${str('select-inner')})`;
+      default: {
+        const unknown: never = c;
+        throw new Error(`a control kind the native input does not write: ${JSON.stringify(unknown)}`);
+      }
+    }
+  };
   const visit = (b: import('@dragon/layout').LayoutBox | import('@dragon/layout').ControlBox): string => {
     const name = `${prefix}Box${n++}`;
     const kids = b.children.map((c) => (c.kind === 'box' || c.kind === 'control' ? `${visit(c)}()` : c.kind === 'replaced' ? replaced(c) : inline(c)));
