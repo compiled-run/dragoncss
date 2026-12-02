@@ -85,11 +85,11 @@ public func truncate_codePoints(_ text: JsString, _ start: Double, _ end: Double
   var k: Double = 0.0
   // ts: packages/layout/src/truncate.ts:49
   do {
-    let _a430 = jsCodePoints(text)
-    var _i430 = 0
-    while _i430 < _a430.items.count {
-      let ch: JsString = _a430.items[_i430]
-      _i430 += 1
+    let _a432 = jsCodePoints(text)
+    var _i432 = 0
+    while _i432 < _a432.items.count {
+      let ch: JsString = _a432.items[_i432]
+      _i432 += 1
       // ts: packages/layout/src/truncate.ts:50
       if ((k >= start) && (k < end)) {
         out += ch
@@ -142,18 +142,18 @@ public func truncate_offsetToFit(_ ctx: Ctx, _ nodeId: JsString, _ s: TruncSourc
   var clusterEnd: Double = 0.0
   // ts: packages/layout/src/truncate.ts:85
   do {
-    let _a431 = result.runs
-    var _i431 = 0
-    while _i431 < _a431.items.count {
-      let run: ShapingRun = _a431.items[_i431]
-      _i431 += 1
+    let _a433 = result.runs
+    var _i433 = 0
+    while _i433 < _a433.items.count {
+      let run: ShapingRun = _a433.items[_i433]
+      _i433 += 1
       // ts: packages/layout/src/truncate.ts:86
       do {
-        let _a432 = run.glyphs
-        var _i432 = 0
-        while _i432 < _a432.items.count {
-          let g: ShapingGlyph = _a432.items[_i432]
-          _i432 += 1
+        let _a434 = run.glyphs
+        var _i434 = 0
+        while _i434 < _a434.items.count {
+          let g: ShapingGlyph = _a434.items[_i434]
+          _i434 += 1
           let at: Double = (run.start + g.ci)
           // ts: packages/layout/src/truncate.ts:88
           if ((at < s.start) || (at >= s.end)) {
@@ -228,25 +228,25 @@ public func truncate_truncateLine(_ ctx: Ctx, _ nodeId: JsString, _ available: D
   // ts: packages/layout/src/truncate.ts:139
   do {
     var i: Double = (jsLength(children) - 1.0)
-    loop52: while (i >= 0.0) {
-      loop52_body: do {
+    loop51: while (i >= 0.0) {
+      loop51_body: do {
         let c: TruncSource = try jsUnwrap(jsAt(children, i))
         let first: Bool = (i == 0.0)
         var space: Double = try units_sub(available, c.x)
         // ts: packages/layout/src/truncate.ts:143
         if (space <= 0.0) {
-          break loop52_body
+          break loop51_body
         }
         try space = units_sub(space, e.width)
         // ts: packages/layout/src/truncate.ts:145
         if (space >= c.width) {
           ellipsized = i
           try x = units_add(c.x, c.width)
-          break loop52
+          break loop51
         }
         // ts: packages/layout/src/truncate.ts:151
         if ((space <= 0.0) && (!first)) {
-          break loop52_body
+          break loop51_body
         }
         let length: Double = (c.end - c.start)
         let fit: Fit = try truncate_offsetToFit(ctx, nodeId, c, shaped, space)
@@ -255,7 +255,7 @@ public func truncate_truncateLine(_ ctx: Ctx, _ nodeId: JsString, _ available: D
         if ((n == 0.0) || (n == length)) {
           // ts: packages/layout/src/truncate.ts:156
           if (!first) {
-            break loop52_body
+            break loop51_body
           }
           n = ((n == 0.0) ? 1.0 : (length - 1.0))
         }
@@ -263,7 +263,7 @@ public func truncate_truncateLine(_ ctx: Ctx, _ nodeId: JsString, _ available: D
         count = n
         try cutWidth = ((n == fit.count) ? fit.width : truncate_truncatedWidth(ctx, nodeId, c, shaped, n))
         try x = units_add(c.x, cutWidth)
-        break loop52
+        break loop51
       }
       i -= 1.0
     }

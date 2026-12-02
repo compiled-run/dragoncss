@@ -83,11 +83,11 @@ public func position_isAbsolutelyPositioned(_ box: any U_ControlBox_LayoutBox_Re
 public func position_checkOutOfFlowSiblings(_ ctx: Ctx, _ box: LayoutBox) throws -> Void {
   // ts: packages/layout/src/position.ts:45
   do {
-    let _a258 = box.children
-    var _i258 = 0
-    while _i258 < _a258.items.count {
-      let k: any U_ControlBox_InlineBox_LayoutBox_LineBreak_ReplacedLeaf_TextLeaf = _a258.items[_i258]
-      _i258 += 1
+    let _a260 = box.children
+    var _i260 = 0
+    while _i260 < _a260.items.count {
+      let k: any U_ControlBox_InlineBox_LayoutBox_LineBreak_ReplacedLeaf_TextLeaf = _a260.items[_i260]
+      _i260 += 1
       // ts: packages/layout/src/position.ts:46
       if try ((k.kind == S.s_replaced) && position_isOutOfFlow(ctx, (k as! ReplacedLeaf))) {
         try unsupported_unsupported(S.s_replaced_out_of_flow, (k as! ReplacedLeaf).id, S.s354, jsConcat(S.s619, (k as! ReplacedLeaf).id, S.s136))
@@ -105,12 +105,12 @@ public func position_checkOutOfFlowSiblings(_ ctx: Ctx, _ box: LayoutBox) throws
   // ts: packages/layout/src/position.ts:52
   do {
     var i: Double = 0.0
-    loop37: while (i < jsLength(box.children)) {
-      loop37_body: do {
+    loop43: while (i < jsLength(box.children)) {
+      loop43_body: do {
         let oof: any U_ControlBox_InlineBox_LayoutBox_LineBreak_ReplacedLeaf_TextLeaf = try jsUnwrap(jsAt(box.children, i))
         // ts: packages/layout/src/position.ts:54
         if try ((oof.kind != S.s_box) || (!position_isOutOfFlow(ctx, (oof as! LayoutBox)))) {
-          break loop37_body
+          break loop43_body
         }
         // ts: packages/layout/src/position.ts:55
         if try (position_inlineRunBeside(ctx, box, i, -1.0) || position_inlineRunBeside(ctx, box, i, 1.0)) {
@@ -127,12 +127,12 @@ public func position_inlineRunBeside(_ ctx: Ctx, _ box: LayoutBox, _ index: Doub
   // ts: packages/layout/src/position.ts:63
   do {
     var i: Double = (index + step)
-    loop45: while ((i >= 0.0) && (i < jsLength(box.children))) {
-      loop45_body: do {
+    loop54: while ((i >= 0.0) && (i < jsLength(box.children))) {
+      loop54_body: do {
         let k: any U_ControlBox_InlineBox_LayoutBox_LineBreak_ReplacedLeaf_TextLeaf = try jsUnwrap(jsAt(box.children, i))
         // ts: packages/layout/src/position.ts:65
         if try ((k.kind == S.s_box) && (position_isOutOfFlow(ctx, (k as! LayoutBox)) || ((k as! LayoutBox).style.float != S.s_none))) {
-          break loop45_body
+          break loop54_body
         }
         // ts: packages/layout/src/position.ts:66
         if (((k.kind != S.s_box) && ((k as! any U_ControlBox_InlineBox_LineBreak_ReplacedLeaf_TextLeaf).kind != S.s_control)) && ((k as! any U_InlineBox_LineBreak_ReplacedLeaf_TextLeaf).kind != S.s_replaced)) {
@@ -159,11 +159,11 @@ public func position_inset(_ v: any U_Auto_LengthCalc_Percent_Px, _ basis: Doubl
 public func position_checkControlSubtree(_ ctx: Ctx, _ box: LayoutBox) throws -> Void {
   // ts: packages/layout/src/position.ts:79
   do {
-    let _a259 = box.children
-    var _i259 = 0
-    while _i259 < _a259.items.count {
-      let k: any U_ControlBox_InlineBox_LayoutBox_LineBreak_ReplacedLeaf_TextLeaf = _a259.items[_i259]
-      _i259 += 1
+    let _a261 = box.children
+    var _i261 = 0
+    while _i261 < _a261.items.count {
+      let k: any U_ControlBox_InlineBox_LayoutBox_LineBreak_ReplacedLeaf_TextLeaf = _a261.items[_i261]
+      _i261 += 1
       // ts: packages/layout/src/position.ts:80
       if ((k.kind != S.s_box) && ((k as! any U_ControlBox_InlineBox_LineBreak_ReplacedLeaf_TextLeaf).kind != S.s_control)) {
         continue

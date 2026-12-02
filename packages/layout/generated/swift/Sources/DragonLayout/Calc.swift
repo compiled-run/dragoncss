@@ -16,11 +16,11 @@ public func calc_calcHasPercent(_ e: any U_4133948d6cf9737b) throws -> Bool {
   case S.s_sum, S.s_product, S.s_min, S.s_max:
     // ts: packages/layout/src/calc.ts:52
     do {
-      let _a12 = (e as! any U_CalcMax_CalcMin_CalcProduct_CalcSum).terms
-      var _i12 = 0
-      while _i12 < _a12.items.count {
-        let t: any U_4133948d6cf9737b = _a12.items[_i12]
-        _i12 += 1
+      let _a13 = (e as! any U_CalcMax_CalcMin_CalcProduct_CalcSum).terms
+      var _i13 = 0
+      while _i13 < _a13.items.count {
+        let t: any U_4133948d6cf9737b = _a13.items[_i13]
+        _i13 += 1
         // ts: packages/layout/src/calc.ts:52
         if try calc_calcHasPercent(t) {
           return true
@@ -111,11 +111,11 @@ public func calc_evaluateCalc(_ e: any U_4133948d6cf9737b, _ maxValue: Double, _
     var m: Double = try calc_evaluateCalc(jsUnwrap(jsAt((e as! CalcMin).terms, 0.0)), maxValue, faults)
     // ts: packages/layout/src/calc.ts:114
     do {
-      let _a13 = (e as! CalcMin).terms
-      var _i13 = 0
-      while _i13 < _a13.items.count {
-        let t: any U_4133948d6cf9737b = _a13.items[_i13]
-        _i13 += 1
+      let _a14 = (e as! CalcMin).terms
+      var _i14 = 0
+      while _i14 < _a14.items.count {
+        let t: any U_4133948d6cf9737b = _a14.items[_i14]
+        _i14 += 1
         try m = units_floatMin(m, calc_evaluateCalc(t, maxValue, faults))
       }
     }
@@ -124,11 +124,11 @@ public func calc_evaluateCalc(_ e: any U_4133948d6cf9737b, _ maxValue: Double, _
     var m: Double = try calc_evaluateCalc(jsUnwrap(jsAt((e as! CalcMax).terms, 0.0)), maxValue, faults)
     // ts: packages/layout/src/calc.ts:119
     do {
-      let _a14 = (e as! CalcMax).terms
-      var _i14 = 0
-      while _i14 < _a14.items.count {
-        let t: any U_4133948d6cf9737b = _a14.items[_i14]
-        _i14 += 1
+      let _a15 = (e as! CalcMax).terms
+      var _i15 = 0
+      while _i15 < _a15.items.count {
+        let t: any U_4133948d6cf9737b = _a15.items[_i15]
+        _i15 += 1
         try m = units_floatMax(m, calc_evaluateCalc(t, maxValue, faults))
       }
     }

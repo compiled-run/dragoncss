@@ -357,11 +357,11 @@ val inline_NEARLY_MAX_RAW: Double = 2147483646.0
 fun inline_isRtlSafe(text: String): Boolean {
   // ts: packages/layout/src/inline.ts:208
   run {
-    val _a103 = jsCodePoints(text)
-    var _i103 = 0
-    while (_i103 < _a103.size) {
-      val ch: String = _a103[_i103]
-      _i103++
+    val _a104 = jsCodePoints(text)
+    var _i104 = 0
+    while (_i104 < _a104.size) {
+      val ch: String = _a104[_i104]
+      _i104++
       val cp: Double = jsUnwrap(jsCodePointAt0(ch))
       val letter: Boolean = (((cp >= 65.0) && (cp <= 90.0)) || ((cp >= 97.0) && (cp <= 122.0)))
       // ts: packages/layout/src/inline.ts:211
@@ -377,11 +377,11 @@ fun inline_isRtlSafe(text: String): Boolean {
 fun inline_checkRtlText(box: LayoutBox, leaves: JsArray<TextLeaf>, items: JsArray<Inline_Item>): Unit {
   // ts: packages/layout/src/inline.ts:221
   run {
-    val _a104 = leaves
-    var _i104 = 0
-    while (_i104 < _a104.size) {
-      val t: TextLeaf = _a104[_i104]
-      _i104++
+    val _a105 = leaves
+    var _i105 = 0
+    while (_i105 < _a105.size) {
+      val t: TextLeaf = _a105[_i105]
+      _i105++
       // ts: packages/layout/src/inline.ts:222
       if ((!inline_isRtlSafe(t.text))) {
         unsupported_unsupported("bidi-neutral", t.id, "UAX #9 W1-W7, N1-N2", ("text in the rtl paragraph of " + box.id + " holds a character other than A-Z, a-z, space and U+200B"))
@@ -391,11 +391,11 @@ fun inline_checkRtlText(box: LayoutBox, leaves: JsArray<TextLeaf>, items: JsArra
   var zwsp: Double = -1.0
   // ts: packages/layout/src/inline.ts:228
   run {
-    val _a105 = items
-    var _i105 = 0
-    while (_i105 < _a105.size) {
-      val it: Inline_Item = _a105[_i105]
-      _i105++
+    val _a106 = items
+    var _i106 = 0
+    while (_i106 < _a106.size) {
+      val it: Inline_Item = _a106[_i106]
+      _i106++
       // ts: packages/layout/src/inline.ts:229
       if (jsStrEq(it.kind, "br")) {
         // ts: packages/layout/src/inline.ts:230
@@ -441,11 +441,11 @@ fun inline_checkRtlAtomics(box: LayoutBox, items: JsArray<Inline_Item>): Unit {
   // ts: packages/layout/src/inline.ts:255
   run {
     var i: Double = 0.0
-    loop53@ while ((i <= jsLength(items))) {
-      loop53_body@ do {
+    loop52@ while ((i <= jsLength(items))) {
+      loop52_body@ do {
         // ts: packages/layout/src/inline.ts:256
         if (((i < jsLength(items)) && !jsStrEq(jsUnwrap(jsAt(items, i)).kind, "br"))) {
-          break@loop53_body
+          break@loop52_body
         }
         var letters: Double = 0.0
         var atomics: Double = 0.0
@@ -466,16 +466,16 @@ fun inline_checkRtlAtomics(box: LayoutBox, items: JsArray<Inline_Item>): Unit {
         // ts: packages/layout/src/inline.ts:264
         run {
           var j: Double = start
-          loop54@ while ((j < i)) {
-            loop54_body@ do {
+          loop53@ while ((j < i)) {
+            loop53_body@ do {
               val it: Inline_Item = jsUnwrap(jsAt(items, j))
               // ts: packages/layout/src/inline.ts:266
               if (!jsStrEq(it.kind, "atomic")) {
-                break@loop54_body
+                break@loop53_body
               }
               // ts: packages/layout/src/inline.ts:267
               if (((letters == 0.0) && (atomics == 1.0))) {
-                break@loop54_body
+                break@loop53_body
               }
               var before: Boolean = false
               var after: Boolean = false
@@ -523,11 +523,11 @@ fun inline_inlineLeaves(box: LayoutBox): JsArray<TextLeaf> {
   fun walk(kids: JsArray<U_InlineBox_LineBreak_TextLeaf>): Unit {
     // ts: packages/layout/src/inline.ts:282
     run {
-      val _a106 = kids
-      var _i106 = 0
-      while (_i106 < _a106.size) {
-        val k: U_InlineBox_LineBreak_TextLeaf = _a106[_i106]
-        _i106++
+      val _a107 = kids
+      var _i107 = 0
+      while (_i107 < _a107.size) {
+        val k: U_InlineBox_LineBreak_TextLeaf = _a107[_i107]
+        _i107++
         // ts: packages/layout/src/inline.ts:283
         if (jsStrEq(k.kind, "text")) {
           jsPush(out, (k as TextLeaf))
@@ -546,11 +546,11 @@ fun inline_inlineContent(box: LayoutBox): JsArray<U_InlineBox_LineBreak_TextLeaf
   val out: JsArray<U_InlineBox_LineBreak_TextLeaf> = jsArrayOf<U_InlineBox_LineBreak_TextLeaf>()
   // ts: packages/layout/src/inline.ts:322
   run {
-    val _a107 = box.children
-    var _i107 = 0
-    while (_i107 < _a107.size) {
-      val c: U_ControlBox_InlineBox_LayoutBox_LineBreak_ReplacedLeaf_TextLeaf = _a107[_i107]
-      _i107++
+    val _a108 = box.children
+    var _i108 = 0
+    while (_i108 < _a108.size) {
+      val c: U_ControlBox_InlineBox_LayoutBox_LineBreak_ReplacedLeaf_TextLeaf = _a108[_i108]
+      _i108++
       // ts: packages/layout/src/inline.ts:322
       if (((!jsStrEq(c.kind, "box") && !jsStrEq((c as U_ControlBox_InlineBox_LineBreak_ReplacedLeaf_TextLeaf).kind, "control")) && !jsStrEq((c as U_InlineBox_LineBreak_ReplacedLeaf_TextLeaf).kind, "replaced"))) {
         jsPush(out, (c as U_InlineBox_LineBreak_TextLeaf))
@@ -565,11 +565,11 @@ fun inline_inlineChildren(box: LayoutBox): JsArray<U_ControlBox_InlineBox_Layout
   val out: JsArray<U_ControlBox_InlineBox_LayoutBox_LineBreak_ReplacedLeaf_TextLeaf> = jsArrayOf<U_ControlBox_InlineBox_LayoutBox_LineBreak_ReplacedLeaf_TextLeaf>()
   // ts: packages/layout/src/inline.ts:329
   run {
-    val _a108 = box.children
-    var _i108 = 0
-    while (_i108 < _a108.size) {
-      val c: U_ControlBox_InlineBox_LayoutBox_LineBreak_ReplacedLeaf_TextLeaf = _a108[_i108]
-      _i108++
+    val _a109 = box.children
+    var _i109 = 0
+    while (_i109 < _a109.size) {
+      val c: U_ControlBox_InlineBox_LayoutBox_LineBreak_ReplacedLeaf_TextLeaf = _a109[_i109]
+      _i109++
       // ts: packages/layout/src/inline.ts:330
       if ((((jsStrEq(c.kind, "box") || jsStrEq((c as U_ControlBox_InlineBox_LineBreak_ReplacedLeaf_TextLeaf).kind, "replaced")) || jsStrEq((c as U_ControlBox_InlineBox_LineBreak_TextLeaf).kind, "control")) && (!inlineBox_isAtomicInline((c as U_ControlBox_LayoutBox_ReplacedLeaf))))) {
         throw JsError((box.id + " mixes boxes and inline content; validateLayoutInput rejects this input"))
@@ -692,11 +692,11 @@ fun inline_checkAtomic(a: U_ControlBox_LayoutBox_ReplacedLeaf): Unit {
 fun inline_flattenTop(ctx: Ctx, kids: JsArray<U_ControlBox_InlineBox_LayoutBox_LineBreak_ReplacedLeaf_TextLeaf>, out: Flat): Unit {
   // ts: packages/layout/src/inline.ts:423
   run {
-    val _a109 = kids
-    var _i109 = 0
-    while (_i109 < _a109.size) {
-      val k: U_ControlBox_InlineBox_LayoutBox_LineBreak_ReplacedLeaf_TextLeaf = _a109[_i109]
-      _i109++
+    val _a110 = kids
+    var _i110 = 0
+    while (_i110 < _a110.size) {
+      val k: U_ControlBox_InlineBox_LayoutBox_LineBreak_ReplacedLeaf_TextLeaf = _a110[_i110]
+      _i110++
       // ts: packages/layout/src/inline.ts:424
       if ((jsStrEq(k.kind, "control") && (!inlineBox_isAtomicInline((k as ControlBox))))) {
         throw JsError(((k as ControlBox).id + ": a block-level control among inline content; validateLayoutInput rejects it"))
@@ -718,11 +718,11 @@ fun inline_flattenTop(ctx: Ctx, kids: JsArray<U_ControlBox_InlineBox_LayoutBox_L
 fun inline_flatten(ctx: Ctx, kids: JsArray<U_InlineBox_LineBreak_TextLeaf>, parent: Double, out: Flat): Unit {
   // ts: packages/layout/src/inline.ts:435
   run {
-    val _a110 = kids
-    var _i110 = 0
-    while (_i110 < _a110.size) {
-      val k: U_InlineBox_LineBreak_TextLeaf = _a110[_i110]
-      _i110++
+    val _a111 = kids
+    var _i111 = 0
+    while (_i111 < _a111.size) {
+      val k: U_InlineBox_LineBreak_TextLeaf = _a111[_i111]
+      _i111++
       // ts: packages/layout/src/inline.ts:436
       if (jsStrEq(k.kind, "text")) {
         val leaf: Double = jsLength(out.leaves)
@@ -731,11 +731,11 @@ fun inline_flatten(ctx: Ctx, kids: JsArray<U_InlineBox_LineBreak_TextLeaf>, pare
         val preserved: Boolean = !jsStrEq((k as TextLeaf).whiteSpaceCollapse, "collapse")
         // ts: packages/layout/src/inline.ts:441
         run {
-          val _a111 = jsCodePoints((k as TextLeaf).text)
-          var _i111 = 0
-          while (_i111 < _a111.size) {
-            val ch: String = _a111[_i111]
-            _i111++
+          val _a112 = jsCodePoints((k as TextLeaf).text)
+          var _i112 = 0
+          while (_i112 < _a112.size) {
+            val ch: String = _a112[_i112]
+            _i112++
             val cp: Double = jsUnwrap(jsCodePointAt0(ch))
             jsPush(out.items, Inline_Item((if ((preserved && (cp == inline_LINE_FEED))) "nl" else "char"), leaf, (at++), ch, cp, parent, -1.0, -1.0))
           }
@@ -782,12 +782,12 @@ fun inline_contentIndex(items: JsArray<Inline_Item>, boxParent: JsArray<Double>,
   // ts: packages/layout/src/inline.ts:479
   run {
     var i: Double = 0.0
-    loop43@ while ((i < jsLength(items))) {
-      loop43_body@ do {
+    loop41@ while ((i < jsLength(items))) {
+      loop41_body@ do {
         val it: Inline_Item = jsUnwrap(jsAt(items, i))
         // ts: packages/layout/src/inline.ts:481
         if (((!inline_isContent(it)) || (!inline_within(boxParent, it.box, b)))) {
-          break@loop43_body
+          break@loop41_body
         }
         // ts: packages/layout/src/inline.ts:482
         if ((!last)) {
@@ -853,11 +853,11 @@ fun inline_flattenIfc(ctx: Ctx, box: LayoutBox): Ifc {
   var shaped: Boolean = false
   // ts: packages/layout/src/inline.ts:516
   run {
-    val _a112 = flat.leaves
-    var _i112 = 0
-    while (_i112 < _a112.size) {
-      val t: TextLeaf = _a112[_i112]
-      _i112++
+    val _a113 = flat.leaves
+    var _i113 = 0
+    while (_i113 < _a113.size) {
+      val t: TextLeaf = _a113[_i113]
+      _i113++
       // ts: packages/layout/src/inline.ts:516
       if (!jsStrEq(t.font.family, text_AHEM_FACE_ID)) {
         shaped = true
@@ -873,11 +873,11 @@ fun inline_flattenIfc(ctx: Ctx, box: LayoutBox): Ifc {
   if ((shaped && (atom != null))) {
     // ts: packages/layout/src/inline.ts:521
     run {
-      val _a113 = flat.leaves
-      var _i113 = 0
-      while (_i113 < _a113.size) {
-        val t: TextLeaf = _a113[_i113]
-        _i113++
+      val _a114 = flat.leaves
+      var _i114 = 0
+      while (_i114 < _a114.size) {
+        val t: TextLeaf = _a114[_i114]
+        _i114++
         // ts: packages/layout/src/inline.ts:522
         if (!jsStrEq(t.font.family, text_AHEM_FACE_ID)) {
           unsupported_unsupported("atomic-beside-shaped-text", t.id, "CSS2 \u00a79.2.4", ("text " + t.id + " in a real face shares the inline formatting context of " + box.id + " with atomic inline " + jsUnwrap(atom).id + " (INL2c)"))
@@ -887,20 +887,20 @@ fun inline_flattenIfc(ctx: Ctx, box: LayoutBox): Ifc {
   }
   // ts: packages/layout/src/inline.ts:525
   run {
-    val _a114 = flat.leaves
-    var _i114 = 0
-    while (_i114 < _a114.size) {
-      val t: TextLeaf = _a114[_i114]
-      _i114++
+    val _a115 = flat.leaves
+    var _i115 = 0
+    while (_i115 < _a115.size) {
+      val t: TextLeaf = _a115[_i115]
+      _i115++
       // ts: packages/layout/src/inline.ts:527
       if ((inline_leafFontOf(t).letterSpacing != 0.0)) {
         // ts: packages/layout/src/inline.ts:528
         run {
-          val _a115 = jsCodePoints(t.text)
-          var _i115 = 0
-          while (_i115 < _a115.size) {
-            val ch: String = _a115[_i115]
-            _i115++
+          val _a116 = jsCodePoints(t.text)
+          var _i116 = 0
+          while (_i116 < _a116.size) {
+            val ch: String = _a116[_i116]
+            _i116++
             // ts: packages/layout/src/inline.ts:528
             if ((jsUnwrap(jsCodePointAt0(ch)) == 173.0)) {
               unsupported_unsupported("letter-spacing", t.id, "css-text-3 \u00a78.2", (t.id + " has letter-spacing and a soft hyphen"))
@@ -912,11 +912,11 @@ fun inline_flattenIfc(ctx: Ctx, box: LayoutBox): Ifc {
       if ((inline_leafFontOf(t).wordSpacing != 0.0)) {
         // ts: packages/layout/src/inline.ts:531
         run {
-          val _a116 = jsCodePoints(t.text)
-          var _i116 = 0
-          while (_i116 < _a116.size) {
-            val ch: String = _a116[_i116]
-            _i116++
+          val _a117 = jsCodePoints(t.text)
+          var _i117 = 0
+          while (_i117 < _a117.size) {
+            val ch: String = _a117[_i117]
+            _i117++
             // ts: packages/layout/src/inline.ts:531
             if ((jsUnwrap(jsCodePointAt0(ch)) == 173.0)) {
               unsupported_unsupported("word-spacing", t.id, "css-text-3 \u00a78.1", (t.id + " has word-spacing and a soft hyphen"))
@@ -934,11 +934,11 @@ fun inline_flattenIfc(ctx: Ctx, box: LayoutBox): Ifc {
       }
       // ts: packages/layout/src/inline.ts:536
       run {
-        val _a117 = inline_lineFeedSegments(t)
-        var _i117 = 0
-        while (_i117 < _a117.size) {
-          val segment: String = _a117[_i117]
-          _i117++
+        val _a118 = inline_lineFeedSegments(t)
+        var _i118 = 0
+        while (_i118 < _a118.size) {
+          val segment: String = _a118[_i118]
+          _i118++
           // ts: packages/layout/src/inline.ts:537
           if (jsStrEq(segment, "")) {
             continue
@@ -959,11 +959,11 @@ fun inline_flattenIfc(ctx: Ctx, box: LayoutBox): Ifc {
             if (shaped.ok) {
               // ts: packages/layout/src/inline.ts:547
               run {
-                val _a118 = (shaped as ShapedItem_okTrue).result.runs
-                var _i118 = 0
-                while (_i118 < _a118.size) {
-                  val run: ShapingRun = _a118[_i118]
-                  _i118++
+                val _a119 = (shaped as ShapedItem_okTrue).result.runs
+                var _i119 = 0
+                while (_i119 < _a119.size) {
+                  val run: ShapingRun = _a119[_i119]
+                  _i119++
                   // ts: packages/layout/src/inline.ts:548
                   if (!jsStrEq(run.face, t.font.family)) {
                     unsupported_unsupported("text-glyph", t.id, "css-inline-3 \u00a73.3", (t.id + " draws part of its text in the fallback face " + run.face + " under line-height: normal, whose line box takes in the fallback face's metrics; give it a line-height"))
@@ -1038,11 +1038,11 @@ fun inline_graphemeBoundariesOf(items: JsArray<Inline_Item>, startItems: JsArray
     // ts: packages/layout/src/inline.ts:622
     run {
       var p: Double = 1.0
-      loop42@ while ((p < jsLength(run))) {
-        loop42_body@ do {
+      loop40@ while ((p < jsLength(run))) {
+        loop40_body@ do {
           // ts: packages/layout/src/inline.ts:623
           if ((!jsUnwrap(jsAt(breaks, p)))) {
-            break@loop42_body
+            break@loop40_body
           }
           jsPush(out, Boundary(inline_afterCloses(items, jsUnwrap(jsAt(run, (p - 1.0)))), false))
           jsPush(startItems, jsUnwrap(jsAt(run, p)))
@@ -1079,11 +1079,11 @@ fun inline_mergeBoundaries(a: JsArray<Boundary>, b: JsArray<Boundary>): JsArray<
   var lastAt: Double = -1.0
   // ts: packages/layout/src/inline.ts:643
   run {
-    val _a119 = ordered
-    var _i119 = 0
-    while (_i119 < _a119.size) {
-      val x: Boundary = _a119[_i119]
-      _i119++
+    val _a120 = ordered
+    var _i120 = 0
+    while (_i120 < _a120.size) {
+      val x: Boundary = _a120[_i120]
+      _i120++
       // ts: packages/layout/src/inline.ts:644
       if ((x.at == lastAt)) {
         continue
@@ -1105,11 +1105,11 @@ fun inline_lineFeedSegments(t: TextLeaf): JsArray<String> {
   var seg: String = ""
   // ts: packages/layout/src/inline.ts:656
   run {
-    val _a120 = jsCodePoints(t.text)
-    var _i120 = 0
-    while (_i120 < _a120.size) {
-      val ch: String = _a120[_i120]
-      _i120++
+    val _a121 = jsCodePoints(t.text)
+    var _i121 = 0
+    while (_i121 < _a121.size) {
+      val ch: String = _a121[_i121]
+      _i121++
       // ts: packages/layout/src/inline.ts:657
       if (jsStrEq(ch, "\u000a")) {
         jsPush(out, seg)
@@ -1131,11 +1131,11 @@ fun inline_checkPreservedText(ctx: Ctx, box: LayoutBox, flat: Flat, mode: String
   }
   // ts: packages/layout/src/inline.ts:673
   run {
-    val _a121 = flat.leaves
-    var _i121 = 0
-    while (_i121 < _a121.size) {
-      val t: TextLeaf = _a121[_i121]
-      _i121++
+    val _a122 = flat.leaves
+    var _i122 = 0
+    while (_i122 < _a122.size) {
+      val t: TextLeaf = _a122[_i122]
+      _i122++
       // ts: packages/layout/src/inline.ts:674
       if (!jsStrEq(t.whiteSpaceCollapse, mode)) {
         unsupported_unsupported("mixed-white-space", t.id, "css-text-4 \u00a74.1.1", ("text runs with different white-space-collapse in one formatting context of " + box.id))
@@ -1158,11 +1158,11 @@ fun inline_checkPreservedText(ctx: Ctx, box: LayoutBox, flat: Flat, mode: String
       }
       // ts: packages/layout/src/inline.ts:680
       run {
-        val _a122 = jsCodePoints(t.text)
-        var _i122 = 0
-        while (_i122 < _a122.size) {
-          val ch: String = _a122[_i122]
-          _i122++
+        val _a123 = jsCodePoints(t.text)
+        var _i123 = 0
+        while (_i123 < _a123.size) {
+          val ch: String = _a123[_i123]
+          _i123++
           val cp: Double = jsUnwrap(jsCodePointAt0(ch))
           // ts: packages/layout/src/inline.ts:682
           if ((cp == 9.0)) {
@@ -1187,11 +1187,11 @@ fun inline_checkPreservedBesideInline(box: LayoutBox, kids: JsArray<U_ControlBox
   var inline: Boolean = false
   // ts: packages/layout/src/inline.ts:692
   run {
-    val _a123 = kids
-    var _i123 = 0
-    while (_i123 < _a123.size) {
-      val k: U_ControlBox_InlineBox_LayoutBox_LineBreak_ReplacedLeaf_TextLeaf = _a123[_i123]
-      _i123++
+    val _a124 = kids
+    var _i124 = 0
+    while (_i124 < _a124.size) {
+      val k: U_ControlBox_InlineBox_LayoutBox_LineBreak_ReplacedLeaf_TextLeaf = _a124[_i124]
+      _i124++
       // ts: packages/layout/src/inline.ts:692
       if (!jsStrEq(k.kind, "text")) {
         inline = true
@@ -1205,11 +1205,11 @@ fun inline_checkPreservedBesideInline(box: LayoutBox, kids: JsArray<U_ControlBox
   val leaves: JsArray<TextLeaf> = inline_inlineLeaves(box)
   // ts: packages/layout/src/inline.ts:695
   run {
-    val _a124 = leaves
-    var _i124 = 0
-    while (_i124 < _a124.size) {
-      val t: TextLeaf = _a124[_i124]
-      _i124++
+    val _a125 = leaves
+    var _i125 = 0
+    while (_i125 < _a125.size) {
+      val t: TextLeaf = _a125[_i125]
+      _i125++
       // ts: packages/layout/src/inline.ts:695
       if (!jsStrEq(t.whiteSpaceCollapse, "collapse")) {
         unsupported_unsupported("mixed-white-space", t.id, "css-text-4 \u00a74.1.1", ("white-space-collapse: " + t.whiteSpaceCollapse + " text beside inline boxes, <br>s or atomic inlines in " + box.id))
@@ -1258,11 +1258,11 @@ fun inline_leadingSpaceEnds(items: JsArray<Inline_Item>): JsArray<Double> {
 fun inline_latinScopeRefusal(text: String): String {
   // ts: packages/layout/src/inline.ts:726
   run {
-    val _a125 = jsCodePoints(text)
-    var _i125 = 0
-    while (_i125 < _a125.size) {
-      val ch: String = _a125[_i125]
-      _i125++
+    val _a126 = jsCodePoints(text)
+    var _i126 = 0
+    while (_i126 < _a126.size) {
+      val ch: String = _a126[_i126]
+      _i126++
       val cp: Double = jsUnwrap(jsCodePointAt0(ch))
       val sc: Double = scriptData_scriptCode(cp)
       // ts: packages/layout/src/inline.ts:729
@@ -1277,11 +1277,11 @@ fun inline_latinScopeRefusal(text: String): String {
       var latin: Boolean = false
       // ts: packages/layout/src/inline.ts:733
       run {
-        val _a126 = ext
-        var _i126 = 0
-        while (_i126 < _a126.size) {
-          val e: Double = _a126[_i126]
-          _i126++
+        val _a127 = ext
+        var _i127 = 0
+        while (_i127 < _a127.size) {
+          val e: Double = _a127[_i127]
+          _i127++
           // ts: packages/layout/src/inline.ts:733
           if ((e == scriptData_USCRIPT_LATIN)) {
             latin = true
@@ -1304,11 +1304,11 @@ fun inline_checkShapedText(ctx: Ctx, box: LayoutBox, leaves: JsArray<TextLeaf>, 
   if ((!ctx.faults.latinCheckSkipped)) {
     // ts: packages/layout/src/inline.ts:746
     run {
-      val _a127 = leaves
-      var _i127 = 0
-      while (_i127 < _a127.size) {
-        val t: TextLeaf = _a127[_i127]
-        _i127++
+      val _a128 = leaves
+      var _i128 = 0
+      while (_i128 < _a128.size) {
+        val t: TextLeaf = _a128[_i128]
+        _i128++
         val r: String = inline_latinScopeRefusal(t.text)
         // ts: packages/layout/src/inline.ts:748
         if (!jsStrEq(r, "")) {
@@ -1320,11 +1320,11 @@ fun inline_checkShapedText(ctx: Ctx, box: LayoutBox, leaves: JsArray<TextLeaf>, 
   var last: Double = -1.0
   // ts: packages/layout/src/inline.ts:752
   run {
-    val _a128 = items
-    var _i128 = 0
-    while (_i128 < _a128.size) {
-      val it: Inline_Item = _a128[_i128]
-      _i128++
+    val _a129 = items
+    var _i129 = 0
+    while (_i129 < _a129.size) {
+      val it: Inline_Item = _a129[_i129]
+      _i129++
       // ts: packages/layout/src/inline.ts:753
       if (jsStrEq(it.kind, "br")) {
         last = -1.0
@@ -1363,11 +1363,11 @@ fun inline_addSoftBoundaries(ctx: Ctx, box: LayoutBox, items: JsArray<Inline_Ite
 })
   // ts: packages/layout/src/inline.ts:781
   run {
-    val _a129 = inline_opportunities(ctx, box, cps, wrap, shaped, mode, breakAll)
-    var _i129 = 0
-    while (_i129 < _a129.size) {
-      val p: Double = _a129[_i129]
-      _i129++
+    val _a130 = inline_opportunities(ctx, box, cps, wrap, shaped, mode, breakAll)
+    var _i130 = 0
+    while (_i130 < _a130.size) {
+      val p: Double = _a130[_i130]
+      _i130++
       jsPush(out, Boundary(inline_afterCloses(items, jsUnwrap(jsAt(run, (p - 1.0)))), false))
       jsPush(starts, jsUnwrap(jsAt(run, p)))
     }
@@ -1376,11 +1376,11 @@ fun inline_addSoftBoundaries(ctx: Ctx, box: LayoutBox, items: JsArray<Inline_Ite
   if (((shaped && wrap) && (!ctx.faults.spaceOnlyBreaks))) {
     // ts: packages/layout/src/inline.ts:785
     run {
-      val _a130 = inline_hyphenLeads(cps)
-      var _i130 = 0
-      while (_i130 < _a130.size) {
-        val p: Double = _a130[_i130]
-        _i130++
+      val _a131 = inline_hyphenLeads(cps)
+      var _i131 = 0
+      while (_i131 < _a131.size) {
+        val p: Double = _a131[_i131]
+        _i131++
         jsPush(leads, jsUnwrap(jsAt(run, p)))
       }
     }
@@ -1419,11 +1419,11 @@ fun inline_boundariesOf(ctx: Ctx, box: LayoutBox, items: JsArray<Inline_Item>, w
   var lastAt: Double = 0.0
   // ts: packages/layout/src/inline.ts:817
   run {
-    val _a131 = ordered
-    var _i131 = 0
-    while (_i131 < _a131.size) {
-      val b: Boundary = _a131[_i131]
-      _i131++
+    val _a132 = ordered
+    var _i132 = 0
+    while (_i132 < _a132.size) {
+      val b: Boundary = _a132[_i132]
+      _i132++
       // ts: packages/layout/src/inline.ts:818
       if (((b.at <= lastAt) || (b.at >= jsLength(items)))) {
         continue
@@ -1467,11 +1467,11 @@ fun inline_opportunities(ctx: Ctx, box: LayoutBox, cps: JsArray<Double>, wrap: B
   if (breakAll) {
     // ts: packages/layout/src/inline.ts:840
     run {
-      val _a132 = cps
-      var _i132 = 0
-      while (_i132 < _a132.size) {
-        val cp: Double = _a132[_i132]
-        _i132++
+      val _a133 = cps
+      var _i133 = 0
+      while (_i133 < _a133.size) {
+        val cp: Double = _a133[_i133]
+        _i133++
         // ts: packages/layout/src/inline.ts:840
         if ((cp == inline_OBJECT)) {
           unsupported_unsupported("word-break", box.id, "css-text-3 \u00a75.2", ("word-break: break-all beside an atomic inline in " + box.id + " is not measured"))
@@ -1482,11 +1482,11 @@ fun inline_opportunities(ctx: Ctx, box: LayoutBox, cps: JsArray<Double>, wrap: B
     if ((!shaped)) {
       // ts: packages/layout/src/inline.ts:841
       run {
-        val _a133 = cps
-        var _i133 = 0
-        while (_i133 < _a133.size) {
-          val cp: Double = _a133[_i133]
-          _i133++
+        val _a134 = cps
+        var _i134 = 0
+        while (_i134 < _a134.size) {
+          val cp: Double = _a134[_i134]
+          _i134++
           // ts: packages/layout/src/inline.ts:841
           if ((text_coveredIndex(cp) < 0.0)) {
             unsupported_unsupported("line-break", box.id, "css-text-3 \u00a75", ("U+" + jsToUpperCase(jsToStringRadix16(cp)) + " is outside the code points the line breaker decides"))
@@ -1506,11 +1506,11 @@ fun inline_atomicOpportunities(box: LayoutBox, cps: JsArray<Double>, wrap: Boole
   // ts: packages/layout/src/inline.ts:855
   run {
     var i: Double = 0.0
-    loop67@ while ((i <= jsLength(cps))) {
-      loop67_body@ do {
+    loop66@ while ((i <= jsLength(cps))) {
+      loop66_body@ do {
         // ts: packages/layout/src/inline.ts:856
         if (((i < jsLength(cps)) && (jsUnwrap(jsAt(cps, i)) != inline_OBJECT))) {
-          break@loop67_body
+          break@loop66_body
         }
         val seg: JsArray<Double> = jsArrayOf<Double>()
         // ts: packages/layout/src/inline.ts:858
@@ -1523,11 +1523,11 @@ fun inline_atomicOpportunities(box: LayoutBox, cps: JsArray<Double>, wrap: Boole
         }
         // ts: packages/layout/src/inline.ts:859
         run {
-          val _a134 = inline_ahemOpportunities(box, seg, wrap, faults)
-          var _i134 = 0
-          while (_i134 < _a134.size) {
-            val p: Double = _a134[_i134]
-            _i134++
+          val _a135 = inline_ahemOpportunities(box, seg, wrap, faults)
+          var _i135 = 0
+          while (_i135 < _a135.size) {
+            val p: Double = _a135[_i135]
+            _i135++
             jsPush(out, (start + p))
           }
         }
@@ -1543,26 +1543,26 @@ fun inline_atomicOpportunities(box: LayoutBox, cps: JsArray<Double>, wrap: Boole
   // ts: packages/layout/src/inline.ts:863
   run {
     var i: Double = 1.0
-    loop68@ while ((i < jsLength(cps))) {
-      loop68_body@ do {
+    loop67@ while ((i < jsLength(cps))) {
+      loop67_body@ do {
         val cur: Double = jsUnwrap(jsAt(cps, i))
         val last: Double = jsUnwrap(jsAt(cps, (i - 1.0)))
         // ts: packages/layout/src/inline.ts:866
         if (((cur != inline_OBJECT) && (last != inline_OBJECT))) {
-          break@loop68_body
+          break@loop67_body
         }
         // ts: packages/layout/src/inline.ts:867
         if (((cur == inline_SPACE) || (cur == inline_ZWSP))) {
-          break@loop68_body
+          break@loop67_body
         }
         var seen: Boolean = false
         // ts: packages/layout/src/inline.ts:869
         run {
-          val _a135 = out
-          var _i135 = 0
-          while (_i135 < _a135.size) {
-            val p: Double = _a135[_i135]
-            _i135++
+          val _a136 = out
+          var _i136 = 0
+          while (_i136 < _a136.size) {
+            val p: Double = _a136[_i136]
+            _i136++
             // ts: packages/layout/src/inline.ts:869
             if ((p == i)) {
               seen = true
@@ -1610,11 +1610,11 @@ fun inline_ahemOpportunities(box: LayoutBox, cps: JsArray<Double>, wrap: Boolean
   val out: JsArray<Double> = jsArrayOf<Double>()
   // ts: packages/layout/src/inline.ts:897
   run {
-    val _a136 = cps
-    var _i136 = 0
-    while (_i136 < _a136.size) {
-      val cp: Double = _a136[_i136]
-      _i136++
+    val _a137 = cps
+    var _i137 = 0
+    while (_i137 < _a137.size) {
+      val cp: Double = _a137[_i137]
+      _i137++
       // ts: packages/layout/src/inline.ts:897
       if ((text_coveredIndex(cp) < 0.0)) {
         unsupported_unsupported("line-break", box.id, "css-text-3 \u00a75", ("U+" + jsToUpperCase(jsToStringRadix16(cp)) + " is outside the code points the line breaker decides"))
@@ -1911,11 +1911,11 @@ fun inline_latinBreaksAllowed(cps: JsArray<Double>): JsArray<Boolean> {
   val cls: JsArray<Double> = jsArrayOf<Double>()
   // ts: packages/layout/src/inline.ts:1089
   run {
-    val _a137 = cps
-    var _i137 = 0
-    while (_i137 < _a137.size) {
-      val cp: Double = _a137[_i137]
-      _i137++
+    val _a138 = cps
+    var _i138 = 0
+    while (_i138 < _a138.size) {
+      val cp: Double = _a138[_i138]
+      _i138++
       jsPush(cls, inline_latinBreakClass(cp))
     }
   }
@@ -1942,12 +1942,12 @@ fun inline_hyphenLeads(cps: JsArray<Double>): JsArray<Double> {
   // ts: packages/layout/src/inline.ts:1111
   run {
     var i: Double = 2.0
-    loop61@ while ((i < jsLength(cps))) {
-      loop61_body@ do {
+    loop59@ while ((i < jsLength(cps))) {
+      loop59_body@ do {
         val cur: Double = jsUnwrap(jsAt(cps, i))
         // ts: packages/layout/src/inline.ts:1113
         if (((((jsUnwrap(jsAt(cps, (i - 1.0))) != inline_HYPHEN_MINUS) || (cur <= 127.0)) || (cur > 255.0)) || (inline_latinBreakClass(cur) != inline_LC_AL))) {
-          break@loop61_body
+          break@loop59_body
         }
         val before: Double = inline_latinBreakClass(jsUnwrap(jsAt(cps, (i - 2.0))))
         // ts: packages/layout/src/inline.ts:1115
@@ -1966,11 +1966,11 @@ fun inline_latinOpportunities(box: LayoutBox, cps: JsArray<Double>, wrap: Boolea
   val out: JsArray<Double> = jsArrayOf<Double>()
   // ts: packages/layout/src/inline.ts:1128
   run {
-    val _a138 = cps
-    var _i138 = 0
-    while (_i138 < _a138.size) {
-      val cp: Double = _a138[_i138]
-      _i138++
+    val _a139 = cps
+    var _i139 = 0
+    while (_i139 < _a139.size) {
+      val cp: Double = _a139[_i139]
+      _i139++
       // ts: packages/layout/src/inline.ts:1128
       if ((inline_latinBreakClass(cp) < 0.0)) {
         unsupported_unsupported("line-break", box.id, "css-text-3 \u00a75", ("U+" + jsToUpperCase(jsToStringRadix16(cp)) + " is outside the code points the line breaker decides"))
@@ -1986,18 +1986,18 @@ fun inline_latinOpportunities(box: LayoutBox, cps: JsArray<Double>, wrap: Boolea
   // ts: packages/layout/src/inline.ts:1132
   run {
     var i: Double = 1.0
-    loop66@ while ((i < jsLength(cps))) {
-      loop66_body@ do {
+    loop65@ while ((i < jsLength(cps))) {
+      loop65_body@ do {
         val cur: Double = jsUnwrap(jsAt(cps, i))
         val last: Double = jsUnwrap(jsAt(cps, (i - 1.0)))
         // ts: packages/layout/src/inline.ts:1135
         if ((cur == inline_SPACE)) {
-          break@loop66_body
+          break@loop65_body
         }
         // ts: packages/layout/src/inline.ts:1136
         if ((last == inline_SPACE)) {
           jsPush(out, i)
-          break@loop66_body
+          break@loop65_body
         }
         var decided: Boolean = false
         var breaks: Boolean = false
@@ -2093,18 +2093,18 @@ fun inline_breakAllOpportunities(box: LayoutBox, cps: JsArray<Double>, wrap: Boo
   // ts: packages/layout/src/inline.ts:1247
   run {
     var i: Double = 1.0
-    loop65@ while ((i < jsLength(cps))) {
-      loop65_body@ do {
+    loop64@ while ((i < jsLength(cps))) {
+      loop64_body@ do {
         val cur: Double = jsUnwrap(jsAt(cps, i))
         val last: Double = jsUnwrap(jsAt(cps, (i - 1.0)))
         // ts: packages/layout/src/inline.ts:1250
         if ((cur == inline_SPACE)) {
-          break@loop65_body
+          break@loop64_body
         }
         // ts: packages/layout/src/inline.ts:1251
         if ((last == inline_SPACE)) {
           jsPush(out, i)
-          break@loop65_body
+          break@loop64_body
         }
         // ts: packages/layout/src/inline.ts:1255
         if (((((last == inline_HYPHEN_MINUS) && (cur > 127.0)) && (cur <= 255.0)) && (inline_latinBreakClass(cur) == inline_LC_AL))) {
@@ -2235,11 +2235,11 @@ fun inline_segmentAt(t: TextLeaf, at: Double): LineFeedSegment {
   var text: String = ""
   // ts: packages/layout/src/inline.ts:1349
   run {
-    val _a139 = jsCodePoints(t.text)
-    var _i139 = 0
-    while (_i139 < _a139.size) {
-      val ch: String = _a139[_i139]
-      _i139++
+    val _a140 = jsCodePoints(t.text)
+    var _i140 = 0
+    while (_i140 < _a140.size) {
+      val ch: String = _a140[_i140]
+      _i140++
       // ts: packages/layout/src/inline.ts:1350
       if (jsStrEq(ch, "\u000a")) {
         // ts: packages/layout/src/inline.ts:1351
@@ -2313,11 +2313,11 @@ fun inline_endsOf(ifc: Ifc): JsArray<Boundary> {
   val out: JsArray<Boundary> = jsArrayOf<Boundary>()
   // ts: packages/layout/src/inline.ts:1393
   run {
-    val _a140 = ifc.boundaries
-    var _i140 = 0
-    while (_i140 < _a140.size) {
-      val b: Boundary = _a140[_i140]
-      _i140++
+    val _a141 = ifc.boundaries
+    var _i141 = 0
+    while (_i141 < _a141.size) {
+      val b: Boundary = _a141[_i141]
+      _i141++
       jsPush(out, b)
     }
   }
@@ -2422,11 +2422,11 @@ fun inline_graphemeBreakIn(ctx: Ctx, ifc: Ifc, adv: JsArray<Double>, start: Doub
   var first: Double = -1.0
   // ts: packages/layout/src/inline.ts:1483
   run {
-    val _a141 = ifc.graphemes
-    var _i141 = 0
-    while (_i141 < _a141.size) {
-      val g: Boundary = _a141[_i141]
-      _i141++
+    val _a142 = ifc.graphemes
+    var _i142 = 0
+    while (_i142 < _a142.size) {
+      val g: Boundary = _a142[_i142]
+      _i142++
       // ts: packages/layout/src/inline.ts:1484
       if (((g.at <= from) || (g.at >= to))) {
         continue
@@ -2501,11 +2501,11 @@ fun inline_prevCharBefore(ifc: Ifc, i: Double): Double {
 fun inline_fragmentStartAt(ifc: Ifc, i: Double): Boolean {
   // ts: packages/layout/src/inline.ts:1519
   run {
-    val _a142 = ifc.fragmentStarts
-    var _i142 = 0
-    while (_i142 < _a142.size) {
-      val f: Double = _a142[_i142]
-      _i142++
+    val _a143 = ifc.fragmentStarts
+    var _i143 = 0
+    while (_i143 < _a143.size) {
+      val f: Double = _a143[_i143]
+      _i143++
       // ts: packages/layout/src/inline.ts:1519
       if ((f == i)) {
         return true
@@ -2519,11 +2519,11 @@ fun inline_fragmentStartAt(ifc: Ifc, i: Double): Boolean {
 fun inline_leadAt(ifc: Ifc, i: Double): Boolean {
   // ts: packages/layout/src/inline.ts:1524
   run {
-    val _a143 = ifc.leadItems
-    var _i143 = 0
-    while (_i143 < _a143.size) {
-      val o: Double = _a143[_i143]
-      _i143++
+    val _a144 = ifc.leadItems
+    var _i144 = 0
+    while (_i144 < _a144.size) {
+      val o: Double = _a144[_i144]
+      _i144++
       // ts: packages/layout/src/inline.ts:1524
       if ((o == i)) {
         return true
@@ -2537,11 +2537,11 @@ fun inline_leadAt(ifc: Ifc, i: Double): Boolean {
 fun inline_opportunityAt(ifc: Ifc, i: Double): Boolean {
   // ts: packages/layout/src/inline.ts:1529
   run {
-    val _a144 = ifc.opportunityItems
-    var _i144 = 0
-    while (_i144 < _a144.size) {
-      val o: Double = _a144[_i144]
-      _i144++
+    val _a145 = ifc.opportunityItems
+    var _i145 = 0
+    while (_i145 < _a145.size) {
+      val o: Double = _a145[_i145]
+      _i145++
       // ts: packages/layout/src/inline.ts:1529
       if ((o == i)) {
         return true
@@ -2555,11 +2555,11 @@ fun inline_opportunityAt(ifc: Ifc, i: Double): Boolean {
 fun inline_graphemeAt(ifc: Ifc, i: Double): Boolean {
   // ts: packages/layout/src/inline.ts:1537
   run {
-    val _a145 = ifc.graphemeItems
-    var _i145 = 0
-    while (_i145 < _a145.size) {
-      val g: Double = _a145[_i145]
-      _i145++
+    val _a146 = ifc.graphemeItems
+    var _i146 = 0
+    while (_i146 < _a146.size) {
+      val g: Double = _a146[_i146]
+      _i146++
       // ts: packages/layout/src/inline.ts:1537
       if ((g == i)) {
         return true
@@ -2735,11 +2735,11 @@ fun inline_breakShapedLines(ctx: Ctx, box: LayoutBox, ifc: Ifc, available: Doubl
   var start: Double = 0.0
   // ts: packages/layout/src/inline.ts:1631
   run {
-    val _a146 = (r as BrokenLines_okTrue).lines
-    var _i146 = 0
-    while (_i146 < _a146.size) {
-      val bl: BrokenLine = _a146[_i146]
-      _i146++
+    val _a147 = (r as BrokenLines_okTrue).lines
+    var _i147 = 0
+    while (_i147 < _a147.size) {
+      val bl: BrokenLine = _a147[_i147]
+      _i147++
       // ts: packages/layout/src/inline.ts:1632
       if ((!inline_hasContent(ifc, start, jsLength(ifc.items)))) {
         break
@@ -2770,13 +2770,13 @@ fun inline_piecesOf(ifc: Ifc, s: ShapedItems, bl: BrokenLine): JsArray<ShapedPie
   // ts: packages/layout/src/inline.ts:1646
   run {
     var k: Double = 0.0
-    loop51@ while ((k < jsLength(bl.results))) {
-      loop51_body@ do {
+    loop50@ while ((k < jsLength(bl.results))) {
+      loop50_body@ do {
         val res: BreakResult = jsUnwrap(jsAt(bl.results, k))
         val it: U_BreakItem_br_BreakItem_close_BreakItem_open_BreakItem_text = jsUnwrap(jsAt(s.items, res.index))
         // ts: packages/layout/src/inline.ts:1649
         if ((!jsStrEq(it.kind, "text") || (res.end == res.start))) {
-          break@loop51_body
+          break@loop50_body
         }
         val from: Double = (jsUnwrap(jsAt(s.firstItem, res.index)) + res.start)
         val to: Double = (jsUnwrap(jsAt(s.firstItem, res.index)) + res.end)
@@ -2804,11 +2804,11 @@ fun inline_spanWidth(ctx: Ctx, ifc: Ifc, adv: JsArray<Double>, line: Inline_Line
   var total: Double = units_ZERO
   // ts: packages/layout/src/inline.ts:1669
   run {
-    val _a147 = line.pieces
-    var _i147 = 0
-    while (_i147 < _a147.size) {
-      val p: ShapedPiece = _a147[_i147]
-      _i147++
+    val _a148 = line.pieces
+    var _i148 = 0
+    while (_i148 < _a148.size) {
+      val p: ShapedPiece = _a148[_i148]
+      _i148++
       // ts: packages/layout/src/inline.ts:1670
       if (((p.from < start) || (p.from >= end))) {
         continue
@@ -2850,11 +2850,11 @@ fun inline_maybeCjkIdeographOrSymbol(cp: Double): Boolean {
   }
   // ts: packages/layout/src/inline.ts:1710
   run {
-    val _a148 = inline_CJK_IDEOGRAPH_OR_SYMBOL_VALUES
-    var _i148 = 0
-    while (_i148 < _a148.size) {
-      val v: Double = _a148[_i148]
-      _i148++
+    val _a149 = inline_CJK_IDEOGRAPH_OR_SYMBOL_VALUES
+    var _i149 = 0
+    while (_i149 < _a149.size) {
+      val v: Double = _a149[_i149]
+      _i149++
       // ts: packages/layout/src/inline.ts:1710
       if ((cp == v)) {
         return true
@@ -2913,12 +2913,12 @@ fun inline_justifyLine(ctx: Ctx, box: LayoutBox, ifc: Ifc, adv: JsArray<Double>,
   // ts: packages/layout/src/inline.ts:1740
   run {
     var i: Double = line.start
-    loop41@ while ((i < line.visibleEnd)) {
-      loop41_body@ do {
+    loop39@ while ((i < line.visibleEnd)) {
+      loop39_body@ do {
         val it: Inline_Item = jsUnwrap(jsAt(ifc.items, i))
         // ts: packages/layout/src/inline.ts:1742
         if (!jsStrEq(it.kind, "char")) {
-          break@loop41_body
+          break@loop39_body
         }
         // ts: packages/layout/src/inline.ts:1743
         if ((first < 0.0)) {
@@ -3017,11 +3017,11 @@ fun inline_shapedJustifiedRuns(line: Inline_Line, expansions: JsArray<Double>): 
   val runs: JsArray<JustifiedRun> = jsArrayOf<JustifiedRun>()
   // ts: packages/layout/src/inline.ts:1802
   run {
-    val _a149 = line.pieces
-    var _i149 = 0
-    while (_i149 < _a149.size) {
-      val p: ShapedPiece = _a149[_i149]
-      _i149++
+    val _a150 = line.pieces
+    var _i150 = 0
+    while (_i150 < _a150.size) {
+      val p: ShapedPiece = _a150[_i150]
+      _i150++
       // ts: packages/layout/src/inline.ts:1803
       if (((p.from < line.start) || (p.visibleTo > line.visibleEnd))) {
         throw JsError(("the text result [" + jsNumberToString(p.from) + ", " + jsNumberToString(p.to) + ") is outside its line"))
@@ -3051,11 +3051,11 @@ fun inline_justifiedSpan(j: Justified, start: Double, end: Double): Double {
   var total: Double = units_ZERO
   // ts: packages/layout/src/inline.ts:1816
   run {
-    val _a150 = j.runs
-    var _i150 = 0
-    while (_i150 < _a150.size) {
-      val r: JustifiedRun = _a150[_i150]
-      _i150++
+    val _a151 = j.runs
+    var _i151 = 0
+    while (_i151 < _a151.size) {
+      val r: JustifiedRun = _a151[_i151]
+      _i151++
       // ts: packages/layout/src/inline.ts:1817
       if (((r.from < start) || (r.from >= end))) {
         continue
@@ -3235,11 +3235,11 @@ fun inline_zeroSpacing(e: U_4133948d6cf9737b): Boolean {
 fun inline_holdsSoftHyphen(ifc: Ifc): Boolean {
   // ts: packages/layout/src/inline.ts:1953
   run {
-    val _a151 = ifc.items
-    var _i151 = 0
-    while (_i151 < _a151.size) {
-      val it: Inline_Item = _a151[_i151]
-      _i151++
+    val _a152 = ifc.items
+    var _i152 = 0
+    while (_i152 < _a152.size) {
+      val it: Inline_Item = _a152[_i152]
+      _i152++
       // ts: packages/layout/src/inline.ts:1953
       if ((jsStrEq(it.kind, "char") && (it.cp == inline_SOFT_HYPHEN))) {
         return true
@@ -3254,11 +3254,11 @@ fun inline_overflowingLine(ctx: Ctx, ifc: Ifc, adv: JsArray<Double>, lines: JsAr
   val fit: FitFaults = FitFaults(ctx.faults.fitWithoutEpsilon, false)
   // ts: packages/layout/src/inline.ts:1960
   run {
-    val _a152 = lines
-    var _i152 = 0
-    while (_i152 < _a152.size) {
-      val l: Inline_Line = _a152[_i152]
-      _i152++
+    val _a153 = lines
+    var _i153 = 0
+    while (_i153 < _a153.size) {
+      val l: Inline_Line = _a153[_i153]
+      _i153++
       // ts: packages/layout/src/inline.ts:1960
       if ((!inline_lineFits(ctx, ifc, adv, l.start, l.end, available, fit))) {
         return true
@@ -3272,11 +3272,11 @@ fun inline_overflowingLine(ctx: Ctx, ifc: Ifc, adv: JsArray<Double>, lines: JsAr
 fun inline_breaksInside(ifc: Ifc, line: Inline_Line): Boolean {
   // ts: packages/layout/src/inline.ts:1966
   run {
-    val _a153 = ifc.boundaries
-    var _i153 = 0
-    while (_i153 < _a153.size) {
-      val b: Boundary = _a153[_i153]
-      _i153++
+    val _a154 = ifc.boundaries
+    var _i154 = 0
+    while (_i154 < _a154.size) {
+      val b: Boundary = _a154[_i154]
+      _i154++
       // ts: packages/layout/src/inline.ts:1966
       if (((b.at > line.start) && (b.at < line.end))) {
         return true
@@ -3293,11 +3293,11 @@ fun inline_scoredLines(ctx: Ctx, box: LayoutBox, ifc: Ifc, adv: JsArray<Double>,
   val offsets: JsArray<Double> = jsArrayOf<Double>(first)
   // ts: packages/layout/src/inline.ts:1981
   run {
-    val _a154 = ifc.boundaries
-    var _i154 = 0
-    while (_i154 < _a154.size) {
-      val b: Boundary = _a154[_i154]
-      _i154++
+    val _a155 = ifc.boundaries
+    var _i155 = 0
+    while (_i155 < _a155.size) {
+      val b: Boundary = _a155[_i155]
+      _i155++
       // ts: packages/layout/src/inline.ts:1981
       if (((b.at > first) && (b.at < n))) {
         jsPush(offsets, b.at)
@@ -3337,11 +3337,11 @@ fun inline_scoredLines(ctx: Ctx, box: LayoutBox, ifc: Ifc, adv: JsArray<Double>,
   var start: Double = first
   // ts: packages/layout/src/inline.ts:2000
   run {
-    val _a155 = jsUnwrap(points)
-    var _i155 = 0
-    while (_i155 < _a155.size) {
-      val p: Double = _a155[_i155]
-      _i155++
+    val _a156 = jsUnwrap(points)
+    var _i156 = 0
+    while (_i156 < _a156.size) {
+      val p: Double = _a156[_i156]
+      _i156++
       val end: Double = jsUnwrap(jsAt(offsets, p))
       jsPush(out, Inline_Line(start, end, inline_visibleEndOf(ifc, start, end), jsArrayOf<ShapedPiece>(), (end == n), null))
       start = end
@@ -3384,11 +3384,11 @@ fun inline_bisectedLines(ctx: Ctx, box: LayoutBox, ifc: Ifc, adv: JsArray<Double
   var total: Double = units_ZERO
   // ts: packages/layout/src/inline.ts:2030
   run {
-    val _a156 = greedy
-    var _i156 = 0
-    while (_i156 < _a156.size) {
-      val l: Inline_Line = _a156[_i156]
-      _i156++
+    val _a157 = greedy
+    var _i157 = 0
+    while (_i157 < _a157.size) {
+      val l: Inline_Line = _a157[_i157]
+      _i157++
       total = units_add(total, units_clampNegativeToZero(inline_width(ctx, ifc, adv, l.start, l.visibleEnd)))
     }
   }
@@ -3417,12 +3417,12 @@ fun inline_textContentLength(ifc: Ifc): Double {
   // ts: packages/layout/src/inline.ts:2048
   run {
     var i: Double = 0.0
-    loop59@ while ((i < jsLength(ifc.items))) {
-      loop59_body@ do {
+    loop57@ while ((i < jsLength(ifc.items))) {
+      loop57_body@ do {
         val it: Inline_Item = jsUnwrap(jsAt(ifc.items, i))
         // ts: packages/layout/src/inline.ts:2050
         if ((!jsStrEq(it.kind, "char") || (it.cp == inline_SPACE))) {
-          break@loop59_body
+          break@loop57_body
         }
         // ts: packages/layout/src/inline.ts:2051
         if ((first < 0.0)) {
@@ -3503,11 +3503,11 @@ fun inline_placeHitLines(ctx: Ctx, box: LayoutBox, available: Double): JsArray<H
     val rights: JsArray<Double> = jsArrayOf<Double>()
     // ts: packages/layout/src/inline.ts:2112
     run {
-      val _a157 = l.atomics
-      var _i157 = 0
-      while (_i157 < _a157.size) {
-        val a: Double = _a157[_i157]
-        _i157++
+      val _a158 = l.atomics
+      var _i158 = 0
+      while (_i158 < _a158.size) {
+        val a: Double = _a158[_i158]
+        _i158++
         jsPush(lefts, jsUnwrap(jsAt(atoms, a)).marginLeft)
         jsPush(rights, jsUnwrap(jsAt(atoms, a)).marginRight)
       }
@@ -3693,11 +3693,11 @@ fun inline_placeAtomicLines(ctx: Ctx, box: LayoutBox, ifc: Ifc, atoms: JsArray<A
         if ((!ctx.faults.lineHeightIgnoresInlineBoxes)) {
           // ts: packages/layout/src/inline.ts:2232
           run {
-            val _a158 = on
-            var _i158 = 0
-            while (_i158 < _a158.size) {
-              val b: Double = _a158[_i158]
-              _i158++
+            val _a159 = on
+            var _i159 = 0
+            while (_i159 < _a159.size) {
+              val b: Double = _a159[_i159]
+              _i159++
               above = units_max(above, jsUnwrap(jsAt(ifc.boxMetrics, b)).above)
               below = units_max(below, jsUnwrap(jsAt(ifc.boxMetrics, b)).below)
             }
@@ -3774,11 +3774,11 @@ fun inline_placeAtomicLines(ctx: Ctx, box: LayoutBox, ifc: Ifc, atoms: JsArray<A
         val boxRects: JsArray<Rect> = jsArrayOf<Rect>()
         // ts: packages/layout/src/inline.ts:2284
         run {
-          val _a159 = on
-          var _i159 = 0
-          while (_i159 < _a159.size) {
-            val b: Double = _a159[_i159]
-            _i159++
+          val _a160 = on
+          var _i160 = 0
+          while (_i160 < _a160.size) {
+            val b: Double = _a160[_i160]
+            _i160++
             val bm: BoxMetrics = jsUnwrap(jsAt(ifc.boxMetrics, b))
             val open: Double = jsUnwrap(jsAt(ifc.openAt, b))
             val close: Double = jsUnwrap(jsAt(ifc.closeAt, b))
@@ -3797,11 +3797,11 @@ fun inline_placeAtomicLines(ctx: Ctx, box: LayoutBox, ifc: Ifc, atoms: JsArray<A
         val atomicRects: JsArray<Rect> = jsArrayOf<Rect>()
         // ts: packages/layout/src/inline.ts:2300
         run {
-          val _a160 = onAtoms
-          var _i160 = 0
-          while (_i160 < _a160.size) {
-            val j: Double = _a160[_i160]
-            _i160++
+          val _a161 = onAtoms
+          var _i161 = 0
+          while (_i161 < _a161.size) {
+            val j: Double = _a161[_i161]
+            _i161++
             val it: Inline_Item = jsUnwrap(jsAt(ifc.items, j))
             val a: AtomicLayout = jsUnwrap(jsAt(atoms, it.atom))
             jsPush(atomics, it.atom)
@@ -3977,11 +3977,11 @@ fun inline_truncatePieces(ctx: Ctx, box: LayoutBox, ifc: Ifc, available: Double,
   }
   // ts: packages/layout/src/inline.ts:2424
   run {
-    val _a161 = on
-    var _i161 = 0
-    while (_i161 < _a161.size) {
-      val b: Double = _a161[_i161]
-      _i161++
+    val _a162 = on
+    var _i162 = 0
+    while (_i162 < _a162.size) {
+      val b: Double = _a162[_i162]
+      _i162++
       // ts: packages/layout/src/inline.ts:2425
       if ((jsUnwrap(jsAt(ifc.firstContent, b)) < 0.0)) {
         unsupported_unsupported("text-overflow", jsUnwrap(jsAt(ifc.boxes, b)).id, "css-overflow-4 \u00a73.1", ("the empty inline box " + jsUnwrap(jsAt(ifc.boxes, b)).id + " is on a truncated line of " + box.id))
@@ -3996,11 +3996,11 @@ fun inline_truncatePieces(ctx: Ctx, box: LayoutBox, ifc: Ifc, available: Double,
   val sources: JsArray<TruncSource> = jsArrayOf<TruncSource>()
   // ts: packages/layout/src/inline.ts:2430
   run {
-    val _a162 = pieces
-    var _i162 = 0
-    while (_i162 < _a162.size) {
-      val p: LinePiece = _a162[_i162]
-      _i162++
+    val _a163 = pieces
+    var _i163 = 0
+    while (_i163 < _a163.size) {
+      val p: LinePiece = _a163[_i163]
+      _i163++
       val t: TextLeaf = jsUnwrap(jsAt(ifc.leaves, p.leaf))
       val font: TextFont = inline_leafFontOf(t)
       // ts: packages/layout/src/inline.ts:2434
@@ -4044,11 +4044,11 @@ fun inline_preservedFragments(ctx: Ctx, ifc: Ifc, adv: JsArray<Double>, line: In
   if (ifc.shaped) {
     // ts: packages/layout/src/inline.ts:2466
     run {
-      val _a163 = line.pieces
-      var _i163 = 0
-      while (_i163 < _a163.size) {
-        val p: ShapedPiece = _a163[_i163]
-        _i163++
+      val _a164 = line.pieces
+      var _i164 = 0
+      while (_i164 < _a164.size) {
+        val p: ShapedPiece = _a164[_i164]
+        _i164++
         jsPush(out, PreservedFragment(p.from, p.to, p.visibleTo, (if (p.hangs) p.width else p.visibleWidth), p.hangs))
       }
     }
@@ -4137,11 +4137,11 @@ fun inline_placePreservedLine(ctx: Ctx, box: LayoutBox, ifc: Ifc, adv: JsArray<D
   var shown: Double = units_ZERO
   // ts: packages/layout/src/inline.ts:2527
   run {
-    val _a164 = own
-    var _i164 = 0
-    while (_i164 < _a164.size) {
-      val f: PreservedFragment = _a164[_i164]
-      _i164++
+    val _a165 = own
+    var _i165 = 0
+    while (_i165 < _a165.size) {
+      val f: PreservedFragment = _a165[_i165]
+      _i165++
       // ts: packages/layout/src/inline.ts:2527
       if ((!f.hangs)) {
         shown = units_add(shown, f.width)
@@ -4156,11 +4156,11 @@ fun inline_placePreservedLine(ctx: Ctx, box: LayoutBox, ifc: Ifc, adv: JsArray<D
   val pieces: JsArray<LinePiece> = jsArrayOf<LinePiece>()
   // ts: packages/layout/src/inline.ts:2534
   run {
-    val _a165 = frags
-    var _i165 = 0
-    while (_i165 < _a165.size) {
-      val f: PreservedFragment = _a165[_i165]
-      _i165++
+    val _a166 = frags
+    var _i166 = 0
+    while (_i166 < _a166.size) {
+      val f: PreservedFragment = _a166[_i166]
+      _i166++
       val first: Inline_Item = jsUnwrap(jsAt(ifc.items, f.from))
       val t: TextLeaf = jsUnwrap(jsAt(ifc.leaves, first.leaf))
       val m: FontMetrics = inline_fontMetricsOf(ctx, t.id, t.font)
@@ -4217,11 +4217,11 @@ fun inline_unionOf(rects: JsArray<Rect>): Rect {
   var bottom: Double = units_add(r0.y, r0.height)
   // ts: packages/layout/src/inline.ts:2583
   run {
-    val _a166 = rects
-    var _i166 = 0
-    while (_i166 < _a166.size) {
-      val p: Rect = _a166[_i166]
-      _i166++
+    val _a167 = rects
+    var _i167 = 0
+    while (_i167 < _a167.size) {
+      val p: Rect = _a167[_i167]
+      _i167++
       left = units_min(left, p.x)
       top = units_min(top, p.y)
       right = units_max(right, units_add(p.x, p.width))
@@ -4235,11 +4235,11 @@ fun inline_unionOf(rects: JsArray<Rect>): Rect {
 fun inline_leafBox(ifc: Ifc, li: Double): Double {
   // ts: packages/layout/src/inline.ts:2597
   run {
-    val _a167 = ifc.items
-    var _i167 = 0
-    while (_i167 < _a167.size) {
-      val it: Inline_Item = _a167[_i167]
-      _i167++
+    val _a168 = ifc.items
+    var _i168 = 0
+    while (_i168 < _a168.size) {
+      val it: Inline_Item = _a168[_i168]
+      _i168++
       // ts: packages/layout/src/inline.ts:2597
       if ((jsStrEq(it.kind, "char") && (it.leaf == li))) {
         return it.box
@@ -4272,11 +4272,11 @@ fun inline_boxLineRects(ctx: Ctx, ifc: Ifc, line: PlacedLine, b: Double): JsArra
   var cut: Boolean = false
   // ts: packages/layout/src/inline.ts:2614
   run {
-    val _a168 = line.pieces
-    var _i168 = 0
-    while (_i168 < _a168.size) {
-      val p: LinePiece = _a168[_i168]
-      _i168++
+    val _a169 = line.pieces
+    var _i169 = 0
+    while (_i169 < _a169.size) {
+      val p: LinePiece = _a169[_i169]
+      _i169++
       // ts: packages/layout/src/inline.ts:2614
       if ((inline_within(ifc.boxParent, inline_leafBox(ifc, p.leaf), b) && (p.truncated || ((e != null) && (jsUnwrap(e).leaf == p.leaf))))) {
         cut = true
@@ -4290,11 +4290,11 @@ fun inline_boxLineRects(ctx: Ctx, ifc: Ifc, line: PlacedLine, b: Double): JsArra
   }
   // ts: packages/layout/src/inline.ts:2619
   run {
-    val _a169 = line.pieces
-    var _i169 = 0
-    while (_i169 < _a169.size) {
-      val p: LinePiece = _a169[_i169]
-      _i169++
+    val _a170 = line.pieces
+    var _i170 = 0
+    while (_i170 < _a170.size) {
+      val p: LinePiece = _a170[_i170]
+      _i170++
       // ts: packages/layout/src/inline.ts:2620
       if ((!inline_within(ifc.boxParent, inline_leafBox(ifc, p.leaf), b))) {
         continue
@@ -4325,18 +4325,18 @@ fun inline_collectFragments(ctx: Ctx, ifc: Ifc, atoms: JsArray<AtomicLayout>, at
     val rects: JsArray<Rect> = jsArrayOf<Rect>()
     // ts: packages/layout/src/inline.ts:2633
     run {
-      val _a170 = lines
-      var _i170 = 0
-      while (_i170 < _a170.size) {
-        val line: PlacedLine = _a170[_i170]
-        _i170++
+      val _a171 = lines
+      var _i171 = 0
+      while (_i171 < _a171.size) {
+        val line: PlacedLine = _a171[_i171]
+        _i171++
         // ts: packages/layout/src/inline.ts:2634
         run {
-          val _a171 = line.pieces
-          var _i171 = 0
-          while (_i171 < _a171.size) {
-            val p: LinePiece = _a171[_i171]
-            _i171++
+          val _a172 = line.pieces
+          var _i172 = 0
+          while (_i172 < _a172.size) {
+            val p: LinePiece = _a172[_i172]
+            _i172++
             // ts: packages/layout/src/inline.ts:2635
             if ((p.leaf != li)) {
               continue
@@ -4362,18 +4362,18 @@ fun inline_collectFragments(ctx: Ctx, ifc: Ifc, atoms: JsArray<AtomicLayout>, at
     val rects: JsArray<Rect> = jsArrayOf<Rect>()
     // ts: packages/layout/src/inline.ts:2647
     run {
-      val _a172 = lines
-      var _i172 = 0
-      while (_i172 < _a172.size) {
-        val line: PlacedLine = _a172[_i172]
-        _i172++
+      val _a173 = lines
+      var _i173 = 0
+      while (_i173 < _a173.size) {
+        val line: PlacedLine = _a173[_i173]
+        _i173++
         // ts: packages/layout/src/inline.ts:2647
         run {
-          val _a173 = inline_boxLineRects(ctx, ifc, line, bi)
-          var _i173 = 0
-          while (_i173 < _a173.size) {
-            val r: Rect = _a173[_i173]
-            _i173++
+          val _a174 = inline_boxLineRects(ctx, ifc, line, bi)
+          var _i174 = 0
+          while (_i174 < _a174.size) {
+            val r: Rect = _a174[_i174]
+            _i174++
             jsPush(rects, r)
           }
         }
@@ -4392,19 +4392,19 @@ fun inline_collectFragments(ctx: Ctx, ifc: Ifc, atoms: JsArray<AtomicLayout>, at
   jsForEachI(ifc.brs, fun(br: LineBreak, ri: Double): Unit {
     // ts: packages/layout/src/inline.ts:2653
     run {
-      val _a174 = lines
-      var _i174 = 0
-      while (_i174 < _a174.size) {
-        val line: PlacedLine = _a174[_i174]
-        _i174++
+      val _a175 = lines
+      var _i175 = 0
+      while (_i175 < _a175.size) {
+        val line: PlacedLine = _a175[_i175]
+        _i175++
         // ts: packages/layout/src/inline.ts:2654
         run {
           var j: Double = 0.0
-          loop55@ while ((j < jsLength(line.breaks))) {
-            loop55_body@ do {
+          loop61@ while ((j < jsLength(line.breaks))) {
+            loop61_body@ do {
               // ts: packages/layout/src/inline.ts:2655
               if ((jsUnwrap(jsAt(line.breaks, j)) != ri)) {
-                break@loop55_body
+                break@loop61_body
               }
               val r: Rect = jsUnwrap(jsAt(line.breakRects, j))
               out.placed.set(br.id, Box_Placed(Frag(br.id, r.width, r.height, null, jsArrayOf<Box_Placed>(), jsArrayOf<OutOfFlow>(), null, null), units_add(origin.x, r.x), units_add(origin.y, r.y)))
@@ -4422,19 +4422,19 @@ fun inline_collectFragments(ctx: Ctx, ifc: Ifc, atoms: JsArray<AtomicLayout>, at
   jsForEachI(ifc.atomics, fun(a: U_ControlBox_LayoutBox_ReplacedLeaf, ai: Double): Unit {
     // ts: packages/layout/src/inline.ts:2663
     run {
-      val _a175 = atomicLines
-      var _i175 = 0
-      while (_i175 < _a175.size) {
-        val line: AtomicLine = _a175[_i175]
-        _i175++
+      val _a176 = atomicLines
+      var _i176 = 0
+      while (_i176 < _a176.size) {
+        val line: AtomicLine = _a176[_i176]
+        _i176++
         // ts: packages/layout/src/inline.ts:2664
         run {
           var j: Double = 0.0
-          loop56@ while ((j < jsLength(line.atomics))) {
-            loop56_body@ do {
+          loop62@ while ((j < jsLength(line.atomics))) {
+            loop62_body@ do {
               // ts: packages/layout/src/inline.ts:2665
               if ((jsUnwrap(jsAt(line.atomics, j)) != ai)) {
-                break@loop56_body
+                break@loop62_body
               }
               val r: Rect = jsUnwrap(jsAt(line.atomicRects, j))
               out.placed.set(a.id, Box_Placed(jsUnwrap(jsAt(atoms, ai)).frag, units_add(origin.x, r.x), units_add(origin.y, r.y)))
@@ -4455,11 +4455,11 @@ fun inline_collectFragments(ctx: Ctx, ifc: Ifc, atoms: JsArray<AtomicLayout>, at
 fun inline_placeFragments(kids: JsArray<U_InlineBox_LineBreak_TextLeaf>, fragments: Fragments, out: JsArray<Box_Placed>): Unit {
   // ts: packages/layout/src/inline.ts:2676
   run {
-    val _a176 = kids
-    var _i176 = 0
-    while (_i176 < _a176.size) {
-      val k: U_InlineBox_LineBreak_TextLeaf = _a176[_i176]
-      _i176++
+    val _a177 = kids
+    var _i177 = 0
+    while (_i177 < _a177.size) {
+      val k: U_InlineBox_LineBreak_TextLeaf = _a177[_i177]
+      _i177++
       val p: Box_Placed? = fragments.placed.get(k.id)
       // ts: packages/layout/src/inline.ts:2678
       if ((p != null)) {
@@ -4477,11 +4477,11 @@ fun inline_placeFragments(kids: JsArray<U_InlineBox_LineBreak_TextLeaf>, fragmen
 fun inline_placeTopFragments(kids: JsArray<U_ControlBox_InlineBox_LayoutBox_LineBreak_ReplacedLeaf_TextLeaf>, fragments: Fragments, out: JsArray<Box_Placed>): Unit {
   // ts: packages/layout/src/inline.ts:2685
   run {
-    val _a177 = kids
-    var _i177 = 0
-    while (_i177 < _a177.size) {
-      val k: U_ControlBox_InlineBox_LayoutBox_LineBreak_ReplacedLeaf_TextLeaf = _a177[_i177]
-      _i177++
+    val _a178 = kids
+    var _i178 = 0
+    while (_i178 < _a178.size) {
+      val k: U_ControlBox_InlineBox_LayoutBox_LineBreak_ReplacedLeaf_TextLeaf = _a178[_i178]
+      _i178++
       // ts: packages/layout/src/inline.ts:2686
       if ((jsStrEq(k.kind, "control") && (!inlineBox_isAtomicInline((k as ControlBox))))) {
         throw JsError(((k as ControlBox).id + ": a block-level control among inline content; validateLayoutInput rejects it"))
@@ -4529,11 +4529,11 @@ fun inline_columnBaseline(lines: JsArray<PlacedLine>, first: Boolean): Double? {
   var out: Double? = null
   // ts: packages/layout/src/inline.ts:2719
   run {
-    val _a178 = lines
-    var _i178 = 0
-    while (_i178 < _a178.size) {
-      val l: PlacedLine = _a178[_i178]
-      _i178++
+    val _a179 = lines
+    var _i179 = 0
+    while (_i179 < _a179.size) {
+      val l: PlacedLine = _a179[_i179]
+      _i179++
       // ts: packages/layout/src/inline.ts:2720
       if (((out == null) || (if (first) (l.baseline < jsUnwrap(out)) else (l.baseline > jsUnwrap(out))))) {
         out = l.baseline
@@ -4558,11 +4558,11 @@ fun inline_inlineIntrinsicSize(ctx: Ctx, box: LayoutBox, kind: String): Double {
   var afterForced: Boolean = false
   // ts: packages/layout/src/inline.ts:2735
   run {
-    val _a179 = (if (jsStrEq(kind, "min")) inline_minEndsOf(ifc) else inline_endsOf(ifc))
-    var _i179 = 0
-    while (_i179 < _a179.size) {
-      val b: Boundary = _a179[_i179]
-      _i179++
+    val _a180 = (if (jsStrEq(kind, "min")) inline_minEndsOf(ifc) else inline_endsOf(ifc))
+    var _i180 = 0
+    while (_i180 < _a180.size) {
+      val b: Boundary = _a180[_i180]
+      _i180++
       // ts: packages/layout/src/inline.ts:2736
       if ((jsStrEq(kind, "max") && (!b.forced))) {
         continue
@@ -4618,11 +4618,11 @@ fun inline_shapedIntrinsicSize(ctx: Ctx, box: LayoutBox, ifc: Ifc, kind: String)
   var afterForced: Boolean = false
   // ts: packages/layout/src/inline.ts:2785
   run {
-    val _a180 = inline_minEndsOf(ifc)
-    var _i180 = 0
-    while (_i180 < _a180.size) {
-      val b: Boundary = _a180[_i180]
-      _i180++
+    val _a181 = inline_minEndsOf(ifc)
+    var _i181 = 0
+    while (_i181 < _a181.size) {
+      val b: Boundary = _a181[_i181]
+      _i181++
       val visible: Double = inline_intrinsicEndOf(ctx, ifc, start, b.at, "min")
       var w: Double = inline_cachedWidth(ctx, ifc, jsArrayOf<Double>(), start, visible)
       val lastChar: Inline_Item? = (if ((visible > start)) jsUnwrap(jsAt(ifc.items, (visible - 1.0))) else null)

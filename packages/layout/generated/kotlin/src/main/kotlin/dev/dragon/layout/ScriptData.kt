@@ -163,11 +163,11 @@ fun scriptData_isExtendedPictographic(cp: Double): Boolean {
 fun scriptData_isLatinText(text: String): Boolean {
   // ts: packages/layout/src/script-data.ts:552
   run {
-    val _a372 = jsCodePoints(text)
-    var _i372 = 0
-    while (_i372 < _a372.size) {
-      val ch: String = _a372[_i372]
-      _i372++
+    val _a374 = jsCodePoints(text)
+    var _i374 = 0
+    while (_i374 < _a374.size) {
+      val ch: String = _a374[_i374]
+      _i374++
       val s: Double = scriptData_scriptCode(jsUnwrap(jsCodePointAt0(ch)))
       // ts: packages/layout/src/script-data.ts:554
       if ((((s != scriptData_USCRIPT_LATIN) && (s != scriptData_USCRIPT_COMMON)) && (s != scriptData_USCRIPT_INHERITED))) {

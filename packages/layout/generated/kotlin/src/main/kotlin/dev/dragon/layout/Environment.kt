@@ -100,11 +100,11 @@ fun environment_boxNeedsEnvironment(b: U_ControlBox_LayoutBox, faults: EngineFau
   }
   // ts: packages/layout/src/environment.ts:186
   run {
-    val _a15 = b.children
-    var _i15 = 0
-    while (_i15 < _a15.size) {
-      val c: U_ControlBox_InlineBox_LayoutBox_LineBreak_ReplacedLeaf_TextLeaf = _a15[_i15]
-      _i15++
+    val _a16 = b.children
+    var _i16 = 0
+    while (_i16 < _a16.size) {
+      val c: U_ControlBox_InlineBox_LayoutBox_LineBreak_ReplacedLeaf_TextLeaf = _a16[_i16]
+      _i16++
       // ts: packages/layout/src/environment.ts:187
       if ((jsStrEq(c.kind, "box") || jsStrEq((c as U_ControlBox_InlineBox_LineBreak_ReplacedLeaf_TextLeaf).kind, "control"))) {
         // ts: packages/layout/src/environment.ts:188
@@ -160,11 +160,11 @@ fun environment_inlineNeedsEnvironment(c: U_InlineBox_LineBreak_TextLeaf, faults
   }
   // ts: packages/layout/src/environment.ts:210
   run {
-    val _a16 = (c as InlineBox).children
-    var _i16 = 0
-    while (_i16 < _a16.size) {
-      val k: U_InlineBox_LineBreak_TextLeaf = _a16[_i16]
-      _i16++
+    val _a17 = (c as InlineBox).children
+    var _i17 = 0
+    while (_i17 < _a17.size) {
+      val k: U_InlineBox_LineBreak_TextLeaf = _a17[_i17]
+      _i17++
       // ts: packages/layout/src/environment.ts:210
       if (environment_inlineNeedsEnvironment(k, faults)) {
         return true
@@ -196,11 +196,11 @@ fun environment_styleNeedsEnvironment(s: LayoutStyle): Boolean {
   val kinds: JsArray<String> = jsArrayOf<String>(s.top.kind, s.right.kind, s.bottom.kind, s.left.kind, s.width.kind, s.height.kind, s.minWidth.kind, s.minHeight.kind, s.maxWidth.kind, s.maxHeight.kind, s.marginTop.kind, s.marginRight.kind, s.marginBottom.kind, s.marginLeft.kind, s.paddingTop.kind, s.paddingRight.kind, s.paddingBottom.kind, s.paddingLeft.kind, s.borderTopWidth.kind, s.borderRightWidth.kind, s.borderBottomWidth.kind, s.borderLeftWidth.kind, s.flexBasis.kind, s.rowGap.kind, s.columnGap.kind, s.verticalAlign.kind, s.textIndent.kind)
   // ts: packages/layout/src/environment.ts:230
   run {
-    val _a17 = kinds
-    var _i17 = 0
-    while (_i17 < _a17.size) {
-      val k: String = _a17[_i17]
-      _i17++
+    val _a18 = kinds
+    var _i18 = 0
+    while (_i18 < _a18.size) {
+      val k: String = _a18[_i18]
+      _i18++
       // ts: packages/layout/src/environment.ts:230
       if (jsStrEq(k, "calc")) {
         return true
@@ -210,11 +210,11 @@ fun environment_styleNeedsEnvironment(s: LayoutStyle): Boolean {
   val lengths: JsArray<U_Auto_ContentValue_FitContent_LengthCalc_MaxContent_MinContent_NoneValue_NormalValue_Percent_Px_Stretch> = jsArrayOf<U_Auto_ContentValue_FitContent_LengthCalc_MaxContent_MinContent_NoneValue_NormalValue_Percent_Px_Stretch>((s.top as U_Auto_ContentValue_FitContent_LengthCalc_MaxContent_MinContent_NoneValue_NormalValue_Percent_Px_Stretch), (s.right as U_Auto_ContentValue_FitContent_LengthCalc_MaxContent_MinContent_NoneValue_NormalValue_Percent_Px_Stretch), (s.bottom as U_Auto_ContentValue_FitContent_LengthCalc_MaxContent_MinContent_NoneValue_NormalValue_Percent_Px_Stretch), (s.left as U_Auto_ContentValue_FitContent_LengthCalc_MaxContent_MinContent_NoneValue_NormalValue_Percent_Px_Stretch), (s.width as U_Auto_ContentValue_FitContent_LengthCalc_MaxContent_MinContent_NoneValue_NormalValue_Percent_Px_Stretch), (s.height as U_Auto_ContentValue_FitContent_LengthCalc_MaxContent_MinContent_NoneValue_NormalValue_Percent_Px_Stretch), (s.minWidth as U_Auto_ContentValue_FitContent_LengthCalc_MaxContent_MinContent_NoneValue_NormalValue_Percent_Px_Stretch), (s.minHeight as U_Auto_ContentValue_FitContent_LengthCalc_MaxContent_MinContent_NoneValue_NormalValue_Percent_Px_Stretch), (s.maxWidth as U_Auto_ContentValue_FitContent_LengthCalc_MaxContent_MinContent_NoneValue_NormalValue_Percent_Px_Stretch), (s.maxHeight as U_Auto_ContentValue_FitContent_LengthCalc_MaxContent_MinContent_NoneValue_NormalValue_Percent_Px_Stretch), (s.marginTop as U_Auto_ContentValue_FitContent_LengthCalc_MaxContent_MinContent_NoneValue_NormalValue_Percent_Px_Stretch), (s.marginRight as U_Auto_ContentValue_FitContent_LengthCalc_MaxContent_MinContent_NoneValue_NormalValue_Percent_Px_Stretch), (s.marginBottom as U_Auto_ContentValue_FitContent_LengthCalc_MaxContent_MinContent_NoneValue_NormalValue_Percent_Px_Stretch), (s.marginLeft as U_Auto_ContentValue_FitContent_LengthCalc_MaxContent_MinContent_NoneValue_NormalValue_Percent_Px_Stretch), (s.paddingTop as U_Auto_ContentValue_FitContent_LengthCalc_MaxContent_MinContent_NoneValue_NormalValue_Percent_Px_Stretch), (s.paddingRight as U_Auto_ContentValue_FitContent_LengthCalc_MaxContent_MinContent_NoneValue_NormalValue_Percent_Px_Stretch), (s.paddingBottom as U_Auto_ContentValue_FitContent_LengthCalc_MaxContent_MinContent_NoneValue_NormalValue_Percent_Px_Stretch), (s.paddingLeft as U_Auto_ContentValue_FitContent_LengthCalc_MaxContent_MinContent_NoneValue_NormalValue_Percent_Px_Stretch), (s.flexBasis as U_Auto_ContentValue_FitContent_LengthCalc_MaxContent_MinContent_NoneValue_NormalValue_Percent_Px_Stretch), (s.rowGap as U_Auto_ContentValue_FitContent_LengthCalc_MaxContent_MinContent_NoneValue_NormalValue_Percent_Px_Stretch), (s.columnGap as U_Auto_ContentValue_FitContent_LengthCalc_MaxContent_MinContent_NoneValue_NormalValue_Percent_Px_Stretch), (s.textIndent as U_Auto_ContentValue_FitContent_LengthCalc_MaxContent_MinContent_NoneValue_NormalValue_Percent_Px_Stretch))
   // ts: packages/layout/src/environment.ts:235
   run {
-    val _a18 = lengths
-    var _i18 = 0
-    while (_i18 < _a18.size) {
-      val v: U_Auto_ContentValue_FitContent_LengthCalc_MaxContent_MinContent_NoneValue_NormalValue_Percent_Px_Stretch = _a18[_i18]
-      _i18++
+    val _a19 = lengths
+    var _i19 = 0
+    while (_i19 < _a19.size) {
+      val v: U_Auto_ContentValue_FitContent_LengthCalc_MaxContent_MinContent_NoneValue_NormalValue_Percent_Px_Stretch = _a19[_i19]
+      _i19++
       // ts: packages/layout/src/environment.ts:235
       if ((jsStrEq(v.kind, "px") && (!units_inCssLengthRange((v as Px).value)))) {
         return true
@@ -223,11 +223,11 @@ fun environment_styleNeedsEnvironment(s: LayoutStyle): Boolean {
   }
   // ts: packages/layout/src/environment.ts:236
   run {
-    val _a19 = jsArrayOf<U_NoneValue_Px>(s.containIntrinsicWidth, s.containIntrinsicHeight)
-    var _i19 = 0
-    while (_i19 < _a19.size) {
-      val v: U_NoneValue_Px = _a19[_i19]
-      _i19++
+    val _a20 = jsArrayOf<U_NoneValue_Px>(s.containIntrinsicWidth, s.containIntrinsicHeight)
+    var _i20 = 0
+    while (_i20 < _a20.size) {
+      val v: U_NoneValue_Px = _a20[_i20]
+      _i20++
       // ts: packages/layout/src/environment.ts:236
       if ((jsStrEq(v.kind, "px") && (!units_inCssLengthRange((v as Px).value)))) {
         return true
@@ -243,18 +243,18 @@ fun environment_styleNeedsEnvironment(s: LayoutStyle): Boolean {
   if ((s.anchor != null)) {
     // ts: packages/layout/src/environment.ts:239
     run {
-      val _a20 = jsUnwrap(s.anchor).options
-      var _i20 = 0
-      while (_i20 < _a20.size) {
-        val o: AnchorOption = _a20[_i20]
-        _i20++
+      val _a21 = jsUnwrap(s.anchor).options
+      var _i21 = 0
+      while (_i21 < _a21.size) {
+        val o: AnchorOption = _a21[_i21]
+        _i21++
         // ts: packages/layout/src/environment.ts:239
         run {
-          val _a21 = environment_anchorOptionLengths(o)
-          var _i21 = 0
-          while (_i21 < _a21.size) {
-            val v: U_Auto_FitContent_LengthCalc_MaxContent_MinContent_NoneValue_Percent_Px_Stretch = _a21[_i21]
-            _i21++
+          val _a22 = environment_anchorOptionLengths(o)
+          var _i22 = 0
+          while (_i22 < _a22.size) {
+            val v: U_Auto_FitContent_LengthCalc_MaxContent_MinContent_NoneValue_Percent_Px_Stretch = _a22[_i22]
+            _i22++
             // ts: packages/layout/src/environment.ts:239
             if ((jsStrEq(v.kind, "calc") || (jsStrEq((v as U_Auto_FitContent_MaxContent_MinContent_NoneValue_Percent_Px_Stretch).kind, "px") && (!units_inCssLengthRange((v as Px).value))))) {
               return true
@@ -582,11 +582,11 @@ fun environment_trackNeedsEnvironment(t: U_TrackSize_breadth_TrackSize_fitConten
 fun environment_tracksNeedEnvironment(ts: JsArray<U_TrackSize_breadth_TrackSize_fitContent_TrackSize_minmax>): Boolean {
   // ts: packages/layout/src/environment.ts:542
   run {
-    val _a22 = ts
-    var _i22 = 0
-    while (_i22 < _a22.size) {
-      val t: U_TrackSize_breadth_TrackSize_fitContent_TrackSize_minmax = _a22[_i22]
-      _i22++
+    val _a23 = ts
+    var _i23 = 0
+    while (_i23 < _a23.size) {
+      val t: U_TrackSize_breadth_TrackSize_fitContent_TrackSize_minmax = _a23[_i23]
+      _i23++
       // ts: packages/layout/src/environment.ts:542
       if (environment_trackNeedsEnvironment(t)) {
         return true
@@ -604,11 +604,11 @@ fun environment_gridNeedsEnvironment(g: GridContainerStyle?): Boolean {
   }
   // ts: packages/layout/src/environment.ts:549
   run {
-    val _a23 = jsUnwrap(g).templateColumns
-    var _i23 = 0
-    while (_i23 < _a23.size) {
-      val r: TrackRepeater = _a23[_i23]
-      _i23++
+    val _a24 = jsUnwrap(g).templateColumns
+    var _i24 = 0
+    while (_i24 < _a24.size) {
+      val r: TrackRepeater = _a24[_i24]
+      _i24++
       // ts: packages/layout/src/environment.ts:549
       if (environment_tracksNeedEnvironment(r.sizes)) {
         return true
@@ -617,11 +617,11 @@ fun environment_gridNeedsEnvironment(g: GridContainerStyle?): Boolean {
   }
   // ts: packages/layout/src/environment.ts:550
   run {
-    val _a24 = jsUnwrap(g).templateRows
-    var _i24 = 0
-    while (_i24 < _a24.size) {
-      val r: TrackRepeater = _a24[_i24]
-      _i24++
+    val _a25 = jsUnwrap(g).templateRows
+    var _i25 = 0
+    while (_i25 < _a25.size) {
+      val r: TrackRepeater = _a25[_i25]
+      _i25++
       // ts: packages/layout/src/environment.ts:550
       if (environment_tracksNeedEnvironment(r.sizes)) {
         return true
@@ -1008,11 +1008,11 @@ fun environment_leafPx(e: U_4133948d6cf9737b, env: Env): Double? {
 fun environment_nanIn(values: JsArray<Double>): Double? {
   // ts: packages/layout/src/environment.ts:807
   run {
-    val _a25 = values
-    var _i25 = 0
-    while (_i25 < _a25.size) {
-      val v: Double = _a25[_i25]
-      _i25++
+    val _a26 = values
+    var _i26 = 0
+    while (_i26 < _a26.size) {
+      val v: Double = _a26[_i26]
+      _i26++
       // ts: packages/layout/src/environment.ts:807
       if ((v).isNaN()) {
         return v
@@ -1085,11 +1085,11 @@ fun environment_computeDouble(e: U_4133948d6cf9737b, env: Env): Double {
       var m: Double = jsUnwrap(jsAt(values, 0.0))
       // ts: packages/layout/src/environment.ts:856
       run {
-        val _a26 = values
-        var _i26 = 0
-        while (_i26 < _a26.size) {
-          val v: Double = _a26[_i26]
-          _i26++
+        val _a27 = values
+        var _i27 = 0
+        while (_i27 < _a27.size) {
+          val v: Double = _a27[_i27]
+          _i27++
           m = units_doubleMinStep(m, v)
         }
       }
@@ -1107,11 +1107,11 @@ fun environment_computeDouble(e: U_4133948d6cf9737b, env: Env): Double {
       var m: Double = jsUnwrap(jsAt(values, 0.0))
       // ts: packages/layout/src/environment.ts:864
       run {
-        val _a27 = values
-        var _i27 = 0
-        while (_i27 < _a27.size) {
-          val v: Double = _a27[_i27]
-          _i27++
+        val _a28 = values
+        var _i28 = 0
+        while (_i28 < _a28.size) {
+          val v: Double = _a28[_i28]
+          _i28++
           m = units_doubleMaxStep(m, v)
         }
       }
@@ -1160,11 +1160,11 @@ fun environment_hasLength(e: U_4133948d6cf9737b): Boolean {
     "sum", "product", "min", "max" -> {
       // ts: packages/layout/src/environment.ts:905
       run {
-        val _a28 = (e as U_CalcMax_CalcMin_CalcProduct_CalcSum).terms
-        var _i28 = 0
-        while (_i28 < _a28.size) {
-          val t: U_4133948d6cf9737b = _a28[_i28]
-          _i28++
+        val _a29 = (e as U_CalcMax_CalcMin_CalcProduct_CalcSum).terms
+        var _i29 = 0
+        while (_i29 < _a29.size) {
+          val t: U_4133948d6cf9737b = _a29[_i29]
+          _i29++
           // ts: packages/layout/src/environment.ts:905
           if (environment_hasLength(t)) {
             return true
@@ -1362,11 +1362,11 @@ fun environment_toCalcExpression(e: U_4133948d6cf9737b, env: Env): U_4133948d6cf
       var simple: Boolean = true
       // ts: packages/layout/src/environment.ts:1044
       run {
-        val _a29 = terms
-        var _i29 = 0
-        while (_i29 < _a29.size) {
-          val t: U_4133948d6cf9737b = _a29[_i29]
-          _i29++
+        val _a30 = terms
+        var _i30 = 0
+        while (_i30 < _a30.size) {
+          val t: U_4133948d6cf9737b = _a30[_i30]
+          _i30++
           // ts: packages/layout/src/environment.ts:1044
           if ((!environment_isSimplePixels(t))) {
             simple = false
@@ -1551,11 +1551,11 @@ fun environment_calcDependencies(e: U_4133948d6cf9737b, out: DependencyFlags): U
     "sum", "product", "min", "max" -> {
       // ts: packages/layout/src/environment.ts:1182
       run {
-        val _a30 = (e as U_CalcMax_CalcMin_CalcProduct_CalcSum).terms
-        var _i30 = 0
-        while (_i30 < _a30.size) {
-          val t: U_4133948d6cf9737b = _a30[_i30]
-          _i30++
+        val _a31 = (e as U_CalcMax_CalcMin_CalcProduct_CalcSum).terms
+        var _i31 = 0
+        while (_i31 < _a31.size) {
+          val t: U_4133948d6cf9737b = _a31[_i31]
+          _i31++
           environment_calcDependencies(t, out)
         }
       }
@@ -1582,11 +1582,11 @@ fun environment_boxDependencies(b: U_ControlBox_LayoutBox, out: DependencyFlags)
   }
   // ts: packages/layout/src/environment.ts:1196
   run {
-    val _a31 = b.children
-    var _i31 = 0
-    while (_i31 < _a31.size) {
-      val c: U_ControlBox_InlineBox_LayoutBox_LineBreak_ReplacedLeaf_TextLeaf = _a31[_i31]
-      _i31++
+    val _a32 = b.children
+    var _i32 = 0
+    while (_i32 < _a32.size) {
+      val c: U_ControlBox_InlineBox_LayoutBox_LineBreak_ReplacedLeaf_TextLeaf = _a32[_i32]
+      _i32++
       // ts: packages/layout/src/environment.ts:1197
       if ((jsStrEq(c.kind, "box") || jsStrEq((c as U_ControlBox_InlineBox_LineBreak_ReplacedLeaf_TextLeaf).kind, "control"))) {
         environment_boxDependencies((c as U_ControlBox_LayoutBox), out)
@@ -1609,11 +1609,11 @@ fun environment_inlineDependencies(c: U_InlineBox_LineBreak_TextLeaf, out: Depen
   environment_styleDependencies((c as InlineBox).style, out)
   // ts: packages/layout/src/environment.ts:1207
   run {
-    val _a32 = (c as InlineBox).children
-    var _i32 = 0
-    while (_i32 < _a32.size) {
-      val k: U_InlineBox_LineBreak_TextLeaf = _a32[_i32]
-      _i32++
+    val _a33 = (c as InlineBox).children
+    var _i33 = 0
+    while (_i33 < _a33.size) {
+      val k: U_InlineBox_LineBreak_TextLeaf = _a33[_i33]
+      _i33++
       environment_inlineDependencies(k, out)
     }
   }
@@ -1746,18 +1746,18 @@ fun environment_styleDependencies(s: LayoutStyle, out: DependencyFlags): Unit {
   if ((s.anchor != null)) {
     // ts: packages/layout/src/environment.ts:1245
     run {
-      val _a33 = jsUnwrap(s.anchor).options
-      var _i33 = 0
-      while (_i33 < _a33.size) {
-        val o: AnchorOption = _a33[_i33]
-        _i33++
+      val _a34 = jsUnwrap(s.anchor).options
+      var _i34 = 0
+      while (_i34 < _a34.size) {
+        val o: AnchorOption = _a34[_i34]
+        _i34++
         // ts: packages/layout/src/environment.ts:1245
         run {
-          val _a34 = environment_anchorOptionLengths(o)
-          var _i34 = 0
-          while (_i34 < _a34.size) {
-            val v: U_Auto_FitContent_LengthCalc_MaxContent_MinContent_NoneValue_Percent_Px_Stretch = _a34[_i34]
-            _i34++
+          val _a35 = environment_anchorOptionLengths(o)
+          var _i35 = 0
+          while (_i35 < _a35.size) {
+            val v: U_Auto_FitContent_LengthCalc_MaxContent_MinContent_NoneValue_Percent_Px_Stretch = _a35[_i35]
+            _i35++
             // ts: packages/layout/src/environment.ts:1245
             if (jsStrEq(v.kind, "calc")) {
               environment_calcDependencies((v as LengthCalc).expr, out)
@@ -1773,21 +1773,21 @@ fun environment_styleDependencies(s: LayoutStyle, out: DependencyFlags): Unit {
 fun environment_gridDependencies(g: GridContainerStyle, out: DependencyFlags): Unit {
   // ts: packages/layout/src/environment.ts:1250
   run {
-    val _a35 = g.templateColumns
-    var _i35 = 0
-    while (_i35 < _a35.size) {
-      val r: TrackRepeater = _a35[_i35]
-      _i35++
+    val _a36 = g.templateColumns
+    var _i36 = 0
+    while (_i36 < _a36.size) {
+      val r: TrackRepeater = _a36[_i36]
+      _i36++
       environment_tracksDependencies(r.sizes, out)
     }
   }
   // ts: packages/layout/src/environment.ts:1251
   run {
-    val _a36 = g.templateRows
-    var _i36 = 0
-    while (_i36 < _a36.size) {
-      val r: TrackRepeater = _a36[_i36]
-      _i36++
+    val _a37 = g.templateRows
+    var _i37 = 0
+    while (_i37 < _a37.size) {
+      val r: TrackRepeater = _a37[_i37]
+      _i37++
       environment_tracksDependencies(r.sizes, out)
     }
   }
@@ -1807,11 +1807,11 @@ fun environment_gridDependencies(g: GridContainerStyle, out: DependencyFlags): U
 fun environment_tracksDependencies(ts: JsArray<U_TrackSize_breadth_TrackSize_fitContent_TrackSize_minmax>, out: DependencyFlags): Unit {
   // ts: packages/layout/src/environment.ts:1259
   run {
-    val _a37 = ts
-    var _i37 = 0
-    while (_i37 < _a37.size) {
-      val t: U_TrackSize_breadth_TrackSize_fitContent_TrackSize_minmax = _a37[_i37]
-      _i37++
+    val _a38 = ts
+    var _i38 = 0
+    while (_i38 < _a38.size) {
+      val t: U_TrackSize_breadth_TrackSize_fitContent_TrackSize_minmax = _a38[_i38]
+      _i38++
       // ts: packages/layout/src/environment.ts:1260
       if ((jsStrEq(t.kind, "breadth") && jsStrEq((t as TrackSize_breadth).breadth.kind, "calc"))) {
         environment_calcDependencies(((t as TrackSize_breadth).breadth as LengthCalc).expr, out)
@@ -1868,11 +1868,11 @@ fun environment_textDependencies(b: U_ControlBox_LayoutBox, out: DependencyFlags
   }
   // ts: packages/layout/src/environment.ts:1291
   run {
-    val _a38 = b.children
-    var _i38 = 0
-    while (_i38 < _a38.size) {
-      val c: U_ControlBox_InlineBox_LayoutBox_LineBreak_ReplacedLeaf_TextLeaf = _a38[_i38]
-      _i38++
+    val _a39 = b.children
+    var _i39 = 0
+    while (_i39 < _a39.size) {
+      val c: U_ControlBox_InlineBox_LayoutBox_LineBreak_ReplacedLeaf_TextLeaf = _a39[_i39]
+      _i39++
       // ts: packages/layout/src/environment.ts:1292
       if ((jsStrEq(c.kind, "box") || jsStrEq((c as U_ControlBox_InlineBox_LineBreak_ReplacedLeaf_TextLeaf).kind, "control"))) {
         environment_textDependencies((c as U_ControlBox_LayoutBox), out)
@@ -1896,11 +1896,11 @@ fun environment_controlTextDependencies(c: U_ControlKind_57c5cd1a1bb26daa, out: 
   environment_calcDependencies((c as ControlKind_selectMenulist).font.specifiedSize, out)
   // ts: packages/layout/src/environment.ts:1301
   run {
-    val _a39 = (c as ControlKind_selectMenulist).options
-    var _i39 = 0
-    while (_i39 < _a39.size) {
-      val o: TextLeaf = _a39[_i39]
-      _i39++
+    val _a40 = (c as ControlKind_selectMenulist).options
+    var _i40 = 0
+    while (_i40 < _a40.size) {
+      val o: TextLeaf = _a40[_i40]
+      _i40++
       environment_inlineTextDependencies(o, out)
     }
   }
@@ -1920,11 +1920,11 @@ fun environment_inlineTextDependencies(c: U_InlineBox_LineBreak_TextLeaf, out: D
   }
   // ts: packages/layout/src/environment.ts:1311
   run {
-    val _a40 = (c as InlineBox).children
-    var _i40 = 0
-    while (_i40 < _a40.size) {
-      val k: U_InlineBox_LineBreak_TextLeaf = _a40[_i40]
-      _i40++
+    val _a41 = (c as InlineBox).children
+    var _i41 = 0
+    while (_i41 < _a41.size) {
+      val k: U_InlineBox_LineBreak_TextLeaf = _a41[_i41]
+      _i41++
       environment_inlineTextDependencies(k, out)
     }
   }

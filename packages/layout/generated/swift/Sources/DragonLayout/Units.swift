@@ -215,11 +215,11 @@ public func units_sum(_ values: JsArray<Double>) throws -> Double {
   var total: Double = units_ZERO
   // ts: packages/layout/src/units.ts:155
   do {
-    let _a433 = values
-    var _i433 = 0
-    while _i433 < _a433.items.count {
-      let v: Double = _a433.items[_i433]
-      _i433 += 1
+    let _a435 = values
+    var _i435 = 0
+    while _i435 < _a435.items.count {
+      let v: Double = _a435.items[_i435]
+      _i435 += 1
       try total = units_add(total, v)
     }
   }
@@ -804,11 +804,11 @@ public func units_effectiveZoom(_ deviceZoom: Double, _ zooms: JsArray<Double>) 
   var z: Double = deviceZoom
   // ts: packages/layout/src/units.ts:710
   do {
-    let _a434 = zooms
-    var _i434 = 0
-    while _i434 < _a434.items.count {
-      let own: Double = _a434.items[_i434]
-      _i434 += 1
+    let _a436 = zooms
+    var _i436 = 0
+    while _i436 < _a436.items.count {
+      let own: Double = _a436.items[_i436]
+      _i436 += 1
       let zoomed: Double = jsFround((z * jsFround(own)))
       z = ((zoomed < 0.000001) ? 0.000001 : ((zoomed > 1000000.0) ? 1000000.0 : zoomed))
     }
