@@ -621,11 +621,11 @@ fun paintShadow_sameNumbers(a: JsArray<Double>, b: JsArray<Double>): Boolean {
 fun paintShadow_blurredSmall(sources: JsArray<NineSource>, radii: JsArray<Double>, sigma: Double, w: Double, h: Double): A8Mask {
   // ts: packages/layout/src/paint-shadow.ts:491
   run {
-    val _a243 = sources
-    var _i243 = 0
-    while (_i243 < _a243.size) {
-      val src: NineSource = _a243[_i243]
-      _i243++
+    val _a245 = sources
+    var _i245 = 0
+    while (_i245 < _a245.size) {
+      val src: NineSource = _a245[_i245]
+      _i245++
       // ts: packages/layout/src/paint-shadow.ts:491
       if (((((src.sigma == sigma) && (src.w == w)) && (src.h == h)) && paintShadow_sameNumbers(src.radii, radii))) {
         return src.mask
@@ -794,11 +794,11 @@ fun paintShadow_backdropAt(fills: JsArray<BackdropFill>, x: Double, y: Double): 
   var b: Double = 255.0
   // ts: packages/layout/src/paint-shadow.ts:633
   run {
-    val _a244 = fills
-    var _i244 = 0
-    while (_i244 < _a244.size) {
-      val f: BackdropFill = _a244[_i244]
-      _i244++
+    val _a246 = fills
+    var _i246 = 0
+    while (_i246 < _a246.size) {
+      val f: BackdropFill = _a246[_i246]
+      _i246++
       // ts: packages/layout/src/paint-shadow.ts:634
       if ((jsLength(f.radii) != 8.0)) {
         throw JsError(("paint-shadow: a backdrop fill has " + jsNumberToString(jsLength(f.radii)) + " radii, not 8"))
@@ -837,11 +837,11 @@ fun paintShadow_backdropBytes(fills: JsArray<BackdropFill>?, bounds: PaintBlur_I
   val out: JsBytes = jsBytesNew(((4.0 * paintShadow_width(bounds)) * paintShadow_height(bounds)))
   // ts: packages/layout/src/paint-shadow.ts:656
   run {
-    val _a245 = regions
-    var _i245 = 0
-    while (_i245 < _a245.size) {
-      val r: PaintBlur_IRect = _a245[_i245]
-      _i245++
+    val _a247 = regions
+    var _i247 = 0
+    while (_i247 < _a247.size) {
+      val r: PaintBlur_IRect = _a247[_i247]
+      _i247++
       // ts: packages/layout/src/paint-shadow.ts:657
       run {
         var y: Double = r.top
@@ -917,11 +917,11 @@ fun paintShadow_layerValues(layer: JsBytes, over: JsBytes, back: JsBytes, bounds
   }
   // ts: packages/layout/src/paint-shadow.ts:702
   run {
-    val _a246 = regions
-    var _i246 = 0
-    while (_i246 < _a246.size) {
-      val r: PaintBlur_IRect = _a246[_i246]
-      _i246++
+    val _a248 = regions
+    var _i248 = 0
+    while (_i248 < _a248.size) {
+      val r: PaintBlur_IRect = _a248[_i248]
+      _i248++
       // ts: packages/layout/src/paint-shadow.ts:703
       run {
         var y: Double = r.top
@@ -1051,11 +1051,11 @@ fun paintShadow_tileMaskAt(cache: JsArray<TileMask>, sources: JsArray<NineSource
   val j: Double = paintDither_ccTileIndex(y, paintShadow_TILE)
   // ts: packages/layout/src/paint-shadow.ts:775
   run {
-    val _a247 = cache
-    var _i247 = 0
-    while (_i247 < _a247.size) {
-      val t: TileMask = _a247[_i247]
-      _i247++
+    val _a249 = cache
+    var _i249 = 0
+    while (_i249 < _a249.size) {
+      val t: TileMask = _a249[_i249]
+      _i249++
       // ts: packages/layout/src/paint-shadow.ts:775
       if (((t.i == i) && (t.j == j))) {
         return t.mask
@@ -1122,11 +1122,11 @@ fun paintShadow_outerLayer(left: Double, top: Double, right: Double, bottom: Dou
   var bounds: PaintBlur_IRect? = null
   // ts: packages/layout/src/paint-shadow.ts:843
   run {
-    val _a248 = shadows
-    var _i248 = 0
-    while (_i248 < _a248.size) {
-      val sh: ShadowInput = _a248[_i248]
-      _i248++
+    val _a250 = shadows
+    var _i250 = 0
+    while (_i250 < _a250.size) {
+      val sh: ShadowInput = _a250[_i250]
+      _i250++
       val z: JsArray<Double> = paintShadow_zoomed(sh, dpr, faults)
       val spread: ShadowShape = paintShadow_spreadShape(left, top, right, bottom, border.radii, paintShadow_at(z, 3.0), faults)
       val shape: ShadowShape = paintShadow_offsetShape(spread, paintShadow_at(z, 0.0), paintShadow_at(z, 1.0))
@@ -1190,11 +1190,11 @@ fun paintShadow_outerLayer(left: Double, top: Double, right: Double, bottom: Dou
         }
         // ts: packages/layout/src/paint-shadow.ts:886
         run {
-          val _a249 = band
-          var _i249 = 0
-          while (_i249 < _a249.size) {
-            val region: PaintBlur_IRect = _a249[_i249]
-            _i249++
+          val _a251 = band
+          var _i251 = 0
+          while (_i251 < _a251.size) {
+            val region: PaintBlur_IRect = _a251[_i251]
+            _i251++
             paintShadow_compositeOnto(layer, over, b, region, sh, ::coverage)
           }
         }
@@ -1220,11 +1220,11 @@ fun paintShadow_clippedMiddle(s: ShadowShape, bounds: PaintBlur_IRect): JsArray<
   val columns: PaintBlur_IRect = PaintBlur_IRect(innerLeft, top, innerRight, bottom)
   // ts: packages/layout/src/paint-shadow.ts:909
   run {
-    val _a250 = jsArrayOf<PaintBlur_IRect>(rows, columns)
-    var _i250 = 0
-    while (_i250 < _a250.size) {
-      val r: PaintBlur_IRect = _a250[_i250]
-      _i250++
+    val _a252 = jsArrayOf<PaintBlur_IRect>(rows, columns)
+    var _i252 = 0
+    while (_i252 < _a252.size) {
+      val r: PaintBlur_IRect = _a252[_i252]
+      _i252++
       val c: PaintBlur_IRect = paintShadow_intersectRect(r, bounds)
       // ts: packages/layout/src/paint-shadow.ts:911
       if (((c.left < c.right) && (c.top < c.bottom))) {
@@ -1245,19 +1245,19 @@ fun paintShadow_bandOf(bounds: PaintBlur_IRect, skip: JsArray<PaintBlur_IRect>):
   var pieces: JsArray<PaintBlur_IRect> = jsArrayOf<PaintBlur_IRect>(bounds)
   // ts: packages/layout/src/paint-shadow.ts:923
   run {
-    val _a251 = skip
-    var _i251 = 0
-    while (_i251 < _a251.size) {
-      val s: PaintBlur_IRect = _a251[_i251]
-      _i251++
+    val _a253 = skip
+    var _i253 = 0
+    while (_i253 < _a253.size) {
+      val s: PaintBlur_IRect = _a253[_i253]
+      _i253++
       val next: JsArray<PaintBlur_IRect> = jsArrayOf<PaintBlur_IRect>()
       // ts: packages/layout/src/paint-shadow.ts:925
       run {
-        val _a252 = pieces
-        var _i252 = 0
-        while (_i252 < _a252.size) {
-          val p: PaintBlur_IRect = _a252[_i252]
-          _i252++
+        val _a254 = pieces
+        var _i254 = 0
+        while (_i254 < _a254.size) {
+          val p: PaintBlur_IRect = _a254[_i254]
+          _i254++
           val c: PaintBlur_IRect = paintShadow_intersectRect(p, s)
           // ts: packages/layout/src/paint-shadow.ts:927
           if ((!((c.left < c.right) && (c.top < c.bottom)))) {
@@ -1270,11 +1270,11 @@ fun paintShadow_bandOf(bounds: PaintBlur_IRect, skip: JsArray<PaintBlur_IRect>):
           val after: PaintBlur_IRect = PaintBlur_IRect(c.right, c.top, p.right, c.bottom)
           // ts: packages/layout/src/paint-shadow.ts:935
           run {
-            val _a253 = jsArrayOf<PaintBlur_IRect>(above, below, before, after)
-            var _i253 = 0
-            while (_i253 < _a253.size) {
-              val r: PaintBlur_IRect = _a253[_i253]
-              _i253++
+            val _a255 = jsArrayOf<PaintBlur_IRect>(above, below, before, after)
+            var _i255 = 0
+            while (_i255 < _a255.size) {
+              val r: PaintBlur_IRect = _a255[_i255]
+              _i255++
               // ts: packages/layout/src/paint-shadow.ts:936
               if (((r.left < r.right) && (r.top < r.bottom))) {
                 jsPush(next, r)
@@ -1360,11 +1360,11 @@ fun paintShadow_insetLayer(left: Double, top: Double, right: Double, bottom: Dou
     var m: A8Mask? = null
     // ts: packages/layout/src/paint-shadow.ts:1000
     run {
-      val _a254 = cache
-      var _i254 = 0
-      while (_i254 < _a254.size) {
-        val t: TileMask = _a254[_i254]
-        _i254++
+      val _a256 = cache
+      var _i256 = 0
+      while (_i256 < _a256.size) {
+        val t: TileMask = _a256[_i256]
+        _i256++
         // ts: packages/layout/src/paint-shadow.ts:1000
         if (((t.i == i) && (t.j == j))) {
           m = t.mask
@@ -1434,11 +1434,11 @@ fun paintShadow_lineShadowMasks(ink: JsArray<GlyphInk>, baseline: Double, sh: Sh
   val out: JsArray<A8Mask> = jsArrayOf<A8Mask>()
   // ts: packages/layout/src/paint-shadow.ts:1078
   run {
-    val _a255 = ink
-    var _i255 = 0
-    while (_i255 < _a255.size) {
-      val g: GlyphInk = _a255[_i255]
-      _i255++
+    val _a257 = ink
+    var _i257 = 0
+    while (_i257 < _a257.size) {
+      val g: GlyphInk = _a257[_i257]
+      _i257++
       val x: Double = (rtEasing_floorOf((paintShadow_f32((paintShadow_f32((g.left + paintShadow_at(z, 0.0))) + 0.125)) * 4.0)) / 4.0)
       val src: A8Mask = paintShadow_glyphMask(x, (y - (baseline - g.top)), (x + (g.right - g.left)), (y + (g.bottom - baseline)))
       jsPush(out, (if (((sigma > 0.0) && (!paintBlur_hasNoBlur(sigma)))) paintBlur_boxBlur(src, sigma, paintShadow_NO_BLUR) else src))
@@ -1468,11 +1468,11 @@ fun paintShadow_textShadowLayerOverTexts(cps: JsArray<Double>, xs: JsArray<Doubl
         }
         // ts: packages/layout/src/paint-shadow.ts:1105
         run {
-          val _a256 = paintShadow_lineShadowMasks(ink, baseline, sh, dpr, faults)
-          var _i256 = 0
-          while (_i256 < _a256.size) {
-            val m: A8Mask = _a256[_i256]
-            _i256++
+          val _a258 = paintShadow_lineShadowMasks(ink, baseline, sh, dpr, faults)
+          var _i258 = 0
+          while (_i258 < _a258.size) {
+            val m: A8Mask = _a258[_i258]
+            _i258++
             jsPush(masks, m)
             // ts: packages/layout/src/paint-shadow.ts:1107
             if (((paintShadow_width(m.bounds) > 0.0) && (paintShadow_height(m.bounds) > 0.0))) {
@@ -1494,11 +1494,11 @@ fun paintShadow_textShadowLayerOverTexts(cps: JsArray<Double>, xs: JsArray<Doubl
   val glyphInk: JsBytes = jsBytesNew((if ((jsLength(under) == 0.0)) 0.0 else (paintShadow_width(b) * paintShadow_height(b))))
   // ts: packages/layout/src/paint-shadow.ts:1115
   run {
-    val _a257 = under
-    var _i257 = 0
-    while (_i257 < _a257.size) {
-      val u: TextLinePaint = _a257[_i257]
-      _i257++
+    val _a259 = under
+    var _i259 = 0
+    while (_i259 < _a259.size) {
+      val u: TextLinePaint = _a259[_i259]
+      _i259++
       // ts: packages/layout/src/paint-shadow.ts:1116
       if ((((!paintShadow_isByte(u.r)) || (!paintShadow_isByte(u.g))) || (!paintShadow_isByte(u.b)))) {
         throw JsError(("paint-shadow: a text colour " + jsNumberToString(u.r) + "," + jsNumberToString(u.g) + "," + jsNumberToString(u.b) + " is not RGB8"))

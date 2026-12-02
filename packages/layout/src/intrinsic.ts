@@ -3,7 +3,8 @@ import type { Auto, ControlBox, LayoutBox, LayoutNode, NoneValue } from './input
 import type { LU } from './units.ts';
 import { add, ceilFloatToWholePx, fromCssPx, max, min, sum, toPx, ZERO, mulInt } from './units.ts';
 import { borderBoxFromSpecified, hasPercent, lengthMaxWidth, lengthMinWidth, lengthWidth, resolveBorder, resolveLength, resolveMinLength, sumEdges } from './box.ts';
-import type { Ctx } from './block.ts';
+import type { Ctx, IntrinsicMemo } from './block.ts';
+import { notedSince, noteAgain } from './block.ts';
 import { compressesPercentWidth, plainBox, textAreaInlineSize, textFieldInlineSize } from './controls.ts';
 import { gridIntrinsicContentInlineSize } from './grid.ts';
 import { inlineIntrinsicSize, leafFontOf } from './inline.ts';
@@ -22,6 +23,24 @@ const NONE: NoneValue = { kind: 'none' };
 // CalculateMinMaxSizesIgnoringChildren). css-contain-2 §3.1: under size or inline-size containment it is contain-intrinsic-width, none
 // being 0.
 export function intrinsicContentInlineSize(ctx: Ctx, node: LayoutBox | ControlBox, kind: IntrinsicKind): LU {
+  const kept = ctx.intrinsics.get(node);
+  if (kept !== undefined) {
+    for (const m of kept) {
+      if (m.kind === kind) {
+        noteAgain(ctx, m.why);
+        return m.size;
+      }
+    }
+  }
+  const before = ctx.widthDependence.length;
+  const size = intrinsicContentInlineSizeOnce(ctx, node, kind);
+  const memo: IntrinsicMemo = { kind, size, why: notedSince(ctx, before) };
+  if (kept === undefined) ctx.intrinsics.set(node, [memo]);
+  else kept.push(memo);
+  return size;
+}
+
+function intrinsicContentInlineSizeOnce(ctx: Ctx, node: LayoutBox | ControlBox, kind: IntrinsicKind): LU {
   if (node.kind === 'control' && node.control.kind === 'range') return fromCssPx(node.control.defaultInlineSize);
   // FORM-b: a text field's is size x its average character width, whatever its value (controls.ts textFieldInlineSize).
   if (node.kind === 'control' && node.control.kind === 'text-field') {

@@ -689,11 +689,11 @@ public func paintShadow_sameNumbers(_ a: JsArray<Double>, _ b: JsArray<Double>) 
 public func paintShadow_blurredSmall(_ sources: JsArray<NineSource>, _ radii: JsArray<Double>, _ sigma: Double, _ w: Double, _ h: Double) throws -> A8Mask {
   // ts: packages/layout/src/paint-shadow.ts:491
   do {
-    let _a243 = sources
-    var _i243 = 0
-    while _i243 < _a243.items.count {
-      let src: NineSource = _a243.items[_i243]
-      _i243 += 1
+    let _a245 = sources
+    var _i245 = 0
+    while _i245 < _a245.items.count {
+      let src: NineSource = _a245.items[_i245]
+      _i245 += 1
       // ts: packages/layout/src/paint-shadow.ts:491
       if try ((((src.sigma == sigma) && (src.w == w)) && (src.h == h)) && paintShadow_sameNumbers(src.radii, radii)) {
         return src.mask
@@ -862,11 +862,11 @@ public func paintShadow_backdropAt(_ fills: JsArray<BackdropFill>, _ x: Double, 
   var b: Double = 255.0
   // ts: packages/layout/src/paint-shadow.ts:633
   do {
-    let _a244 = fills
-    var _i244 = 0
-    while _i244 < _a244.items.count {
-      let f: BackdropFill = _a244.items[_i244]
-      _i244 += 1
+    let _a246 = fills
+    var _i246 = 0
+    while _i246 < _a246.items.count {
+      let f: BackdropFill = _a246.items[_i246]
+      _i246 += 1
       // ts: packages/layout/src/paint-shadow.ts:634
       if (jsLength(f.radii) != 8.0) {
         throw JsError(message: jsConcat(S.s1067, jsNumberToString(jsLength(f.radii)), S.s183))
@@ -905,11 +905,11 @@ public func paintShadow_backdropBytes(_ fills: JsArray<BackdropFill>?, _ bounds:
   let out: JsBytes = try jsBytesNew(((4.0 * paintShadow_width(bounds)) * paintShadow_height(bounds)))
   // ts: packages/layout/src/paint-shadow.ts:656
   do {
-    let _a245 = regions
-    var _i245 = 0
-    while _i245 < _a245.items.count {
-      let r: PaintBlur_IRect = _a245.items[_i245]
-      _i245 += 1
+    let _a247 = regions
+    var _i247 = 0
+    while _i247 < _a247.items.count {
+      let r: PaintBlur_IRect = _a247.items[_i247]
+      _i247 += 1
       // ts: packages/layout/src/paint-shadow.ts:657
       do {
         var y: Double = r.top
@@ -985,11 +985,11 @@ public func paintShadow_layerValues(_ layer: JsBytes, _ over: JsBytes, _ back: J
   }
   // ts: packages/layout/src/paint-shadow.ts:702
   do {
-    let _a246 = regions
-    var _i246 = 0
-    while _i246 < _a246.items.count {
-      let r: PaintBlur_IRect = _a246.items[_i246]
-      _i246 += 1
+    let _a248 = regions
+    var _i248 = 0
+    while _i248 < _a248.items.count {
+      let r: PaintBlur_IRect = _a248.items[_i248]
+      _i248 += 1
       // ts: packages/layout/src/paint-shadow.ts:703
       do {
         var y: Double = r.top
@@ -1119,11 +1119,11 @@ public func paintShadow_tileMaskAt(_ cache: JsArray<TileMask>, _ sources: JsArra
   let j: Double = try paintDither_ccTileIndex(y, paintShadow_TILE)
   // ts: packages/layout/src/paint-shadow.ts:775
   do {
-    let _a247 = cache
-    var _i247 = 0
-    while _i247 < _a247.items.count {
-      let t: TileMask = _a247.items[_i247]
-      _i247 += 1
+    let _a249 = cache
+    var _i249 = 0
+    while _i249 < _a249.items.count {
+      let t: TileMask = _a249.items[_i249]
+      _i249 += 1
       // ts: packages/layout/src/paint-shadow.ts:775
       if ((t.i == i) && (t.j == j)) {
         return t.mask
@@ -1190,11 +1190,11 @@ public func paintShadow_outerLayer(_ left: Double, _ top: Double, _ right: Doubl
   var bounds: PaintBlur_IRect? = nil
   // ts: packages/layout/src/paint-shadow.ts:843
   do {
-    let _a248 = shadows
-    var _i248 = 0
-    while _i248 < _a248.items.count {
-      let sh: ShadowInput = _a248.items[_i248]
-      _i248 += 1
+    let _a250 = shadows
+    var _i250 = 0
+    while _i250 < _a250.items.count {
+      let sh: ShadowInput = _a250.items[_i250]
+      _i250 += 1
       let z: JsArray<Double> = try paintShadow_zoomed(sh, dpr, faults)
       let spread: ShadowShape = try paintShadow_spreadShape(left, top, right, bottom, border.radii, paintShadow_at(z, 3.0), faults)
       let shape: ShadowShape = try paintShadow_offsetShape(spread, paintShadow_at(z, 0.0), paintShadow_at(z, 1.0))
@@ -1258,11 +1258,11 @@ public func paintShadow_outerLayer(_ left: Double, _ top: Double, _ right: Doubl
         }
         // ts: packages/layout/src/paint-shadow.ts:886
         do {
-          let _a249 = band
-          var _i249 = 0
-          while _i249 < _a249.items.count {
-            let region: PaintBlur_IRect = _a249.items[_i249]
-            _i249 += 1
+          let _a251 = band
+          var _i251 = 0
+          while _i251 < _a251.items.count {
+            let region: PaintBlur_IRect = _a251.items[_i251]
+            _i251 += 1
             try paintShadow_compositeOnto(layer, over, b, region, sh, coverage)
           }
         }
@@ -1288,11 +1288,11 @@ public func paintShadow_clippedMiddle(_ s: ShadowShape, _ bounds: PaintBlur_IRec
   let columns: PaintBlur_IRect = PaintBlur_IRect(innerLeft, top, innerRight, bottom)
   // ts: packages/layout/src/paint-shadow.ts:909
   do {
-    let _a250 = JsArray<PaintBlur_IRect>([rows, columns])
-    var _i250 = 0
-    while _i250 < _a250.items.count {
-      let r: PaintBlur_IRect = _a250.items[_i250]
-      _i250 += 1
+    let _a252 = JsArray<PaintBlur_IRect>([rows, columns])
+    var _i252 = 0
+    while _i252 < _a252.items.count {
+      let r: PaintBlur_IRect = _a252.items[_i252]
+      _i252 += 1
       let c: PaintBlur_IRect = try paintShadow_intersectRect(r, bounds)
       // ts: packages/layout/src/paint-shadow.ts:911
       if ((c.left < c.right) && (c.top < c.bottom)) {
@@ -1313,19 +1313,19 @@ public func paintShadow_bandOf(_ bounds: PaintBlur_IRect, _ skip: JsArray<PaintB
   var pieces: JsArray<PaintBlur_IRect> = JsArray<PaintBlur_IRect>([bounds])
   // ts: packages/layout/src/paint-shadow.ts:923
   do {
-    let _a251 = skip
-    var _i251 = 0
-    while _i251 < _a251.items.count {
-      let s: PaintBlur_IRect = _a251.items[_i251]
-      _i251 += 1
+    let _a253 = skip
+    var _i253 = 0
+    while _i253 < _a253.items.count {
+      let s: PaintBlur_IRect = _a253.items[_i253]
+      _i253 += 1
       let next: JsArray<PaintBlur_IRect> = JsArray<PaintBlur_IRect>([])
       // ts: packages/layout/src/paint-shadow.ts:925
       do {
-        let _a252 = pieces
-        var _i252 = 0
-        while _i252 < _a252.items.count {
-          let p: PaintBlur_IRect = _a252.items[_i252]
-          _i252 += 1
+        let _a254 = pieces
+        var _i254 = 0
+        while _i254 < _a254.items.count {
+          let p: PaintBlur_IRect = _a254.items[_i254]
+          _i254 += 1
           let c: PaintBlur_IRect = try paintShadow_intersectRect(p, s)
           // ts: packages/layout/src/paint-shadow.ts:927
           if (!((c.left < c.right) && (c.top < c.bottom))) {
@@ -1338,11 +1338,11 @@ public func paintShadow_bandOf(_ bounds: PaintBlur_IRect, _ skip: JsArray<PaintB
           let after: PaintBlur_IRect = PaintBlur_IRect(c.right, c.top, p.right, c.bottom)
           // ts: packages/layout/src/paint-shadow.ts:935
           do {
-            let _a253 = JsArray<PaintBlur_IRect>([above, below, before, after])
-            var _i253 = 0
-            while _i253 < _a253.items.count {
-              let r: PaintBlur_IRect = _a253.items[_i253]
-              _i253 += 1
+            let _a255 = JsArray<PaintBlur_IRect>([above, below, before, after])
+            var _i255 = 0
+            while _i255 < _a255.items.count {
+              let r: PaintBlur_IRect = _a255.items[_i255]
+              _i255 += 1
               // ts: packages/layout/src/paint-shadow.ts:936
               if ((r.left < r.right) && (r.top < r.bottom)) {
                 _ = jsPush(next, r)
@@ -1428,11 +1428,11 @@ public func paintShadow_insetLayer(_ left: Double, _ top: Double, _ right: Doubl
     var m: A8Mask? = nil
     // ts: packages/layout/src/paint-shadow.ts:1000
     do {
-      let _a254 = cache
-      var _i254 = 0
-      while _i254 < _a254.items.count {
-        let t: TileMask = _a254.items[_i254]
-        _i254 += 1
+      let _a256 = cache
+      var _i256 = 0
+      while _i256 < _a256.items.count {
+        let t: TileMask = _a256.items[_i256]
+        _i256 += 1
         // ts: packages/layout/src/paint-shadow.ts:1000
         if ((t.i == i) && (t.j == j)) {
           m = t.mask
@@ -1502,11 +1502,11 @@ public func paintShadow_lineShadowMasks(_ ink: JsArray<GlyphInk>, _ baseline: Do
   let out: JsArray<A8Mask> = JsArray<A8Mask>([])
   // ts: packages/layout/src/paint-shadow.ts:1078
   do {
-    let _a255 = ink
-    var _i255 = 0
-    while _i255 < _a255.items.count {
-      let g: GlyphInk = _a255.items[_i255]
-      _i255 += 1
+    let _a257 = ink
+    var _i257 = 0
+    while _i257 < _a257.items.count {
+      let g: GlyphInk = _a257.items[_i257]
+      _i257 += 1
       let x: Double = try (rtEasing_floorOf((paintShadow_f32((paintShadow_f32((g.left + paintShadow_at(z, 0.0))) + 0.125)) * 4.0)) / 4.0)
       let src: A8Mask = try paintShadow_glyphMask(x, (y - (baseline - g.top)), (x + (g.right - g.left)), (y + (g.bottom - baseline)))
       _ = try jsPush(out, (((sigma > 0.0) && (!paintBlur_hasNoBlur(sigma))) ? paintBlur_boxBlur(src, sigma, paintShadow_NO_BLUR) : src))
@@ -1536,11 +1536,11 @@ public func paintShadow_textShadowLayerOverTexts(_ cps: JsArray<Double>, _ xs: J
         }
         // ts: packages/layout/src/paint-shadow.ts:1105
         do {
-          let _a256 = try paintShadow_lineShadowMasks(ink, baseline, sh, dpr, faults)
-          var _i256 = 0
-          while _i256 < _a256.items.count {
-            let m: A8Mask = _a256.items[_i256]
-            _i256 += 1
+          let _a258 = try paintShadow_lineShadowMasks(ink, baseline, sh, dpr, faults)
+          var _i258 = 0
+          while _i258 < _a258.items.count {
+            let m: A8Mask = _a258.items[_i258]
+            _i258 += 1
             _ = jsPush(masks, m)
             // ts: packages/layout/src/paint-shadow.ts:1107
             if try ((paintShadow_width(m.bounds) > 0.0) && (paintShadow_height(m.bounds) > 0.0)) {
@@ -1562,11 +1562,11 @@ public func paintShadow_textShadowLayerOverTexts(_ cps: JsArray<Double>, _ xs: J
   let glyphInk: JsBytes = try jsBytesNew(((jsLength(under) == 0.0) ? 0.0 : (paintShadow_width(b) * paintShadow_height(b))))
   // ts: packages/layout/src/paint-shadow.ts:1115
   do {
-    let _a257 = under
-    var _i257 = 0
-    while _i257 < _a257.items.count {
-      let u: TextLinePaint = _a257.items[_i257]
-      _i257 += 1
+    let _a259 = under
+    var _i259 = 0
+    while _i259 < _a259.items.count {
+      let u: TextLinePaint = _a259.items[_i259]
+      _i259 += 1
       // ts: packages/layout/src/paint-shadow.ts:1116
       if try (((!paintShadow_isByte(u.r)) || (!paintShadow_isByte(u.g))) || (!paintShadow_isByte(u.b))) {
         throw JsError(message: jsConcat(S.s1070, jsNumberToString(u.r), S.s233, jsNumberToString(u.g), S.s233, jsNumberToString(u.b), S.s121))

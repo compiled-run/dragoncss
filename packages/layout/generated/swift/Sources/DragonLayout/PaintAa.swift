@@ -629,11 +629,11 @@ public func paintAa_clampToZero(_ radii: JsArray<Radius>) throws -> ClampedRadii
   var allSquare: Bool = true
   // ts: packages/layout/src/paint-aa.ts:406
   do {
-    let _a205 = radii
-    var _i205 = 0
-    while _i205 < _a205.items.count {
-      let r: Radius = _a205.items[_i205]
-      _i205 += 1
+    let _a207 = radii
+    var _i207 = 0
+    while _i207 < _a207.items.count {
+      let r: Radius = _a207.items[_i207]
+      _i207 += 1
       // ts: packages/layout/src/paint-aa.ts:407
       if ((r.x <= 0.0) || (r.y <= 0.0)) {
         _ = jsPush(out, Radius(0.0, 0.0))
@@ -878,11 +878,11 @@ public func paintAa_boundsOf(_ pts: JsArray<Pt>) throws -> PaintAa_FRect {
   var b: Double = t
   // ts: packages/layout/src/paint-aa.ts:628
   do {
-    let _a206 = pts
-    var _i206 = 0
-    while _i206 < _a206.items.count {
-      let p: Pt = _a206.items[_i206]
-      _i206 += 1
+    let _a208 = pts
+    var _i208 = 0
+    while _i208 < _a208.items.count {
+      let p: Pt = _a208.items[_i208]
+      _i208 += 1
       try l = paintAa_minNum(l, p.x)
       try t = paintAa_minNum(t, p.y)
       try r = paintAa_maxNum(r, p.x)
@@ -911,39 +911,39 @@ public func paintAa_drrectPath(_ outer: SkRRect, _ inner: SkRRect) throws -> AaP
   let weights: JsArray<Double> = JsArray<Double>([])
   // ts: packages/layout/src/paint-aa.ts:654
   do {
-    let _a207 = JsArray<SkRRect>([outer, inner])
-    var _i207 = 0
-    while _i207 < _a207.items.count {
-      let rr: SkRRect = _a207.items[_i207]
-      _i207 += 1
+    let _a209 = JsArray<SkRRect>([outer, inner])
+    var _i209 = 0
+    while _i209 < _a209.items.count {
+      let rr: SkRRect = _a209.items[_i209]
+      _i209 += 1
       let s: Shape = try (((rr.type == S.s_rect) || (rr.type == S.s_empty)) ? paintAa_rectPoints(rr.rect, 3.0) : ((rr.type == S.s_oval) ? paintAa_ovalPoints(rr.rect, 3.0) : paintAa_rrectPoints(rr, 6.0)))
       // ts: packages/layout/src/paint-aa.ts:656
       do {
-        let _a208 = s.pts
-        var _i208 = 0
-        while _i208 < _a208.items.count {
-          let p: Pt = _a208.items[_i208]
-          _i208 += 1
+        let _a210 = s.pts
+        var _i210 = 0
+        while _i210 < _a210.items.count {
+          let p: Pt = _a210.items[_i210]
+          _i210 += 1
           _ = jsPush(pts, p)
         }
       }
       // ts: packages/layout/src/paint-aa.ts:657
       do {
-        let _a209 = s.verbs
-        var _i209 = 0
-        while _i209 < _a209.items.count {
-          let v: Double = _a209.items[_i209]
-          _i209 += 1
+        let _a211 = s.verbs
+        var _i211 = 0
+        while _i211 < _a211.items.count {
+          let v: Double = _a211.items[_i211]
+          _i211 += 1
           _ = jsPush(verbs, v)
         }
       }
       // ts: packages/layout/src/paint-aa.ts:658
       do {
-        let _a210 = s.weights
-        var _i210 = 0
-        while _i210 < _a210.items.count {
-          let w: Double = _a210.items[_i210]
-          _i210 += 1
+        let _a212 = s.weights
+        var _i212 = 0
+        while _i212 < _a212.items.count {
+          let w: Double = _a212.items[_i212]
+          _i212 += 1
           _ = jsPush(weights, w)
         }
       }
@@ -957,11 +957,11 @@ public func paintAa_translatePath(_ path: AaPath, _ dx: Double, _ dy: Double) th
   let pts: JsArray<Pt> = JsArray<Pt>([])
   // ts: packages/layout/src/paint-aa.ts:666
   do {
-    let _a211 = path.pts
-    var _i211 = 0
-    while _i211 < _a211.items.count {
-      let p: Pt = _a211.items[_i211]
-      _i211 += 1
+    let _a213 = path.pts
+    var _i213 = 0
+    while _i213 < _a213.items.count {
+      let p: Pt = _a213.items[_i213]
+      _i213 += 1
       _ = try jsPush(pts, paintAa_pt(paintAa_f32((p.x + dx)), paintAa_f32((p.y + dy))))
     }
   }
@@ -978,11 +978,11 @@ public func paintAa_scaleTranslatePath(_ path: AaPath, _ sx: Double, _ sy: Doubl
   let pts: JsArray<Pt> = JsArray<Pt>([])
   // ts: packages/layout/src/paint-aa.ts:675
   do {
-    let _a212 = path.pts
-    var _i212 = 0
-    while _i212 < _a212.items.count {
-      let p: Pt = _a212.items[_i212]
-      _i212 += 1
+    let _a214 = path.pts
+    var _i214 = 0
+    while _i214 < _a214.items.count {
+      let p: Pt = _a214.items[_i214]
+      _i214 += 1
       _ = try jsPush(pts, paintAa_pt(paintAa_f32((paintAa_f32((p.x * sx)) + dx)), paintAa_f32((paintAa_f32((p.y * sy)) + dy))))
     }
   }
@@ -1828,11 +1828,11 @@ public func paintAa_addSegment(_ list: EdgeList, _ seg: JsArray<Pt>, _ clip: Pai
   try paintAa_clipQuad(seg, jsUnwrap(clip), canCullToTheRight, out)
   // ts: packages/layout/src/paint-aa.ts:1380
   do {
-    let _a213 = out
-    var _i213 = 0
-    while _i213 < _a213.items.count {
-      let piece: JsArray<Pt> = _a213.items[_i213]
-      _i213 += 1
+    let _a215 = out
+    var _i215 = 0
+    while _i215 < _a215.items.count {
+      let piece: JsArray<Pt> = _a215.items[_i215]
+      _i215 += 1
       // ts: packages/layout/src/paint-aa.ts:1381
       if (jsLength(piece) == 2.0) {
         try paintAa_addLine(list, jsUnwrap(jsAt(piece, 0.0)), jsUnwrap(jsAt(piece, 1.0)))
@@ -1854,11 +1854,11 @@ public func paintAa_buildEdges(_ path: AaPath, _ faults: AaFaults, _ clip: Paint
   var needsClose: Bool = false
   // ts: packages/layout/src/paint-aa.ts:1398
   do {
-    let _a214 = path.verbs
-    var _i214 = 0
-    while _i214 < _a214.items.count {
-      let v: Double = _a214.items[_i214]
-      _i214 += 1
+    let _a216 = path.verbs
+    var _i216 = 0
+    while _i216 < _a216.items.count {
+      let v: Double = _a216.items[_i216]
+      _i216 += 1
       // ts: packages/layout/src/paint-aa.ts:1399
       if (v == paintAa_VERB_MOVE) {
         // ts: packages/layout/src/paint-aa.ts:1400
@@ -1967,11 +1967,11 @@ public func paintAa_insertionSort(_ xs: JsArray<EdgeCell>, _ left: Double, _ cou
   // ts: packages/layout/src/paint-aa.ts:1469
   do {
     var next: Double = (left + 1.0)
-    loop44: while (next <= right) {
-      loop44_body: do {
+    loop42: while (next <= right) {
+      loop42_body: do {
         // ts: packages/layout/src/paint-aa.ts:1470
         if try (!paintAa_edgeLess(paintAa_edgeAt(xs, next).e, paintAa_edgeAt(xs, (next - 1.0)).e)) {
-          break loop44_body
+          break loop42_body
         }
         let insert: Edge = try paintAa_edgeAt(xs, next).e
         var hole: Double = next
@@ -2118,11 +2118,11 @@ public func paintAa_sortEdges(_ edges: JsArray<Edge>) throws -> JsArray<Edge> {
   let xs: JsArray<EdgeCell> = JsArray<EdgeCell>([])
   // ts: packages/layout/src/paint-aa.ts:1569
   do {
-    let _a215 = edges
-    var _i215 = 0
-    while _i215 < _a215.items.count {
-      let e: Edge = _a215.items[_i215]
-      _i215 += 1
+    let _a217 = edges
+    var _i217 = 0
+    while _i217 < _a217.items.count {
+      let e: Edge = _a217.items[_i217]
+      _i217 += 1
       _ = jsPush(xs, EdgeCell(e))
     }
   }
@@ -2134,11 +2134,11 @@ public func paintAa_sortEdges(_ edges: JsArray<Edge>) throws -> JsArray<Edge> {
   let out: JsArray<Edge> = JsArray<Edge>([])
   // ts: packages/layout/src/paint-aa.ts:1573
   do {
-    let _a216 = xs
-    var _i216 = 0
-    while _i216 < _a216.items.count {
-      let c: EdgeCell = _a216.items[_i216]
-      _i216 += 1
+    let _a218 = xs
+    var _i218 = 0
+    while _i218 < _a218.items.count {
+      let c: EdgeCell = _a218.items[_i218]
+      _i218 += 1
       _ = jsPush(out, c.e)
     }
   }
@@ -2207,11 +2207,11 @@ public func paintAa_accFlush(_ acc: Acc) throws -> Void {
     var `any`: Bool = false
     // ts: packages/layout/src/paint-aa.ts:1643
     do {
-      let _a217 = acc.row
-      var _i217 = 0
-      while _i217 < _a217.items.count {
-        let c: PaintAa_Cell = _a217.items[_i217]
-        _i217 += 1
+      let _a219 = acc.row
+      var _i219 = 0
+      while _i219 < _a219.items.count {
+        let c: PaintAa_Cell = _a219.items[_i219]
+        _i219 += 1
         try c.v = paintAa_snapAlpha(c.v)
         // ts: packages/layout/src/paint-aa.ts:1645
         if (c.v != 0.0) {
@@ -2231,11 +2231,11 @@ public func paintAa_accFlush(_ acc: Acc) throws -> Void {
       }
       // ts: packages/layout/src/paint-aa.ts:1649
       do {
-        let _a218 = acc.row
-        var _i218 = 0
-        while _i218 < _a218.items.count {
-          let c: PaintAa_Cell = _a218.items[_i218]
-          _i218 += 1
+        let _a220 = acc.row
+        var _i220 = 0
+        while _i220 < _a220.items.count {
+          let c: PaintAa_Cell = _a220.items[_i220]
+          _i220 += 1
           c.v = 0.0
         }
       }
@@ -3292,11 +3292,11 @@ public func paintAa_antiFillPath(_ dev: Device, _ path: AaPath, _ tileClip: Pain
     var curves: Bool = false
     // ts: packages/layout/src/paint-aa.ts:2384
     do {
-      let _a219 = path.verbs
-      var _i219 = 0
-      while _i219 < _a219.items.count {
-        let v: Double = _a219.items[_i219]
-        _i219 += 1
+      let _a221 = path.verbs
+      var _i221 = 0
+      while _i221 < _a221.items.count {
+        let v: Double = _a221.items[_i221]
+        _i221 += 1
         // ts: packages/layout/src/paint-aa.ts:2384
         if ((v == paintAa_VERB_CONIC) || (v == paintAa_VERB_QUAD)) {
           curves = true
@@ -3351,11 +3351,11 @@ public func paintAa_flatten(_ path: AaPath) throws -> JsArray<JsArray<Pt>> {
   var wi: Double = 0.0
   // ts: packages/layout/src/paint-aa.ts:2413
   do {
-    let _a220 = path.verbs
-    var _i220 = 0
-    while _i220 < _a220.items.count {
-      let v: Double = _a220.items[_i220]
-      _i220 += 1
+    let _a222 = path.verbs
+    var _i222 = 0
+    while _i222 < _a222.items.count {
+      let v: Double = _a222.items[_i222]
+      _i222 += 1
       // ts: packages/layout/src/paint-aa.ts:2414
       if (v == paintAa_VERB_MOVE) {
         // ts: packages/layout/src/paint-aa.ts:2415
@@ -3423,11 +3423,11 @@ public func paintAa_supersampleFill(_ dev: Device, _ path: AaPath, _ ir: PaintAa
                   var wind: Double = 0.0
                   // ts: packages/layout/src/paint-aa.ts:2450
                   do {
-                    let _a221 = contours
-                    var _i221 = 0
-                    while _i221 < _a221.items.count {
-                      let c: JsArray<Pt> = _a221.items[_i221]
-                      _i221 += 1
+                    let _a223 = contours
+                    var _i223 = 0
+                    while _i223 < _a223.items.count {
+                      let c: JsArray<Pt> = _a223.items[_i223]
+                      _i223 += 1
                       // ts: packages/layout/src/paint-aa.ts:2451
                       do {
                         var i: Double = 0.0
@@ -3489,11 +3489,11 @@ public func paintAa_normalizeLimbs(_ xs: JsArray<Double>) throws -> JsArray<Doub
   var carry: Double = 0.0
   // ts: packages/layout/src/paint-aa.ts:2488
   do {
-    let _a222 = xs
-    var _i222 = 0
-    while _i222 < _a222.items.count {
-      let x: Double = _a222.items[_i222]
-      _i222 += 1
+    let _a224 = xs
+    var _i224 = 0
+    while _i224 < _a224.items.count {
+      let x: Double = _a224.items[_i224]
+      _i224 += 1
       let v: Double = (x + carry)
       try carry = rtEasing_floorOf((v / paintAa_LIMB))
       _ = jsPush(out, (v - (carry * paintAa_LIMB)))
@@ -3662,11 +3662,11 @@ public func paintAa_devicePixels(_ dev: Device) throws -> JsArray<Double> {
   let out: JsArray<Double> = JsArray<Double>([])
   // ts: packages/layout/src/paint-aa.ts:3414
   do {
-    let _a223 = dev.px
-    var _i223 = 0
-    while _i223 < _a223.items.count {
-      let c: PaintAa_Cell = _a223.items[_i223]
-      _i223 += 1
+    let _a225 = dev.px
+    var _i225 = 0
+    while _i225 < _a225.items.count {
+      let c: PaintAa_Cell = _a225.items[_i225]
+      _i225 += 1
       _ = jsPush(out, c.v)
     }
   }

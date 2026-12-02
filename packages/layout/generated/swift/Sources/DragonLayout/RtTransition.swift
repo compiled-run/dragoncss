@@ -266,11 +266,11 @@ public func rtTransition_runTransitionScript(_ states: JsArray<TransitionState>,
   let out: JsArray<TransitionReading> = JsArray<TransitionReading>([])
   // ts: packages/layout/src/rt-transition.ts:184
   do {
-    let _a371 = steps
-    var _i371 = 0
-    while _i371 < _a371.items.count {
-      let step: ScriptStep = _a371.items[_i371]
-      _i371 += 1
+    let _a373 = steps
+    var _i373 = 0
+    while _i373 < _a373.items.count {
+      let step: ScriptStep = _a373.items[_i373]
+      _i373 += 1
       // ts: packages/layout/src/rt-transition.ts:185
       if (step.kind == S.s_state) {
         let next: TransitionState = try rtTransition_stateAt(states, step.state)

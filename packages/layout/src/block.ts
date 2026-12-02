@@ -346,6 +346,8 @@ export const NO_ENGINE_FAULTS: EngineFaults = {
 /**
  * gridFaults: seeded grid errors (grid.ts GridFaults), set only by the G-P differential test; NO_GRID_FAULTS otherwise. ifcs: each
  * inline formatting context buildIfc made under this ctx, by its block container, which nothing changes while a layout runs.
+ * layouts and intrinsics: each layoutContents result and intrinsic inline size made under this ctx, by the node object, which is
+ * all those read besides their arguments and this ctx's measurer, ratio, faults and lineEdges, none of which changes while a layout runs.
  */
 /**
  * How a layout treats a line edge that can be shaped again where the text is not safe to break: 'width' makes the layout depend on
@@ -354,7 +356,46 @@ export const NO_ENGINE_FAULTS: EngineFaults = {
  */
 export type LineEdges = 'width' | 'shape' | 'trust';
 
-export type Ctx = { readonly measurer: TextMeasurer; readonly devicePixelRatio: number; readonly faults: EngineFaults; readonly gridFaults: GridFaults; readonly ifcs: Map<LayoutBox, Ifc>; readonly widthDependence: string[]; readonly lineEdges: LineEdges };
+export type Ctx = { readonly measurer: TextMeasurer; readonly devicePixelRatio: number; readonly faults: EngineFaults; readonly gridFaults: GridFaults; readonly ifcs: Map<LayoutBox, Ifc>; readonly widthDependence: string[]; readonly lineEdges: LineEdges; readonly layouts: Map<LayoutBox | ControlBox, ContentsMemo[]>; readonly intrinsics: Map<LayoutBox | ControlBox, IntrinsicMemo[]> };
+
+/** A ctx with nothing made under it yet. */
+export function newCtx(measurer: TextMeasurer, devicePixelRatio: number, faults: EngineFaults, gridFaults: GridFaults, lineEdges: LineEdges): Ctx {
+  return { measurer, devicePixelRatio, faults, gridFaults, ifcs: new Map(), widthDependence: [], lineEdges, layouts: new Map(), intrinsics: new Map() };
+}
+
+/** A layout this ctx made of a node at these arguments; why: the width dependence it noted, '' for none. */
+export type ContentsMemo = { readonly args: ContentsArgs; readonly result: ContentsResult; readonly why: string };
+/** An intrinsic inline size this ctx measured of a node. */
+export type IntrinsicMemo = { readonly kind: string; readonly size: LU; readonly why: string };
+
+function sameHeightBasis(a: HeightBasis, b: HeightBasis): boolean {
+  if (a.kind === 'definite' && b.kind === 'definite') return a.value === b.value;
+  return a.kind === b.kind;
+}
+
+function sameStretch(a: BlockStretch, b: BlockStretch): boolean {
+  if (a.kind === 'available' && b.kind === 'available') return a.margins === b.margins && sameHeightBasis(a.basis, b.basis);
+  return a.kind === b.kind;
+}
+
+function sameForced(a: LU | null, b: LU | null): boolean {
+  if (a === null) return b === null;
+  return b !== null && a === b;
+}
+
+function sameContentsArgs(a: ContentsArgs, b: ContentsArgs): boolean {
+  return a.cbInline === b.cbInline && a.borderBoxWidth === b.borderBoxWidth && sameForced(a.forcedBorderBoxHeight, b.forcedBorderBoxHeight) && a.forcedHeightDefinite === b.forcedHeightDefinite && a.formattingContextRoot === b.formattingContextRoot && a.bfcLineOffset === b.bfcLineOffset && sameHeightBasis(a.heightBasis, b.heightBasis) && sameStretch(a.blockStretch, b.blockStretch);
+}
+
+/** The width dependence noted since there were `before` of them, '' for none. */
+export function notedSince(ctx: Ctx, before: number): string {
+  return ctx.widthDependence.length > before ? (ctx.widthDependence[before] as string) : '';
+}
+
+/** Notes a kept result's width dependence again, as computing it did. */
+export function noteAgain(ctx: Ctx, why: string): void {
+  if (why !== '' && ctx.widthDependence.length === 0) ctx.widthDependence.push(why);
+}
 
 /** css-writing-modes-4 §2.1: the box's inline base direction. */
 export function directionOf(ctx: Ctx, box: LayoutNode): Direction {
@@ -447,6 +488,24 @@ function clampScrollBaseline(box: LayoutBox, baseline: LU | null, height: LU): L
 // its plain box, and a block button then centres its contents (controls.ts). css-contain-2 §3.2: a box with layout containment has
 // no baseline for anything outside it to align to.
 export function layoutContents(ctx: Ctx, node: LayoutBox | ControlBox, a: ContentsArgs): ContentsResult {
+  const kept = ctx.layouts.get(node);
+  if (kept !== undefined) {
+    for (const m of kept) {
+      if (sameContentsArgs(m.args, a)) {
+        noteAgain(ctx, m.why);
+        return m.result;
+      }
+    }
+  }
+  const before = ctx.widthDependence.length;
+  const r = layoutContentsOnce(ctx, node, a);
+  const memo: ContentsMemo = { args: a, result: r, why: notedSince(ctx, before) };
+  if (kept === undefined) ctx.layouts.set(node, [memo]);
+  else kept.push(memo);
+  return r;
+}
+
+function layoutContentsOnce(ctx: Ctx, node: LayoutBox | ControlBox, a: ContentsArgs): ContentsResult {
   const r = layoutOwnContents(ctx, node, a);
   if (!node.style.containLayout) return r;
   return { ...r, frag: { ...r.frag, baseline: null }, lastBaseline: null, lastBaselineFlex: '', defaultLastBaseline: null, defaultLastBaselineFlex: '' };

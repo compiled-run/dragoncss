@@ -23,11 +23,11 @@ fun calc_calcHasPercent(e: U_4133948d6cf9737b): Boolean {
     "sum", "product", "min", "max" -> {
       // ts: packages/layout/src/calc.ts:52
       run {
-        val _a12 = (e as U_CalcMax_CalcMin_CalcProduct_CalcSum).terms
-        var _i12 = 0
-        while (_i12 < _a12.size) {
-          val t: U_4133948d6cf9737b = _a12[_i12]
-          _i12++
+        val _a13 = (e as U_CalcMax_CalcMin_CalcProduct_CalcSum).terms
+        var _i13 = 0
+        while (_i13 < _a13.size) {
+          val t: U_4133948d6cf9737b = _a13[_i13]
+          _i13++
           // ts: packages/layout/src/calc.ts:52
           if (calc_calcHasPercent(t)) {
             return true
@@ -127,11 +127,11 @@ fun calc_evaluateCalc(e: U_4133948d6cf9737b, maxValue: Double, faults: EngineFau
       var m: Double = calc_evaluateCalc(jsUnwrap(jsAt((e as CalcMin).terms, 0.0)), maxValue, faults)
       // ts: packages/layout/src/calc.ts:114
       run {
-        val _a13 = (e as CalcMin).terms
-        var _i13 = 0
-        while (_i13 < _a13.size) {
-          val t: U_4133948d6cf9737b = _a13[_i13]
-          _i13++
+        val _a14 = (e as CalcMin).terms
+        var _i14 = 0
+        while (_i14 < _a14.size) {
+          val t: U_4133948d6cf9737b = _a14[_i14]
+          _i14++
           m = units_floatMin(m, calc_evaluateCalc(t, maxValue, faults))
         }
       }
@@ -141,11 +141,11 @@ fun calc_evaluateCalc(e: U_4133948d6cf9737b, maxValue: Double, faults: EngineFau
       var m: Double = calc_evaluateCalc(jsUnwrap(jsAt((e as CalcMax).terms, 0.0)), maxValue, faults)
       // ts: packages/layout/src/calc.ts:119
       run {
-        val _a14 = (e as CalcMax).terms
-        var _i14 = 0
-        while (_i14 < _a14.size) {
-          val t: U_4133948d6cf9737b = _a14[_i14]
-          _i14++
+        val _a15 = (e as CalcMax).terms
+        var _i15 = 0
+        while (_i15 < _a15.size) {
+          val t: U_4133948d6cf9737b = _a15[_i15]
+          _i15++
           m = units_floatMax(m, calc_evaluateCalc(t, maxValue, faults))
         }
       }

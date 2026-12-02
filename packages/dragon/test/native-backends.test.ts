@@ -89,11 +89,11 @@ describe('the emitted Swift and Kotlin', () => {
     }
     for (const src of [swift, kotlin]) for (const cls of ['a', 'b', 'c']) expect(src).not.toMatch(new RegExp(`\\.${cls}(?![\\w-])`));
   });
-  it('construct the engine Ctx with every parameter of the translated Ctx, so the support compiles against the current engine', () => {
+  it('construct the engine Ctx through the translated newCtx with every parameter it takes, so the support compiles against the current engine', () => {
     // Only the device build compiles the support, so a field added to Ctx (gridFaults) is caught here on the host.
     const gen = join(root, 'packages', 'layout', 'generated');
-    const swiftInit = /public final class Ctx \{[^]*?public init\(([^)]*)\)/.exec(readFileSync(join(gen, 'swift', 'Sources', 'DragonLayout', 'Block.swift'), 'utf8'))?.[1];
-    const kotlinInit = /\nclass Ctx\(([^)]*)\)/.exec(readFileSync(join(gen, 'kotlin', 'src', 'main', 'kotlin', 'dev', 'dragon', 'layout', 'Block.kt'), 'utf8'))?.[1];
+    const swiftInit = /\npublic func block_newCtx\(([^)]*)\)/.exec(readFileSync(join(gen, 'swift', 'Sources', 'DragonLayout', 'Block.swift'), 'utf8'))?.[1];
+    const kotlinInit = /\nfun block_newCtx\(([^)]*)\)/.exec(readFileSync(join(gen, 'kotlin', 'src', 'main', 'kotlin', 'dev', 'dragon', 'layout', 'Block.kt'), 'utf8'))?.[1];
     // A parameter type or an argument can hold commas and parentheses of its own (JsObjectMap<LayoutBox, Ifc>()).
     const topLevel = (list: string): string[] => {
       const parts: string[] = [];
@@ -115,14 +115,16 @@ describe('the emitted Swift and Kotlin', () => {
         if (text[i] === '(') depth++;
         if (text[i] === ')' && --depth === 0) return text.slice(open + 1, i);
       }
-      throw new Error(`unclosed Ctx( at ${open}`);
+      throw new Error(`unclosed block_newCtx( at ${open}`);
     };
     for (const [backend, params] of [['uikit', swiftInit], ['android-views', kotlinInit]] as const) {
-      if (params === undefined) throw new Error(`no Ctx constructor in the generated ${backend} engine`);
+      if (params === undefined) throw new Error(`no block_newCtx in the generated ${backend} engine`);
       const arity = topLevel(params).length;
-      const calls = emitNativeSupport(backend).flatMap((f) => [...f.text.matchAll(/\bCtx\(/g)].map((m) => argsAt(f.text, (m.index as number) + 3)));
+      const files = emitNativeSupport(backend);
+      const calls = files.flatMap((f) => [...f.text.matchAll(/\bblock_newCtx\(/g)].map((m) => argsAt(f.text, (m.index as number) + 'block_newCtx'.length)));
       expect(calls.length, backend).toBeGreaterThan(0);
-      for (const args of calls) expect(topLevel(args).length, `${backend}: Ctx(${args})`).toBe(arity);
+      for (const args of calls) expect(topLevel(args).length, `${backend}: block_newCtx(${args})`).toBe(arity);
+      expect(files.filter((f) => /\bCtx\(/.test(f.text)).map((f) => f.path), `${backend}: a Ctx built by hand misses the fields newCtx adds`).toEqual([]);
     }
     expect(emitNativeSupport('android-views').some((f) => f.text.includes('import dev.dragon.layout.grid_NO_GRID_FAULTS'))).toBe(true);
   });

@@ -76,11 +76,11 @@ fun float_placeFloat(floats: JsArray<FloatArea>, side: String, width: Double, he
   var at: Double = top
   // ts: packages/layout/src/float.ts:99
   run {
-    val _a54 = floats
-    var _i54 = 0
-    while (_i54 < _a54.size) {
-      val f: FloatArea = _a54[_i54]
-      _i54++
+    val _a55 = floats
+    var _i55 = 0
+    while (_i55 < _a55.size) {
+      val f: FloatArea = _a55[_i55]
+      _i55++
       at = units_max(at, f.y)
     }
   }
@@ -93,11 +93,11 @@ fun float_placeFloat(floats: JsArray<FloatArea>, side: String, width: Double, he
       var next: Double? = null
       // ts: packages/layout/src/float.ts:106
       run {
-        val _a55 = floats
-        var _i55 = 0
-        while (_i55 < _a55.size) {
-          val f: FloatArea = _a55[_i55]
-          _i55++
+        val _a56 = floats
+        var _i56 = 0
+        while (_i56 < _a56.size) {
+          val f: FloatArea = _a56[_i56]
+          _i56++
           val bottom: Double = units_add(f.y, f.height)
           // ts: packages/layout/src/float.ts:110
           if (((bottom <= at) || (f.width <= 0.0))) {
@@ -132,11 +132,11 @@ fun float_floatsBottom(ctx: Ctx, box: LayoutBox, placed: JsArray<Box_Placed>, cb
   var bottom: Double? = null
   // ts: packages/layout/src/float.ts:133
   run {
-    val _a56 = box.children
-    var _i56 = 0
-    while (_i56 < _a56.size) {
-      val k: U_ControlBox_InlineBox_LayoutBox_LineBreak_ReplacedLeaf_TextLeaf = _a56[_i56]
-      _i56++
+    val _a57 = box.children
+    var _i57 = 0
+    while (_i57 < _a57.size) {
+      val k: U_ControlBox_InlineBox_LayoutBox_LineBreak_ReplacedLeaf_TextLeaf = _a57[_i57]
+      _i57++
       // ts: packages/layout/src/float.ts:134
       if ((!jsStrEq(k.kind, "box") && !jsStrEq((k as U_ControlBox_InlineBox_LineBreak_ReplacedLeaf_TextLeaf).kind, "replaced"))) {
         continue
@@ -144,11 +144,11 @@ fun float_floatsBottom(ctx: Ctx, box: LayoutBox, placed: JsArray<Box_Placed>, cb
       var p: Box_Placed? = null
       // ts: packages/layout/src/float.ts:136
       run {
-        val _a57 = placed
-        var _i57 = 0
-        while (_i57 < _a57.size) {
-          val x: Box_Placed = _a57[_i57]
-          _i57++
+        val _a58 = placed
+        var _i58 = 0
+        while (_i58 < _a58.size) {
+          val x: Box_Placed = _a58[_i58]
+          _i58++
           // ts: packages/layout/src/float.ts:136
           if (jsStrEq(x.frag.id, (k as U_LayoutBox_ReplacedLeaf).id)) {
             p = x

@@ -9,7 +9,7 @@ import { containsAbsolute, hasPercent, isScrollContainer, NO_STRETCH, resolveBor
 import type { EnvironmentDependencies } from './environment.ts';
 import { applyEnvironment, environmentDependencies, textReadsViewport, resolveEnvironment } from './environment.ts';
 import type { Ctx, EngineFaults, LineEdges } from './block.ts';
-import { blockLevelInlineSize, directionOf, layoutContents, NO_ENGINE_FAULTS } from './block.ts';
+import { blockLevelInlineSize, directionOf, layoutContents, newCtx, NO_ENGINE_FAULTS } from './block.ts';
 import type { GridFaults } from './grid.ts';
 import { NO_GRID_FAULTS } from './grid.ts';
 import type { ContainingBlock, RelativeOffset } from './position.ts';
@@ -100,7 +100,7 @@ function layoutWithEdges(given: LayoutInput, measurer: TextMeasurer, faults: Eng
     const root = input.root;
     const icbWidth = fromCssPx(input.viewport.width);
     const icbHeight = fromCssPx(input.viewport.height);
-    const ctx: Ctx = { measurer: m, devicePixelRatio: input.devicePixelRatio, faults, gridFaults, ifcs: new Map(), widthDependence: [], lineEdges };
+    const ctx: Ctx = newCtx(m, input.devicePixelRatio, faults, gridFaults, lineEdges);
     const icbDirection = directionOf(ctx, root);
     // The root element establishes a block formatting context in the initial containing block.
     const inline = blockLevelInlineSize(ctx, root, icbWidth, icbDirection, { bfcLineOffset: ZERO, borderBoxWidth: icbWidth, lineLeft: ZERO, newFormattingContext: true, textAlign: 'start' });
