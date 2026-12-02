@@ -4116,15 +4116,82 @@ export function checkMarklessPlan(line: string): string {
  */
 export function runMarklessLayout(line: string): string {
   try {
-    const parsed = parseJson(line);
-    const keys: string[] = ['assignment', 'dpr', 'viewport', 'safeArea', 'plan'];
-    if (parsed.kind === 'obj' && parsed.values.has('slots')) keys.push('slots');
-    if (parsed.kind === 'obj' && parsed.values.has('sticky')) keys.push('sticky');
-    if (parsed.kind === 'obj' && parsed.values.has('textAreas')) keys.push('textAreas');
-    if (parsed.kind === 'obj' && parsed.values.has('naturals')) keys.push('naturals');
-    if (parsed.kind === 'obj' && parsed.values.has('faults')) keys.push('faults');
-    if (parsed.kind === 'obj' && parsed.values.has('groups')) keys.push('groups');
-    return marklessLayout(obj(parsed, keys, '$'), null);
+    return marklessLayout(layoutObj(parseJson(line)), null);
+  } catch (e) {
+    if (e instanceof HarnessError) return `["harness-error",${q(e.detail)}]`;
+    return '["threw"]';
+  }
+}
+
+/** The keys of a runMarklessLayout line. */
+function layoutObj(parsed: JsonValue): JsonObj {
+  const keys: string[] = ['assignment', 'dpr', 'viewport', 'safeArea', 'plan'];
+  if (parsed.kind === 'obj' && parsed.values.has('slots')) keys.push('slots');
+  if (parsed.kind === 'obj' && parsed.values.has('sticky')) keys.push('sticky');
+  if (parsed.kind === 'obj' && parsed.values.has('textAreas')) keys.push('textAreas');
+  if (parsed.kind === 'obj' && parsed.values.has('naturals')) keys.push('naturals');
+  if (parsed.kind === 'obj' && parsed.values.has('faults')) keys.push('faults');
+  if (parsed.kind === 'obj' && parsed.values.has('groups')) keys.push('groups');
+  return obj(parsed, keys, '$');
+}
+
+/**
+ * A Markless plan a host parses once and lays out many times (runMarklessLayoutWithPlan, runMarklessRowsLayoutWithPlan), so a
+ * layout does not read the plan's text again: the plan's value, or null when its text does not parse, where the host sends the
+ * whole line instead and is answered as before.
+ */
+export type ParsedMarklessPlan = { readonly plan: JsonValue | null };
+
+export function parseMarklessPlan(text: string): ParsedMarklessPlan {
+  try {
+    return { plan: parseJson(text) };
+  } catch (e) {
+    return { plan: null };
+  }
+}
+
+/**
+ * A layout line without its plan, and the plan `sent` once: the line runMarklessLayout or runMarklessRowsLayout reads, with that
+ * plan. A factored page's line gives "entries", the indices of the sent plan's assignments this layout's plan holds, in order
+ * (sent with every entry once); the plan it lays out is the sent one holding those assignments only.
+ */
+function withPlan(line: string, sent: ParsedMarklessPlan): JsonValue {
+  const parsed = parseJson(line);
+  if (parsed.kind !== 'obj') return fail('$: expected an object');
+  if (parsed.values.has('plan')) fail('$.plan: the plan was sent once, and the line gives it again');
+  const given = sent.plan;
+  if (given === null) return fail('$.plan: the plan sent once did not parse');
+  let plan: JsonValue = given;
+  if (parsed.values.has('entries')) {
+    if (given.kind !== 'obj') return fail('$.plan: expected an object');
+    const all = arr(field(given, 'assignments', '$.plan'), '$.plan.assignments');
+    const entries = arr(field(parsed, 'entries', '$'), '$.entries');
+    const picked: JsonValue[] = [];
+    for (let i = 0; i < entries.length; i++) {
+      const e = num(entries[i] as JsonValue, `$.entries[${i}]`);
+      if (!Number.isInteger(e) || e < 0 || e >= all.length) fail(`$.entries[${i}]: ${e} is not an assignment of the plan sent`);
+      picked.push(all[e] as JsonValue);
+    }
+    const planValues = new Map<string, JsonValue>();
+    for (const k of given.keys) planValues.set(k, k === 'assignments' ? { kind: 'arr', items: picked } : (given.values.get(k) as JsonValue));
+    plan = { kind: 'obj', keys: given.keys, values: planValues };
+  }
+  const keys: string[] = [];
+  const values = new Map<string, JsonValue>();
+  for (const k of parsed.keys) {
+    if (k === 'entries') continue;
+    keys.push(k);
+    values.set(k, parsed.values.get(k) as JsonValue);
+  }
+  keys.push('plan');
+  values.set('plan', plan);
+  return { kind: 'obj', keys, values };
+}
+
+/** runMarklessLayout of `line` with the plan the host sent once (withPlan). */
+export function runMarklessLayoutWithPlan(line: string, sent: ParsedMarklessPlan): string {
+  try {
+    return marklessLayout(layoutObj(withPlan(line, sent)), null);
   } catch (e) {
     if (e instanceof HarnessError) return `["harness-error",${q(e.detail)}]`;
     return '["threw"]';
@@ -4262,20 +4329,34 @@ function marklessAnimation(o: JsonObj): string {
 
 export function runMarklessRowsLayout(line: string, shaper: GlyphShaper): string {
   try {
-    const parsed = parseJson(line);
-    const keys: string[] = ['assignment', 'dpr', 'viewport', 'safeArea', 'plan', 'rows'];
-    if (parsed.kind === 'obj' && parsed.values.has('slots')) keys.push('slots');
-    if (parsed.kind === 'obj' && parsed.values.has('texts')) keys.push('texts');
-    if (parsed.kind === 'obj' && parsed.values.has('sticky')) keys.push('sticky');
-    if (parsed.kind === 'obj' && parsed.values.has('textAreas')) keys.push('textAreas');
-    if (parsed.kind === 'obj' && parsed.values.has('naturals')) keys.push('naturals');
-    if (parsed.kind === 'obj' && parsed.values.has('faults')) keys.push('faults');
-    if (parsed.kind === 'obj' && parsed.values.has('groups')) keys.push('groups');
-    return marklessLayout(obj(parsed, keys, '$'), shaper);
+    return marklessLayout(rowsLayoutObj(parseJson(line)), shaper);
   } catch (e) {
     if (e instanceof HarnessError) return `["harness-error",${q(e.detail)}]`;
     return '["threw"]';
   }
+}
+
+/** runMarklessRowsLayout of `line` with the plan the host sent once (withPlan). */
+export function runMarklessRowsLayoutWithPlan(line: string, sent: ParsedMarklessPlan, shaper: GlyphShaper): string {
+  try {
+    return marklessLayout(rowsLayoutObj(withPlan(line, sent)), shaper);
+  } catch (e) {
+    if (e instanceof HarnessError) return `["harness-error",${q(e.detail)}]`;
+    return '["threw"]';
+  }
+}
+
+/** The keys of a runMarklessRowsLayout line. */
+function rowsLayoutObj(parsed: JsonValue): JsonObj {
+  const keys: string[] = ['assignment', 'dpr', 'viewport', 'safeArea', 'plan', 'rows'];
+  if (parsed.kind === 'obj' && parsed.values.has('slots')) keys.push('slots');
+  if (parsed.kind === 'obj' && parsed.values.has('texts')) keys.push('texts');
+  if (parsed.kind === 'obj' && parsed.values.has('sticky')) keys.push('sticky');
+  if (parsed.kind === 'obj' && parsed.values.has('textAreas')) keys.push('textAreas');
+  if (parsed.kind === 'obj' && parsed.values.has('naturals')) keys.push('naturals');
+  if (parsed.kind === 'obj' && parsed.values.has('faults')) keys.push('faults');
+  if (parsed.kind === 'obj' && parsed.values.has('groups')) keys.push('groups');
+  return obj(parsed, keys, '$');
 }
 
 /** Whether `c` is white space to phase I (css-text-3 §4.1.1). */
