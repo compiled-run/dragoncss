@@ -13,6 +13,7 @@ import { createProjectWith, emitAndroidViewsCases, emitNativeSupport, emitUikitC
 import { div, inputFor, text } from './helpers.ts';
 import { movingTransforms } from '../src/lower/native-program.ts';
 import { scrollDragKotlinSource } from '../src/emit/paint/scroll.ts';
+import { liveKeysKotlinSource } from '../src/emit/paint/effects.ts';
 import { internalRecord } from '../src/project.ts';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..', '..', '..');
@@ -240,6 +241,34 @@ describe('OVFL-B: the Android scroll view drag (DragonDragAxis on the JVM)', () 
     expect(total).toBe(-46);
     expect(Math.abs(first as number)).toBeLessThanOrEqual(3);
     expect(most).toBeLessThanOrEqual(3);
+  }, 180_000);
+});
+
+// A key set as a WeakHashMap's is after the collector clears an entry between size() and next(): size() still counts it, the iterator
+// no longer yields it. Prints how master's toList() copy and dragonLiveKeys each fare, then dragonLiveKeys over a real weak map.
+const LIVE_KEYS_MAIN = 'package dev.dragon.views\n\nclass ClearedKeys : AbstractCollection<String>() {\n  override val size: Int get() = 1\n  override fun iterator(): Iterator<String> = emptyList<String>().iterator()\n}\n\nfun main() {\n  val toList = try { ClearedKeys().toList().size.toString() } catch (e: NoSuchElementException) { "NoSuchElementException" }\n  println("toList " + toList)\n  println("live " + dragonLiveKeys(ClearedKeys()).size)\n  val held = listOf("a", "b", "c").map { String(it.toCharArray()) }\n  val weak = java.util.WeakHashMap<String, Boolean>()\n  for (k in held) weak[k] = true\n  println("weak " + dragonLiveKeys(weak.keys).sorted().joinToString(","))\n}\n';
+
+describe('the Android group overlays copy their weak map through its iterator (dragonLiveKeys on the JVM)', () => {
+  it('a key the collector cleared after size() is skipped, where toList() throws NoSuchElementException', async () => {
+    const native = await translateNative();
+    const tool = native.kotlinTool();
+    if (tool === null) {
+      console.log(native.missingToolchain('live keys kotlin', 'no JDK 17+ or kotlinc'));
+      return;
+    }
+    const dir = join(tmpdir(), `dragon-live-keys-${process.pid}`);
+    rmSync(dir, { recursive: true, force: true });
+    mkdirSync(dir, { recursive: true });
+    onTestFinished(() => rmSync(dir, { recursive: true, force: true }));
+    writeFileSync(join(dir, 'LiveKeys.kt'), liveKeysKotlinSource());
+    writeFileSync(join(dir, 'Main.kt'), LIVE_KEYS_MAIN);
+    const jar = join(dir, 'live-keys.jar');
+    const env = { ...process.env, JAVA_HOME: tool.javaHome, PATH: `${join(tool.javaHome, 'bin')}:${process.env['PATH'] ?? ''}` };
+    const c = spawnSync(tool.kotlinc, ['-include-runtime', '-d', jar, join(dir, 'LiveKeys.kt'), join(dir, 'Main.kt')], { encoding: 'utf8', env });
+    if (c.status !== 0) throw new Error(`kotlinc failed: ${c.stderr ?? ''}${c.error ?? ''}`);
+    const r = spawnSync(join(tool.javaHome, 'bin', 'java'), ['-cp', jar, 'dev.dragon.views.MainKt'], { encoding: 'utf8', env });
+    expect(r.status, `${r.stdout}${r.stderr}`).toBe(0);
+    expect(r.stdout.trim().split('\n')).toEqual(['toList NoSuchElementException', 'live 0', 'weak a,b,c']);
   }, 180_000);
 });
 
