@@ -189,7 +189,7 @@ import type { BackgroundLayer, BackgroundPaint, BoxKeyword, CssStop, GradientIma
 import { backgroundRow, fma64, gradientDesc, gradientFaults, hypotF32, planBackground, sqrtF64 } from '../../layout/src/paint-gradient.ts';
 import type { BandAtom, BandComparison, BandEnvironment, BandFaults, BandFeature, BandKeyword, BandOp, BandTable } from '../../layout/src/rt-band.ts';
 import { androidPointerReadings, bandAtPx, mediaSize } from '../../layout/src/rt-band.ts';
-import { bitsHex, fromCodePoints, hexBits, parseNumber } from './host.ts';
+import { bitsHex, fromCodePoints, hexBits, scanJson } from './host.ts';
 import { symbolCoverage } from '../../layout/src/paint-marker.ts';
 import type { RadiusFaults, RadiusLength } from '../../layout/src/paint-radius.ts';
 import { borderDoubleRings, constrainCornerRadii, doubleStripeWidth, hasRoundedCorner, innerCornerRadii, outlineOffsetPx, outlineRings, outlineWidthPx, radiiRenderable, radiusComponent, resolveCornerRadii, roundedShape } from '../../layout/src/paint-radius.ts';
@@ -215,190 +215,75 @@ type JsonArr = { readonly kind: 'arr'; readonly items: readonly JsonValue[] };
 type JsonObj = { readonly kind: 'obj'; readonly keys: readonly string[]; readonly values: ReadonlyMap<string, JsonValue> };
 type JsonValue = JsonNull | JsonBool | JsonNum | JsonStr | JsonArr | JsonObj;
 
-type Cursor = { readonly cps: readonly number[]; pos: number };
+/** `scanJson`'s flat reading of a JSON text and how far the reader has come in each of its lists. */
+type JsonRead = { readonly ops: readonly number[]; readonly strs: readonly string[]; readonly nums: readonly number[]; op: number; str: number; num: number };
 
 function fail(detail: string): never {
   throw new HarnessError(detail);
 }
 
-function peekAt(c: Cursor, k: number): number {
-  const v = c.cps[c.pos + k];
-  return v === undefined ? -1 : v;
+/** The next op of a flat reading; a fault op fails with the reason `scanJson` gave. */
+function readOp(r: JsonRead): number {
+  const op = r.ops[r.op];
+  if (op === undefined) return fail('the JSON reading ended early');
+  r.op++;
+  if (op === 9) return fail(readStr(r));
+  return op;
 }
 
-function peek(c: Cursor): number {
-  return peekAt(c, 0);
+function readStr(r: JsonRead): string {
+  const s = r.strs[r.str];
+  if (s === undefined) return fail('the JSON reading ended early');
+  r.str++;
+  return s;
 }
 
-function skipWs(c: Cursor): void {
-  while (peek(c) === 0x20 || peek(c) === 0x09 || peek(c) === 0x0a || peek(c) === 0x0d) c.pos++;
-}
-
-function expect(c: Cursor, cp: number): void {
-  if (peek(c) !== cp) fail(`expected U+${cp.toString(16)} at ${c.pos}`);
-  c.pos++;
-}
-
-function word(c: Cursor, cps: readonly number[]): void {
-  for (const cp of cps) expect(c, cp);
-}
-
-function isDigit(cp: number): boolean {
-  return cp >= 0x30 && cp <= 0x39;
-}
-
-function hexDigit(cp: number): number {
-  if (isDigit(cp)) return cp - 0x30;
-  if (cp >= 0x61 && cp <= 0x66) return cp - 0x61 + 10;
-  if (cp >= 0x41 && cp <= 0x46) return cp - 0x41 + 10;
-  return fail('bad hex digit');
-}
-
-function hex4(c: Cursor): number {
-  let v = 0;
-  for (let i = 0; i < 4; i++) {
-    v = v * 16 + hexDigit(peek(c));
-    c.pos++;
+/** One value of a flat reading (ops 0 null, 1 true, 2 false, 3 number, 4 string, 5 array, 7 object; 6 and 8 end them). */
+function readValue(r: JsonRead): JsonValue {
+  const op = readOp(r);
+  if (op === 0) return { kind: 'null' };
+  if (op === 1) return { kind: 'bool', flag: true };
+  if (op === 2) return { kind: 'bool', flag: false };
+  if (op === 3) {
+    const n = r.nums[r.num];
+    if (n === undefined) return fail('the JSON reading ended early');
+    r.num++;
+    return { kind: 'num', num: n };
   }
-  return v;
-}
-
-function parseString(c: Cursor): string {
-  expect(c, 0x22);
-  const out: number[] = [];
-  for (;;) {
-    const ch = peek(c);
-    if (ch === -1) fail('unterminated string');
-    c.pos++;
-    if (ch === 0x22) return fromCodePoints(out);
-    if (ch < 0x20) fail('control character in string');
-    if (ch !== 0x5c) {
-      out.push(ch);
-      continue;
-    }
-    const e = peek(c);
-    c.pos++;
-    if (e === 0x22 || e === 0x5c || e === 0x2f) out.push(e);
-    else if (e === 0x62) out.push(0x08);
-    else if (e === 0x66) out.push(0x0c);
-    else if (e === 0x6e) out.push(0x0a);
-    else if (e === 0x72) out.push(0x0d);
-    else if (e === 0x74) out.push(0x09);
-    else if (e === 0x75) {
-      const u = hex4(c);
-      if (u >= 0xd800 && u <= 0xdbff && peek(c) === 0x5c && peekAt(c, 1) === 0x75) {
-        c.pos += 2;
-        const lo = hex4(c);
-        if (lo >= 0xdc00 && lo <= 0xdfff) out.push((u - 0xd800) * 0x400 + (lo - 0xdc00) + 0x10000);
-        else fail('lone surrogate');
-      } else if (u >= 0xd800 && u <= 0xdfff) fail('lone surrogate');
-      else out.push(u);
-    } else fail('bad escape');
-  }
-}
-
-// JSON number grammar: -?(0|[1-9][0-9]*)(.[0-9]+)?([eE][+-]?[0-9]+)?
-function parseNum(c: Cursor): number {
-  const out: number[] = [];
-  const take = (): void => {
-    out.push(peek(c));
-    c.pos++;
-  };
-  const digits = (): void => {
-    if (!isDigit(peek(c))) fail('digit expected');
-    while (isDigit(peek(c))) take();
-  };
-  if (peek(c) === 0x2d) take();
-  if (peek(c) === 0x30) take();
-  else digits();
-  if (peek(c) === 0x2e) {
-    take();
-    digits();
-  }
-  if (peek(c) === 0x65 || peek(c) === 0x45) {
-    take();
-    if (peek(c) === 0x2b || peek(c) === 0x2d) take();
-    digits();
-  }
-  return parseNumber(fromCodePoints(out));
-}
-
-function parseArray(c: Cursor): JsonValue {
-  expect(c, 0x5b);
-  const items: JsonValue[] = [];
-  skipWs(c);
-  if (peek(c) === 0x5d) {
-    c.pos++;
+  if (op === 4) return { kind: 'str', text: readStr(r) };
+  if (op === 5) {
+    const items: JsonValue[] = [];
+    while (r.ops[r.op] !== 6) items.push(readValue(r));
+    r.op++;
     return { kind: 'arr', items };
   }
-  for (;;) {
-    items.push(parseValue(c));
-    skipWs(c);
-    if (peek(c) === 0x2c) {
-      c.pos++;
-      continue;
+  if (op === 7) {
+    const keys: string[] = [];
+    const values = new Map<string, JsonValue>();
+    while (r.ops[r.op] !== 8) {
+      if (readOp(r) !== 4) fail('the JSON reading has an object key that is not a string');
+      const key = readStr(r);
+      const v = readValue(r);
+      if (values.has(key)) fail(`duplicate key ${key}`);
+      keys.push(key);
+      values.set(key, v);
     }
-    expect(c, 0x5d);
-    return { kind: 'arr', items };
-  }
-}
-
-function parseObject(c: Cursor): JsonValue {
-  expect(c, 0x7b);
-  const keys: string[] = [];
-  const values = new Map<string, JsonValue>();
-  skipWs(c);
-  if (peek(c) === 0x7d) {
-    c.pos++;
+    r.op++;
     return { kind: 'obj', keys, values };
   }
-  for (;;) {
-    skipWs(c);
-    const key = parseString(c);
-    skipWs(c);
-    expect(c, 0x3a);
-    const v = parseValue(c);
-    if (values.has(key)) fail(`duplicate key ${key}`);
-    keys.push(key);
-    values.set(key, v);
-    skipWs(c);
-    if (peek(c) === 0x2c) {
-      c.pos++;
-      continue;
-    }
-    expect(c, 0x7d);
-    return { kind: 'obj', keys, values };
-  }
+  return fail(`the JSON reading has an unknown op ${op}`);
 }
 
-function parseValue(c: Cursor): JsonValue {
-  skipWs(c);
-  const ch = peek(c);
-  if (ch === 0x7b) return parseObject(c);
-  if (ch === 0x5b) return parseArray(c);
-  if (ch === 0x22) return { kind: 'str', text: parseString(c) };
-  if (ch === 0x74) {
-    word(c, [0x74, 0x72, 0x75, 0x65]);
-    return { kind: 'bool', flag: true };
-  }
-  if (ch === 0x66) {
-    word(c, [0x66, 0x61, 0x6c, 0x73, 0x65]);
-    return { kind: 'bool', flag: false };
-  }
-  if (ch === 0x6e) {
-    word(c, [0x6e, 0x75, 0x6c, 0x6c]);
-    return { kind: 'null' };
-  }
-  return { kind: 'num', num: parseNum(c) };
-}
-
+/**
+ * A JSON text as a value, read by the host (`scanJson`, native on the phones) and built here: the same value, and the same
+ * first fault, as reading it code point by code point. A duplicate key fails once its value is read, as before.
+ */
 export function parseJson(text: string): JsonValue {
-  const cps: number[] = [];
-  for (const ch of text) cps.push(ch.codePointAt(0) as number);
-  const c: Cursor = { cps, pos: 0 };
-  const v = parseValue(c);
-  skipWs(c);
-  if (c.pos !== cps.length) fail('trailing characters');
+  const strs: string[] = [];
+  const nums: number[] = [];
+  const r: JsonRead = { ops: scanJson(text, strs, nums), strs, nums, op: 0, str: 0, num: 0 };
+  const v = readValue(r);
+  if (r.op < r.ops.length) readOp(r);
   return v;
 }
 
