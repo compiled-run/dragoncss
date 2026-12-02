@@ -168,6 +168,25 @@ describe('a Markless page session', () => {
     expect(harness.runMarklessRowsLayoutInSession(line, session, real as never)).toBe(narrow);
   });
 
+  it('still answers as fresh layouts do across the turns a long-lived session makes (past 256 calls)', () => {
+    delete process.env['DRAGON_STATE_GROUPS'];
+    const x = exportOf('rows.native-style-input.json').targets.ios!;
+    const sent = harness.parseMarklessPlan(JSON.stringify(x.plan));
+    const shaper = systemFontsFor('ios', x.dpr).shaper as never;
+    const repeat = x.planRepeats![0]!;
+    const session = harness.newMarklessSession(sent);
+    let compared = 0;
+    for (let i = 0; i < 300; i++) {
+      // A title typed one character at a time, every tenth call a refused line, and the safe area moving now and then.
+      const rows = i % 10 === 9 ? [{ key: 'a', assignment: 1, texts: [['no-such-leaf', 'x']] }] : [{ key: 'a', assignment: 1, texts: [['h6:text0', `Groceries ${'x'.repeat(i % 40)}`]] }, { key: 'b', assignment: 3, texts: [['h6:text0', 'Call the plumber']] }];
+      const line = JSON.stringify({ assignment: 1, dpr: x.dpr, viewport: x.viewport, safeArea: i % 50 < 25 ? SAFE : NOTCH, rows: [{ parent: repeat.parent, template: repeat.template, rows }] });
+      const want = harness.runMarklessRowsLayoutWithPlan(line, sent, shaper);
+      expect(harness.runMarklessRowsLayoutInSession(line, session, shaper), `call ${i}`).toBe(want);
+      if (want.startsWith('["ok"')) compared++;
+    }
+    expect(compared).toBe(270);
+  });
+
   it("PLANTED: a session that keeps a row's box by its id rather than by the node it was decoded from answers a typed title stale", () => {
     delete process.env['DRAGON_STATE_GROUPS'];
     const x = exportOf('rows.native-style-input.json').targets.ios!;
