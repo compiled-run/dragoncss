@@ -61,10 +61,10 @@ public final class Fit {
 
 // ts: packages/layout/src/truncate.ts:34
 public func truncate_ellipsisOf(_ ctx: Ctx, _ nodeId: JsString, _ font: TextFont) throws -> EllipsisRun {
-  let one: any U_MeasureResult_okFalse_MeasureResult_okTrue = try ctx.measurer.measure(S.s1309, font)
+  let one: any U_MeasureResult_okFalse_MeasureResult_okTrue = try ctx.measurer.measure(S.s1310, font)
   // ts: packages/layout/src/truncate.ts:36
   if one.ok {
-    return EllipsisRun(S.s1309, (one as! MeasureResult_okTrue).measure.width)
+    return EllipsisRun(S.s1310, (one as! MeasureResult_okTrue).measure.width)
   }
   // ts: packages/layout/src/truncate.ts:37
   if ((one as! MeasureResult_okFalse).code != S.s_text_glyph) {
@@ -85,11 +85,11 @@ public func truncate_codePoints(_ text: JsString, _ start: Double, _ end: Double
   var k: Double = 0.0
   // ts: packages/layout/src/truncate.ts:49
   do {
-    let _a422 = jsCodePoints(text)
-    var _i422 = 0
-    while _i422 < _a422.items.count {
-      let ch: JsString = _a422.items[_i422]
-      _i422 += 1
+    let _a430 = jsCodePoints(text)
+    var _i430 = 0
+    while _i430 < _a430.items.count {
+      let ch: JsString = _a430.items[_i430]
+      _i430 += 1
       // ts: packages/layout/src/truncate.ts:50
       if ((k >= start) && (k < end)) {
         out += ch
@@ -142,18 +142,18 @@ public func truncate_offsetToFit(_ ctx: Ctx, _ nodeId: JsString, _ s: TruncSourc
   var clusterEnd: Double = 0.0
   // ts: packages/layout/src/truncate.ts:85
   do {
-    let _a423 = result.runs
-    var _i423 = 0
-    while _i423 < _a423.items.count {
-      let run: ShapingRun = _a423.items[_i423]
-      _i423 += 1
+    let _a431 = result.runs
+    var _i431 = 0
+    while _i431 < _a431.items.count {
+      let run: ShapingRun = _a431.items[_i431]
+      _i431 += 1
       // ts: packages/layout/src/truncate.ts:86
       do {
-        let _a424 = run.glyphs
-        var _i424 = 0
-        while _i424 < _a424.items.count {
-          let g: ShapingGlyph = _a424.items[_i424]
-          _i424 += 1
+        let _a432 = run.glyphs
+        var _i432 = 0
+        while _i432 < _a432.items.count {
+          let g: ShapingGlyph = _a432.items[_i432]
+          _i432 += 1
           let at: Double = (run.start + g.ci)
           // ts: packages/layout/src/truncate.ts:88
           if ((at < s.start) || (at >= s.end)) {
@@ -228,25 +228,25 @@ public func truncate_truncateLine(_ ctx: Ctx, _ nodeId: JsString, _ available: D
   // ts: packages/layout/src/truncate.ts:139
   do {
     var i: Double = (jsLength(children) - 1.0)
-    loop53: while (i >= 0.0) {
-      loop53_body: do {
+    loop52: while (i >= 0.0) {
+      loop52_body: do {
         let c: TruncSource = try jsUnwrap(jsAt(children, i))
         let first: Bool = (i == 0.0)
         var space: Double = try units_sub(available, c.x)
         // ts: packages/layout/src/truncate.ts:143
         if (space <= 0.0) {
-          break loop53_body
+          break loop52_body
         }
         try space = units_sub(space, e.width)
         // ts: packages/layout/src/truncate.ts:145
         if (space >= c.width) {
           ellipsized = i
           try x = units_add(c.x, c.width)
-          break loop53
+          break loop52
         }
         // ts: packages/layout/src/truncate.ts:151
         if ((space <= 0.0) && (!first)) {
-          break loop53_body
+          break loop52_body
         }
         let length: Double = (c.end - c.start)
         let fit: Fit = try truncate_offsetToFit(ctx, nodeId, c, shaped, space)
@@ -255,7 +255,7 @@ public func truncate_truncateLine(_ ctx: Ctx, _ nodeId: JsString, _ available: D
         if ((n == 0.0) || (n == length)) {
           // ts: packages/layout/src/truncate.ts:156
           if (!first) {
-            break loop53_body
+            break loop52_body
           }
           n = ((n == 0.0) ? 1.0 : (length - 1.0))
         }
@@ -263,7 +263,7 @@ public func truncate_truncateLine(_ ctx: Ctx, _ nodeId: JsString, _ available: D
         count = n
         try cutWidth = ((n == fit.count) ? fit.width : truncate_truncatedWidth(ctx, nodeId, c, shaped, n))
         try x = units_add(c.x, cutWidth)
-        break loop53
+        break loop52
       }
       i -= 1.0
     }

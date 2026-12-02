@@ -1422,8 +1422,8 @@ public func grid_moveCursorToFitGridSpan(_ list: GridPlacedList, _ c: GridCursor
   }
   // ts: packages/layout/src/grid.ts:832
   do {
-    loop56: while true {
-      loop56_body: do {
+    loop63: while true {
+      loop63_body: do {
         try grid_updateItemsOverlappingMajorLine(list, c)
         nextMinor = c.current.minor
         // ts: packages/layout/src/grid.ts:835
@@ -1446,7 +1446,7 @@ public func grid_moveCursorToFitGridSpan(_ list: GridPlacedList, _ c: GridCursor
         }
         // ts: packages/layout/src/grid.ts:842
         if try (!fits()) {
-          break loop56_body
+          break loop63_body
         }
         var upcoming: Double = c.next
         // ts: packages/layout/src/grid.ts:844
@@ -3241,7 +3241,7 @@ public func grid_itemBaseline(_ ctx: Ctx, _ box: any U_ControlBox_LayoutBox_Repl
 public func grid_lastBaselineOf(_ item: GridItemData, _ r: GridItemLayout) throws -> Double? {
   // ts: packages/layout/src/grid.ts:2005
   if (r.lastBaselineFlex != S.s0) {
-    try unsupported_unsupported(S.s_grid_last_baseline, item.box.id, S.s725, jsConcat(S.s1243, r.lastBaselineFlex, S.s215, item.box.id, S.s8))
+    try unsupported_unsupported(S.s_grid_last_baseline, item.box.id, S.s725, jsConcat(S.s1244, r.lastBaselineFlex, S.s215, item.box.id, S.s8))
   }
   let b: Double? = r.lastBaseline
   // ts: packages/layout/src/grid.ts:2007
@@ -3572,7 +3572,7 @@ public func grid_buildGrid(_ ctx: Ctx, _ box: LayoutBox, _ pad: Edges, _ bor: Ed
     let rowAlign: GridAlignment = try grid_axisEdge(ctx, box, b, S.s_rows, grid_selfAlignOf(jsUnwrap(g), b, S.s_rows, s))
     // ts: packages/layout/src/grid.ts:2248
     if ((b.kind == S.s_replaced) && ((columnAlign.baseline != S.s_none) || (rowAlign.baseline != S.s_none))) {
-      try unsupported_unsupported(S.s_grid_replaced, (b as! ReplacedLeaf).id, S.s725, jsConcat(S.s1232, (b as! ReplacedLeaf).id, S.s8))
+      try unsupported_unsupported(S.s_grid_replaced, (b as! ReplacedLeaf).id, S.s725, jsConcat(S.s1233, (b as! ReplacedLeaf).id, S.s8))
     }
     return try GridItemData(b, i, jsUnwrap(jsAt(placement.columns, i)), jsUnwrap(jsAt(placement.rows, i)), GridSetIndices(0.0, 0.0), GridSetIndices(0.0, 0.0), grid_NO_PROPS(), grid_NO_PROPS(), columnAlign.edge, rowAlign.edge, columnAlign.safe, rowAlign.safe, columnAlign.stretch, rowAlign.stretch, columnAlign.baseline, rowAlign.baseline, false, false, false)
 })

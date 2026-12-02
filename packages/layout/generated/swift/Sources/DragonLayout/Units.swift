@@ -170,7 +170,7 @@ public func units_anchorPercentOffset(_ size: Double, _ fraction: Double) throws
 public func units_fromWholePx(_ n: Double) throws -> Double {
   // ts: packages/layout/src/units.ts:113
   if (!jsIsInteger(n)) {
-    throw JsError(message: jsConcat(S.s1287, jsNumberToString(n)))
+    throw JsError(message: jsConcat(S.s1288, jsNumberToString(n)))
   }
   return try units_saturate((n * units_LU_PER_PX))
 }
@@ -215,11 +215,11 @@ public func units_sum(_ values: JsArray<Double>) throws -> Double {
   var total: Double = units_ZERO
   // ts: packages/layout/src/units.ts:155
   do {
-    let _a425 = values
-    var _i425 = 0
-    while _i425 < _a425.items.count {
-      let v: Double = _a425.items[_i425]
-      _i425 += 1
+    let _a433 = values
+    var _i433 = 0
+    while _i433 < _a433.items.count {
+      let v: Double = _a433.items[_i433]
+      _i433 += 1
       try total = units_add(total, v)
     }
   }
@@ -804,11 +804,11 @@ public func units_effectiveZoom(_ deviceZoom: Double, _ zooms: JsArray<Double>) 
   var z: Double = deviceZoom
   // ts: packages/layout/src/units.ts:710
   do {
-    let _a426 = zooms
-    var _i426 = 0
-    while _i426 < _a426.items.count {
-      let own: Double = _a426.items[_i426]
-      _i426 += 1
+    let _a434 = zooms
+    var _i434 = 0
+    while _i434 < _a434.items.count {
+      let own: Double = _a434.items[_i434]
+      _i434 += 1
       let zoomed: Double = jsFround((z * jsFround(own)))
       z = ((zoomed < 0.000001) ? 0.000001 : ((zoomed > 1000000.0) ? 1000000.0 : zoomed))
     }
