@@ -7,9 +7,9 @@ import { add, fromCssPx, max, min, sub, ZERO } from './units.ts';
 import type { Edges, Frag, OutOfFlow, StaticAxis } from './box.ts';
 import { containsAbsolute, hasPercent, isScrollContainer, NO_STRETCH, resolveBorder, resolveLength, resolveMarginWith, resolvePaddingWith } from './box.ts';
 import type { EnvironmentDependencies } from './environment.ts';
-import { applyEnvironment, environmentDependencies, textReadsViewport, resolveEnvironment } from './environment.ts';
-import type { Ctx, EngineFaults, LineEdges } from './block.ts';
-import { blockLevelInlineSize, directionOf, layoutContents, newCtx, NO_ENGINE_FAULTS } from './block.ts';
+import { applyEnvironment, environmentDependencies, textReadsViewport, resolveEnvironment, resolveEnvironmentKept } from './environment.ts';
+import type { Ctx, EngineFaults, KeptLayouts, LineEdges } from './block.ts';
+import { blockLevelInlineSize, directionOf, keptCtx, layoutContents, newCtx, NO_ENGINE_FAULTS } from './block.ts';
 import type { GridFaults } from './grid.ts';
 import { NO_GRID_FAULTS } from './grid.ts';
 import type { ContainingBlock, RelativeOffset } from './position.ts';
@@ -85,22 +85,35 @@ export function stickyConstraints(given: LayoutInput, measurer: TextMeasurer): r
 
 /** layout for a plan's recording: lineEdges says how it treats a line edge shaped again where the text is not safe to break (Ctx). */
 export function layoutForPlan(input: LayoutInput, measurer: TextMeasurer, lineEdges: LineEdges): LayoutResult {
-  return layoutWithEdges(input, measurer, NO_ENGINE_FAULTS, NO_GRID_FAULTS, lineEdges).result;
+  return layoutWithEdges(input, measurer, NO_ENGINE_FAULTS, NO_GRID_FAULTS, lineEdges, null).result;
 }
 
 /** layoutWithGridFaults with the inflow bounds of its grid scroll containers (overflow.ts). */
 export function layoutWithInflow(given: LayoutInput, measurer: TextMeasurer, faults: EngineFaults, gridFaults: GridFaults): LayoutWithInflow {
-  return layoutWithEdges(given, measurer, faults, gridFaults, 'width');
+  return layoutWithEdges(given, measurer, faults, gridFaults, 'width', null);
 }
 
-function layoutWithEdges(given: LayoutInput, measurer: TextMeasurer, faults: EngineFaults, gridFaults: GridFaults, lineEdges: LineEdges): LayoutWithInflow {
+/**
+ * layoutWithInflow without planted faults, reusing and adding to what `kept` holds from earlier layouts with this same measurer,
+ * ratio, viewport, safe area and root font size; it answers exactly as layoutWithInflow does.
+ */
+export function layoutWithInflowKept(given: LayoutInput, measurer: TextMeasurer, kept: KeptLayouts): LayoutWithInflow {
+  return layoutWithEdges(given, measurer, NO_ENGINE_FAULTS, NO_GRID_FAULTS, 'width', kept);
+}
+
+/** resolvedInput without planted faults, reusing and adding to the boxes `kept` resolved in this environment. */
+export function resolvedInputKept(given: LayoutInput, measurer: TextMeasurer, kept: KeptLayouts): LayoutInput {
+  return resolveEnvironmentKept(given, NO_ENGINE_FAULTS, layoutMeasurer(measurer, NO_ENGINE_FAULTS), kept.resolved);
+}
+
+function layoutWithEdges(given: LayoutInput, measurer: TextMeasurer, faults: EngineFaults, gridFaults: GridFaults, lineEdges: LineEdges, kept: KeptLayouts | null): LayoutWithInflow {
   const m = layoutMeasurer(measurer, faults);
   try {
-    const input = resolvedInput(given, measurer, faults);
+    const input = kept === null ? resolvedInput(given, measurer, faults) : resolvedInputKept(given, measurer, kept);
     const root = input.root;
     const icbWidth = fromCssPx(input.viewport.width);
     const icbHeight = fromCssPx(input.viewport.height);
-    const ctx: Ctx = newCtx(m, input.devicePixelRatio, faults, gridFaults, lineEdges);
+    const ctx: Ctx = kept === null ? newCtx(m, input.devicePixelRatio, faults, gridFaults, lineEdges) : keptCtx(m, input.devicePixelRatio, kept);
     const icbDirection = directionOf(ctx, root);
     // The root element establishes a block formatting context in the initial containing block.
     const inline = blockLevelInlineSize(ctx, root, icbWidth, icbDirection, { bfcLineOffset: ZERO, borderBoxWidth: icbWidth, lineLeft: ZERO, newFormattingContext: true, textAlign: 'start' });

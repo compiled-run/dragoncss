@@ -4,7 +4,7 @@ import type { LU } from './units.ts';
 import { add, ceilFloatToWholePx, fromCssPx, max, min, sum, toPx, ZERO, mulInt } from './units.ts';
 import { borderBoxFromSpecified, hasPercent, lengthMaxWidth, lengthMinWidth, lengthWidth, resolveBorder, resolveLength, resolveMinLength, sumEdges } from './box.ts';
 import type { Ctx, IntrinsicMemo } from './block.ts';
-import { notedSince, noteAgain } from './block.ts';
+import { notedSince, noteAgain, memoAnswers } from './block.ts';
 import { compressesPercentWidth, plainBox, textAreaInlineSize, textFieldInlineSize } from './controls.ts';
 import { gridIntrinsicContentInlineSize } from './grid.ts';
 import { inlineIntrinsicSize, leafFontOf } from './inline.ts';
@@ -26,7 +26,7 @@ export function intrinsicContentInlineSize(ctx: Ctx, node: LayoutBox | ControlBo
   const kept = ctx.intrinsics.get(node);
   if (kept !== undefined) {
     for (const m of kept) {
-      if (m.kind === kind) {
+      if (m.kind === kind && memoAnswers(ctx, m.sure)) {
         noteAgain(ctx, m.why);
         return m.size;
       }
@@ -34,7 +34,7 @@ export function intrinsicContentInlineSize(ctx: Ctx, node: LayoutBox | ControlBo
   }
   const before = ctx.widthDependence.length;
   const size = intrinsicContentInlineSizeOnce(ctx, node, kind);
-  const memo: IntrinsicMemo = { kind, size, why: notedSince(ctx, before) };
+  const memo: IntrinsicMemo = { kind, size, why: notedSince(ctx, before), sure: before === 0 };
   if (kept === undefined) ctx.intrinsics.set(node, [memo]);
   else kept.push(memo);
   return size;
