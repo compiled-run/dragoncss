@@ -609,11 +609,11 @@ public func inline_checkRtlAtomics(_ box: LayoutBox, _ items: JsArray<Inline_Ite
   // ts: packages/layout/src/inline.ts:255
   do {
     var i: Double = 0.0
-    loop53: while (i <= jsLength(items)) {
-      loop53_body: do {
+    loop54: while (i <= jsLength(items)) {
+      loop54_body: do {
         // ts: packages/layout/src/inline.ts:256
         if try ((i < jsLength(items)) && (jsUnwrap(jsAt(items, i)).kind != S.s_br)) {
-          break loop53_body
+          break loop54_body
         }
         var letters: Double = 0.0
         var atomics: Double = 0.0
@@ -634,16 +634,16 @@ public func inline_checkRtlAtomics(_ box: LayoutBox, _ items: JsArray<Inline_Ite
         // ts: packages/layout/src/inline.ts:264
         do {
           var j: Double = start
-          loop54: while (j < i) {
-            loop54_body: do {
+          loop55: while (j < i) {
+            loop55_body: do {
               let it: Inline_Item = try jsUnwrap(jsAt(items, j))
               // ts: packages/layout/src/inline.ts:266
               if (it.kind != S.s_atomic) {
-                break loop54_body
+                break loop55_body
               }
               // ts: packages/layout/src/inline.ts:267
               if ((letters == 0.0) && (atomics == 1.0)) {
-                break loop54_body
+                break loop55_body
               }
               var before: Bool = false
               var after: Bool = false
@@ -950,12 +950,12 @@ public func inline_contentIndex(_ items: JsArray<Inline_Item>, _ boxParent: JsAr
   // ts: packages/layout/src/inline.ts:479
   do {
     var i: Double = 0.0
-    loop43: while (i < jsLength(items)) {
-      loop43_body: do {
+    loop44: while (i < jsLength(items)) {
+      loop44_body: do {
         let it: Inline_Item = try jsUnwrap(jsAt(items, i))
         // ts: packages/layout/src/inline.ts:481
         if try ((!inline_isContent(it)) || (!inline_within(boxParent, it.box, b))) {
-          break loop43_body
+          break loop44_body
         }
         // ts: packages/layout/src/inline.ts:482
         if (!last) {
@@ -1206,11 +1206,11 @@ public func inline_graphemeBoundariesOf(_ items: JsArray<Inline_Item>, _ startIt
     // ts: packages/layout/src/inline.ts:622
     do {
       var p: Double = 1.0
-      loop42: while (p < jsLength(run)) {
-        loop42_body: do {
+      loop43: while (p < jsLength(run)) {
+        loop43_body: do {
           // ts: packages/layout/src/inline.ts:623
           if try (!jsUnwrap(jsAt(breaks, p))) {
-            break loop42_body
+            break loop43_body
           }
           _ = try jsPush(out, Boundary(inline_afterCloses(items, jsUnwrap(jsAt(run, (p - 1.0)))), false))
           _ = try jsPush(startItems, jsUnwrap(jsAt(run, p)))
@@ -1674,11 +1674,11 @@ public func inline_atomicOpportunities(_ box: LayoutBox, _ cps: JsArray<Double>,
   // ts: packages/layout/src/inline.ts:855
   do {
     var i: Double = 0.0
-    loop65: while (i <= jsLength(cps)) {
-      loop65_body: do {
+    loop66: while (i <= jsLength(cps)) {
+      loop66_body: do {
         // ts: packages/layout/src/inline.ts:856
         if try ((i < jsLength(cps)) && (jsUnwrap(jsAt(cps, i)) != inline_OBJECT)) {
-          break loop65_body
+          break loop66_body
         }
         let seg: JsArray<Double> = JsArray<Double>([])
         // ts: packages/layout/src/inline.ts:858
@@ -1711,17 +1711,17 @@ public func inline_atomicOpportunities(_ box: LayoutBox, _ cps: JsArray<Double>,
   // ts: packages/layout/src/inline.ts:863
   do {
     var i: Double = 1.0
-    loop66: while (i < jsLength(cps)) {
-      loop66_body: do {
+    loop67: while (i < jsLength(cps)) {
+      loop67_body: do {
         let cur: Double = try jsUnwrap(jsAt(cps, i))
         let last: Double = try jsUnwrap(jsAt(cps, (i - 1.0)))
         // ts: packages/layout/src/inline.ts:866
         if ((cur != inline_OBJECT) && (last != inline_OBJECT)) {
-          break loop66_body
+          break loop67_body
         }
         // ts: packages/layout/src/inline.ts:867
         if ((cur == inline_SPACE) || (cur == inline_ZWSP)) {
-          break loop66_body
+          break loop67_body
         }
         var seen: Bool = false
         // ts: packages/layout/src/inline.ts:869
@@ -1796,27 +1796,27 @@ public func inline_ahemOpportunities(_ box: LayoutBox, _ cps: JsArray<Double>, _
   // ts: packages/layout/src/inline.ts:899
   do {
     var i: Double = 1.0
-    loop69: while (i < jsLength(cps)) {
-      loop69_body: do {
+    loop70: while (i < jsLength(cps)) {
+      loop70_body: do {
         let cur: Double = try jsUnwrap(jsAt(cps, i))
         let last: Double = try jsUnwrap(jsAt(cps, (i - 1.0)))
         // ts: packages/layout/src/inline.ts:903
         if (cur == inline_SPACE) {
-          break loop69_body
+          break loop70_body
         }
         // ts: packages/layout/src/inline.ts:904
         if (last == inline_SPACE) {
           _ = jsPush(out, i)
-          break loop69_body
+          break loop70_body
         }
         // ts: packages/layout/src/inline.ts:909
         if (cur == inline_ZWSP) {
-          break loop69_body
+          break loop70_body
         }
         // ts: packages/layout/src/inline.ts:910
         if (last == inline_ZWSP) {
           _ = jsPush(out, i)
-          break loop69_body
+          break loop70_body
         }
         var breaks: Bool = false
         // ts: packages/layout/src/inline.ts:916
@@ -2110,12 +2110,12 @@ public func inline_hyphenLeads(_ cps: JsArray<Double>) throws -> JsArray<Double>
   // ts: packages/layout/src/inline.ts:1111
   do {
     var i: Double = 2.0
-    loop60: while (i < jsLength(cps)) {
-      loop60_body: do {
+    loop61: while (i < jsLength(cps)) {
+      loop61_body: do {
         let cur: Double = try jsUnwrap(jsAt(cps, i))
         // ts: packages/layout/src/inline.ts:1113
         if try ((((jsUnwrap(jsAt(cps, (i - 1.0))) != inline_HYPHEN_MINUS) || (cur <= 127.0)) || (cur > 255.0)) || (inline_latinBreakClass(cur) != inline_LC_AL)) {
-          break loop60_body
+          break loop61_body
         }
         let before: Double = try inline_latinBreakClass(jsUnwrap(jsAt(cps, (i - 2.0))))
         // ts: packages/layout/src/inline.ts:1115
@@ -2154,18 +2154,18 @@ public func inline_latinOpportunities(_ box: LayoutBox, _ cps: JsArray<Double>, 
   // ts: packages/layout/src/inline.ts:1132
   do {
     var i: Double = 1.0
-    loop64: while (i < jsLength(cps)) {
-      loop64_body: do {
+    loop65: while (i < jsLength(cps)) {
+      loop65_body: do {
         let cur: Double = try jsUnwrap(jsAt(cps, i))
         let last: Double = try jsUnwrap(jsAt(cps, (i - 1.0)))
         // ts: packages/layout/src/inline.ts:1135
         if (cur == inline_SPACE) {
-          break loop64_body
+          break loop65_body
         }
         // ts: packages/layout/src/inline.ts:1136
         if (last == inline_SPACE) {
           _ = jsPush(out, i)
-          break loop64_body
+          break loop65_body
         }
         var decided: Bool = false
         var breaks: Bool = false
@@ -2261,18 +2261,18 @@ public func inline_breakAllOpportunities(_ box: LayoutBox, _ cps: JsArray<Double
   // ts: packages/layout/src/inline.ts:1247
   do {
     var i: Double = 1.0
-    loop63: while (i < jsLength(cps)) {
-      loop63_body: do {
+    loop64: while (i < jsLength(cps)) {
+      loop64_body: do {
         let cur: Double = try jsUnwrap(jsAt(cps, i))
         let last: Double = try jsUnwrap(jsAt(cps, (i - 1.0)))
         // ts: packages/layout/src/inline.ts:1250
         if (cur == inline_SPACE) {
-          break loop63_body
+          break loop64_body
         }
         // ts: packages/layout/src/inline.ts:1251
         if (last == inline_SPACE) {
           _ = jsPush(out, i)
-          break loop63_body
+          break loop64_body
         }
         // ts: packages/layout/src/inline.ts:1255
         if try ((((last == inline_HYPHEN_MINUS) && (cur > 127.0)) && (cur <= 255.0)) && (inline_latinBreakClass(cur) == inline_LC_AL)) {
@@ -2936,13 +2936,13 @@ public func inline_piecesOf(_ ifc: Ifc, _ s: ShapedItems, _ bl: BrokenLine) thro
   // ts: packages/layout/src/inline.ts:1645
   do {
     var k: Double = 0.0
-    loop51: while (k < jsLength(bl.results)) {
-      loop51_body: do {
+    loop52: while (k < jsLength(bl.results)) {
+      loop52_body: do {
         let res: BreakResult = try jsUnwrap(jsAt(bl.results, k))
         let it: any U_BreakItem_br_BreakItem_close_BreakItem_open_BreakItem_text = try jsUnwrap(jsAt(s.items, res.index))
         // ts: packages/layout/src/inline.ts:1648
         if ((it.kind != S.s_text) || (res.end == res.start)) {
-          break loop51_body
+          break loop52_body
         }
         let from: Double = try (jsUnwrap(jsAt(s.firstItem, res.index)) + res.start)
         let to: Double = try (jsUnwrap(jsAt(s.firstItem, res.index)) + res.end)
@@ -3079,12 +3079,12 @@ public func inline_justifyLine(_ ctx: Ctx, _ box: LayoutBox, _ ifc: Ifc, _ adv: 
   // ts: packages/layout/src/inline.ts:1739
   do {
     var i: Double = line.start
-    loop41: while (i < line.visibleEnd) {
-      loop41_body: do {
+    loop42: while (i < line.visibleEnd) {
+      loop42_body: do {
         let it: Inline_Item = try jsUnwrap(jsAt(ifc.items, i))
         // ts: packages/layout/src/inline.ts:1741
         if (it.kind != S.s_char) {
-          break loop41_body
+          break loop42_body
         }
         // ts: packages/layout/src/inline.ts:1742
         if (first < 0.0) {
@@ -3583,12 +3583,12 @@ public func inline_textContentLength(_ ifc: Ifc) throws -> Double {
   // ts: packages/layout/src/inline.ts:2047
   do {
     var i: Double = 0.0
-    loop58: while (i < jsLength(ifc.items)) {
-      loop58_body: do {
+    loop59: while (i < jsLength(ifc.items)) {
+      loop59_body: do {
         let it: Inline_Item = try jsUnwrap(jsAt(ifc.items, i))
         // ts: packages/layout/src/inline.ts:2049
         if ((it.kind != S.s_char) || (it.cp == inline_SPACE)) {
-          break loop58_body
+          break loop59_body
         }
         // ts: packages/layout/src/inline.ts:2050
         if (first < 0.0) {
@@ -3821,8 +3821,8 @@ public func inline_placeAtomicLines(_ ctx: Ctx, _ box: LayoutBox, _ ifc: Ifc, _ 
   // ts: packages/layout/src/inline.ts:2204
   do {
     var n: Double = 0.0
-    loop35: while (n < jsLength(broken)) {
-      loop35_body: do {
+    loop36: while (n < jsLength(broken)) {
+      loop36_body: do {
         let unjustified: Inline_Line = try jsUnwrap(jsAt(broken, n))
         let lineIndent: Double = try (inline_indented(ctx, broken, n) ? indent : units_ZERO)
         // ts: packages/layout/src/inline.ts:2207
@@ -3835,7 +3835,7 @@ public func inline_placeAtomicLines(_ ctx: Ctx, _ box: LayoutBox, _ ifc: Ifc, _ 
           let placed: PlacedLine = try inline_placePreservedLine(ctx, box, ifc, adv, unjustified, available, top)
           _ = jsPush(out, AtomicLine(placed, JsArray<Double>([]), JsArray<Rect>([])))
           try top = units_add(top, placed.height)
-          break loop35_body
+          break loop36_body
         }
         let justified: Justified? = try inline_justifyLine(ctx, box, ifc, adv, unjustified, (n == (jsLength(broken) - 1.0)), available)
         let line: Inline_Line = try ((justified == nil) ? unjustified : Inline_Line(unjustified.start, unjustified.end, unjustified.visibleEnd, unjustified.pieces, unjustified.forced, jsUnwrap(justified)))
@@ -3873,12 +3873,12 @@ public func inline_placeAtomicLines(_ ctx: Ctx, _ box: LayoutBox, _ ifc: Ifc, _ 
         // ts: packages/layout/src/inline.ts:2238
         do {
           var j: Double = line.start
-          loop36: while (j < line.end) {
-            loop36_body: do {
+          loop37: while (j < line.end) {
+            loop37_body: do {
               let it: Inline_Item = try jsUnwrap(jsAt(ifc.items, j))
               // ts: packages/layout/src/inline.ts:2240
               if (it.kind != S.s_atomic) {
-                break loop36_body
+                break loop37_body
               }
               _ = jsPush(onAtoms, j)
               try above = units_max(above, jsUnwrap(jsAt(atoms, it.atom)).above)
@@ -3923,12 +3923,12 @@ public func inline_placeAtomicLines(_ ctx: Ctx, _ box: LayoutBox, _ ifc: Ifc, _ 
         // ts: packages/layout/src/inline.ts:2272
         do {
           var j: Double = line.start
-          loop37: while (j < line.end) {
-            loop37_body: do {
+          loop38: while (j < line.end) {
+            loop38_body: do {
               let it: Inline_Item = try jsUnwrap(jsAt(ifc.items, j))
               // ts: packages/layout/src/inline.ts:2274
               if (it.kind != S.s_br) {
-                break loop37_body
+                break loop38_body
               }
               let p: BoxMetrics = try ((it.box < 0.0) ? ifc.strut : jsUnwrap(jsAt(ifc.boxMetrics, it.box)))
               _ = jsPush(breaks, it.br)
@@ -4566,11 +4566,11 @@ public func inline_collectFragments(_ ctx: Ctx, _ ifc: Ifc, _ atoms: JsArray<Ato
         // ts: packages/layout/src/inline.ts:2653
         do {
           var j: Double = 0.0
-          loop45: while (j < jsLength(line.breaks)) {
-            loop45_body: do {
+          loop46: while (j < jsLength(line.breaks)) {
+            loop46_body: do {
               // ts: packages/layout/src/inline.ts:2654
               if try (jsUnwrap(jsAt(line.breaks, j)) != ri) {
-                break loop45_body
+                break loop46_body
               }
               let r: Rect = try jsUnwrap(jsAt(line.breakRects, j))
               _ = try out.placed.set(br.id, Box_Placed(Frag(br.id, r.width, r.height, nil, JsArray<Box_Placed>([]), JsArray<OutOfFlow>([]), nil, nil), units_add(origin.x, r.x), units_add(origin.y, r.y)))
@@ -4596,11 +4596,11 @@ public func inline_collectFragments(_ ctx: Ctx, _ ifc: Ifc, _ atoms: JsArray<Ato
         // ts: packages/layout/src/inline.ts:2663
         do {
           var j: Double = 0.0
-          loop46: while (j < jsLength(line.atomics)) {
-            loop46_body: do {
+          loop47: while (j < jsLength(line.atomics)) {
+            loop47_body: do {
               // ts: packages/layout/src/inline.ts:2664
               if try (jsUnwrap(jsAt(line.atomics, j)) != ai) {
-                break loop46_body
+                break loop47_body
               }
               let r: Rect = try jsUnwrap(jsAt(line.atomicRects, j))
               _ = try out.placed.set(a.id, Box_Placed(jsUnwrap(jsAt(atoms, ai)).frag, units_add(origin.x, r.x), units_add(origin.y, r.y)))

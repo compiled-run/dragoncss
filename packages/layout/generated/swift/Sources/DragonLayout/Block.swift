@@ -977,12 +977,12 @@ public func block_layoutBlockFlow(_ ctx: Ctx, _ box: LayoutBox, _ a: FlowArgs) t
   // ts: packages/layout/src/block.ts:1000
   do {
     var k: Double = 0.0
-    loop34: while (k < jsLength(kids)) {
-      loop34_body: do {
+    loop35: while (k < jsLength(kids)) {
+      loop35_body: do {
         let child: any U_ControlBox_InlineBox_LayoutBox_LineBreak_ReplacedLeaf_TextLeaf = try jsUnwrap(jsAt(kids, k))
         // ts: packages/layout/src/block.ts:1002
         if (((child.kind != S.s_box) && ((child as! any U_ControlBox_InlineBox_LineBreak_ReplacedLeaf_TextLeaf).kind != S.s_control)) && ((child as! any U_InlineBox_LineBreak_ReplacedLeaf_TextLeaf).kind != S.s_replaced)) {
-          break loop34_body
+          break loop35_body
         }
         var kid: any U_ControlBox_LayoutBox_ReplacedLeaf = (child as! any U_ControlBox_LayoutBox_ReplacedLeaf)
         // ts: packages/layout/src/block.ts:1004
@@ -990,7 +990,7 @@ public func block_layoutBlockFlow(_ ctx: Ctx, _ box: LayoutBox, _ a: FlowArgs) t
           let rtl: Bool = ((direction == S.s_rtl) && (!ctx.faults.staticPosLtr))
           let sy: Double = try (((!seen) && a.canCollapseTop) ? units_ZERO : units_add(cursor, block_collapsed(strut)))
           _ = try jsPush(outOfFlow, OutOfFlow((kid as! LayoutBox), (rtl ? StaticAxis(units_add(a.origin.x, a.contentWidth), S.s_far) : StaticAxis(a.origin.x, S.s_near)), StaticAxis(units_add(a.origin.y, sy), S.s_near), nil))
-          break loop34_body
+          break loop35_body
         }
         // ts: packages/layout/src/block.ts:1017
         if try float_isFloat(ctx, kid) {
@@ -1003,7 +1003,7 @@ public func block_layoutBlockFlow(_ ctx: Ctx, _ box: LayoutBox, _ a: FlowArgs) t
           let area: FloatArea = try float_placeFloat(floats, (kid as! any U_LayoutBox_ReplacedLeaf).style.float, units_add(units_add(f.marginLeft, f.frag.width), f.marginRight), units_add(units_add(f.marginTop, f.frag.height), f.marginBottom), top, a.contentWidth)
           _ = jsPush(floats, area)
           _ = try jsPush(placed, Box_Placed(f.frag, units_add(units_add(a.origin.x, area.x), f.marginLeft), units_add(units_add(a.origin.y, area.y), f.marginTop)))
-          break loop34_body
+          break loop35_body
         }
         inflow = true
         var inline: BlockLevelInline
