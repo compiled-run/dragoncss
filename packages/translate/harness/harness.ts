@@ -102,7 +102,7 @@ import type { LinePiece } from '../../layout/src/inline.ts';
 import { inlineLeaves, leafFontOf, placeLines } from '../../layout/src/inline.ts';
 import { clampedInput } from '../../layout/src/line-clamp.ts';
 import type { ScrollRange } from '../../layout/src/overflow.ts';
-import { scrollRanges } from '../../layout/src/overflow.ts';
+import { scrollRanges, scrollRangesOfPlaced } from '../../layout/src/overflow.ts';
 import { deviceShapedMeasurer, measurerFor } from '../../layout/src/platform.ts';
 import type { GlyphShaper, HanKerningFontData, ShapedItem, ShapeResult, ShapingFaults } from '../../layout/src/shaping.ts';
 import { GLYPH_STRIDE, latinScopedMeasurer, makeItem, pieceGlyphs, shapeItem, viewSnappedWidth, wholeView } from '../../layout/src/shaping.ts';
@@ -110,7 +110,7 @@ import type { FontData, FontLengths, FontMetrics, MeasureResult, TextMeasurer } 
 import { fontMetricLengths, NORMAL_NUMERIC, smallCapsFontSize } from '../../layout/src/text.ts';
 import type { TextFont } from '../../layout/src/input.ts';
 import type { ScrollMetrics } from '../../layout/src/overflow.ts';
-import { scrollMetricsWithFaults } from '../../layout/src/overflow.ts';
+import { scrollMetricsOfPlaced, scrollMetricsWithFaults } from '../../layout/src/overflow.ts';
 import type { SnappedRect } from '../../layout/src/snap.ts';
 import { snapEdges, snapRect } from '../../layout/src/snap.ts';
 import type { MenuListArrowPaint } from '../../layout/src/paint-menulist.ts';
@@ -4788,14 +4788,16 @@ function marklessLayout(o: JsonObj, live: GlyphShaper | null): string {
       if (text !== undefined && at !== undefined) lines.set(t.id, planLines(t, text, at, measurer));
     }
     if (hasNaturals && !faults.runtimeFollowsDeviceCheckSkipped) followedInlineCheck(loading, measurer, abs, textLines);
-    const ranges = scrollRanges(input, measurer);
+    // Without planted faults the layout above is the one the scroll ranges and metrics would make again: it is used for both.
+    const unfaulted = !o.values.has('faults');
+    const ranges = unfaulted ? scrollRangesOfPlaced(input, measurer, NO_ENGINE_FAULTS, placed) : scrollRanges(input, measurer);
     if (ranges.kind === 'refused') return fail(`the engine refused the scroll ranges at ${ranges.nodeId}: ${ranges.detail}`);
     const rangeOf = new Map<string, ScrollRange>();
     for (const sr of ranges.ranges) rangeOf.set(sr.id, sr);
     for (const sr of ranges.refused) if (scrollers.has(sr.id)) fail(`no scroll range for ${sr.id} (at ${sr.nodeId}: ${sr.detail})`);
     const body = input.root.children.find((c) => c.kind === 'box' && c.id === 'body');
     const direction = body !== undefined && body.kind === 'box' ? body.style.direction : input.root.style.direction;
-    const metrics = scrollMetricsWithFaults(input, measurer, direction, NO_ENGINE_FAULTS);
+    const metrics = unfaulted ? scrollMetricsOfPlaced(input, measurer, direction, NO_ENGINE_FAULTS, placed) : scrollMetricsWithFaults(input, measurer, direction, NO_ENGINE_FAULTS);
     let page = '';
     if (metrics.kind === 'refused') page = `["undecided",${q(metrics.nodeId)},${q(metrics.detail)}]`;
     else {
