@@ -61,11 +61,11 @@ fun truncate_codePoints(text: String, start: Double, end: Double): String {
   var k: Double = 0.0
   // ts: packages/layout/src/truncate.ts:49
   run {
-    val _a421 = jsCodePoints(text)
-    var _i421 = 0
-    while (_i421 < _a421.size) {
-      val ch: String = _a421[_i421]
-      _i421++
+    val _a422 = jsCodePoints(text)
+    var _i422 = 0
+    while (_i422 < _a422.size) {
+      val ch: String = _a422[_i422]
+      _i422++
       // ts: packages/layout/src/truncate.ts:50
       if (((k >= start) && (k < end))) {
         out += ch
@@ -118,18 +118,18 @@ fun truncate_offsetToFit(ctx: Ctx, nodeId: String, s: TruncSource, shaped: Boole
   var clusterEnd: Double = 0.0
   // ts: packages/layout/src/truncate.ts:85
   run {
-    val _a422 = result.runs
-    var _i422 = 0
-    while (_i422 < _a422.size) {
-      val run: ShapingRun = _a422[_i422]
-      _i422++
+    val _a423 = result.runs
+    var _i423 = 0
+    while (_i423 < _a423.size) {
+      val run: ShapingRun = _a423[_i423]
+      _i423++
       // ts: packages/layout/src/truncate.ts:86
       run {
-        val _a423 = run.glyphs
-        var _i423 = 0
-        while (_i423 < _a423.size) {
-          val g: ShapingGlyph = _a423[_i423]
-          _i423++
+        val _a424 = run.glyphs
+        var _i424 = 0
+        while (_i424 < _a424.size) {
+          val g: ShapingGlyph = _a424[_i424]
+          _i424++
           val at: Double = (run.start + g.ci)
           // ts: packages/layout/src/truncate.ts:88
           if (((at < s.start) || (at >= s.end))) {

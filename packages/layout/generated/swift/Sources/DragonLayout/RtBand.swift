@@ -222,11 +222,11 @@ public func rtBand_atomHolds(_ atom: BandAtom, _ width: Double, _ height: Double
     }
     // ts: packages/layout/src/rt-band.ts:129
     do {
-      let _a296 = atom.comparisons
-      var _i296 = 0
-      while _i296 < _a296.items.count {
-        let c: BandComparison = _a296.items[_i296]
-        _i296 += 1
+      let _a297 = atom.comparisons
+      var _i297 = 0
+      while _i297 < _a297.items.count {
+        let c: BandComparison = _a297.items[_i297]
+        _i297 += 1
         let holds: Bool = try ((c.num == 1.0) ? rtBand_compareScale(rtBand_twoDecimals(actual), rtBand_twoDecimals(c.value), c.op) : rtBand_compareScale(actual, c.value, c.op))
         // ts: packages/layout/src/rt-band.ts:131
         if (!holds) {
@@ -249,11 +249,11 @@ public func rtBand_atomHolds(_ atom: BandAtom, _ width: Double, _ height: Double
     }
     // ts: packages/layout/src/rt-band.ts:139
     do {
-      let _a297 = atom.comparisons
-      var _i297 = 0
-      while _i297 < _a297.items.count {
-        let c: BandComparison = _a297.items[_i297]
-        _i297 += 1
+      let _a298 = atom.comparisons
+      var _i298 = 0
+      while _i298 < _a298.items.count {
+        let c: BandComparison = _a298.items[_i298]
+        _i298 += 1
         // ts: packages/layout/src/rt-band.ts:139
         if try (!rtBand_compareMedia(actual, c.value, c.op, faults)) {
           return false
@@ -278,11 +278,11 @@ public func rtBand_atomHolds(_ atom: BandAtom, _ width: Double, _ height: Double
   }
   // ts: packages/layout/src/rt-band.ts:151
   do {
-    let _a298 = atom.comparisons
-    var _i298 = 0
-    while _i298 < _a298.items.count {
-      let c: BandComparison = _a298.items[_i298]
-      _i298 += 1
+    let _a299 = atom.comparisons
+    var _i299 = 0
+    while _i299 < _a299.items.count {
+      let c: BandComparison = _a299.items[_i299]
+      _i299 += 1
       // ts: packages/layout/src/rt-band.ts:151
       if try (!rtBand_compareMedia((w * c.den), (h * c.num), c.op, faults)) {
         return false
@@ -297,11 +297,11 @@ public func rtBand_truthVector(_ table: BandTable, _ width: Double, _ height: Do
   let out: JsArray<Bool> = JsArray<Bool>([])
   // ts: packages/layout/src/rt-band.ts:158
   do {
-    let _a299 = table.atoms
-    var _i299 = 0
-    while _i299 < _a299.items.count {
-      let a: BandAtom = _a299.items[_i299]
-      _i299 += 1
+    let _a300 = table.atoms
+    var _i300 = 0
+    while _i300 < _a300.items.count {
+      let a: BandAtom = _a300.items[_i300]
+      _i300 += 1
       _ = try jsPush(out, rtBand_atomHolds(a, width, height, env, faults))
     }
   }
@@ -342,11 +342,11 @@ public func rtBand_bandIndex(_ table: BandTable, _ width: Double, _ height: Doub
   var bits: JsString = S.s0
   // ts: packages/layout/src/rt-band.ts:173
   do {
-    let _a300 = v
-    var _i300 = 0
-    while _i300 < _a300.items.count {
-      let x: Bool = _a300.items[_i300]
-      _i300 += 1
+    let _a301 = v
+    var _i301 = 0
+    while _i301 < _a301.items.count {
+      let x: Bool = _a301.items[_i301]
+      _i301 += 1
       bits += (x ? S.s273 : S.s271)
     }
   }
@@ -385,11 +385,11 @@ public func rtBand_androidPointerReadings(_ sources: JsArray<Double>, _ faults: 
   var anyHover: Bool = false
   // ts: packages/layout/src/rt-band.ts:221
   do {
-    let _a301 = sources
-    var _i301 = 0
-    while _i301 < _a301.items.count {
-      let s: Double = _a301.items[_i301]
-      _i301 += 1
+    let _a302 = sources
+    var _i302 = 0
+    while _i302 < _a302.items.count {
+      let s: Double = _a302.items[_i302]
+      _i302 += 1
       // ts: packages/layout/src/rt-band.ts:222
       if try (((rtBand_hasSource(s, rtBand_SOURCE_MOUSE) || rtBand_hasSource(s, rtBand_SOURCE_STYLUS)) || rtBand_hasSource(s, rtBand_SOURCE_TOUCHPAD)) || rtBand_hasSource(s, rtBand_SOURCE_TRACKBALL)) {
         anyFine = true

@@ -434,8 +434,28 @@ function drawNine(mask: A8Mask, outer: IRect, cx: number, cy: number, need: IRec
   return { bounds: { left, top, right, bottom }, data };
 }
 
+/** A small nine-patch source blurred once, kept for every tile of one shadow (its radii and sigma are the same in each tile). */
+type NineSource = { readonly radii: readonly number[]; readonly sigma: number; readonly w: number; readonly h: number; readonly mask: A8Mask };
+
+function sameNumbers(a: readonly number[], b: readonly number[]): boolean {
+  if (a.length !== b.length) return false;
+  for (let i = 0; i < a.length; i++) if (at(a, i) !== at(b, i)) return false;
+  return true;
+}
+
+/** The blurred small rrect of filterRRectToNine, from sources when one already holds it. */
+function blurredSmall(sources: NineSource[], radii: readonly number[], sigma: number, w: number, h: number): A8Mask {
+  for (const src of sources) if (src.sigma === sigma && src.w === w && src.h === h && sameNumbers(src.radii, radii)) return src.mask;
+  const small: ShadowShape = { left: 0, top: 0, right: w, bottom: h, radii };
+  const smallBounds: IRect = { left: 0, top: 0, right: w, bottom: h };
+  const blurred = boxBlur(rasterMask(shapePath(small, null), small, null, smallBounds, smallBounds, true), sigma, NO_BLUR);
+  const mask: A8Mask = { bounds: { left: 0, top: 0, right: width(blurred.bounds), bottom: height(blurred.bounds) }, data: blurred.data };
+  sources.push({ radii, sigma, w, h, mask });
+  return mask;
+}
+
 /** SkBlurMaskFilterImpl::filterRRectToNine, or null when the rrect has no stretchable middle (Skia then takes the path). */
-function rrectNine(s: ShadowShape, sigma: number, need: IRect | null): A8Mask | null {
+function rrectNine(s: ShadowShape, sigma: number, need: IRect | null, sources: NineSource[]): A8Mask | null {
   const margin = boxBlurMargin(sigma);
   const leftUnstretched = ceilInt(maxNum(at(s.radii, 0), at(s.radii, 3))) + margin;
   const rightUnstretched = ceilInt(maxNum(at(s.radii, 1), at(s.radii, 2))) + margin;
@@ -445,10 +465,7 @@ function rrectNine(s: ShadowShape, sigma: number, need: IRect | null): A8Mask | 
   const bottomUnstretched = ceilInt(maxNum(at(s.radii, 7), at(s.radii, 6))) + margin;
   const totalH = topUnstretched + bottomUnstretched + 1;
   if (totalH >= f32(s.bottom - s.top)) return null;
-  const small: ShadowShape = { left: 0, top: 0, right: totalW, bottom: totalH, radii: s.radii };
-  const smallBounds: IRect = { left: 0, top: 0, right: totalW, bottom: totalH };
-  const blurred = boxBlur(rasterMask(shapePath(small, null), small, null, smallBounds, smallBounds, true), sigma, NO_BLUR);
-  const local: A8Mask = { bounds: { left: 0, top: 0, right: width(blurred.bounds), bottom: height(blurred.bounds) }, data: blurred.data };
+  const local = blurredSmall(sources, s.radii, sigma, totalW, totalH);
   const src = roundOut(s.left, s.top, s.right, s.bottom);
   const outer: IRect = { left: src.left - margin, top: src.top - margin, right: src.right + margin, bottom: src.bottom + margin };
   return drawNine(local, outer, margin + leftUnstretched, margin + topUnstretched, need);
@@ -467,15 +484,15 @@ function pathBlur(s: ShadowShape, hole: ShadowShape | null, m: ShadowTransform, 
 
 /** The coverage of a filled shape drawn with a normal blur of sigma, through the path Skia picks, rastered into a tile at clip. */
 export function blurredCoverage(s: ShadowShape, sigma: number, clip: IRect): A8Mask {
-  return coverageOf(s, IDENTITY_SHADOW_TRANSFORM, sigma, clip, null);
+  return coverageOf(s, IDENTITY_SHADOW_TRANSFORM, sigma, clip, null, []);
 }
 
 /**
  * blurredCoverage of a shape in the canvas's coordinates under the device matrix m, sigma being the device sigma: a rect or rrect is
  * mapped to the device (SkMatrix::mapRect, SkRRect::transform), a path is built first and its points mapped (SkPath::transform).
- * need, when given, holds every pixel the caller reads; a nine-patch is expanded over those only.
+ * need, when given, holds every pixel the caller reads; a nine-patch is expanded over those only, from a source in sources if one fits.
  */
-function coverageOf(s: ShadowShape, m: ShadowTransform, sigma: number, clip: IRect, need: IRect | null): A8Mask {
+function coverageOf(s: ShadowShape, m: ShadowTransform, sigma: number, clip: IRect, need: IRect | null, sources: NineSource[]): A8Mask {
   const type = shapeType(s);
   if (type === 'empty') return { bounds: { left: 0, top: 0, right: 0, bottom: 0 }, data: new Uint8Array(0) };
   const ds = mapShape(s, m);
@@ -490,7 +507,7 @@ function coverageOf(s: ShadowShape, m: ShadowTransform, sigma: number, clip: IRe
     return pathBlur(s, null, m, sigma, clip);
   }
   if (type !== 'oval') {
-    const nine = rrectNine(ds, sigma, need);
+    const nine = rrectNine(ds, sigma, need, sources);
     if (nine !== null) return nine;
   }
   return pathBlur(s, null, m, sigma, clip);
@@ -709,7 +726,7 @@ function localClip(i: number, j: number): IRect {
  * (a canvas translate the looper's offset is added to in float), so the shape is placed in the tile's coordinates as Skia maps
  * it, f32(edge + f32(offset - origin)), which decides the float rounding of the path, and the mask is moved back.
  */
-function tileMaskAt(cache: TileMask[], spread: ShadowShape, ox: number, oy: number, sigma: number, x: number, y: number, map: ShadowTransform): A8Mask {
+function tileMaskAt(cache: TileMask[], sources: NineSource[], spread: ShadowShape, ox: number, oy: number, sigma: number, x: number, y: number, map: ShadowTransform): A8Mask {
   const i = ccTileIndex(x, TILE);
   const j = ccTileIndex(y, TILE);
   for (const t of cache) if (t.i === i && t.j === j) return t.mask;
@@ -719,7 +736,7 @@ function tileMaskAt(cache: TileMask[], spread: ShadowShape, ox: number, oy: numb
   const m: ShadowTransform = { sx: map.sx, sy: map.sy, tx: f32(f32(map.sx * ox) + f32(map.tx - x0)), ty: f32(f32(map.sy * oy) + f32(map.ty - y0)), layered: map.layered };
   const own = ownPixels(i, j);
   const need: IRect = { left: own.left - x0, top: own.top - y0, right: own.right - x0, bottom: own.bottom - y0 };
-  const mask = tileCrop(moveMask(coverageOf(spread, m, sigma, localClip(i, j), need), x0, y0), i, j);
+  const mask = tileCrop(moveMask(coverageOf(spread, m, sigma, localClip(i, j), need, sources), x0, y0), i, j);
   cache.push({ i, j, mask });
   return mask;
 }
@@ -815,8 +832,9 @@ function outerLayer(left: number, top: number, right: number, bottom: number, ra
     const ox = at(offsets, 2 * k);
     const oy = at(offsets, 2 * k + 1);
     const cache: TileMask[] = [];
+    const sources: NineSource[] = [];
     const coverage = (x: number, y: number): number => {
-      const m = tileMaskAt(cache, spread, ox, oy, sigma, x, y, map);
+      const m = tileMaskAt(cache, sources, spread, ox, oy, sigma, x, y, map);
       const c = maskAt(m, x, y);
       if (c === 0 || faults.shadowNotClippedOut) return c;
       if (!rounded && identity) return x >= clipOut.left && x < clipOut.right && y >= clipOut.top && y < clipOut.bottom ? 0 : c;

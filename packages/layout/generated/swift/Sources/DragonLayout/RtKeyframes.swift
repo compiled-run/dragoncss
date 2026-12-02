@@ -78,11 +78,11 @@ public func rtKeyframes_completeKeyframes(_ group: KeyframeGroup) throws -> JsAr
   }
   // ts: packages/layout/src/rt-keyframes.ts:52
   do {
-    let _a348 = group.keyframes
-    var _i348 = 0
-    while _i348 < _a348.items.count {
-      let k: PropertyKeyframe = _a348.items[_i348]
-      _i348 += 1
+    let _a349 = group.keyframes
+    var _i349 = 0
+    while _i349 < _a349.items.count {
+      let k: PropertyKeyframe = _a349.items[_i349]
+      _i349 += 1
       _ = jsPush(out, k)
     }
   }
@@ -160,11 +160,11 @@ public func rtKeyframes_sampleKeyframes(_ keyframes: JsArray<PropertyKeyframe>, 
   var result: InterpolatedValue? = nil
   // ts: packages/layout/src/rt-keyframes.ts:99
   do {
-    let _a349 = try rtKeyframes_keyframeSegments(keyframes)
-    var _i349 = 0
-    while _i349 < _a349.items.count {
-      let s: KeyframeSegment = _a349.items[_i349]
-      _i349 += 1
+    let _a350 = try rtKeyframes_keyframeSegments(keyframes)
+    var _i350 = 0
+    while _i350 < _a350.items.count {
+      let s: KeyframeSegment = _a350.items[_i350]
+      _i350 += 1
       // ts: packages/layout/src/rt-keyframes.ts:100
       if (!((fraction >= s.applyFrom) && (fraction < s.applyTo))) {
         continue
@@ -202,11 +202,11 @@ public func rtKeyframes_groupFromRule(_ rule: JsArray<RuleKeyframe>, _ defaultEa
     var next: Double = rtEasing_INFINITY
     // ts: packages/layout/src/rt-keyframes.ts:145
     do {
-      let _a350 = rule
-      var _i350 = 0
-      while _i350 < _a350.items.count {
-        let k: RuleKeyframe = _a350.items[_i350]
-        _i350 += 1
+      let _a351 = rule
+      var _i351 = 0
+      while _i351 < _a351.items.count {
+        let k: RuleKeyframe = _a351.items[_i351]
+        _i351 += 1
         // ts: packages/layout/src/rt-keyframes.ts:145
         if ((k.offset > last) && (k.offset < next)) {
           next = k.offset
@@ -215,11 +215,11 @@ public func rtKeyframes_groupFromRule(_ rule: JsArray<RuleKeyframe>, _ defaultEa
     }
     // ts: packages/layout/src/rt-keyframes.ts:146
     do {
-      let _a351 = rule
-      var _i351 = 0
-      while _i351 < _a351.items.count {
-        let k: RuleKeyframe = _a351.items[_i351]
-        _i351 += 1
+      let _a352 = rule
+      var _i352 = 0
+      while _i352 < _a352.items.count {
+        let k: RuleKeyframe = _a352.items[_i352]
+        _i352 += 1
         // ts: packages/layout/src/rt-keyframes.ts:146
         if (k.offset == next) {
           _ = jsPush(sorted, k)
@@ -235,11 +235,11 @@ public func rtKeyframes_groupFromRule(_ rule: JsArray<RuleKeyframe>, _ defaultEa
   let easings: JsArray<Easing> = JsArray<Easing>([])
   // ts: packages/layout/src/rt-keyframes.ts:151
   do {
-    let _a352 = sorted
-    var _i352 = 0
-    while _i352 < _a352.items.count {
-      let k: RuleKeyframe = _a352.items[_i352]
-      _i352 += 1
+    let _a353 = sorted
+    var _i353 = 0
+    while _i353 < _a353.items.count {
+      let k: RuleKeyframe = _a353.items[_i353]
+      _i353 += 1
       _ = jsPush(easings, (k.hasEasing ? k.easing : defaultEasing))
     }
   }
