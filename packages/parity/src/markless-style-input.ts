@@ -13,12 +13,12 @@ import { referenceMeasurer } from './native-host.ts';
 import { systemMeasurer } from './system-fonts/measurer.ts';
 import { registerFace } from './text-shaper-host.ts';
 import { FONT_REFERENCE_MAP } from './font-reference.ts';
-import { checkPlan, HEIGHT_FEATURES, heightDependence, hexBits, PLAN_HEIGHTS, planStateProgram, slottedLayout } from './markless-plan.ts';
+import { checkPlan, HEIGHT_FEATURES, heightDependence, hexBits, PLAN_HEIGHTS, planAnswers, planRowsAnswers, planStateProgram, slottedLayout } from './markless-plan.ts';
 import type { MarklessPlan } from './markless-plan.ts';
 import { withFontMapAssets } from './fixture-groups/fonts.ts';
 import { DOCUMENT_ID, PROJECT_ID } from './fixture-reader.ts';
 import type { ExportAssignment, ExportDevice, ExportGroup, ExportInteractionMatch, ExportNode, ExportTarget, NativeStyleExport } from './native-style-export.ts';
-import { EXPORT_DEVICES, exportBands, nativeStyleExport, valuesOf } from './native-style-export.ts';
+import { EXPORT_DEVICES, exportBands, nativeStyleExport, planTables, samePlanLayout, valuesOf } from './native-style-export.ts';
 import { slimTarget } from './state-groups.ts';
 import { programAt } from 'dragon';
 import { isWhitespaceText, rehostAddress, textAddresser, treeNodeOf } from './node-ids.ts';
@@ -803,7 +803,7 @@ export function marklessStyleExport(inputText: string, inputPath: string, readFi
   const images = readFile === undefined ? [] : marklessImageFiles(parsed, readFile);
   const done = exportMarkless(parsed, inputText, inputPath, fonts, mode, at, plan, images, faults);
   const slots = parsed.slots ?? [];
-  if (slots.length === 0) return done;
+  if (slots.length === 0) return { ...done, exported: withSamePlanLayout(done.exported, []) };
   if (!plan) fail(`${parsed.component} has style values that follow state (slots ${slots.map((s) => s.id).join(', ')}), which a phone applies only with the layout plan (--plan)`);
   const sampleOf = (values: readonly number[]): SlotSample => {
     const input = { ...parsed, slots: slots.map((s, k) => ({ ...s, initial: values[k] as number })) };
@@ -858,7 +858,72 @@ export function marklessStyleExport(inputText: string, inputPath: string, readFi
     }
     return [t, { ...x, plan: slotted }];
   }));
-  return { ...done, exported: { ...done.exported, slots: slots.map((s) => ({ ...s })), targets } as MarklessStyleExport };
+  return { ...done, exported: withSamePlanLayout({ ...done.exported, slots: slots.map((s) => ({ ...s })), targets } as MarklessStyleExport, initial) };
+}
+
+/** The widths in CSS px, beside the target's own, at which the build lays out every entry planSameLayout pairs with an earlier one. */
+export const SAME_LAYOUT_WIDTHS: readonly number[] = [320, 768, 1024];
+
+/** Each target with a plan, with its planSameLayout, each pair of which the phone's layout must answer alike (checkSamePlanLayout). */
+function withSamePlanLayout(exported: MarklessStyleExport, slots: readonly number[]): MarklessStyleExport {
+  const targets = Object.fromEntries(Object.entries(exported.targets).map(([t, x]) => {
+    const same = samePlanLayout(x);
+    if (same === undefined) return [t, x];
+    checkSamePlanLayout(t, x, same, slots);
+    return [t, { ...x, planSameLayout: same }];
+  }));
+  return { ...exported, targets } as MarklessStyleExport;
+}
+
+/**
+ * Throws unless the phone's layout (harness.ts runMarklessLayout, and on a page with lists runMarklessRowsLayout too) answers every
+ * entry `same` pairs with an earlier one byte for byte as it answers that one, at the target's viewport and at SAME_LAYOUT_WIDTHS, at
+ * the target's ratio (or the plan's first, when the plan records no text at the target's) and the slots' values. An entry whose plan
+ * entry and names are the representative's own sends the same line, so only the others are laid out.
+ */
+export function checkSamePlanLayout(t: string, x: ExportTarget, same: readonly number[], slots: readonly number[]): void {
+  const plan = x.plan;
+  if (plan === undefined) return;
+  const tables = planTables(plan);
+  const namesOf = (e: number): unknown => {
+    const table = tables.find((b) => e >= b.first && e < b.first + b.count);
+    const names = table?.group === null || table === undefined ? x.planNames : x.groups?.[table.group]?.planNames;
+    return names?.[e - (table?.first ?? 0)] ?? [];
+  };
+  const lineOf = (e: number): string => JSON.stringify([plan.assignments[e], namesOf(e)]);
+  const pairs = new Map<string, readonly [number, number]>();
+  same.forEach((r, e) => {
+    if (r === e) return;
+    const key = `${r} ${lineOf(e)}`;
+    if (lineOf(r) !== lineOf(e) && !pairs.has(key)) pairs.set(key, [r, e]);
+  });
+  if (pairs.size === 0) return;
+  const repeats = x.planRepeats ?? [];
+  // A page with lists is also laid out as its host lays it, with a row from the entry in each list; a group's entry is laid out alone.
+  // A phone lays out at a ratio the plan records text for: the target's, or else the plan's first.
+  const dpr = plan.densities.some((d) => d.dpr === x.dpr) ? x.dpr : (plan.densities[0] as { dpr: number }).dpr;
+  const paths: [string, (e: number, viewport: { readonly width: number; readonly height: number }) => string, (e: number) => boolean][] = [['', planAnswers(plan, dpr, slots), () => true]];
+  if (repeats.length > 0) paths.push([' with a row in each list', planRowsAnswers(plan, dpr, slots, repeats, systemFontsFor(t as NativeStyleTarget, dpr).shaper), (e) => e < (tables[0] as { count: number }).count]);
+  const widths = [x.viewport.width, ...SAME_LAYOUT_WIDTHS];
+  for (const [how, answer, applies] of paths) {
+    const laid = new Map<string, string>();
+    const at = (e: number, width: number): string => {
+      const key = `${e}@${width}`;
+      const known = laid.get(key);
+      if (known !== undefined) return known;
+      const got = answer(e, { width, height: x.viewport.height });
+      laid.set(key, got);
+      return got;
+    };
+    for (const [r, e] of pairs.values()) {
+      if (!applies(e)) continue;
+      for (const width of widths) {
+        const want = at(r, width);
+        if (!want.startsWith('["ok"')) fail(`${t}: the phone cannot lay plan entry ${r} out${how} at ${width} css px: ${want.slice(0, 200)}`);
+        if (at(e, width) !== want) fail(`${t}: planSameLayout says plan entry ${e} lays out as entry ${r}, and at ${width} css px${how} the phone lays them out differently`);
+      }
+    }
+  }
 }
 
 /**

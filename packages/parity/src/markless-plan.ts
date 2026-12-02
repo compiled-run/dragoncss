@@ -3,7 +3,7 @@
 // shaping the build measured, recorded at every root width a phone in PLAN_WIDTHS can have, so the device never shapes text.
 // The text is recorded at one viewport height: a page whose text changes with the height is refused.
 import { pathToFileURL } from 'node:url';
-import type { CalcExpr, ControlBox, FontData, FontLengths, FontMetrics, FontSpec, InlineChild, LayoutBox, LayoutInput, LayoutStyle, LineHeightValue, ReplacedLeaf, TextMeasurer } from '@dragon/layout';
+import type { CalcExpr, ControlBox, FontData, FontLengths, FontMetrics, FontSpec, GlyphShaper, InlineChild, LayoutBox, LayoutInput, LayoutStyle, LineHeightValue, ReplacedLeaf, TextMeasurer } from '@dragon/layout';
 import type { LineEdges } from '@dragon/layout';
 import { layoutForPlan } from '@dragon/layout';
 import type { InteractionProgram, NativeProgram, NativeStyleTarget, StateProgram } from 'dragon';
@@ -16,7 +16,7 @@ import { systemFaceData, systemMeasurer } from './system-fonts/measurer.ts';
 import type { SystemFonts } from './system-fonts/provider.ts';
 
 // The harness is loaded by path at run time, as cli/paint-vectors.ts does: it is written in the translator subset, outside this package.
-const harness = (await import(pathToFileURL(repoPath('packages/translate/harness/harness.ts')).href)) as { checkMarklessPlan(line: string): string; runMarklessLayout(line: string): string };
+const harness = (await import(pathToFileURL(repoPath('packages/translate/harness/harness.ts')).href)) as { checkMarklessPlan(line: string): string; runMarklessLayout(line: string): string; runMarklessRowsLayout(line: string, shaper: GlyphShaper): string };
 const host = (await import(pathToFileURL(repoPath('packages/translate/harness/host.ts')).href)) as { bitsHex(x: number): string; hexBits(s: string): number };
 export const hexBits = (s: string): number => host.hexBits(s);
 
@@ -60,6 +60,47 @@ export function slottedLayout(plan: MarklessPlan, assignment: number, viewport: 
   const line = { assignment, dpr, viewport, safeArea: { top: 0, right: 0, bottom: 0, left: 0 }, plan, slots: slots.map((v) => host.bitsHex(v)) };
   return JSON.parse(harness.runMarklessLayout(JSON.stringify(line))) as readonly unknown[];
 }
+/** The phone's answer for each entry of a plan (harness.ts runMarklessLayout), as the text it returns; the plan is written once. */
+export function planAnswers(plan: MarklessPlan, dpr: number, slots: readonly number[]): (assignment: number, viewport: { readonly width: number; readonly height: number }) => string {
+  const planJson = JSON.stringify(plan);
+  const slotsJson = plan.slots === undefined ? '' : `,"slots":${JSON.stringify(slots.map((v) => host.bitsHex(v)))}`;
+  return (assignment, viewport) => harness.runMarklessLayout(`{"assignment":${assignment},"dpr":${dpr},"viewport":${JSON.stringify(viewport)},"safeArea":{"top":0,"right":0,"bottom":0,"left":0},"plan":${planJson}${slotsJson}}`);
+}
+
+/**
+ * The phone's answer for each entry of a plan with lists (harness.ts runMarklessRowsLayout), each list whose box the entry's tree
+ * has holding one row laid out from the entry itself, as a host lays the rows of the assignment an entry shows; a list whose box
+ * an arm hides gets no rows, as on the host.
+ */
+export function planRowsAnswers(plan: MarklessPlan, dpr: number, slots: readonly number[], repeats: readonly { readonly parent: string; readonly template: readonly string[] }[], shaper: GlyphShaper): (assignment: number, viewport: { readonly width: number; readonly height: number }) => string {
+  const planJson = JSON.stringify(plan);
+  const hex = slots.map((v) => host.bitsHex(v));
+  const slotsJson = plan.slots === undefined ? '' : `,"slots":${JSON.stringify(hex)}`;
+  const boxIds = new Map<number, Set<string>>();
+  const idsOf = (variant: number): Set<string> => {
+    const known = boxIds.get(variant);
+    if (known !== undefined) return known;
+    const ids = new Set<string>();
+    const walk = (v: unknown): void => {
+      if (Array.isArray(v)) for (const item of v) walk(item);
+      else if (v !== null && typeof v === 'object') {
+        const box = v as Record<string, unknown>;
+        if (typeof box['id'] === 'string') ids.add(box['id']);
+        for (const child of Object.values(box)) walk(child);
+      }
+    };
+    walk((plan.variants[variant] as { readonly root: unknown }).root);
+    boxIds.set(variant, ids);
+    return ids;
+  };
+  return (assignment, viewport) => {
+    const shown = idsOf((plan.assignments[assignment] as { readonly variant: number }).variant);
+    const row = { key: 'a', assignment, texts: [], ...(plan.slots === undefined ? {} : { slots: hex }) };
+    const rows = repeats.map((r) => ({ parent: r.parent, template: r.template, rows: shown.has(r.parent) ? [row] : [] }));
+    return harness.runMarklessRowsLayout(`{"assignment":${assignment},"dpr":${dpr},"viewport":${JSON.stringify(viewport)},"safeArea":{"top":0,"right":0,"bottom":0,"left":0},"plan":${planJson}${slotsJson},"rows":${JSON.stringify(rows)}}`, shaper);
+  };
+}
+
 export type MarklessPlan = {
   readonly version: typeof MARKLESS_PLAN_VERSION;
   readonly faces: readonly { readonly id: string; readonly data: FontData }[];

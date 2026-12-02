@@ -1100,7 +1100,8 @@ public final class DragonTree {
       let pad = try box_resolvePadding(leaf.style, try contentWidth(pId))
       let bor = try box_resolveBorder(leaf.style, zoomed.devicePixelRatio)
       let content = ObjectRect(a.x + bor.left + pad.left, a.y + bor.top + pad.top, max(0, a.width - bor.left - bor.right - pad.left - pad.right), max(0, a.height - bor.top - bor.bottom - pad.top - pad.bottom))
-      if leaf.natural is NaturalSizeValue_runtime {
+      // An img the app's image sizes (natural kind runtime or followed) is exactly one the engine has no natural sizing for.
+      if try replaced_naturalSizingOf(leaf) == nil {
         runtimeLeaves[id] = (leaf, content, e)
         try placeRuntimeImage(bv, leaf, content, e)
         dragonAfterLayout(bv, bv.dragonShape, s)
@@ -2222,7 +2223,7 @@ import dev.dragon.layout.paintMarker_markerSymbolPaint
 import dev.dragon.layout.paintMenulist_menuListArrows
 import dev.dragon.layout.paint_replacedPaint
 import dev.dragon.layout.paint_runtimeImagePaint
-import dev.dragon.layout.NaturalSizeValue_runtime
+import dev.dragon.layout.replaced_naturalSizingOf
 import dev.dragon.layout.TextFont
 import dev.dragon.layout.TextLeaf
 import dev.dragon.layout.TextMeasurer
@@ -2622,7 +2623,8 @@ class DragonTree(val context: Context) {
       val pad = box_resolvePadding(leaf.style, contentWidth(pId))
       val bor = box_resolveBorder(leaf.style, zoomed.devicePixelRatio)
       val content = ObjectRect(a.x + bor.left + pad.left, a.y + bor.top + pad.top, maxOf(0.0, a.width - bor.left - bor.right - pad.left - pad.right), maxOf(0.0, a.height - bor.top - bor.bottom - pad.top - pad.bottom))
-      if (leaf.natural is NaturalSizeValue_runtime) {
+      // An img the app's image sizes (natural kind runtime or followed) is exactly one the engine has no natural sizing for.
+      if (replaced_naturalSizingOf(leaf) == null) {
         runtimeLeaves[id] = RuntimeLeaf(leaf, content, e, scale)
         placeRuntimeImage(bv, leaf, content, e, scale)
         dragonAfterLayout(bv, bv.dragonShape, scale)
