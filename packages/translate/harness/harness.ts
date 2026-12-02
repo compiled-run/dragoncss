@@ -231,6 +231,12 @@ function readOp(r: JsonRead): number {
   return op;
 }
 
+/** The next op without taking it; -1 past the end. */
+function peekOp(r: JsonRead): number {
+  const op = r.ops[r.op];
+  return op === undefined ? -1 : op;
+}
+
 function readStr(r: JsonRead): string {
   const s = r.strs[r.str];
   if (s === undefined) return fail('the JSON reading ended early');
@@ -253,14 +259,14 @@ function readValue(r: JsonRead): JsonValue {
   if (op === 4) return { kind: 'str', text: readStr(r) };
   if (op === 5) {
     const items: JsonValue[] = [];
-    while (r.ops[r.op] !== 6) items.push(readValue(r));
+    while (peekOp(r) !== 6) items.push(readValue(r));
     r.op++;
     return { kind: 'arr', items };
   }
   if (op === 7) {
     const keys: string[] = [];
     const values = new Map<string, JsonValue>();
-    while (r.ops[r.op] !== 8) {
+    while (peekOp(r) !== 8) {
       if (readOp(r) !== 4) fail('the JSON reading has an object key that is not a string');
       const key = readStr(r);
       const v = readValue(r);
