@@ -19,6 +19,8 @@ export type SwiftEmitOptions = {
   /** The enum holding interned string literals. */
   readonly stringsEnum: string;
   readonly strings: ReadonlyMap<string, string>;
+  /** Records printed as structs (value-records.ts proved them never mutated, compared by identity or used as a map key). */
+  readonly values?: ReadonlySet<string>;
 };
 
 /** Names for interned string literals: readable when the literal is an identifier-like word. */
@@ -54,6 +56,11 @@ export function swiftNum(v: number): string {
   return s.includes('.') || s.includes('e') ? s : `${s}.0`;
 }
 
+/** The class every union member extends; a union is this class, so narrowing between unions needs no runtime cast. */
+export const UNION_BASE = 'JsTagged';
+/** Prefix of the base's getters for the fields a union shares, which each member overrides with its own field. */
+const SHARED = 'shared_';
+
 export class SwiftEmitter {
   private readonly o: SwiftEmitOptions;
   private readonly classes: ReadonlyMap<string, ClassDecl>;
@@ -84,7 +91,7 @@ export class SwiftEmitter {
       case 'class':
         return t.name;
       case 'union':
-        return `any ${t.name}`;
+        return t.name;
       case 'array':
         return `JsArray<${this.ty(t.elem)}>`;
       case 'bytes':
@@ -93,11 +100,51 @@ export class SwiftEmitter {
         return t.key.k === 'str' ? `JsStringMap<${this.ty(t.value)}>` : `JsObjectMap<${this.ty(t.key)}, ${this.ty(t.value)}>`;
       case 'opt': {
         const inner = this.ty(t.inner);
-        return t.inner.k === 'union' || t.inner.k === 'fn' ? `(${inner})?` : `${inner}?`;
+        return t.inner.k === 'fn' ? `(${inner})?` : `${inner}?`;
       }
       case 'fn':
         return `(${t.params.map((p) => this.paramTy(p)).join(', ')}) throws -> ${this.ty(t.ret)}`;
     }
+  }
+
+  /** Whether two types are one Swift type: every union is the union base. */
+  private sameSwiftType(a: Ty, b: Ty): boolean {
+    const canon = (t: Ty): string => (t.k === 'union' ? UNION_BASE : t.k === 'opt' ? `${canon(t.inner)}?` : t.k === 'array' ? `[${canon(t.elem)}]` : this.ty(t));
+    return canon(a) === canon(b);
+  }
+
+  /**
+   * The union base: each member's kind, stored once, and one overridable getter per field some union shares, so reading a union's
+   * field is a class call. Every union is given (the harness's too), since the base lives in the engine module.
+   */
+  unionBase(unions: readonly UnionDecl[]): string {
+    const shared = new Map<string, string>();
+    for (const u of unions) {
+      for (const f of u.common) {
+        if (f.name === 'kind') continue;
+        const t = this.ty(f.ty);
+        if ((shared.get(f.name) ?? t) !== t) throw new Error(`unions share field ${f.name} with two types, ${shared.get(f.name)} and ${t}`);
+        shared.set(f.name, t);
+      }
+    }
+    // A public base is open, so the harness module's members can extend it.
+    const open = this.o.access === '' ? '' : 'open ';
+    const a = this.o.access === '' ? '' : `${this.o.access} `;
+    const lines = [
+      `/// Every union member extends this class: its kind, and a getter per field a union shares, which the member overrides.`,
+      `${open}class ${UNION_BASE} {`,
+      `  ${a}final let kind: JsString`,
+      `  ${a}init(_ kind: JsString) {`,
+      '    self.kind = kind',
+      '  }',
+      '  /// The kind of a member whose unions are told apart by another field.',
+      `  ${a}static let noKind = JsString("")`,
+    ];
+    for (const [name, t] of [...shared].sort((x, y) => (x[0] < y[0] ? -1 : x[0] > y[0] ? 1 : 0))) {
+      lines.push(`  ${open}var ${SHARED}${name}: ${t} { fatalError("unreachable: TypeScript proved every member has ${name}") }`);
+    }
+    lines.push('}');
+    return lines.join('\n');
   }
 
   // ------------------------------------------------------------ declarations
@@ -114,26 +161,36 @@ export class SwiftEmitter {
       lines.push('  }', '}');
       return lines.join('\n');
     }
-    const conf = c.unions.filter((u) => unions.has(u));
-    lines.push(`${a}final class ${c.name}${conf.length > 0 ? `: ${conf.join(', ')}` : ''} {`);
-    for (const f of c.fields) lines.push(`  ${a}${f.mutable ? 'var' : 'let'} ${swiftId(f.name)}: ${this.ty(f.ty)}`);
-    lines.push(`  ${a}init(${c.fields.map((f) => `_ ${swiftId(f.name)}: ${this.paramTy(f.ty)}`).join(', ')}) {`);
-    for (const f of c.fields) lines.push(`    self.${swiftId(f.name)} = ${swiftId(f.name)}`);
-    lines.push('  }', '}');
+    const conf = c.unions.flatMap((u) => unions.get(u) ?? []);
+    if (conf.length === 0) {
+      lines.push(`${a}${this.o.values?.has(c.name) === true ? 'struct' : 'final class'} ${c.name} {`);
+      for (const f of c.fields) lines.push(`  ${a}${f.mutable ? 'var' : 'let'} ${swiftId(f.name)}: ${this.ty(f.ty)}`);
+      lines.push(`  ${a}init(${c.fields.map((f) => `_ ${swiftId(f.name)}: ${this.paramTy(f.ty)}`).join(', ')}) {`);
+      for (const f of c.fields) lines.push(`    self.${swiftId(f.name)} = ${swiftId(f.name)}`);
+      lines.push('  }', '}');
+      return lines.join('\n');
+    }
+    const kind = c.fields.find((f) => f.name === 'kind');
+    if (kind !== undefined && (kind.ty.k !== 'str' || kind.mutable)) throw new Error(`union member ${c.name} has a kind that is not a readonly string`);
+    const clash = c.fields.find((f) => f.name.startsWith(SHARED));
+    if (clash !== undefined) throw new Error(`union member ${c.name} has field ${clash.name}, which the union base's getters use`);
+    const own = c.fields.filter((f) => f !== kind);
+    lines.push(`${a}final class ${c.name}: ${UNION_BASE} {`);
+    for (const f of own) lines.push(`  ${a}${f.mutable ? 'var' : 'let'} ${swiftId(f.name)}: ${this.ty(f.ty)}`);
+    const overridesBase = c.fields.length === 1 && c.fields[0]?.ty.k === 'str';
+    lines.push(`  ${a}${overridesBase ? 'override ' : ''}init(${c.fields.map((f) => `_ ${swiftId(f.name)}: ${this.paramTy(f.ty)}`).join(', ')}) {`);
+    for (const f of own) lines.push(`    self.${swiftId(f.name)} = ${swiftId(f.name)}`);
+    lines.push(`    super.init(${kind === undefined ? `${UNION_BASE}.noKind` : 'kind'})`);
+    lines.push('  }');
+    const shared = new Set(conf.flatMap((u) => u.common.map((f) => f.name)).filter((n) => n !== 'kind'));
+    for (const f of own) if (shared.has(f.name)) lines.push(`  ${a}override var ${SHARED}${f.name}: ${this.ty(f.ty)} { ${swiftId(f.name)} }`);
+    lines.push('}');
     return lines.join('\n');
   }
 
   unionDecl(u: UnionDecl): string {
     const a = this.o.access === '' ? '' : `${this.o.access} `;
-    const lines = [`/// One of: ${u.members.join(', ')}.`, `${a}protocol ${u.name}: AnyObject {`];
-    for (const f of u.common) lines.push(`  var ${swiftId(f.name)}: ${this.ty(f.ty)} { get }`);
-    lines.push('}');
-    return lines.join('\n');
-  }
-
-  /** Conformances of classes declared elsewhere to unions declared here. */
-  extensions(u: UnionDecl, here: ReadonlySet<string>): string[] {
-    return u.members.filter((m) => !here.has(m)).map((m) => `extension ${m}: ${u.name} {}`);
+    return [`/// One of: ${u.members.join(', ')}.`, `${a}typealias ${u.name} = ${UNION_BASE}`].join('\n');
   }
 
   funcDecl(f: FuncDecl): string {
@@ -293,7 +350,7 @@ export class SwiftEmitter {
       case 'global':
         return e.name;
       case 'field':
-        return `${this.ex(e.obj)}.${swiftId(e.name)}`;
+        return e.obj.ty.k === 'union' && e.name !== 'kind' ? `${this.ex(e.obj)}.${SHARED}${e.name}` : `${this.ex(e.obj)}.${swiftId(e.name)}`;
       case 'call':
         return `${e.fn}(${e.args.map((a) => this.ex(a)).join(', ')})`;
       case 'callValue':
@@ -340,12 +397,12 @@ export class SwiftEmitter {
       case 'concat':
         return `jsConcat(${e.parts.map((a) => this.ex(a)).join(', ')})`;
       case 'cast':
-        return e.ty.k === 'union' ? `(${this.ex(e.x)} as! any ${e.ty.name})` : `(${this.ex(e.x)} as! ${this.ty(e.ty)})`;
+        return this.sameSwiftType(e.x.ty, e.ty) ? this.ex(e.x) : `(${this.ex(e.x)} as! ${this.ty(e.ty)})`;
       case 'unwrap':
         return `jsUnwrap(${this.ex(e.x)})`;
       case 'castOpt': {
         const inner = (e.ty as Ty & { k: 'opt' }).inner;
-        return `(${this.ex(e.x)}).map { $0 as! ${this.ty(inner)} }`;
+        return this.sameSwiftType(e.x.ty, e.ty) ? this.ex(e.x) : `(${this.ex(e.x)}).map { $0 as! ${this.ty(inner)} }`;
       }
       case 'instanceOf':
         return `(${this.ex(e.x)} is ${e.cls})`;
@@ -392,13 +449,13 @@ export class SwiftEmitter {
         const src = (e.args[0] as Expr).ty as Ty & { k: 'array' };
         const res = e.ty as Ty & { k: 'array' };
         const call = `jsFilter(${x}, ${y})`;
-        return tyStr(src.elem) === tyStr(res.elem) ? call : `jsCastArray(${call}, (${this.ty(res.elem)}).self)`;
+        return this.sameSwiftType(src.elem, res.elem) ? call : `jsCastArray(${call}, (${this.ty(res.elem)}).self)`;
       }
       case 'arrFind': {
         const src = (e.args[0] as Expr).ty as Ty & { k: 'array' };
         const res = e.ty as Ty & { k: 'opt' };
         const call = `jsFind(${x}, ${y})`;
-        return tyStr(src.elem) === tyStr(res.inner) ? call : `(${call}).map { $0 as! ${this.ty(res.inner)} }`;
+        return this.sameSwiftType(src.elem, res.inner) ? call : `(${call}).map { $0 as! ${this.ty(res.inner)} }`;
       }
       case 'arrSome':
         return `jsSome(${x}, ${y})`;
@@ -450,10 +507,6 @@ export class SwiftEmitter {
         return `Double(Int32(truncatingIfNeeded: Int64(${x})))`;
     }
   }
-}
-
-function tyStr(t: Ty): string {
-  return JSON.stringify(t);
 }
 
 /** Whether evaluating e can throw (Swift needs `try`): calls, unwraps, error constructors and library calls taking closures. */

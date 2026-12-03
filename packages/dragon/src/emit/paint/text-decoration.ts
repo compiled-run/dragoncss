@@ -151,7 +151,7 @@ public func dragonSetTextDecorations(_ t: DragonTree, _ v: DragonBoxView, _ spec
 }
 
 /// A written length at the device scale, as the translated decorationRects takes it.
-func dragonDecorationLength(_ l: DragonDecorationLength, _ scale: Double) -> any U_DecorationLength_auto_DecorationLength_percent_DecorationLength_px {
+func dragonDecorationLength(_ l: DragonDecorationLength, _ scale: Double) -> U_DecorationLength_auto_DecorationLength_percent_DecorationLength_px {
   switch l.kind {
   case "auto": return DecorationLength_auto(JsString("auto"))
   case "px": return DecorationLength_px(JsString("px"), l.value * scale)
