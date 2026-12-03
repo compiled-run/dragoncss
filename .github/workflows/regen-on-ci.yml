@@ -299,7 +299,7 @@ jobs:
       next: ${{ steps.done.outputs.next }}
     env:
       # The machine and environment the rounds key with (regen-on-ci-round.yml), so the keys match theirs.
-      DRAGON_REGEN_MACHINE: '{"platform":"darwin","arch":"arm64","node":"v24.15.0"}'
+      DRAGON_REGEN_MACHINE: '{"platform":"darwin","arch":"arm64","node":"v26.14.0"}'
       DRAGON_WPT_DIR: /Users/runner/wpt
       JAVA_HOME: /opt/homebrew/opt/openjdk@17
       ANDROID_HOME: /opt/homebrew/share/android-commandlinetools
@@ -317,12 +317,12 @@ jobs:
         uses: pnpm/action-setup@v4
         with:
           version: 10.33.2
-      - name: Set up Node 24.15.0
+      - name: Set up Node 26.14.0
         id: node
         continue-on-error: true
         uses: actions/setup-node@v4
         with:
-          node-version: '24.15.0'
+          node-version: '26.14.0'
       - name: Install dependencies
         id: install
         continue-on-error: true
@@ -434,10 +434,10 @@ jobs:
         uses: pnpm/action-setup@v4
         with:
           version: 10.33.2
-      - name: Set up Node 24.15.0
+      - name: Set up Node 26.14.0
         uses: actions/setup-node@v4
         with:
-          node-version: '24.15.0'
+          node-version: '26.14.0'
       - name: Install dependencies
         run: pnpm install --frozen-lockfile
       - name: JDK 17
@@ -628,16 +628,16 @@ jobs:
         uses: pnpm/action-setup@v4
         with:
           version: 10.33.2
-      - name: Moved - set up Node 24.15.0
+      - name: Moved - set up Node 26.14.0
         if: steps.head.outputs.moved == 'true'
         uses: actions/setup-node@v4
         with:
-          node-version: '24.15.0'
+          node-version: '26.14.0'
       - name: Moved - every step's cache entry must still cover the tree
         if: steps.head.outputs.moved == 'true'
         env:
           # The machine and environment the rounds keyed with (regen-on-ci-round.yml), so the keys match theirs.
-          DRAGON_REGEN_MACHINE: '{"platform":"darwin","arch":"arm64","node":"v24.15.0"}'
+          DRAGON_REGEN_MACHINE: '{"platform":"darwin","arch":"arm64","node":"v26.14.0"}'
           DRAGON_WPT_DIR: /Users/runner/wpt
           JAVA_HOME: /opt/homebrew/opt/openjdk@17
           ANDROID_HOME: /opt/homebrew/share/android-commandlinetools

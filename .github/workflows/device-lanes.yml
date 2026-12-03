@@ -82,7 +82,7 @@ jobs:
           version: 10.33.2
       - uses: actions/setup-node@v4
         with:
-          node-version: '24.15.0'
+          node-version: '26.14.0'
           cache: pnpm
       # A registry or network hiccup is retried; three failures fail the step (setup: it judges nothing of the tree).
       - name: pnpm install
@@ -260,7 +260,7 @@ jobs:
           version: 10.33.2
       - uses: actions/setup-node@v4
         with:
-          node-version: '24.15.0'
+          node-version: '26.14.0'
           cache: pnpm
       # A registry or network hiccup is retried; three failures fail the step (setup: it judges nothing of the tree).
       - name: pnpm install
@@ -427,7 +427,7 @@ jobs:
           version: 10.33.2
       - uses: actions/setup-node@v4
         with:
-          node-version: '24.15.0'
+          node-version: '26.14.0'
           cache: pnpm
       # A registry or network hiccup is retried; three failures fail the step (setup: it judges nothing of the tree).
       - name: pnpm install
