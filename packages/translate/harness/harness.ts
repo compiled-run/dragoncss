@@ -189,7 +189,7 @@ import type { BackgroundLayer, BackgroundPaint, BoxKeyword, CssStop, GradientIma
 import { backgroundRow, fma64, gradientDesc, gradientFaults, hypotF32, planBackground, sqrtF64 } from '../../layout/src/paint-gradient.ts';
 import type { BandAtom, BandComparison, BandEnvironment, BandFaults, BandFeature, BandKeyword, BandOp, BandTable } from '../../layout/src/rt-band.ts';
 import { androidPointerReadings, bandAtPx, mediaSize } from '../../layout/src/rt-band.ts';
-import { bitsHex, fromCodePoints, hexBits, parseNumber } from './host.ts';
+import { bitsHex, fromCodePoints, hexBits, scanJson } from './host.ts';
 import { symbolCoverage } from '../../layout/src/paint-marker.ts';
 import type { RadiusFaults, RadiusLength } from '../../layout/src/paint-radius.ts';
 import { borderDoubleRings, constrainCornerRadii, doubleStripeWidth, hasRoundedCorner, innerCornerRadii, outlineOffsetPx, outlineRings, outlineWidthPx, radiiRenderable, radiusComponent, resolveCornerRadii, roundedShape } from '../../layout/src/paint-radius.ts';
@@ -215,190 +215,81 @@ type JsonArr = { readonly kind: 'arr'; readonly items: readonly JsonValue[] };
 type JsonObj = { readonly kind: 'obj'; readonly keys: readonly string[]; readonly values: ReadonlyMap<string, JsonValue> };
 type JsonValue = JsonNull | JsonBool | JsonNum | JsonStr | JsonArr | JsonObj;
 
-type Cursor = { readonly cps: readonly number[]; pos: number };
+/** `scanJson`'s flat reading of a JSON text and how far the reader has come in each of its lists. */
+type JsonRead = { readonly ops: readonly number[]; readonly strs: readonly string[]; readonly nums: readonly number[]; op: number; str: number; num: number };
 
 function fail(detail: string): never {
   throw new HarnessError(detail);
 }
 
-function peekAt(c: Cursor, k: number): number {
-  const v = c.cps[c.pos + k];
-  return v === undefined ? -1 : v;
+/** The next op of a flat reading; a fault op fails with the reason `scanJson` gave. */
+function readOp(r: JsonRead): number {
+  const op = r.ops[r.op];
+  if (op === undefined) return fail('the JSON reading ended early');
+  r.op++;
+  if (op === 9) return fail(readStr(r));
+  return op;
 }
 
-function peek(c: Cursor): number {
-  return peekAt(c, 0);
+/** The next op without taking it; -1 past the end. */
+function peekOp(r: JsonRead): number {
+  const op = r.ops[r.op];
+  return op === undefined ? -1 : op;
 }
 
-function skipWs(c: Cursor): void {
-  while (peek(c) === 0x20 || peek(c) === 0x09 || peek(c) === 0x0a || peek(c) === 0x0d) c.pos++;
+function readStr(r: JsonRead): string {
+  const s = r.strs[r.str];
+  if (s === undefined) return fail('the JSON reading ended early');
+  r.str++;
+  return s;
 }
 
-function expect(c: Cursor, cp: number): void {
-  if (peek(c) !== cp) fail(`expected U+${cp.toString(16)} at ${c.pos}`);
-  c.pos++;
-}
-
-function word(c: Cursor, cps: readonly number[]): void {
-  for (const cp of cps) expect(c, cp);
-}
-
-function isDigit(cp: number): boolean {
-  return cp >= 0x30 && cp <= 0x39;
-}
-
-function hexDigit(cp: number): number {
-  if (isDigit(cp)) return cp - 0x30;
-  if (cp >= 0x61 && cp <= 0x66) return cp - 0x61 + 10;
-  if (cp >= 0x41 && cp <= 0x46) return cp - 0x41 + 10;
-  return fail('bad hex digit');
-}
-
-function hex4(c: Cursor): number {
-  let v = 0;
-  for (let i = 0; i < 4; i++) {
-    v = v * 16 + hexDigit(peek(c));
-    c.pos++;
+/** One value of a flat reading (ops 0 null, 1 true, 2 false, 3 number, 4 string, 5 array, 7 object; 6 and 8 end them). */
+function readValue(r: JsonRead): JsonValue {
+  const op = readOp(r);
+  if (op === 0) return { kind: 'null' };
+  if (op === 1) return { kind: 'bool', flag: true };
+  if (op === 2) return { kind: 'bool', flag: false };
+  if (op === 3) {
+    const n = r.nums[r.num];
+    if (n === undefined) return fail('the JSON reading ended early');
+    r.num++;
+    return { kind: 'num', num: n };
   }
-  return v;
-}
-
-function parseString(c: Cursor): string {
-  expect(c, 0x22);
-  const out: number[] = [];
-  for (;;) {
-    const ch = peek(c);
-    if (ch === -1) fail('unterminated string');
-    c.pos++;
-    if (ch === 0x22) return fromCodePoints(out);
-    if (ch < 0x20) fail('control character in string');
-    if (ch !== 0x5c) {
-      out.push(ch);
-      continue;
-    }
-    const e = peek(c);
-    c.pos++;
-    if (e === 0x22 || e === 0x5c || e === 0x2f) out.push(e);
-    else if (e === 0x62) out.push(0x08);
-    else if (e === 0x66) out.push(0x0c);
-    else if (e === 0x6e) out.push(0x0a);
-    else if (e === 0x72) out.push(0x0d);
-    else if (e === 0x74) out.push(0x09);
-    else if (e === 0x75) {
-      const u = hex4(c);
-      if (u >= 0xd800 && u <= 0xdbff && peek(c) === 0x5c && peekAt(c, 1) === 0x75) {
-        c.pos += 2;
-        const lo = hex4(c);
-        if (lo >= 0xdc00 && lo <= 0xdfff) out.push((u - 0xd800) * 0x400 + (lo - 0xdc00) + 0x10000);
-        else fail('lone surrogate');
-      } else if (u >= 0xd800 && u <= 0xdfff) fail('lone surrogate');
-      else out.push(u);
-    } else fail('bad escape');
-  }
-}
-
-// JSON number grammar: -?(0|[1-9][0-9]*)(.[0-9]+)?([eE][+-]?[0-9]+)?
-function parseNum(c: Cursor): number {
-  const out: number[] = [];
-  const take = (): void => {
-    out.push(peek(c));
-    c.pos++;
-  };
-  const digits = (): void => {
-    if (!isDigit(peek(c))) fail('digit expected');
-    while (isDigit(peek(c))) take();
-  };
-  if (peek(c) === 0x2d) take();
-  if (peek(c) === 0x30) take();
-  else digits();
-  if (peek(c) === 0x2e) {
-    take();
-    digits();
-  }
-  if (peek(c) === 0x65 || peek(c) === 0x45) {
-    take();
-    if (peek(c) === 0x2b || peek(c) === 0x2d) take();
-    digits();
-  }
-  return parseNumber(fromCodePoints(out));
-}
-
-function parseArray(c: Cursor): JsonValue {
-  expect(c, 0x5b);
-  const items: JsonValue[] = [];
-  skipWs(c);
-  if (peek(c) === 0x5d) {
-    c.pos++;
+  if (op === 4) return { kind: 'str', text: readStr(r) };
+  if (op === 5) {
+    const items: JsonValue[] = [];
+    while (peekOp(r) !== 6) items.push(readValue(r));
+    r.op++;
     return { kind: 'arr', items };
   }
-  for (;;) {
-    items.push(parseValue(c));
-    skipWs(c);
-    if (peek(c) === 0x2c) {
-      c.pos++;
-      continue;
+  if (op === 7) {
+    const keys: string[] = [];
+    const values = new Map<string, JsonValue>();
+    while (peekOp(r) !== 8) {
+      if (readOp(r) !== 4) fail('the JSON reading has an object key that is not a string');
+      const key = readStr(r);
+      const v = readValue(r);
+      if (values.has(key)) fail(`duplicate key ${key}`);
+      keys.push(key);
+      values.set(key, v);
     }
-    expect(c, 0x5d);
-    return { kind: 'arr', items };
-  }
-}
-
-function parseObject(c: Cursor): JsonValue {
-  expect(c, 0x7b);
-  const keys: string[] = [];
-  const values = new Map<string, JsonValue>();
-  skipWs(c);
-  if (peek(c) === 0x7d) {
-    c.pos++;
+    r.op++;
     return { kind: 'obj', keys, values };
   }
-  for (;;) {
-    skipWs(c);
-    const key = parseString(c);
-    skipWs(c);
-    expect(c, 0x3a);
-    const v = parseValue(c);
-    if (values.has(key)) fail(`duplicate key ${key}`);
-    keys.push(key);
-    values.set(key, v);
-    skipWs(c);
-    if (peek(c) === 0x2c) {
-      c.pos++;
-      continue;
-    }
-    expect(c, 0x7d);
-    return { kind: 'obj', keys, values };
-  }
+  return fail(`the JSON reading has an unknown op ${op}`);
 }
 
-function parseValue(c: Cursor): JsonValue {
-  skipWs(c);
-  const ch = peek(c);
-  if (ch === 0x7b) return parseObject(c);
-  if (ch === 0x5b) return parseArray(c);
-  if (ch === 0x22) return { kind: 'str', text: parseString(c) };
-  if (ch === 0x74) {
-    word(c, [0x74, 0x72, 0x75, 0x65]);
-    return { kind: 'bool', flag: true };
-  }
-  if (ch === 0x66) {
-    word(c, [0x66, 0x61, 0x6c, 0x73, 0x65]);
-    return { kind: 'bool', flag: false };
-  }
-  if (ch === 0x6e) {
-    word(c, [0x6e, 0x75, 0x6c, 0x6c]);
-    return { kind: 'null' };
-  }
-  return { kind: 'num', num: parseNum(c) };
-}
-
+/**
+ * A JSON text as a value, read by the host (`scanJson`, native on the phones) and built here: the same value, and the same
+ * first fault, as reading it code point by code point. A duplicate key fails once its value is read, as before.
+ */
 export function parseJson(text: string): JsonValue {
-  const cps: number[] = [];
-  for (const ch of text) cps.push(ch.codePointAt(0) as number);
-  const c: Cursor = { cps, pos: 0 };
-  const v = parseValue(c);
-  skipWs(c);
-  if (c.pos !== cps.length) fail('trailing characters');
+  const strs: string[] = [];
+  const nums: number[] = [];
+  const r: JsonRead = { ops: scanJson(text, strs, nums), strs, nums, op: 0, str: 0, num: 0 };
+  const v = readValue(r);
+  if (r.op < r.ops.length) readOp(r);
   return v;
 }
 
@@ -4116,15 +4007,83 @@ export function checkMarklessPlan(line: string): string {
  */
 export function runMarklessLayout(line: string): string {
   try {
-    const parsed = parseJson(line);
-    const keys: string[] = ['assignment', 'dpr', 'viewport', 'safeArea', 'plan'];
-    if (parsed.kind === 'obj' && parsed.values.has('slots')) keys.push('slots');
-    if (parsed.kind === 'obj' && parsed.values.has('sticky')) keys.push('sticky');
-    if (parsed.kind === 'obj' && parsed.values.has('textAreas')) keys.push('textAreas');
-    if (parsed.kind === 'obj' && parsed.values.has('naturals')) keys.push('naturals');
-    if (parsed.kind === 'obj' && parsed.values.has('faults')) keys.push('faults');
-    if (parsed.kind === 'obj' && parsed.values.has('groups')) keys.push('groups');
-    return marklessLayout(obj(parsed, keys, '$'), null);
+    return marklessLayout(layoutObj(parseJson(line)), null);
+  } catch (e) {
+    if (e instanceof HarnessError) return `["harness-error",${q(e.detail)}]`;
+    return '["threw"]';
+  }
+}
+
+/** The keys of a runMarklessLayout line. */
+function layoutObj(parsed: JsonValue): JsonObj {
+  const keys: string[] = ['assignment', 'dpr', 'viewport', 'safeArea', 'plan'];
+  if (parsed.kind === 'obj' && parsed.values.has('slots')) keys.push('slots');
+  if (parsed.kind === 'obj' && parsed.values.has('sticky')) keys.push('sticky');
+  if (parsed.kind === 'obj' && parsed.values.has('textAreas')) keys.push('textAreas');
+  if (parsed.kind === 'obj' && parsed.values.has('naturals')) keys.push('naturals');
+  if (parsed.kind === 'obj' && parsed.values.has('faults')) keys.push('faults');
+  if (parsed.kind === 'obj' && parsed.values.has('groups')) keys.push('groups');
+  return obj(parsed, keys, '$');
+}
+
+/**
+ * A Markless plan a host parses once and lays out many times (runMarklessLayoutWithPlan, runMarklessRowsLayoutWithPlan), so a
+ * layout does not read the plan's text again: the plan's value, or null with the reason its text is not JSON, which each
+ * layout from it answers. Anything else the reading throws (a host out of memory) is thrown to the host, not taken for bad text.
+ */
+export type ParsedMarklessPlan = { readonly plan: JsonValue | null; readonly fault: string };
+
+export function parseMarklessPlan(text: string): ParsedMarklessPlan {
+  try {
+    return { plan: parseJson(text), fault: '' };
+  } catch (e) {
+    if (e instanceof HarnessError) return { plan: null, fault: e.detail };
+    throw e;
+  }
+}
+
+/**
+ * A layout line without its plan, and the plan `sent` once: the line runMarklessLayout or runMarklessRowsLayout reads, with that
+ * plan. A factored page's line gives "entries", the indices of the sent plan's assignments this layout's plan holds, in order
+ * (sent with every entry once); the plan it lays out is the sent one holding those assignments only.
+ */
+function withPlan(line: string, sent: ParsedMarklessPlan): JsonValue {
+  const parsed = parseJson(line);
+  if (parsed.kind !== 'obj') return fail('$: expected an object');
+  if (parsed.values.has('plan')) fail('$.plan: the plan was sent once, and the line gives it again');
+  const given = sent.plan;
+  if (given === null) return fail(`$.plan: the plan sent once is not JSON: ${sent.fault}`);
+  let plan: JsonValue = given;
+  if (parsed.values.has('entries')) {
+    if (given.kind !== 'obj') return fail('$.plan: expected an object');
+    const all = arr(field(given, 'assignments', '$.plan'), '$.plan.assignments');
+    const entries = arr(field(parsed, 'entries', '$'), '$.entries');
+    const picked: JsonValue[] = [];
+    for (let i = 0; i < entries.length; i++) {
+      const e = num(entries[i] as JsonValue, `$.entries[${i}]`);
+      if (!Number.isInteger(e) || e < 0 || e >= all.length) fail(`$.entries[${i}]: ${e} is not an assignment of the plan sent`);
+      picked.push(all[e] as JsonValue);
+    }
+    const planValues = new Map<string, JsonValue>();
+    for (const k of given.keys) planValues.set(k, k === 'assignments' ? { kind: 'arr', items: picked } : (given.values.get(k) as JsonValue));
+    plan = { kind: 'obj', keys: given.keys, values: planValues };
+  }
+  const keys: string[] = [];
+  const values = new Map<string, JsonValue>();
+  for (const k of parsed.keys) {
+    if (k === 'entries') continue;
+    keys.push(k);
+    values.set(k, parsed.values.get(k) as JsonValue);
+  }
+  keys.push('plan');
+  values.set('plan', plan);
+  return { kind: 'obj', keys, values };
+}
+
+/** runMarklessLayout of `line` with the plan the host sent once (withPlan). */
+export function runMarklessLayoutWithPlan(line: string, sent: ParsedMarklessPlan): string {
+  try {
+    return marklessLayout(layoutObj(withPlan(line, sent)), null);
   } catch (e) {
     if (e instanceof HarnessError) return `["harness-error",${q(e.detail)}]`;
     return '["threw"]';
@@ -4262,20 +4221,34 @@ function marklessAnimation(o: JsonObj): string {
 
 export function runMarklessRowsLayout(line: string, shaper: GlyphShaper): string {
   try {
-    const parsed = parseJson(line);
-    const keys: string[] = ['assignment', 'dpr', 'viewport', 'safeArea', 'plan', 'rows'];
-    if (parsed.kind === 'obj' && parsed.values.has('slots')) keys.push('slots');
-    if (parsed.kind === 'obj' && parsed.values.has('texts')) keys.push('texts');
-    if (parsed.kind === 'obj' && parsed.values.has('sticky')) keys.push('sticky');
-    if (parsed.kind === 'obj' && parsed.values.has('textAreas')) keys.push('textAreas');
-    if (parsed.kind === 'obj' && parsed.values.has('naturals')) keys.push('naturals');
-    if (parsed.kind === 'obj' && parsed.values.has('faults')) keys.push('faults');
-    if (parsed.kind === 'obj' && parsed.values.has('groups')) keys.push('groups');
-    return marklessLayout(obj(parsed, keys, '$'), shaper);
+    return marklessLayout(rowsLayoutObj(parseJson(line)), shaper);
   } catch (e) {
     if (e instanceof HarnessError) return `["harness-error",${q(e.detail)}]`;
     return '["threw"]';
   }
+}
+
+/** runMarklessRowsLayout of `line` with the plan the host sent once (withPlan). */
+export function runMarklessRowsLayoutWithPlan(line: string, sent: ParsedMarklessPlan, shaper: GlyphShaper): string {
+  try {
+    return marklessLayout(rowsLayoutObj(withPlan(line, sent)), shaper);
+  } catch (e) {
+    if (e instanceof HarnessError) return `["harness-error",${q(e.detail)}]`;
+    return '["threw"]';
+  }
+}
+
+/** The keys of a runMarklessRowsLayout line. */
+function rowsLayoutObj(parsed: JsonValue): JsonObj {
+  const keys: string[] = ['assignment', 'dpr', 'viewport', 'safeArea', 'plan', 'rows'];
+  if (parsed.kind === 'obj' && parsed.values.has('slots')) keys.push('slots');
+  if (parsed.kind === 'obj' && parsed.values.has('texts')) keys.push('texts');
+  if (parsed.kind === 'obj' && parsed.values.has('sticky')) keys.push('sticky');
+  if (parsed.kind === 'obj' && parsed.values.has('textAreas')) keys.push('textAreas');
+  if (parsed.kind === 'obj' && parsed.values.has('naturals')) keys.push('naturals');
+  if (parsed.kind === 'obj' && parsed.values.has('faults')) keys.push('faults');
+  if (parsed.kind === 'obj' && parsed.values.has('groups')) keys.push('groups');
+  return obj(parsed, keys, '$');
 }
 
 /** Whether `c` is white space to phase I (css-text-3 §4.1.1). */

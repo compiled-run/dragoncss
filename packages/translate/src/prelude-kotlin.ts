@@ -305,5 +305,228 @@ fun hostFromCodePoints(cps: JsArray<Double>): String {
   for (c in cps) sb.appendCodePoint(c.toInt())
   return sb.toString()
 }
+
+/**
+ * harness/host.ts scanJson: a JSON text read flat, in pre-order (ops 0 null, 1 true, 2 false, 3 number, 4 string, 5 and 6 an
+ * array, 7 and 8 an object, 9 where it stops being JSON), its strings and numbers appended to strs and nums in order.
+ */
+fun hostScanJson(text: String, strs: JsArray<String>, nums: JsArray<Double>): JsArray<Double> {
+  val cps = IntArray(text.length)
+  var n = 0
+  var i = 0
+  while (i < text.length) {
+    val c = text[i]
+    if (c.isHighSurrogate() && i + 1 < text.length && text[i + 1].isLowSurrogate()) {
+      cps[n++] = Character.toCodePoint(c, text[i + 1])
+      i += 2
+    } else {
+      cps[n++] = c.code
+      i += 1
+    }
+  }
+  val scan = HostJsonScan(cps, n)
+  try {
+    scan.value()
+    scan.skipWs()
+    if (scan.pos != n) throw HostJsonFault("trailing characters")
+  } catch (fault: HostJsonFault) {
+    scan.ops.add(HOST_JSON_OPS[9])
+    scan.strs.add(fault.detail)
+  }
+  strs.addAll(scan.strs)
+  nums.addAll(scan.nums)
+  return scan.ops
+}
+
+private class HostJsonFault(val detail: String) : Exception(detail)
+
+/** The ten ops boxed once: a plan reads to millions of ops, and a box per op would be most of the memory reading it takes. */
+private val HOST_JSON_OPS: Array<Double> = Array(10) { it.toDouble() }
+
+private class HostJsonScan(private val cps: IntArray, private val count: Int) {
+  var pos = 0
+  /** Sized for a text of short values (an op per 4 code points), so a big plan is not copied as it grows. */
+  val ops = JsArray<Double>(count / 4 + 16)
+  val strs = JsArray<String>()
+  val nums = JsArray<Double>()
+
+  private fun peek(k: Int = 0): Int = if (pos + k < count) cps[pos + k] else -1
+
+  fun skipWs() {
+    while (true) {
+      val c = peek()
+      if (c != 0x20 && c != 0x09 && c != 0x0A && c != 0x0D) return
+      pos++
+    }
+  }
+
+  private fun expect(cp: Int) {
+    if (peek() != cp) throw HostJsonFault("expected U+" + Integer.toHexString(cp) + " at " + pos)
+    pos++
+  }
+
+  private fun isDigit(c: Int): Boolean = c in 0x30..0x39
+
+  private fun hex4(): Int {
+    var v = 0
+    repeat(4) {
+      val c = peek()
+      val d = when {
+        isDigit(c) -> c - 0x30
+        c in 0x61..0x66 -> c - 0x61 + 10
+        c in 0x41..0x46 -> c - 0x41 + 10
+        else -> throw HostJsonFault("bad hex digit")
+      }
+      v = v * 16 + d
+      pos++
+    }
+    return v
+  }
+
+  private fun string(): String {
+    expect(0x22)
+    val out = StringBuilder()
+    while (true) {
+      val ch = peek()
+      if (ch == -1) throw HostJsonFault("unterminated string")
+      pos++
+      if (ch == 0x22) return out.toString()
+      if (ch < 0x20) throw HostJsonFault("control character in string")
+      if (ch != 0x5C) {
+        out.appendCodePoint(ch)
+        continue
+      }
+      val e = peek()
+      pos++
+      when (e) {
+        0x22, 0x5C, 0x2F -> out.append(e.toChar())
+        0x62 -> out.append(0x08.toChar())
+        0x66 -> out.append(0x0C.toChar())
+        0x6E -> out.append(0x0A.toChar())
+        0x72 -> out.append(0x0D.toChar())
+        0x74 -> out.append(0x09.toChar())
+        0x75 -> {
+          val hi = hex4()
+          if (hi in 0xD800..0xDBFF && peek() == 0x5C && peek(1) == 0x75) {
+            pos += 2
+            val lo = hex4()
+            if (lo !in 0xDC00..0xDFFF) throw HostJsonFault("lone surrogate")
+            out.appendCodePoint((hi - 0xD800) * 0x400 + (lo - 0xDC00) + 0x10000)
+          } else if (hi in 0xD800..0xDFFF) {
+            throw HostJsonFault("lone surrogate")
+          } else {
+            out.append(hi.toChar())
+          }
+        }
+        else -> throw HostJsonFault("bad escape")
+      }
+    }
+  }
+
+  private fun digits() {
+    if (!isDigit(peek())) throw HostJsonFault("digit expected")
+    while (isDigit(peek())) pos++
+  }
+
+  /** A JSON number token, correctly rounded as JSON.parse reads it (as hostParseNumber). */
+  private fun number(): Double {
+    val start = pos
+    if (peek() == 0x2D) pos++
+    if (peek() == 0x30) pos++ else digits()
+    if (peek() == 0x2E) {
+      pos++
+      digits()
+    }
+    if (peek() == 0x65 || peek() == 0x45) {
+      pos++
+      if (peek() == 0x2B || peek() == 0x2D) pos++
+      digits()
+    }
+    val sb = StringBuilder(pos - start)
+    for (k in start until pos) sb.append(cps[k].toChar())
+    return sb.toString().toDouble()
+  }
+
+  private fun word(w: IntArray) {
+    for (cp in w) expect(cp)
+  }
+
+  fun value() {
+    skipWs()
+    val ch = peek()
+    if (ch == 0x7B) {
+      pos++
+      ops.add(HOST_JSON_OPS[7])
+      skipWs()
+      if (peek() == 0x7D) {
+        pos++
+        ops.add(HOST_JSON_OPS[8])
+        return
+      }
+      while (true) {
+        skipWs()
+        val key = string()
+        ops.add(HOST_JSON_OPS[4])
+        strs.add(key)
+        skipWs()
+        expect(0x3A)
+        value()
+        skipWs()
+        if (peek() == 0x2C) {
+          pos++
+          continue
+        }
+        expect(0x7D)
+        ops.add(HOST_JSON_OPS[8])
+        return
+      }
+    }
+    if (ch == 0x5B) {
+      pos++
+      ops.add(HOST_JSON_OPS[5])
+      skipWs()
+      if (peek() == 0x5D) {
+        pos++
+        ops.add(HOST_JSON_OPS[6])
+        return
+      }
+      while (true) {
+        value()
+        skipWs()
+        if (peek() == 0x2C) {
+          pos++
+          continue
+        }
+        expect(0x5D)
+        ops.add(HOST_JSON_OPS[6])
+        return
+      }
+    }
+    when (ch) {
+      0x22 -> {
+        val s = string()
+        ops.add(HOST_JSON_OPS[4])
+        strs.add(s)
+      }
+      0x74 -> {
+        word(intArrayOf(0x74, 0x72, 0x75, 0x65))
+        ops.add(HOST_JSON_OPS[1])
+      }
+      0x66 -> {
+        word(intArrayOf(0x66, 0x61, 0x6C, 0x73, 0x65))
+        ops.add(HOST_JSON_OPS[2])
+      }
+      0x6E -> {
+        word(intArrayOf(0x6E, 0x75, 0x6C, 0x6C))
+        ops.add(HOST_JSON_OPS[0])
+      }
+      else -> {
+        val v = number()
+        ops.add(HOST_JSON_OPS[3])
+        nums.add(v)
+      }
+    }
+  }
+}
 `;
 }
