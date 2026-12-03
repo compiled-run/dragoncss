@@ -26,7 +26,7 @@ import {
 import { buttonContentShift, controlOf, plainBox, searchCancelButtonSize, searchDecorationInlineSize, sliderThumbShift, textEditorShift } from './controls.ts';
 import { layoutFlexContainer } from './flex.ts';
 import type { GridFaults } from './grid.ts';
-import { gridOutOfFlow, layoutGridContainer } from './grid.ts';
+import { gridOutOfFlow, layoutGridContainer, NO_GRID_FAULTS } from './grid.ts';
 import type { Ifc } from './inline.ts';
 import { fontMetricsOf, layoutInline, metricsOf } from './inline.ts';
 import type { MarkerAlignment, MarkerBox } from './marker.ts';
@@ -363,10 +363,36 @@ export function newCtx(measurer: TextMeasurer, devicePixelRatio: number, faults:
   return { measurer, devicePixelRatio, faults, gridFaults, ifcs: new Map(), widthDependence: [], lineEdges, layouts: new Map(), intrinsics: new Map() };
 }
 
-/** A layout this ctx made of a node at these arguments; why: the width dependence it noted, '' for none. */
-export type ContentsMemo = { readonly args: ContentsArgs; readonly result: ContentsResult; readonly why: string };
-/** An intrinsic inline size this ctx measured of a node. */
-export type IntrinsicMemo = { readonly kind: string; readonly size: LU; readonly why: string };
+/**
+ * A layout made of a node at these arguments; why: the width dependence it noted, '' for none; sure: none was noted before it, so why
+ * is the node's own first reason. A ctx with none noted yet takes only a sure memo, as one kept from an earlier layout (KeptLayouts)
+ * may have been made after another reason was noted.
+ */
+export type ContentsMemo = { readonly args: ContentsArgs; readonly result: ContentsResult; readonly why: string; readonly sure: boolean };
+/** An intrinsic inline size measured of a node, with its width dependence as ContentsMemo's. */
+export type IntrinsicMemo = { readonly kind: string; readonly size: LU; readonly why: string; readonly sure: boolean };
+
+/**
+ * What a page session keeps between layouts made with one measurer, ratio and environment and no planted fault (harness
+ * MarklessSession): the inline formatting contexts, layouts and intrinsic sizes made of each node, and each input box resolved for
+ * that environment (environment.ts resolveEnvironment). Nodes are never changed once made, so a node object kept is laid out again
+ * exactly as before; a changed node is a new object and is laid out anew.
+ */
+export type KeptLayouts = { readonly ifcs: Map<LayoutBox, Ifc>; readonly layouts: Map<LayoutBox | ControlBox, ContentsMemo[]>; readonly intrinsics: Map<LayoutBox | ControlBox, IntrinsicMemo[]>; readonly resolved: Map<LayoutBox | ControlBox, LayoutBox | ControlBox> };
+
+export function newKeptLayouts(): KeptLayouts {
+  return { ifcs: new Map(), layouts: new Map(), intrinsics: new Map(), resolved: new Map() };
+}
+
+/** A ctx that reads and adds to what `kept` holds; its width dependence starts empty. */
+export function keptCtx(measurer: TextMeasurer, devicePixelRatio: number, kept: KeptLayouts): Ctx {
+  return { measurer, devicePixelRatio, faults: NO_ENGINE_FAULTS, gridFaults: NO_GRID_FAULTS, ifcs: kept.ifcs, widthDependence: [], lineEdges: 'width', layouts: kept.layouts, intrinsics: kept.intrinsics };
+}
+
+/** Whether a memo with this width dependence answers under ctx. */
+export function memoAnswers(ctx: Ctx, sure: boolean): boolean {
+  return sure || ctx.widthDependence.length > 0;
+}
 
 function sameHeightBasis(a: HeightBasis, b: HeightBasis): boolean {
   if (a.kind === 'definite' && b.kind === 'definite') return a.value === b.value;
@@ -491,7 +517,7 @@ export function layoutContents(ctx: Ctx, node: LayoutBox | ControlBox, a: Conten
   const kept = ctx.layouts.get(node);
   if (kept !== undefined) {
     for (const m of kept) {
-      if (sameContentsArgs(m.args, a)) {
+      if (sameContentsArgs(m.args, a) && memoAnswers(ctx, m.sure)) {
         noteAgain(ctx, m.why);
         return m.result;
       }
@@ -499,7 +525,7 @@ export function layoutContents(ctx: Ctx, node: LayoutBox | ControlBox, a: Conten
   }
   const before = ctx.widthDependence.length;
   const r = layoutContentsOnce(ctx, node, a);
-  const memo: ContentsMemo = { args: a, result: r, why: notedSince(ctx, before) };
+  const memo: ContentsMemo = { args: a, result: r, why: notedSince(ctx, before), sure: before === 0 };
   if (kept === undefined) ctx.layouts.set(node, [memo]);
   else kept.push(memo);
   return r;
