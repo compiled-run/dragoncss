@@ -8,12 +8,12 @@ import type { LU } from './units.ts';
 import { add, clampNegativeToZero, fromCssPx, LU_PER_PX, max, min, snapEdge, sub, ZERO } from './units.ts';
 import type { Edges } from './box.ts';
 import { blockMinMaxWith, containsAbsolute, establishesFormattingContext, hasPercent, INDEFINITE, INDEFINITE_STRETCH, isScrollContainer, resolveBorder, resolveMarginWith, resolvePaddingWith, sumEdges } from './box.ts';
-import type { Ctx, EngineFaults, Strut } from './block.ts';
-import { directionOf, EMPTY_STRUT, newCtx, NO_ENGINE_FAULTS } from './block.ts';
+import type { Ctx, EngineFaults, KeptLayouts, Strut } from './block.ts';
+import { directionOf, EMPTY_STRUT, keptCtx, newCtx, NO_ENGINE_FAULTS } from './block.ts';
 import { NO_GRID_FAULTS } from './grid.ts';
 import { plainBox } from './controls.ts';
 import type { InflowBounds, LayoutRect, LayoutWithInflow } from './layout.ts';
-import { absoluteRects, layoutMeasurer, layoutWithInflow, resolvedInput } from './layout.ts';
+import { absoluteRects, layoutMeasurer, layoutWithInflow, resolvedInput, resolvedInputKept } from './layout.ts';
 import { UnsupportedSignal } from './unsupported.ts';
 import { placeLines } from './inline.ts';
 import { isAtomicInline } from './inline-box.ts';
@@ -113,13 +113,22 @@ export function scrollMetricsWithFaults(given: LayoutInput, measurer: TextMeasur
  * NO_GRID_FAULTS), which this would otherwise make again.
  */
 export function scrollMetricsOfPlaced(given: LayoutInput, measurer: TextMeasurer, viewportDirection: Direction, faults: EngineFaults, placed: LayoutWithInflow): ScrollMetricsResult {
+  return metricsOfPlaced(given, measurer, viewportDirection, faults, placed, null);
+}
+
+/** scrollMetricsOfPlaced without planted faults, of a layout made with layoutWithInflowKept and the same `kept`. */
+export function scrollMetricsOfPlacedKept(given: LayoutInput, measurer: TextMeasurer, viewportDirection: Direction, placed: LayoutWithInflow, kept: KeptLayouts): ScrollMetricsResult {
+  return metricsOfPlaced(given, measurer, viewportDirection, NO_ENGINE_FAULTS, placed, kept);
+}
+
+function metricsOfPlaced(given: LayoutInput, measurer: TextMeasurer, viewportDirection: Direction, faults: EngineFaults, placed: LayoutWithInflow, kept: KeptLayouts | null): ScrollMetricsResult {
   const r = placed.result;
   if (r.kind !== 'ok') return { kind: 'refused', nodeId: r.unsupported.nodeId, detail: `${r.unsupported.code}: ${r.unsupported.detail}` };
   const m = layoutMeasurer(measurer, faults);
   try {
     // The input as the layout above resolved it, with the caller's measurer.
-    const input = resolvedInput(given, measurer, faults);
-    const ctx: Ctx = newCtx(m, input.devicePixelRatio, faults, NO_GRID_FAULTS, 'width');
+    const input = kept === null ? resolvedInput(given, measurer, faults) : resolvedInputKept(given, measurer, kept);
+    const ctx: Ctx = kept === null ? newCtx(m, input.devicePixelRatio, faults, NO_GRID_FAULTS, 'width') : keptCtx(m, input.devicePixelRatio, kept);
     const ix = indexOf(ctx, input, absoluteRects(r.boxes), placed.inflow);
     controlRefusal(ix);
     const containers: ScrollMetrics[] = [];
@@ -175,13 +184,22 @@ export function scrollRangesWithFaults(given: LayoutInput, measurer: TextMeasure
  * NO_GRID_FAULTS), which this would otherwise make again.
  */
 export function scrollRangesOfPlaced(given: LayoutInput, measurer: TextMeasurer, faults: EngineFaults, placed: LayoutWithInflow): ScrollRangesResult {
+  return rangesOfPlaced(given, measurer, faults, placed, null);
+}
+
+/** scrollRangesOfPlaced without planted faults, of a layout made with layoutWithInflowKept and the same `kept`. */
+export function scrollRangesOfPlacedKept(given: LayoutInput, measurer: TextMeasurer, placed: LayoutWithInflow, kept: KeptLayouts): ScrollRangesResult {
+  return rangesOfPlaced(given, measurer, NO_ENGINE_FAULTS, placed, kept);
+}
+
+function rangesOfPlaced(given: LayoutInput, measurer: TextMeasurer, faults: EngineFaults, placed: LayoutWithInflow, kept: KeptLayouts | null): ScrollRangesResult {
   const r = placed.result;
   if (r.kind !== 'ok') return { kind: 'refused', nodeId: r.unsupported.nodeId, detail: `${r.unsupported.code}: ${r.unsupported.detail}` };
   let ix: Index;
   try {
     // The input as the layout above resolved it, with the caller's measurer (as scrollMetricsWithFaults).
-    const input = resolvedInput(given, measurer, faults);
-    const ctx: Ctx = newCtx(layoutMeasurer(measurer, faults), input.devicePixelRatio, faults, NO_GRID_FAULTS, 'width');
+    const input = kept === null ? resolvedInput(given, measurer, faults) : resolvedInputKept(given, measurer, kept);
+    const ctx: Ctx = kept === null ? newCtx(layoutMeasurer(measurer, faults), input.devicePixelRatio, faults, NO_GRID_FAULTS, 'width') : keptCtx(layoutMeasurer(measurer, faults), input.devicePixelRatio, kept);
     ix = indexOf(ctx, input, absoluteRects(r.boxes), placed.inflow);
   } catch (e) {
     if (e instanceof UnsupportedSignal) return { kind: 'refused', nodeId: e.unsupported.nodeId, detail: `${e.unsupported.code}: ${e.unsupported.detail}` };

@@ -1,0 +1,222 @@
+// A page session (harness.ts MarklessSession): every layout made in one session answers byte for byte as a fresh layout from the
+// plan sent once (runMarklessLayoutWithPlan, runMarklessRowsLayoutWithPlan), whatever was laid out in it before.
+import { readdirSync, readFileSync } from 'node:fs';
+import { afterAll, beforeAll, describe, expect, it } from 'vitest';
+import { marklessStyleExport } from '../src/markless-style-input.ts';
+import type { ExportGroup } from '../src/native-style-export.ts';
+import { repoPath } from '../src/paths.ts';
+import { systemFontsFor } from '../src/system-fonts/provider.ts';
+
+type Shaper = never;
+type Parsed = { readonly plan: unknown };
+type Session = { readonly json: { now: { boxes: Map<unknown, unknown> } } };
+const harness = (await import(new URL('../../translate/harness/harness.ts', import.meta.url).href)) as {
+  parseMarklessPlan(text: string): Parsed;
+  runMarklessLayoutWithPlan(line: string, sent: Parsed): string;
+  runMarklessRowsLayoutWithPlan(line: string, sent: Parsed, shaper: Shaper): string;
+  newMarklessSession(sent: Parsed): Session;
+  runMarklessLayoutInSession(line: string, session: Session): string;
+  runMarklessRowsLayoutInSession(line: string, session: Session, shaper: Shaper): string;
+};
+
+const { bitsHex } = (await import(new URL('../../translate/harness/host.ts', import.meta.url).href)) as { bitsHex(x: number): string };
+
+const DIR = 'examples/markless-styles/input';
+const INPUTS = readdirSync(repoPath(DIR)).filter((f) => f.endsWith('.native-style-input.json')).sort();
+const SAFE = { top: 0, right: 0, bottom: 0, left: 0 };
+const NOTCH = { top: 47, right: 0, bottom: 34, left: 0 };
+
+const exportOf = (file: string) => {
+  const path = `${DIR}/${file}`;
+  return marklessStyleExport(readFileSync(repoPath(path), 'utf8'), path, undefined, 'system', undefined, true).exported;
+};
+
+type RowsFields = { readonly key: string; readonly assignment: number; readonly title: string };
+
+/**
+ * The rows example's lines in a host's order: rows added, a title typed, rows reordered and removed, a row's state changed. Its
+ * rows take the example's assignments 1 and 3, whose trees hold the row's boxes.
+ */
+function rowsJourney(): RowsFields[][] {
+  const a = (k: number): number => (k % 2 === 0 ? 1 : 3);
+  return [
+    [],
+    [{ key: 'a', assignment: a(0), title: 'Groceries' }],
+    [{ key: 'a', assignment: a(0), title: 'Groceries' }, { key: 'b', assignment: a(1), title: 'Call the plumber' }],
+    [{ key: 'a', assignment: a(0), title: 'Groceries and bread' }, { key: 'b', assignment: a(1), title: 'Call the plumber' }],
+    [{ key: 'a', assignment: a(0), title: 'Groceries and bread' }, { key: 'b', assignment: a(1), title: 'Call the plumber' }, { key: 'c', assignment: a(2), title: ' Water the plants ' }],
+    [{ key: 'c', assignment: a(2), title: ' Water the plants ' }, { key: 'a', assignment: a(0), title: 'Groceries and bread' }, { key: 'b', assignment: a(1), title: 'Call the plumber' }],
+    [{ key: 'c', assignment: a(1), title: ' Water the plants ' }, { key: 'a', assignment: a(0), title: 'Groceries and bread' }],
+    [{ key: 'a', assignment: a(0), title: 'Groceries' }],
+    [{ key: 'a', assignment: a(0), title: 'Groceries' }, { key: 'b', assignment: a(1), title: 'Call the plumber' }],
+  ];
+}
+
+describe('a Markless page session', () => {
+  let was: string | undefined;
+  beforeAll(() => {
+    was = process.env['DRAGON_STATE_GROUPS'];
+  });
+  afterAll(() => {
+    if (was === undefined) delete process.env['DRAGON_STATE_GROUPS'];
+    else process.env['DRAGON_STATE_GROUPS'] = was;
+  });
+
+  it('lays every assignment of every example page out, forward, back and at a second safe area, as fresh layouts do', () => {
+    delete process.env['DRAGON_STATE_GROUPS'];
+    let compared = 0;
+    for (const file of INPUTS) {
+      const exported = exportOf(file);
+      for (const t of ['ios', 'android'] as const) {
+        const x = exported.targets[t];
+        if (x === undefined || x.plan === undefined || x.plan === null) continue;
+        const sent = harness.parseMarklessPlan(JSON.stringify(x.plan));
+        const session = harness.newMarklessSession(sent);
+        const slots = exported.slots === undefined || exported.slots.length === 0 ? {} : { slots: exported.slots.map((s) => bitsHex(s.initial)) };
+        const order = [...x.assignments.keys(), ...[...x.assignments.keys()].reverse()];
+        for (const safeArea of [SAFE, NOTCH, SAFE]) {
+          for (const k of order) {
+            const line = JSON.stringify({ assignment: k, dpr: x.dpr, viewport: x.viewport, safeArea, ...slots, sticky: true, textAreas: true });
+            const want = harness.runMarklessLayoutWithPlan(line, sent);
+            expect(harness.runMarklessLayoutInSession(line, session), `${file} ${t} assignment ${k}`).toBe(want);
+            if (want.startsWith('["ok"')) compared++;
+          }
+        }
+      }
+    }
+    expect(compared).toBeGreaterThan(300);
+  });
+
+  it("lays a list's rows out through additions, typing, reordering, removals and row state changes as fresh layouts do", () => {
+    delete process.env['DRAGON_STATE_GROUPS'];
+    const x0 = exportOf('rows.native-style-input.json');
+    let compared = 0;
+    for (const t of ['ios', 'android'] as const) {
+      const x = x0.targets[t]!;
+      const sent = harness.parseMarklessPlan(JSON.stringify(x.plan));
+      const shaper = systemFontsFor(t, x.dpr).shaper as never;
+      const repeat = x.planRepeats![0]!;
+      const session = harness.newMarklessSession(sent);
+      for (let k = 0; k < x.assignments.length; k++) {
+        for (const rows of rowsJourney()) {
+          const line = JSON.stringify({ assignment: k, dpr: x.dpr, viewport: x.viewport, safeArea: SAFE, rows: [{ parent: repeat.parent, template: repeat.template, rows: rows.map((r) => ({ key: r.key, assignment: r.assignment, texts: [['h6:text0', r.title]] })) }], sticky: true, textAreas: true });
+          const want = harness.runMarklessRowsLayoutWithPlan(line, sent, shaper);
+          expect(harness.runMarklessRowsLayoutInSession(line, session, shaper), `${t} assignment ${k}, rows ${rows.map((r) => r.key).join('')}`).toBe(want);
+          if (want.startsWith('["ok"')) compared++;
+        }
+      }
+    }
+    expect(compared).toBeGreaterThan(30);
+  });
+
+  it("lays a factored page's entries out in every order a host can move between them as fresh layouts do", () => {
+    process.env['DRAGON_STATE_GROUPS'] = 'always';
+    const x0 = exportOf('groups.native-style-input.json');
+    let compared = 0;
+    for (const t of ['ios', 'android'] as const) {
+      const x = x0.targets[t]!;
+      expect(x.groups as readonly ExportGroup[] | undefined, t).toBeDefined();
+      const plan = x.plan as unknown as { assignments: readonly unknown[]; groups: readonly ({ first: number; count: number } & Record<string, unknown>)[] } & Record<string, unknown>;
+      const oneEach = plan.groups.map((g, i) => ({ ...g, first: i + 1, count: 1 }));
+      const sent = harness.parseMarklessPlan(JSON.stringify({ ...plan, groups: oneEach }));
+      const session = harness.newMarklessSession(sent);
+      const pages = plan.groups.length === 0 ? 0 : plan.groups[0]!.first;
+      let combos: number[][] = [];
+      for (let page = 0; page < pages; page++) {
+        let more: number[][] = [[page]];
+        for (const g of plan.groups) more = more.flatMap((c) => Array.from({ length: g.count }, (_, j) => [...c, g.first + j]));
+        combos = [...combos, ...more];
+      }
+      for (const entries of [...combos, ...[...combos].reverse(), ...combos]) {
+        const line = JSON.stringify({ assignment: 0, dpr: x.dpr, viewport: x.viewport, safeArea: SAFE, groups: plan.groups.map(() => 0), sticky: true, textAreas: true, entries });
+        const want = harness.runMarklessLayoutWithPlan(line, sent);
+        expect(harness.runMarklessLayoutInSession(line, session), `${t} entries ${entries.join(',')}`).toBe(want);
+        if (want.startsWith('["ok"')) compared++;
+      }
+    }
+    expect(compared).toBeGreaterThan(12);
+  });
+
+  it('answers a refused line as a fresh layout does, and the session still answers the next line', () => {
+    delete process.env['DRAGON_STATE_GROUPS'];
+    const x = exportOf('fluid.native-style-input.json').targets.ios!;
+    const sent = harness.parseMarklessPlan(JSON.stringify(x.plan));
+    const session = harness.newMarklessSession(sent);
+    const good = JSON.stringify({ assignment: 0, dpr: x.dpr, viewport: x.viewport, safeArea: SAFE });
+    for (const line of [good, JSON.stringify({ assignment: 0, dpr: x.dpr, viewport: x.viewport, safeArea: SAFE, plan: {} }), JSON.stringify({ assignment: 0, dpr: 7, viewport: x.viewport, safeArea: SAFE }), '[]', good]) {
+      expect(harness.runMarklessLayoutInSession(line, session), line).toBe(harness.runMarklessLayoutWithPlan(line, sent));
+    }
+  });
+
+  it('answers a line it has answered from that answer, and lays it out again for another shaper', () => {
+    delete process.env['DRAGON_STATE_GROUPS'];
+    const x = exportOf('rows.native-style-input.json').targets.ios!;
+    const sent = harness.parseMarklessPlan(JSON.stringify(x.plan));
+    const real = systemFontsFor('ios', x.dpr).shaper as unknown as { shape(...a: unknown[]): number[]; fallback(...a: unknown[]): string };
+    // Another shaper: every glyph twice as wide, so a row's typed title breaks and measures differently.
+    const wide = { shape: (...a: unknown[]): number[] => real.shape(...a).map((v, i) => (i % 7 === 2 ? v * 2 : v)), fallback: (...a: unknown[]): string => real.fallback(...a) };
+    const repeat = x.planRepeats![0]!;
+    const line = JSON.stringify({ assignment: 1, dpr: x.dpr, viewport: x.viewport, safeArea: SAFE, rows: [{ parent: repeat.parent, template: repeat.template, rows: [{ key: 'a', assignment: 1, texts: [['h6:text0', 'Groceries, bread, eggs, milk and a very long list of other things to buy tonight']] }] }] });
+    const session = harness.newMarklessSession(sent);
+    const narrow = harness.runMarklessRowsLayoutWithPlan(line, sent, real as never);
+    const wider = harness.runMarklessRowsLayoutWithPlan(line, sent, wide as never);
+    expect(narrow.startsWith('["ok"')).toBe(true);
+    expect(wider).not.toBe(narrow);
+    expect(harness.runMarklessRowsLayoutInSession(line, session, real as never)).toBe(narrow);
+    expect(harness.runMarklessRowsLayoutInSession(line, session, real as never)).toBe(narrow);
+    expect(harness.runMarklessRowsLayoutInSession(line, session, wide as never)).toBe(wider);
+    expect(harness.runMarklessRowsLayoutInSession(line, session, real as never)).toBe(narrow);
+  });
+
+  it('still answers as fresh layouts do across the turns a long-lived session makes (past 256 calls)', () => {
+    delete process.env['DRAGON_STATE_GROUPS'];
+    const x = exportOf('rows.native-style-input.json').targets.ios!;
+    const sent = harness.parseMarklessPlan(JSON.stringify(x.plan));
+    const shaper = systemFontsFor('ios', x.dpr).shaper as never;
+    const repeat = x.planRepeats![0]!;
+    const session = harness.newMarklessSession(sent);
+    let compared = 0;
+    for (let i = 0; i < 300; i++) {
+      // A title typed one character at a time, every tenth call a refused line, and the safe area moving now and then.
+      const rows = i % 10 === 9 ? [{ key: 'a', assignment: 1, texts: [['no-such-leaf', 'x']] }] : [{ key: 'a', assignment: 1, texts: [['h6:text0', `Groceries ${'x'.repeat(i % 40)}`]] }, { key: 'b', assignment: 3, texts: [['h6:text0', 'Call the plumber']] }];
+      const line = JSON.stringify({ assignment: 1, dpr: x.dpr, viewport: x.viewport, safeArea: i % 50 < 25 ? SAFE : NOTCH, rows: [{ parent: repeat.parent, template: repeat.template, rows }] });
+      const want = harness.runMarklessRowsLayoutWithPlan(line, sent, shaper);
+      expect(harness.runMarklessRowsLayoutInSession(line, session, shaper), `call ${i}`).toBe(want);
+      if (want.startsWith('["ok"')) compared++;
+    }
+    expect(compared).toBe(270);
+  });
+
+  it("PLANTED: a session that keeps a row's box by its id rather than by the node it was decoded from answers a typed title stale", () => {
+    delete process.env['DRAGON_STATE_GROUPS'];
+    const x = exportOf('rows.native-style-input.json').targets.ios!;
+    const sent = harness.parseMarklessPlan(JSON.stringify(x.plan));
+    const shaper = systemFontsFor('ios', x.dpr).shaper as never;
+    const repeat = x.planRepeats![0]!;
+    const session = harness.newMarklessSession(sent);
+    // The fault: a box is found again by the id of the JSON node it came from, so a row whose title changed keeps its old box.
+    const byId = new Map<string, unknown>();
+    const idOf = (o: unknown): string => {
+      const v = o as { kind: string; values?: Map<string, { kind: string; text?: string }> };
+      const id = v.kind === 'obj' ? v.values?.get('id') : undefined;
+      return id !== undefined && id.kind === 'str' ? (id.text as string) : '';
+    };
+    const boxes = session.json.now.boxes;
+    const get = boxes.get.bind(boxes);
+    const set = boxes.set.bind(boxes);
+    boxes.get = (o: unknown) => get(o) ?? byId.get(idOf(o));
+    boxes.set = (o: unknown, b: unknown) => {
+      if (idOf(o) !== '') byId.set(idOf(o), b);
+      return set(o, b);
+    };
+    const line = (title: string): string => JSON.stringify({ assignment: 1, dpr: x.dpr, viewport: x.viewport, safeArea: SAFE, rows: [{ parent: repeat.parent, template: repeat.template, rows: [{ key: 'a', assignment: 1, texts: [['h6:text0', title]] }] }] });
+    const first = line('Groceries');
+    const want = harness.runMarklessRowsLayoutWithPlan(first, sent, shaper);
+    expect(want.startsWith('["ok"')).toBe(true);
+    expect(harness.runMarklessRowsLayoutInSession(first, session, shaper)).toBe(want);
+    const typed = line('Groceries, bread, eggs, milk and a very long list of other things to buy on the way home tonight');
+    const stale = harness.runMarklessRowsLayoutInSession(typed, session, shaper);
+    expect(stale.startsWith('["ok"')).toBe(true);
+    expect(stale).not.toBe(harness.runMarklessRowsLayoutWithPlan(typed, sent, shaper));
+  });
+});

@@ -128,6 +128,8 @@ type Env = {
   readonly faults: EngineFaults;
   /** The node being resolved, which a refusal names. */
   readonly node: string;
+  /** Each box already resolved in this environment (block.ts KeptLayouts), or null to resolve every box. */
+  readonly resolved: Map<LayoutBox | ControlBox, LayoutBox | ControlBox> | null;
 };
 
 /** Blink's initial font size (medium), which planted fault rootFontSizeIgnored reads for rem. */
@@ -149,6 +151,11 @@ export function applyEnvironment(input: LayoutInput, faults: EngineFaults): Layo
 
 /** The input resolved for its environment with the measurer's font metrics, in zoomed px with devicePixelRatio 1. */
 export function resolveEnvironment(input: LayoutInput, faults: EngineFaults, measurer: TextMeasurer): LayoutInput {
+  return resolveEnvironmentKept(input, faults, measurer, null);
+}
+
+/** resolveEnvironment, reading and adding to `resolved`, which holds boxes resolved in this same environment. */
+export function resolveEnvironmentKept(input: LayoutInput, faults: EngineFaults, measurer: TextMeasurer, resolved: Map<LayoutBox | ControlBox, LayoutBox | ControlBox> | null): LayoutInput {
   const z = input.devicePixelRatio;
   if (z === 1 && !boxNeedsEnvironment(input.root, faults)) return input;
   const u = input.viewportUnits;
@@ -165,6 +172,7 @@ export function resolveEnvironment(input: LayoutInput, faults: EngineFaults, mea
     measurer,
     faults,
     node: input.root.id,
+    resolved,
   };
   const viewport = z === 1 ? input.viewport : { width: zoomViewportPx(input.viewport.width, z), height: zoomViewportPx(input.viewport.height, z) };
   return { viewport, devicePixelRatio: 1, viewportUnits: input.viewportUnits, safeArea: input.safeArea, rootFontSize: input.rootFontSize, root: resolveBox(input.root, env) };
@@ -247,8 +255,12 @@ function atElement(parent: Env, id: string, s: LayoutStyle): Env {
 }
 
 function resolveBox(b: LayoutBox, parent: Env): LayoutBox {
+  const kept = parent.resolved === null ? undefined : parent.resolved.get(b);
+  if (kept !== undefined && kept.kind === 'box') return kept;
   const env = atElement(parent, b.id, b.style);
-  return { kind: 'box', id: b.id, boxType: b.boxType, style: resolveStyle(b.style, env), strut: resolveStrutOf(b, env), marker: b.marker === null ? null : resolveMarker(b.marker, env), children: resolveChildren(b.children, env) };
+  const r: LayoutBox = { kind: 'box', id: b.id, boxType: b.boxType, style: resolveStyle(b.style, env), strut: resolveStrutOf(b, env), marker: b.marker === null ? null : resolveMarker(b.marker, env), children: resolveChildren(b.children, env) };
+  if (parent.resolved !== null) parent.resolved.set(b, r);
+  return r;
 }
 
 function resolveStrutOf(b: LayoutBox | ControlBox, env: Env): LineStrut | null {
@@ -261,6 +273,14 @@ function resolveChildren(children: readonly (LayoutBox | ControlBox | ReplacedLe
 
 /** A control box in zoomed px: a range's default track length is zoomed in float as Blink does (controls.ts zoomTrackLength). */
 function resolveControl(b: ControlBox, parent: Env): ControlBox {
+  const kept = parent.resolved === null ? undefined : parent.resolved.get(b);
+  if (kept !== undefined && kept.kind === 'control') return kept;
+  const r = resolveControlOnce(b, parent);
+  if (parent.resolved !== null) parent.resolved.set(b, r);
+  return r;
+}
+
+function resolveControlOnce(b: ControlBox, parent: Env): ControlBox {
   const env = atElement(parent, b.id, b.style);
   const c = b.control;
   const style = resolveStyle(b.style, env);
