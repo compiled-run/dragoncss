@@ -1,8 +1,8 @@
 // SELD-R2 PR 4 (notes/T064-seld-r2-spec.md R7, R12): the interaction tables and faults as typed literals of the translated engine.
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { fileURLToPath } from 'node:url';
-import { describe, expect, it } from 'vitest';
+import { fileURLToPath, pathToFileURL } from 'node:url';
+import { beforeAll, describe, expect, it } from 'vitest';
 import type { InteractionTables } from '@dragon/layout';
 import { INTERACTION_FAULT_FIELDS, INTERACTION_TABLE_FIELDS, InteractionEmitError, interactionFaultsLit, interactionSupport, interactionTablesLit, TRACE_LINE, traceLineOf } from '../src/emit/runtime/interaction.ts';
 
@@ -10,11 +10,18 @@ const generated = fileURLToPath(new URL('../../layout/generated/', import.meta.u
 const swift = readFileSync(join(generated, 'swift/Sources/DragonLayout/RtInteraction.swift'), 'utf8');
 const kotlin = readFileSync(join(generated, 'kotlin/src/main/kotlin/dev/dragon/layout/RtInteraction.kt'), 'utf8');
 
+// The Swift emitter prints a record's init parameters in the order of its lowered class's fields, struct or class alike.
+type Decl = { readonly kind: string; readonly name: string; readonly fields?: readonly { readonly name: string }[] };
+let decls: readonly Decl[] = [];
+beforeAll(async () => {
+  const { lowerAll } = (await import(pathToFileURL(fileURLToPath(new URL('../../translate/src/generate.ts', import.meta.url))).href)) as { lowerAll: () => { engine: { decls: readonly Decl[] } } };
+  decls = lowerAll().engine.decls;
+}, 120_000);
+
 function swiftParams(cls: string): string[] {
-  const at = swift.indexOf(`public final class ${cls} `);
-  expect(at, cls).toBeGreaterThan(-1);
-  const init = /public init\(([^)]*)\)/.exec(swift.slice(at));
-  return (init?.[1] ?? '').split(', ').map((p) => /^_ ([A-Za-z0-9]+):/.exec(p)?.[1] ?? `?${p}`);
+  const d = decls.find((x) => x.kind === 'class' && x.name === cls);
+  expect(d, cls).toBeDefined();
+  return (d?.fields ?? []).map((f) => f.name);
 }
 
 function kotlinParams(cls: string): string[] {

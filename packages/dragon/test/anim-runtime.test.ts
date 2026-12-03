@@ -3,22 +3,28 @@
 // step); and the display driver, which only a mount that asks for it runs, so the lanes' clock stays the script's.
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { fileURLToPath } from 'node:url';
-import { describe, expect, it } from 'vitest';
+import { fileURLToPath, pathToFileURL } from 'node:url';
+import { beforeAll, describe, expect, it } from 'vitest';
 import type { AnimTables } from '@dragon/layout';
 import { AnimEmitError, animSupport, animTablesLit, FAULT_ARITY, TABLE_FIELDS } from '../src/emit/runtime/anim.ts';
 import { emitNativeSupport } from '../src/emit/native-support.ts';
 
 const generated = fileURLToPath(new URL('../../layout/generated/', import.meta.url));
-const swiftSources = ['RtAnimator.swift', 'RtEasing.swift'].map((f) => readFileSync(join(generated, 'swift/Sources/DragonLayout', f), 'utf8')).join('\n');
 const kotlinSources = ['RtAnimator.kt', 'RtEasing.kt'].map((f) => readFileSync(join(generated, 'kotlin/src/main/kotlin/dev/dragon/layout', f), 'utf8')).join('\n');
 
-/** The parameter names of a generated Swift class's init, in order. */
+// The Swift emitter prints a record's init parameters in the order of its lowered class's fields, struct or class alike.
+type Decl = { readonly kind: string; readonly name: string; readonly fields?: readonly { readonly name: string }[] };
+let decls: readonly Decl[] = [];
+beforeAll(async () => {
+  const { lowerAll } = (await import(pathToFileURL(fileURLToPath(new URL('../../translate/src/generate.ts', import.meta.url))).href)) as { lowerAll: () => { engine: { decls: readonly Decl[] } } };
+  decls = lowerAll().engine.decls;
+}, 120_000);
+
+/** The parameter names of a translated Swift record's init, in order. */
 function swiftParams(cls: string): string[] {
-  const at = swiftSources.indexOf(`public final class ${cls} `);
-  expect(at, cls).toBeGreaterThan(-1);
-  const init = /public init\(([^)]*)\)/.exec(swiftSources.slice(at));
-  return (init?.[1] ?? '').split(', ').map((p) => (/^_ ([A-Za-z0-9]+):/.exec(p)?.[1] ?? `?${p}`));
+  const d = decls.find((x) => x.kind === 'class' && x.name === cls);
+  expect(d, cls).toBeDefined();
+  return (d?.fields ?? []).map((f) => f.name);
 }
 
 /** The constructor property names of a generated Kotlin class, in order. */
