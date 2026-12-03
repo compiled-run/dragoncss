@@ -947,7 +947,7 @@ public final class DragonTree {
     // A text leaf's, inline box's or <br>'s container is the block container of its inline formatting context, through any
     // inline boxes.
     var inlineIds = Set<String>()
-    func walkInline(_ c: any U_InlineBox_LineBreak_TextLeaf, _ container: String) {
+    func walkInline(_ c: U_InlineBox_LineBreak_TextLeaf, _ container: String) {
       if let t = c as? TextLeaf { zParent[t.id.description] = container }
       else if let ib = c as? InlineBox {
         inlineIds.insert(ib.id.description)
