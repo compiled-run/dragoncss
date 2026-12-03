@@ -120,7 +120,7 @@ export type Builtin =
   | 'bytesNew' | 'bytesLength' | 'bytesIndex' | 'bytesSet'
   | 'strCodePoints' | 'strCodePointAt0' | 'numToStringRadix16' | 'strToUpperCase' | 'numToString'
   | 'mapGet' | 'mapSet' | 'mapHas'
-  | 'hostBitsHex' | 'hostHexBits' | 'hostParseNumber' | 'hostFromCodePoint'
+  | 'hostBitsHex' | 'hostHexBits' | 'hostParseNumber' | 'hostFromCodePoint' | 'hostScanJson'
   /** Planted fault int32-cumulative only: narrows to a 32-bit integer. */
   | 'plantInt32';
 

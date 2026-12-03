@@ -415,6 +415,8 @@ export class KotlinEmitter {
         return `hostParseNumber(${x})`;
       case 'hostFromCodePoint':
         return `hostFromCodePoints(${x})`;
+      case 'hostScanJson':
+        return `hostScanJson(${x}, ${y}, ${a[2]})`;
       case 'plantInt32':
         return `(${x}).toLong().toInt().toDouble()`;
     }

@@ -384,6 +384,40 @@ export function libraryCases(): string[] {
   return out;
 }
 
+// ---------------------------------------------------------------- JSON reader corpus
+
+/**
+ * Texts the harness's JSON reader must read to the same answer natively: edge cases, then library lines broken in one place.
+ * None is empty or holds a line break, since a native run reads one case per non-empty line. No break cuts between the two
+ * halves of a surrogate pair: the corpus file is UTF-8, so a lone surrogate would reach the native run as U+FFFD and the case
+ * would test the file, not the reader (escaped lone surrogates, `\ud83d`, are edge cases above).
+ */
+const JSON_EDGES = [
+  'null', 'nul', '0', '-0', '-', '01', '1.', '1.5e', '1e+', '1E-7', '-1.25e+300', '1e400', '123456789012345678901234567890', '""', '"a', '"\\u00e9"', '"\\ud83d\\ude00"',
+  '"\\ud83d"', '"\\ude00"', '"\\ud83dx"', '"\\ud83d\\u0041"', '"\\uZZZZ"', '"\\q"', '"\u0001"', '"\u{1F600}"', '[]', '[', '[1,]', '[,1]', '[1 2]', '{}', '{', '{"a"}', '{"a":}',
+  '{"a":1,}', '{"a":1,"a":2}', '{"a":1,"a":[}', '{1:2}', '[1] x', '["round"]\t ', 'NaN', '+1', '.5', ' ',
+];
+const JSON_BREAKS = ['"', '\\', ',', ':', '{', '}', '[', ']', ' ', 'x', 'u', '0', '-', 'e', '.', '\u0001', '\u{1F600}'];
+
+export function jsonCases(): string[] {
+  const r = new Rng(CORPUS_SPEC.seed * 41);
+  const out = [...JSON_EDGES];
+  const lines = libraryCases();
+  const splitsPair = (s: string, i: number) => {
+    const before = s.charCodeAt(i - 1);
+    const after = s.charCodeAt(i);
+    return before >= 0xd800 && before <= 0xdbff && after >= 0xdc00 && after <= 0xdfff;
+  };
+  while (out.length < JSON_EDGES.length + 2000) {
+    const line = r.pick(lines);
+    const at = 1 + r.int(line.length - 1);
+    const how = r.int(3);
+    if (splitsPair(line, at) || (how !== 0 && splitsPair(line, at + 1))) continue;
+    out.push(how === 0 ? line.slice(0, at) : how === 1 ? line.slice(0, at) + line.slice(at + 1) : line.slice(0, at) + r.pick(JSON_BREAKS) + line.slice(at + 1));
+  }
+  return out;
+}
+
 export type VectorCase = { readonly file: string; readonly line: string; readonly output: unknown; readonly measurer: string };
 
 export const VECTORS_DIR = join(ROOT, 'packages/layout/vectors');
@@ -777,6 +811,7 @@ export function buildCorpus(): Corpus {
   const band = bandCases();
   const pointer = pointerCases();
   const select = selectCases();
+  const json = jsonCases();
   const suites: Suite[] = [
     { name: 'vectors', mode: 'engine', lines: vLines, expected: vLines.map(runEngineCase) },
     { name: 'units', mode: 'units', lines: units, expected: units.map(runUnitsCase) },
@@ -796,6 +831,8 @@ export function buildCorpus(): Corpus {
     { name: 'pointer', mode: 'library', lines: pointer, expected: bandExpected(pointer) },
     // T154 slice 2a: the selection model over the select-model documents, after interaction.
     { name: 'select', mode: 'library', lines: select, expected: selectExpected(select) },
+    // The harness's JSON reader (host scanJson, native on the phones): broken texts fault at the same place with the same reason.
+    { name: 'json', mode: 'library', lines: json, expected: json.map(runLibraryCase) },
   ];
   const d = digestsOf(suites);
   return { suites, vectors, engineSplit: split(suites[2]?.expected ?? []), digest: d.digest, digests: d.digests };
