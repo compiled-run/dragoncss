@@ -8,5 +8,7 @@ export default defineConfig({
     globalSetup: ['scripts/vitest-tmpdir.ts'],
     testTimeout: 120_000,
     hookTimeout: 120_000,
+    // Node 24's V8 13.6 can miscompile a Maglev on-stack replacement when a GC lands during the compile, so a field read returns another object's value (dragoncss#807).
+    execArgv: ['--no-maglev'],
   },
 });
