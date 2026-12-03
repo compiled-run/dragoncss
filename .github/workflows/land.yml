@@ -109,10 +109,10 @@ jobs:
           persist-credentials: false
       # No package manager runs in this job: its package.json commands are not reviewed as code, and the driver's scripts import
       # only node: built-ins (land-trusted.test.ts checks their import closure), so nothing is installed.
-      - name: Set up Node 24.15.0
+      - name: Set up Node 26.14.0
         uses: actions/setup-node@v4
         with:
-          node-version: '24.15.0'
+          node-version: '26.14.0'
       # What pnpm setup:git sets, with the merge drivers as the trusted checkout's scripts by absolute path (the driver checks
       # the same, trustedGitConfig), and a tree's symlinks checked out as plain files.
       - name: Set up git
@@ -184,10 +184,10 @@ jobs:
         with:
           ref: ${{ github.sha }}
           persist-credentials: false
-      - name: Set up Node 24.15.0
+      - name: Set up Node 26.14.0
         uses: actions/setup-node@v4
         with:
-          node-version: '24.15.0'
+          node-version: '26.14.0'
       - name: Download the handoff
         uses: actions/download-artifact@v4
         with:

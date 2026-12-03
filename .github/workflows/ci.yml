@@ -52,7 +52,7 @@ jobs:
       - name: Set up Node 24
         uses: actions/setup-node@v4
         with:
-          node-version: '24'
+          node-version: '26'
           cache: pnpm
       # land.yml holds the landing token, land-checks.yml runs a tree's commands for it, and device-refresh.yml merges into master;
       # actionlint (with shellcheck) checks their expressions and shell steps. Only these three: the others use custom runner labels actionlint does not know.

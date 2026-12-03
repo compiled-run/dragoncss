@@ -62,7 +62,7 @@ jobs:
           path: target
       - uses: actions/setup-node@v4
         with:
-          node-version: '24.15.0'
+          node-version: '26.14.0'
       - id: r
         name: Sort the requested files into their groups
         env:
@@ -121,7 +121,7 @@ jobs:
           version: 10.33.2
       - uses: actions/setup-node@v4
         with:
-          node-version: '24.15.0'
+          node-version: '26.14.0'
           cache: pnpm
       - run: pnpm install --frozen-lockfile
       - &vitest
@@ -236,7 +236,7 @@ jobs:
           version: 10.33.2
       - uses: actions/setup-node@v4
         with:
-          node-version: '24.15.0'
+          node-version: '26.14.0'
           cache: pnpm
       - run: pnpm install --frozen-lockfile
       - uses: actions/setup-java@v4
@@ -295,7 +295,7 @@ jobs:
           version: 10.33.2
       - uses: actions/setup-node@v4
         with:
-          node-version: '24.15.0'
+          node-version: '26.14.0'
           cache: pnpm
       - run: pnpm install --frozen-lockfile
       # Restored only: a dispatched run tests an unreviewed tree at master's cache scope, so it never saves into it.

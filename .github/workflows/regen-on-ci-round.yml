@@ -60,10 +60,10 @@ jobs:
         uses: pnpm/action-setup@v4
         with:
           version: 10.33.2
-      - name: Set up Node 24.15.0 (the local Mac's; a regen cache key includes the Node version)
+      - name: Set up Node 26.14.0 (a regen cache key includes the Node version)
         uses: actions/setup-node@v4
         with:
-          node-version: '24.15.0'
+          node-version: '26.14.0'
           # setup-node's pnpm cache saves in a post step, so a round that must not save (patch mode) does not use it.
           cache: ${{ inputs.save_cache && 'pnpm' || '' }}
       - name: Install dependencies
@@ -73,8 +73,8 @@ jobs:
         uses: actions/cache/restore@v4
         with:
           path: .git/dragon-regen/v2
-          key: regen-store-v2-darwin-arm64-node24.15.0-${{ github.run_id }}-${{ inputs.name }}
-          restore-keys: regen-store-v2-darwin-arm64-node24.15.0-
+          key: regen-store-v2-darwin-arm64-node26.14.0-${{ github.run_id }}-${{ inputs.name }}
+          restore-keys: regen-store-v2-darwin-arm64-node26.14.0-
       - name: Download the seed run's chrome-1 (first round)
         id: seed
         if: inputs.prev == '' && inputs.seed_run != ''
@@ -221,4 +221,4 @@ jobs:
         uses: actions/cache/save@v4
         with:
           path: .git/dragon-regen/v2
-          key: regen-store-v2-darwin-arm64-node24.15.0-${{ github.run_id }}-${{ github.run_attempt }}-${{ inputs.name }}
+          key: regen-store-v2-darwin-arm64-node26.14.0-${{ github.run_id }}-${{ github.run_attempt }}-${{ inputs.name }}

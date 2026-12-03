@@ -32,11 +32,11 @@ jobs:
         uses: pnpm/action-setup@v4
         with:
           version: 10.33.2
-      # The local Mac runs Node 24.15.0; package.json requires >=24.
-      - name: Set up Node 24.15.0
+      # CI runs Node 26.14.0: Node 24's V8 13.6 can miscompile a Maglev on-stack replacement (dragoncss#807). package.json requires >=24.
+      - name: Set up Node 26.14.0
         uses: actions/setup-node@v4
         with:
-          node-version: '24.15.0'
+          node-version: '26.14.0'
           cache: pnpm
       - name: Install dependencies
         run: pnpm install --frozen-lockfile

@@ -66,10 +66,10 @@ jobs:
         with:
           version: 10.33.2
       # No dependency cache: an unreviewed tree must not save one at master's scope.
-      - name: Set up Node 24.15.0
+      - name: Set up Node 26.14.0
         uses: actions/setup-node@v4
         with:
-          node-version: '24.15.0'
+          node-version: '26.14.0'
       - name: Download the device outcomes
         if: inputs.devices_run != ''
         env:
