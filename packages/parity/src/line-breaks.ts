@@ -549,7 +549,7 @@ func dragonBreaks(_ input: LayoutInput, _ measurer: TextMeasurer) throws -> Stri
   // A text leaf's container is the block container of its inline formatting context, through any inline boxes.
   // Inline boxes and <br>s: nodes with rects but no lines of their own.
   var notText = Set<String>()
-  func walkInline(_ c: any U_InlineBox_LineBreak_TextLeaf, _ container: String) {
+  func walkInline(_ c: U_InlineBox_LineBreak_TextLeaf, _ container: String) {
     if let t = c as? TextLeaf { zParent[t.id.description] = container }
     else if let ib = c as? InlineBox { notText.insert(ib.id.description); for k in ib.children.items { walkInline(k, container) } }
     else if let lb = c as? LineBreak { notText.insert(lb.id.description) }

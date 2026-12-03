@@ -194,6 +194,7 @@ describe('step 0: the recursive CalcExpr union translates (T009, notes/T006-valu
     const src = [
       swiftPrelude(null),
       `enum S {\n${[...S.entries()].map(([s, n]) => `  static let ${n} = JsString(${swiftStringLiteral(s)})`).join('\n')}\n}`,
+      em.unionBase(unions),
       ...unions.map((u) => em.unionDecl(u)),
       ...classes.map((c) => em.classDecl(c, unionMap)),
       ...funcs.map((f) => em.funcDecl(f)),
