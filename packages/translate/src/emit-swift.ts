@@ -19,6 +19,8 @@ export type SwiftEmitOptions = {
   /** The enum holding interned string literals. */
   readonly stringsEnum: string;
   readonly strings: ReadonlyMap<string, string>;
+  /** Records printed as structs (value-records.ts proved them never mutated, compared by identity or used as a map key). */
+  readonly values?: ReadonlySet<string>;
 };
 
 /** Names for interned string literals: readable when the literal is an identifier-like word. */
@@ -161,7 +163,7 @@ export class SwiftEmitter {
     }
     const conf = c.unions.flatMap((u) => unions.get(u) ?? []);
     if (conf.length === 0) {
-      lines.push(`${a}final class ${c.name} {`);
+      lines.push(`${a}${this.o.values?.has(c.name) === true ? 'struct' : 'final class'} ${c.name} {`);
       for (const f of c.fields) lines.push(`  ${a}${f.mutable ? 'var' : 'let'} ${swiftId(f.name)}: ${this.ty(f.ty)}`);
       lines.push(`  ${a}init(${c.fields.map((f) => `_ ${swiftId(f.name)}: ${this.paramTy(f.ty)}`).join(', ')}) {`);
       for (const f of c.fields) lines.push(`    self.${swiftId(f.name)} = ${swiftId(f.name)}`);
