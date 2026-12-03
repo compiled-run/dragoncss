@@ -29,8 +29,8 @@ const SWIFT_MEMBERS = String.raw`  /// REPL-a image: the decoded bitmap, its nat
   /// REPL-r1: a runtimeSrc img's write, and whether the app said it has no image (its outline then shows).
   public private(set) var dragonRuntime: DragonRuntimeSpec? = nil
   public private(set) var dragonRuntimeMissing = false
-  public func dragonSetRuntimeImage(fit: String, position: [String], outline: DragonRGBA8?) {
-    dragonRuntime = DragonRuntimeSpec(fit: fit, position: position, outline: outline)
+  public func dragonSetRuntimeImage(fit: String, position: [String], outline: DragonRGBA8?, follows: Bool) {
+    dragonRuntime = DragonRuntimeSpec(fit: fit, position: position, outline: outline, follows: follows)
     dragonImageFit = fit
     setNeedsDisplay()
   }
@@ -198,11 +198,13 @@ public func dragonAppliedSvg(_ v: DragonBoxView) -> DumpJsonObject {
   return [("dragonSvg", .object([("viewBox", vb), ("shapes", .array(rows))]))]
 }
 
-/// REPL-r1: a runtimeSrc img's write: its object-fit, object-position (CSS text) and no-image outline colour (nil: never missing).
+/// REPL-r1: a runtimeSrc img's write: its object-fit, object-position (CSS text) and no-image outline colour (nil: never missing);
+/// REPL-r2a: whether its height follows its image, so the host lays the page out again with each decoded image's natural size.
 public struct DragonRuntimeSpec {
   public let fit: String
   public let position: [String]
   public let outline: DragonRGBA8?
+  public let follows: Bool
 }
 
 /// REPL-r1: Blink ImagePainter's no-image outline: once the app said a runtimeSrc img that may lack a src has none, a 1 device px band
@@ -263,7 +265,8 @@ public func dragonPaintImageStage(_ v: DragonBoxView, _ ctx: CGContext, _ shape:
 public func dragonAppliedImage(_ v: DragonBoxView) -> DumpJsonObject {
   if let r = v.dragonRuntime {
     let dest: DumpJson = v.dragonReplacedDest.map { .array($0.map { .number($0 / v.dragonScale) }) } ?? .null
-    return [("dragonRuntimeImage", .object([("fit", .string(r.fit)), ("position", .array(r.position.map { .string($0) })), ("outline", r.outline.map { dragonRGBAJson($0) } ?? .null), ("dest", dest)]))]
+    let follows: DumpJsonObject = r.follows ? [("follows", .bool(true))] : []
+    return [("dragonRuntimeImage", .object([("fit", .string(r.fit)), ("position", .array(r.position.map { .string($0) })), ("outline", r.outline.map { dragonRGBAJson($0) } ?? .null), ("dest", dest)] + follows))]
   }
   guard v.dragonImage != nil else { return dragonAppliedSvg(v) }
   let s = v.dragonScale
@@ -304,8 +307,8 @@ const KOTLIN_MEMBERS = String.raw`  /** REPL-a image: the decoded bitmap, its na
     private set
   var dragonRuntimeMissing: Boolean = false
     private set
-  fun dragonSetRuntimeImage(fit: String, position: List<String>, outline: DragonRGBA8?, layer: Boolean) {
-    dragonRuntime = DragonRuntimeSpec(fit, position, outline)
+  fun dragonSetRuntimeImage(fit: String, position: List<String>, outline: DragonRGBA8?, layer: Boolean, follows: Boolean) {
+    dragonRuntime = DragonRuntimeSpec(fit, position, outline, follows)
     dragonImageFit = fit
     dragonImageLayer = layer
     invalidate()
@@ -342,8 +345,11 @@ import android.util.Base64
 import android.view.View
 import dev.dragon.dump.DumpJson
 
-/** REPL-r1: a runtimeSrc img's write: its object-fit, object-position (CSS text) and no-image outline colour (null: never missing). */
-class DragonRuntimeSpec(val fit: String, val position: List<String>, val outline: DragonRGBA8?)
+/**
+ * REPL-r1: a runtimeSrc img's write: its object-fit, object-position (CSS text) and no-image outline colour (null: never missing);
+ * REPL-r2a: whether its height follows its image, so the host lays the page out again with each decoded image's natural size.
+ */
+class DragonRuntimeSpec(val fit: String, val position: List<String>, val outline: DragonRGBA8?, val follows: Boolean)
 
 /**
  * REPL-r1: Blink ImagePainter's no-image outline: once the app said a runtimeSrc img that may lack a src has none, a 1 device px band
@@ -587,7 +593,8 @@ fun dragonAppliedImage(v: DragonBoxView): List<Pair<String, DumpJson>> {
   val r = v.dragonRuntime
   if (r != null) {
     val d = v.dragonReplacedDest
-    return listOf(Pair("dragonRuntimeImage", DumpJson.Obj(listOf(Pair("fit", DumpJson.Str(r.fit)), Pair("position", DumpJson.Arr(r.position.map { DumpJson.Str(it) })), Pair("outline", r.outline?.let { dragonRGBAJson(it) } ?: DumpJson.Null), Pair("dest", if (d == null) DumpJson.Null else DumpJson.Arr(d.map { DumpJson.Num(it) }))))))
+    val follows = if (r.follows) listOf(Pair("follows", DumpJson.Bool(true))) else emptyList()
+    return listOf(Pair("dragonRuntimeImage", DumpJson.Obj(listOf(Pair("fit", DumpJson.Str(r.fit)), Pair("position", DumpJson.Arr(r.position.map { DumpJson.Str(it) })), Pair("outline", r.outline?.let { dragonRGBAJson(it) } ?: DumpJson.Null), Pair("dest", if (d == null) DumpJson.Null else DumpJson.Arr(d.map { DumpJson.Num(it) }))) + follows)))
   }
   if (v.dragonImage == null) return dragonAppliedSvg(v)
   val d = v.dragonReplacedDest
@@ -626,12 +633,12 @@ export const IMAGE_EMITTER: PaintEmitter<'replaced-image' | 'svg-shapes' | 'runt
   kinds: ['replaced-image', 'svg-shapes', 'runtime-image'],
   lines: {
     uikit: (v, _n, w) => (w.kind === 'runtime-image'
-      ? [`  ${v}.dragonSetRuntimeImage(fit: ${keywordLit(w.fit)}, position: [${w.position.map((p) => `"${positionText(p)}"`).join(', ')}], outline: ${w.absent === null ? 'nil' : rgbaLit(w.absent.color)})`, ...(w.pixelated ? [`  ${v}.dragonSetImagePixelated()`] : [])]
+      ? [`  ${v}.dragonSetRuntimeImage(fit: ${keywordLit(w.fit)}, position: [${w.position.map((p) => `"${positionText(p)}"`).join(', ')}], outline: ${w.absent === null ? 'nil' : rgbaLit(w.absent.color)}, follows: ${w.follows ? 'true' : 'false'})`, ...(w.pixelated ? [`  ${v}.dragonSetImagePixelated()`] : [])]
       : w.kind === 'svg-shapes'
       ? [`  ${v}.dragonSetSvg(${w.viewBox === null ? 'nil' : `[${w.viewBox.map(numLit).join(', ')}]`}, [${w.shapes.map((sh) => `DragonSvgShape([${sh.path.map(numLit).join(', ')}], ${svgColor(sh.fill, 'swift')}, ${svgColor(sh.stroke, 'swift')}, ${numLit(sh.width)}, ${keywordLit(sh.cap)}, ${keywordLit(sh.join)}, ${numLit(sh.miterLimit)}, ${keywordLit(sh.fillRule)}, [${sh.dashes.map(numLit).join(', ')}], ${numLit(sh.dashPhase)}, ${sh.strokeFirst ? 'true' : 'false'}, ${sh.nonScalingStroke ? 'true' : 'false'})`).join(', ')}])`]
       : [`  ${v}.dragonSetImage(${base64Lit(w.data)}, width: ${pxLit(w.width)}, height: ${pxLit(w.height)}, fit: ${keywordLit(w.fit)})`, ...(w.pixelated ? [`  ${v}.dragonSetImagePixelated()`] : [])]),
     'android-views': (v, _n, w) => (w.kind === 'runtime-image'
-      ? [`  ${v}.dragonSetRuntimeImage(${keywordLit(w.fit)}, listOf(${w.position.map((p) => `"${positionText(p)}"`).join(', ')}), ${w.absent === null ? 'null' : rgbaLit(w.absent.color)}, ${w.layer ? 'true' : 'false'})`, ...(w.pixelated ? [`  ${v}.dragonSetImagePixelated()`] : [])]
+      ? [`  ${v}.dragonSetRuntimeImage(${keywordLit(w.fit)}, listOf(${w.position.map((p) => `"${positionText(p)}"`).join(', ')}), ${w.absent === null ? 'null' : rgbaLit(w.absent.color)}, ${w.layer ? 'true' : 'false'}, ${w.follows ? 'true' : 'false'})`, ...(w.pixelated ? [`  ${v}.dragonSetImagePixelated()`] : [])]
       : w.kind === 'svg-shapes'
       ? [`  ${v}.dragonSetSvg(${w.viewBox === null ? 'null' : `doubleArrayOf(${w.viewBox.map(numLit).join(', ')})`}, listOf(${w.shapes.map((sh) => `DragonSvgShape(doubleArrayOf(${sh.path.map(numLit).join(', ')}), ${svgColor(sh.fill, 'kotlin')}, ${svgColor(sh.stroke, 'kotlin')}, ${numLit(sh.width)}, ${keywordLit(sh.cap)}, ${keywordLit(sh.join)}, ${numLit(sh.miterLimit)}, ${keywordLit(sh.fillRule)}, doubleArrayOf(${sh.dashes.map(numLit).join(', ')}), ${numLit(sh.dashPhase)}, ${sh.strokeFirst ? 'true' : 'false'}, ${sh.nonScalingStroke ? 'true' : 'false'})`).join(', ')}))`]
       : [`  ${v}.dragonSetImage(${base64Lit(w.data)}, ${pxLit(w.width)}, ${pxLit(w.height)}, ${keywordLit(w.fit)}, ${w.layer ? 'true' : 'false'})`, ...(w.pixelated ? [`  ${v}.dragonSetImagePixelated()`] : [])]),

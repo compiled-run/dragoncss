@@ -237,3 +237,17 @@ A page whose reachable assignments one native table cannot hold (more than 1,024
 - a page linked before its bands are known (a color-scheme preference, `@container` rules) is not factored at all.
 
 Checks: `packages/parity/test/markless-state-groups-*.test.ts`. For three inputs (`groups`, `arms`, `tabs`), every assignment of the full product and every interaction state are combined from the groups and compared with the product's nodes, and with its plan layout through `runMarklessLayout`, on iOS and Android.
+
+## Entries that lay out the same: `planSameLayout`
+
+Most entries of a page lay out exactly like another one: a pressed state that only changes a colour, or the dark twin of a light assignment. With `--plan`, a target from a Markless input carries `planSameLayout`, one number per plan entry: the earliest entry of the same table that lays out the same, or the entry itself. A table is the page's block of plan entries, or one group's block (`plan.groups[k]`) on a `/2` target; entries of different tables are never paired. The numbers index the plan entries as the file holds them (after interaction states share entries).
+
+**Layout-equal.** Two entries are layout-equal when their layout inputs are equal, read from the inputs and never from laid-out geometry:
+- the same layout tree: every box, its layout style (display, sizes, margins, padding, border widths, flex, grid, position and the rest of `LayoutStyle`), every text, font and line height, and the root font size;
+- the same plan facts: scrollers, checkboxes, slot fields, and every field a plan entry gains later until it is shown to change no layout;
+- the same dashed or dotted borders, colours included, because the layout answer carries their drawing operations; a border with no dashed or dotted side counts only through its widths, which are in the tree;
+- the same `planNames`, so the answer's boxes take the same names.
+
+Paint is not in the layout input: colours, backgrounds, shadows, opacity, an outline (which takes no space), and the colour scheme. A host that has laid out the representative can therefore show the other entry by repainting, without the layout call or resolving its styles again. On a `/2` target a combination lays out the same as another when each table's part does.
+
+**The build checks it.** `markless:style-export` lays out every entry paired with a representative whose plan entry or names differ through `runMarklessLayout`, and on a page with lists also through `runMarklessRowsLayout` with a row from the entry in each list, at the target's width and 320, 768 and 1024 CSS px, and refuses the export unless the answers are byte for byte the same (`checkSamePlanLayout` in `markless-style-input.ts`). Checks: `packages/parity/test/markless-same-layout.test.ts`.

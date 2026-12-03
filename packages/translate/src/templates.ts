@@ -1,5 +1,12 @@
 // Host templates: the SwiftPM manifest and the harness entry points. They call the translated harness; they are not translated.
 
+/**
+ * swiftc flags for the engine module: no runtime exclusivity checks (12-29% of a layout call), and its generic helpers
+ * offered to the modules that call it (40% of the harness's parse). Unsafe flags: SwiftPM accepts the package from a
+ * local path or as the root, not as a versioned remote dependency.
+ */
+export const SWIFT_ENGINE_FLAGS = ['-enforce-exclusivity=unchecked', '-cross-module-optimization'] as const;
+
 export function swiftPackage(): string {
   return `import PackageDescription
 
@@ -8,7 +15,7 @@ let package = Package(
   platforms: [.iOS(.v15), .macOS(.v13)],
   products: [.library(name: "DragonLayout", targets: ["DragonLayout"])],
   targets: [
-    .target(name: "DragonLayout", path: "Sources/DragonLayout"),
+    .target(name: "DragonLayout", path: "Sources/DragonLayout", swiftSettings: [.unsafeFlags([${SWIFT_ENGINE_FLAGS.map((f) => JSON.stringify(f)).join(', ')}])]),
     .executableTarget(name: "DragonLayoutHarness", dependencies: ["DragonLayout"], path: "Sources/DragonLayoutHarness"),
   ]
 )
