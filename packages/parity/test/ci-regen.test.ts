@@ -6,7 +6,7 @@ import { chmodSync, mkdirSync, mkdtempSync, readFileSync, renameSync, rmSync, wr
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { afterEach, describe, expect, it } from 'vitest';
-import { COMMIT_SUBJECT, type Deps, EXIT, FIXED_STEP, findReusable, DEVICE_YIELD_S, main, parseArgs, parseCommits, parseRun, parseTitle, PLACEHOLDER, PUSH_STEP, pushedCommit, REGEN_BRANCH_SLOTS, type Run, runTitle, SLOT_POLL_S } from '../../../scripts/ci-regen.ts';
+import { COMMIT_SUBJECT, type Deps, EXIT, FIXED_STEP, findReusable, DEVICE_SIDE_SLOTS, DEVICE_YIELD_S, main, parseArgs, parseCommits, parseRun, parseTitle, PLACEHOLDER, PUSH_STEP, pushedCommit, REGEN_BRANCH_SLOTS, type Run, runTitle, SLOT_POLL_S } from '../../../scripts/ci-regen.ts';
 import { regenTitle } from '../../../scripts/land-devices-ci.ts';
 import { MERGE_BY_HAND } from '../../../scripts/regen.ts';
 import { repoPath } from '../src/paths.ts';
@@ -162,15 +162,21 @@ describe('pnpm ci:regen waiting for a slot before it dispatches', () => {
     expect(posted(f.calls)).toBe(false);
     expect(f.logs.at(-1)).toBe(`PENDING (not dispatched): 3 branch regens are queued or running (${REGEN_BRANCH_SLOTS} at once); run the same command again (it dispatches anyway ${DEVICE_YIELD_S / 60} minutes after the first wait)`);
   });
-  it('waits while a device lanes run is queued or running, then dispatches', () => {
+  it('dispatches at once beside a device lanes run while no branch regen runs beside it', () => {
     const f = fake({ devices: [deviceRun], states: [{ status: 'queued', conclusion: null }] });
+    expect(f.run([BR, '--once'])).toBe(EXIT.pending);
+    expect(posted(f.calls)).toBe(true);
+    expect(f.logs.some((l) => l.startsWith('waiting to dispatch') || l.startsWith('PENDING (not dispatched)'))).toBe(false);
+  });
+  it('waits while a device lanes run is queued or running and a branch regen already runs beside it, then dispatches', () => {
+    const f = fake({ devices: [deviceRun], listed: [other(1)], states: [{ status: 'queued', conclusion: null }] });
     let polls = 0;
     const gh = f.deps.gh;
     const deps: Deps = { ...f.deps, gh: (a) => (a[1]?.includes('/runs?') && ++polls > 18 ? JSON.stringify({ workflow_runs: [] }) : gh(a)) };
     expect(main([BR, '--once'], { ...deps }, () => REPO)).toBe(EXIT.pending);
     expect(posted(f.calls)).toBe(false);
     expect(main([BR], deps, () => REPO)).not.toBe(EXIT.error);
-    expect(f.logs).toContain('waiting to dispatch: 1 device lanes run(s) are queued or running');
+    expect(f.logs).toContain(`waiting to dispatch: 1 device lanes run(s) are queued or running and 1 branch regen(s) beside them (${DEVICE_SIDE_SLOTS} at once)`);
     expect(posted(f.calls)).toBe(true);
     expect(f.deps.now()).toBeGreaterThanOrEqual(SLOT_POLL_S * 1000);
   });
@@ -183,13 +189,13 @@ describe('pnpm ci:regen waiting for a slot before it dispatches', () => {
     }
   });
   it('stops waiting for device lanes after DEVICE_YIELD_S and dispatches; the run waits for its slot itself', () => {
-    const f = fake({ devices: [deviceRun], states: [{ status: 'completed', conclusion: 'success' }] });
+    const f = fake({ devices: [deviceRun], listed: [other(1)], states: [{ status: 'completed', conclusion: 'success' }] });
     f.run([BR]);
     expect(posted(f.calls)).toBe(true);
     expect(f.deps.now()).toBeGreaterThanOrEqual(DEVICE_YIELD_S * 1000);
   });
   it('with --once dispatches anyway once DEVICE_YIELD_S has passed since the first wait for this head', () => {
-    const f = fake({ devices: [deviceRun], states: [{ status: 'queued', conclusion: null }] });
+    const f = fake({ devices: [deviceRun], listed: [other(1)], states: [{ status: 'queued', conclusion: null }] });
     const first = new Map<string, number>();
     const since = (k: string) => first.get(k) ?? (first.set(k, f.deps.now()), f.deps.now());
     const forget = (k: string) => void first.delete(k);
@@ -402,7 +408,7 @@ case "$2" in
 esac
 if [ "$3" = -q ]; then jq -r "$4" <<<"$body"; else printf '%s\n' "$body"; fi`;
     // The landing's own regens (runs 3 and 4: a label run, patch mode) never hold it back, only the slots do.
-    const env = { GITHUB_RUN_ID: '7', REGEN_BRANCH_SLOTS: '2', DEVICE_YIELD_SECONDS: '5400', POLL_SECONDS: '0' };
+    const env = { GITHUB_RUN_ID: '7', REGEN_BRANCH_SLOTS: '2', DEVICE_SIDE_SLOTS: '1', DEVICE_YIELD_SECONDS: '5400', POLL_SECONDS: '0' };
     const waits = runStep(gate, env, stub([...older, ...newer], [older[1]!, older[2]!, older[3]!, ...newer]));
     expect(waits.status, waits.stderr).toBe(0);
     expect(waits.stdout).toContain('2 older branch regens are queued or running; waiting for one of 2 slots');
@@ -415,7 +421,8 @@ if [ "$3" = -q ]; then jq -r "$4" <<<"$body"; else printf '%s\n' "$body"; fi`;
     expect(free.stdout).not.toContain('waiting for one');
     expect(readFileSync(join(d, 'calls'), 'utf8').trim()).toBe('9');
     rmSync(join(d, 'calls'));
-    // While a device lanes run is queued or running, a free slot waits too, until it ends; a label run or a patch-mode regen does not hold it.
+    // While a device lanes run is queued or running and an older branch regen already runs beside it, a free slot waits too, until
+    // it ends; the first branch regen goes beside it, and a label run or a patch-mode regen does not hold it.
     const landingStub = (regen: object[], devices: object[]) => `
 n=$(( $(cat ${d}/calls 2>/dev/null || echo 0) + 1 )); echo $n > ${d}/calls
 case "$2" in
@@ -427,9 +434,16 @@ case "$2" in
   *) echo "unexpected gh $*" >&2; exit 9 ;;
 esac
 if [ "$3" = -q ]; then jq -r "$4" <<<"$body"; else printf '%s\n' "$body"; fi`;
-    const held = runStep(gate, env, landingStub(newer, [{ id: 50, event: 'workflow_dispatch', display_title: `device lanes of ${HEAD}` }]));
+    const device = [{ id: 50, event: 'workflow_dispatch', display_title: `device lanes of ${HEAD}` }];
+    const first = runStep(gate, env, landingStub(newer, device));
+    expect(first.status, first.stderr).toBe(0);
+    expect(first.stdout).not.toContain('waiting until they end');
+    expect(first.stdout).toContain('started after waiting 0 s');
+    expect(readFileSync(join(d, 'calls'), 'utf8').trim()).toBe('9');
+    rmSync(join(d, 'calls'));
+    const held = runStep(gate, env, landingStub([older[0]!, ...newer], device));
     expect(held.status, held.stderr).toBe(0);
-    expect(held.stdout).toContain('1 device lanes run(s) are queued or running; waiting until they end (at most 5400 s)');
+    expect(held.stdout).toContain('1 device lanes run(s) are queued or running and 1 older branch regen(s) beside them (1 at once); waiting until they end (at most 5400 s)');
     expect(held.stdout).not.toContain('waiting for one');
     expect(readFileSync(join(d, 'calls'), 'utf8').trim()).toBe('17');
     rmSync(join(d, 'calls'));
@@ -447,14 +461,14 @@ case "$2" in
   repos/${REPO}/actions/runs/7) body='{"created_at":"2026-10-14T02:20:00Z"}' ;;
   *device-lanes.yml*status=in_progress*) body='${JSON.stringify({ workflow_runs: [{ id: 50 }, { id: 51 }] })}' ;;
   *device-lanes.yml*) body='{"workflow_runs":[]}' ;;
-  *status=in_progress*) body='${JSON.stringify({ workflow_runs: [older[2]!, older[3]!] })}' ;;
+  *status=in_progress*) body='${JSON.stringify({ workflow_runs: [older[0]!, older[2]!, older[3]!] })}' ;;
   *status=*) body='{"workflow_runs":[]}' ;;
   *) echo "unexpected gh $*" >&2; exit 9 ;;
 esac
 if [ "$3" = -q ]; then jq -r "$4" <<<"$body"; else printf '%s\n' "$body"; fi`;
     const capped = runStep(gate, { ...env, DEVICE_YIELD_SECONDS: '1', POLL_SECONDS: '1' }, always);
     expect(capped.status, capped.stderr).toBe(0);
-    expect(capped.stdout).toContain('2 device lanes run(s) are queued or running; waiting until they end (at most 1 s)');
+    expect(capped.stdout).toContain('2 device lanes run(s) are queued or running and 1 older branch regen(s) beside them (1 at once); waiting until they end (at most 1 s)');
     expect(capped.stdout).toContain('started after waiting 1 s');
     // A failed list (a rate limit) waits a poll instead of failing the run.
     const limited = runStep(gate, env, `
