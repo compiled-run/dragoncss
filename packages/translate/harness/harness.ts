@@ -90,9 +90,9 @@ import type {
 } from '../../layout/src/input.ts';
 import type { LayoutRect } from '../../layout/src/layout.ts';
 import type { StickyConstraint, TextAreaRow } from '../../layout/src/layout.ts';
-import { absoluteRects, layout, layoutWithFaults, layoutWithInflow, resolvedInput, stickyShift } from '../../layout/src/layout.ts';
-import type { Ctx } from '../../layout/src/block.ts';
-import { newCtx, NO_ENGINE_FAULTS } from '../../layout/src/block.ts';
+import { absoluteRects, layout, layoutWithFaults, layoutWithInflow, layoutWithInflowKept, resolvedInput, resolvedInputKept, stickyShift } from '../../layout/src/layout.ts';
+import type { Ctx, KeptLayouts } from '../../layout/src/block.ts';
+import { keptCtx, newCtx, newKeptLayouts, NO_ENGINE_FAULTS } from '../../layout/src/block.ts';
 import { NO_GRID_FAULTS } from '../../layout/src/grid.ts';
 import type { Edges } from '../../layout/src/box.ts';
 import { resolveBorder, resolvePadding } from '../../layout/src/box.ts';
@@ -102,7 +102,7 @@ import type { LinePiece } from '../../layout/src/inline.ts';
 import { inlineLeaves, leafFontOf, placeLines } from '../../layout/src/inline.ts';
 import { clampedInput } from '../../layout/src/line-clamp.ts';
 import type { ScrollRange } from '../../layout/src/overflow.ts';
-import { scrollRanges, scrollRangesOfPlaced } from '../../layout/src/overflow.ts';
+import { scrollRanges, scrollRangesOfPlaced, scrollRangesOfPlacedKept } from '../../layout/src/overflow.ts';
 import { deviceShapedMeasurer, measurerFor } from '../../layout/src/platform.ts';
 import type { GlyphShaper, HanKerningFontData, ShapedItem, ShapeResult, ShapingFaults } from '../../layout/src/shaping.ts';
 import { GLYPH_STRIDE, latinScopedMeasurer, makeItem, pieceGlyphs, shapeItem, viewSnappedWidth, wholeView } from '../../layout/src/shaping.ts';
@@ -110,7 +110,7 @@ import type { FontData, FontLengths, FontMetrics, MeasureResult, TextMeasurer } 
 import { fontMetricLengths, NORMAL_NUMERIC, smallCapsFontSize } from '../../layout/src/text.ts';
 import type { TextFont } from '../../layout/src/input.ts';
 import type { ScrollMetrics } from '../../layout/src/overflow.ts';
-import { scrollMetricsOfPlaced, scrollMetricsWithFaults } from '../../layout/src/overflow.ts';
+import { scrollMetricsOfPlaced, scrollMetricsOfPlacedKept, scrollMetricsWithFaults } from '../../layout/src/overflow.ts';
 import type { SnappedRect } from '../../layout/src/snap.ts';
 import { snapEdges, snapRect } from '../../layout/src/snap.ts';
 import type { MenuListArrowPaint } from '../../layout/src/paint-menulist.ts';
@@ -189,7 +189,7 @@ import type { BackgroundLayer, BackgroundPaint, BoxKeyword, CssStop, GradientIma
 import { backgroundRow, fma64, gradientDesc, gradientFaults, hypotF32, planBackground, sqrtF64 } from '../../layout/src/paint-gradient.ts';
 import type { BandAtom, BandComparison, BandEnvironment, BandFaults, BandFeature, BandKeyword, BandOp, BandTable } from '../../layout/src/rt-band.ts';
 import { androidPointerReadings, bandAtPx, mediaSize } from '../../layout/src/rt-band.ts';
-import { bitsHex, fromCodePoints, hexBits, parseNumber } from './host.ts';
+import { bitsHex, fromCodePoints, hexBits, scanJson } from './host.ts';
 import { symbolCoverage } from '../../layout/src/paint-marker.ts';
 import type { RadiusFaults, RadiusLength } from '../../layout/src/paint-radius.ts';
 import { borderDoubleRings, constrainCornerRadii, doubleStripeWidth, hasRoundedCorner, innerCornerRadii, outlineOffsetPx, outlineRings, outlineWidthPx, radiiRenderable, radiusComponent, resolveCornerRadii, roundedShape } from '../../layout/src/paint-radius.ts';
@@ -215,190 +215,272 @@ type JsonArr = { readonly kind: 'arr'; readonly items: readonly JsonValue[] };
 type JsonObj = { readonly kind: 'obj'; readonly keys: readonly string[]; readonly values: ReadonlyMap<string, JsonValue> };
 type JsonValue = JsonNull | JsonBool | JsonNum | JsonStr | JsonArr | JsonObj;
 
-type Cursor = { readonly cps: readonly number[]; pos: number };
+/** `scanJson`'s flat reading of a JSON text and how far the reader has come in each of its lists. */
+type JsonRead = { readonly ops: readonly number[]; readonly strs: readonly string[]; readonly nums: readonly number[]; op: number; str: number; num: number };
+
+// ---------------------------------------------------------------- a page session: what one page's layouts keep between calls
+
+/**
+ * What a page session made since its last turn (JsonKeep): by change and source node, the JSON node made (keptJson); by JSON node,
+ * its box, the ids of its objects and of its text leaves; by page and group variants, the factored tree composed; and how many
+ * boxes it holds.
+ */
+type JsonGen = {
+  readonly made: Map<string, Map<JsonValue, JsonValue>>;
+  readonly boxes: Map<JsonValue, LayoutBox | ControlBox>;
+  readonly ids: Map<JsonValue, Map<string, boolean>>;
+  readonly leaves: Map<JsonValue, Map<string, boolean>>;
+  readonly grouped: Map<string, JsonValue>;
+  /** Each plan assignment's parts, by its JSON node. */
+  readonly assignments: Map<JsonValue, PlanAssignmentParts>;
+  /** The box with an id in a row's variant tree (boxJson), by the tree and the id. */
+  readonly found: Map<JsonValue, Map<string, JsonObj>>;
+  boxCount: number;
+};
+
+/** The JSON nodes and boxes a page session keeps: what it made or used since its last turn (now), and before it (last). */
+type JsonKeep = { now: JsonGen; last: JsonGen };
+
+function newJsonGen(): JsonGen {
+  return { made: new Map(), boxes: new Map(), ids: new Map(), leaves: new Map(), grouped: new Map(), assignments: new Map(), found: new Map(), boxCount: 0 };
+}
+
+function newJsonKeep(): JsonKeep {
+  return { now: newJsonGen(), last: newJsonGen() };
+}
+
+/**
+ * The most boxes a session makes or uses between turns: once past it, what was made since becomes the last, and what was made
+ * before and not used since is dropped. A page that alternates between a few trees keeps them all.
+ */
+const SESSION_BOXES = 4096;
+
+/** After a layout: when more than SESSION_BOXES boxes were made or used since the last turn, turns; returns whether it turned. */
+function turnJsonKeep(keep: JsonKeep): boolean {
+  if (keep.now.boxCount <= SESSION_BOXES) return false;
+  turnJsonNow(keep);
+  return true;
+}
+
+function turnJsonNow(keep: JsonKeep): void {
+  keep.last = keep.now;
+  keep.now = newJsonGen();
+}
+
+/** Whether two parts of JSON nodes are the same: the same node, or equal scalars (a zero's sign counts). */
+function sameJsonPart(a: JsonValue, b: JsonValue): boolean {
+  if (a === b) return true;
+  if (a.kind === 'str' && b.kind === 'str') return a.text === b.text;
+  if (a.kind === 'num' && b.kind === 'num') return a.num === b.num && (a.num !== 0 || 1 / a.num === 1 / b.num);
+  if (a.kind === 'bool' && b.kind === 'bool') return a.flag === b.flag;
+  return a.kind === 'null' && b.kind === 'null';
+}
+
+/** Whether two JSON nodes hold the same keys and parts (sameJsonPart): nodes are never changed once made, so they are equal. */
+function sameJsonNode(a: JsonValue, b: JsonValue): boolean {
+  if (a.kind === 'obj' && b.kind === 'obj') {
+    if (a.keys.length !== b.keys.length) return false;
+    for (let i = 0; i < a.keys.length; i++) {
+      const k = a.keys[i] as string;
+      if ((b.keys[i] as string) !== k) return false;
+      const x = a.values.get(k);
+      const y = b.values.get(k);
+      if (x === undefined || y === undefined || !sameJsonPart(x, y)) return false;
+    }
+    return true;
+  }
+  if (a.kind === 'arr' && b.kind === 'arr') {
+    if (a.items.length !== b.items.length) return false;
+    for (let i = 0; i < a.items.length; i++) if (!sameJsonPart(a.items[i] as JsonValue, b.items[i] as JsonValue)) return false;
+    return true;
+  }
+  return sameJsonPart(a, b);
+}
+
+/**
+ * The node `made` from `source`, or one equal to it already made: `source` itself when nothing changed, else the one made from
+ * `source` by the same change since the last turn or before it. A node equal to a kept one is the kept one, so whatever is kept
+ * of it (its box, its layouts) answers for it; only the nodes a change reaches are new.
+ */
+function keptJson(keep: JsonKeep | null, tag: string, source: JsonValue, made: JsonValue): JsonValue {
+  if (keep === null) return made;
+  if (sameJsonNode(source, made)) return source;
+  let now = keep.now.made.get(tag);
+  if (now === undefined) {
+    now = new Map<JsonValue, JsonValue>();
+    keep.now.made.set(tag, now);
+  }
+  const had = now.get(source);
+  if (had !== undefined && sameJsonNode(had, made)) return had;
+  const last = keep.last.made.get(tag);
+  const before = last === undefined ? undefined : last.get(source);
+  if (before !== undefined && sameJsonNode(before, made)) {
+    now.set(source, before);
+    return before;
+  }
+  now.set(source, made);
+  return made;
+}
+
+/** The box decoded from `o` since the last turn or before it. */
+function keptBox(keep: JsonKeep, o: JsonValue): LayoutBox | ControlBox | undefined {
+  const now = keep.now.boxes.get(o);
+  if (now !== undefined) return now;
+  const before = keep.last.boxes.get(o);
+  if (before !== undefined) keepBox(keep, o, before);
+  return before;
+}
+
+function keepBox(keep: JsonKeep, o: JsonValue, box: LayoutBox | ControlBox): void {
+  keep.now.boxes.set(o, box);
+  keep.now.boxCount++;
+}
+
+/** The id of every object in `v` (leaves: of every text leaf), kept by the tree, which never changes once made. */
+function keptIds(keep: JsonKeep, v: JsonValue, leaves: boolean): Map<string, boolean> {
+  const now = leaves ? keep.now.leaves : keep.now.ids;
+  const had = now.get(v);
+  if (had !== undefined) return had;
+  const before = (leaves ? keep.last.leaves : keep.last.ids).get(v);
+  if (before !== undefined) {
+    now.set(v, before);
+    return before;
+  }
+  const ids = new Map<string, boolean>();
+  if (v.kind === 'arr') for (const item of v.items) for (const [id, _on] of keptIds(keep, item, leaves)) ids.set(id, true);
+  if (v.kind === 'obj') {
+    const id = v.values.get('id');
+    const kind = v.values.get('kind');
+    if (id !== undefined && id.kind === 'str' && (!leaves || (kind !== undefined && kind.kind === 'str' && kind.text === 'text'))) ids.set(id.text, true);
+    for (const k of v.keys) {
+      const x = v.values.get(k) as JsonValue;
+      if (x.kind === 'obj' || x.kind === 'arr') for (const [cid, _on] of keptIds(keep, x, leaves)) ids.set(cid, true);
+    }
+  }
+  now.set(v, ids);
+  return ids;
+}
+
+/** planAssignment, kept by the assignment's JSON node: its parts read only that node and the plan's slots and variants. */
+function keptAssignment(keep: JsonKeep | null, plan: JsonObj, k: number): PlanAssignmentParts {
+  if (keep === null) return planAssignment(plan, k);
+  const assignments = arr(field(plan, 'assignments', '$.plan'), '$.plan.assignments');
+  const a = Number.isInteger(k) && k >= 0 && k < assignments.length ? assignments[k] : undefined;
+  if (a === undefined) return planAssignment(plan, k);
+  const had = keep.now.assignments.get(a);
+  if (had !== undefined) return had;
+  const before = keep.last.assignments.get(a);
+  const made = before !== undefined ? before : planAssignment(plan, k);
+  keep.now.assignments.set(a, made);
+  return made;
+}
+
+/** boxJson, kept by the tree, which never changes once made. */
+function keptBoxJson(keep: JsonKeep | null, v: JsonValue, id: string): JsonObj | null {
+  if (keep === null) return boxJson(v, id);
+  let now = keep.now.found.get(v);
+  if (now === undefined) {
+    now = new Map<string, JsonObj>();
+    keep.now.found.set(v, now);
+  }
+  const had = now.get(id);
+  if (had !== undefined) return had;
+  const last = keep.last.found.get(v);
+  const before = last === undefined ? undefined : last.get(id);
+  const made = before !== undefined ? before : boxJson(v, id);
+  if (made !== null) now.set(id, made);
+  return made;
+}
+
+/** Whether a tree holds a text leaf these texts name; without a session, true. */
+function mayHoldText(keep: JsonKeep | null, v: JsonValue, texts: ReadonlyMap<string, string>): boolean {
+  if (keep === null || (v.kind !== 'obj' && v.kind !== 'arr')) return true;
+  const under = keptIds(keep, v, false);
+  for (const [id, _text] of texts) if (under.has(id)) return true;
+  return false;
+}
+
+/** Whether a tree holds the parent of one of these lists; without a session, true. */
+function mayHoldList(keep: JsonKeep | null, v: JsonValue, lists: ReadonlyMap<string, RowList>): boolean {
+  if (keep === null || (v.kind !== 'obj' && v.kind !== 'arr')) return true;
+  const under = keptIds(keep, v, false);
+  for (const [id, _list] of lists) if (under.has(id)) return true;
+  return false;
+}
+
 
 function fail(detail: string): never {
   throw new HarnessError(detail);
 }
 
-function peekAt(c: Cursor, k: number): number {
-  const v = c.cps[c.pos + k];
-  return v === undefined ? -1 : v;
+/** The next op of a flat reading; a fault op fails with the reason `scanJson` gave. */
+function readOp(r: JsonRead): number {
+  const op = r.ops[r.op];
+  if (op === undefined) return fail('the JSON reading ended early');
+  r.op++;
+  if (op === 9) return fail(readStr(r));
+  return op;
 }
 
-function peek(c: Cursor): number {
-  return peekAt(c, 0);
+/** The next op without taking it; -1 past the end. */
+function peekOp(r: JsonRead): number {
+  const op = r.ops[r.op];
+  return op === undefined ? -1 : op;
 }
 
-function skipWs(c: Cursor): void {
-  while (peek(c) === 0x20 || peek(c) === 0x09 || peek(c) === 0x0a || peek(c) === 0x0d) c.pos++;
+function readStr(r: JsonRead): string {
+  const s = r.strs[r.str];
+  if (s === undefined) return fail('the JSON reading ended early');
+  r.str++;
+  return s;
 }
 
-function expect(c: Cursor, cp: number): void {
-  if (peek(c) !== cp) fail(`expected U+${cp.toString(16)} at ${c.pos}`);
-  c.pos++;
-}
-
-function word(c: Cursor, cps: readonly number[]): void {
-  for (const cp of cps) expect(c, cp);
-}
-
-function isDigit(cp: number): boolean {
-  return cp >= 0x30 && cp <= 0x39;
-}
-
-function hexDigit(cp: number): number {
-  if (isDigit(cp)) return cp - 0x30;
-  if (cp >= 0x61 && cp <= 0x66) return cp - 0x61 + 10;
-  if (cp >= 0x41 && cp <= 0x46) return cp - 0x41 + 10;
-  return fail('bad hex digit');
-}
-
-function hex4(c: Cursor): number {
-  let v = 0;
-  for (let i = 0; i < 4; i++) {
-    v = v * 16 + hexDigit(peek(c));
-    c.pos++;
+/** One value of a flat reading (ops 0 null, 1 true, 2 false, 3 number, 4 string, 5 array, 7 object; 6 and 8 end them). */
+function readValue(r: JsonRead): JsonValue {
+  const op = readOp(r);
+  if (op === 0) return { kind: 'null' };
+  if (op === 1) return { kind: 'bool', flag: true };
+  if (op === 2) return { kind: 'bool', flag: false };
+  if (op === 3) {
+    const n = r.nums[r.num];
+    if (n === undefined) return fail('the JSON reading ended early');
+    r.num++;
+    return { kind: 'num', num: n };
   }
-  return v;
-}
-
-function parseString(c: Cursor): string {
-  expect(c, 0x22);
-  const out: number[] = [];
-  for (;;) {
-    const ch = peek(c);
-    if (ch === -1) fail('unterminated string');
-    c.pos++;
-    if (ch === 0x22) return fromCodePoints(out);
-    if (ch < 0x20) fail('control character in string');
-    if (ch !== 0x5c) {
-      out.push(ch);
-      continue;
-    }
-    const e = peek(c);
-    c.pos++;
-    if (e === 0x22 || e === 0x5c || e === 0x2f) out.push(e);
-    else if (e === 0x62) out.push(0x08);
-    else if (e === 0x66) out.push(0x0c);
-    else if (e === 0x6e) out.push(0x0a);
-    else if (e === 0x72) out.push(0x0d);
-    else if (e === 0x74) out.push(0x09);
-    else if (e === 0x75) {
-      const u = hex4(c);
-      if (u >= 0xd800 && u <= 0xdbff && peek(c) === 0x5c && peekAt(c, 1) === 0x75) {
-        c.pos += 2;
-        const lo = hex4(c);
-        if (lo >= 0xdc00 && lo <= 0xdfff) out.push((u - 0xd800) * 0x400 + (lo - 0xdc00) + 0x10000);
-        else fail('lone surrogate');
-      } else if (u >= 0xd800 && u <= 0xdfff) fail('lone surrogate');
-      else out.push(u);
-    } else fail('bad escape');
-  }
-}
-
-// JSON number grammar: -?(0|[1-9][0-9]*)(.[0-9]+)?([eE][+-]?[0-9]+)?
-function parseNum(c: Cursor): number {
-  const out: number[] = [];
-  const take = (): void => {
-    out.push(peek(c));
-    c.pos++;
-  };
-  const digits = (): void => {
-    if (!isDigit(peek(c))) fail('digit expected');
-    while (isDigit(peek(c))) take();
-  };
-  if (peek(c) === 0x2d) take();
-  if (peek(c) === 0x30) take();
-  else digits();
-  if (peek(c) === 0x2e) {
-    take();
-    digits();
-  }
-  if (peek(c) === 0x65 || peek(c) === 0x45) {
-    take();
-    if (peek(c) === 0x2b || peek(c) === 0x2d) take();
-    digits();
-  }
-  return parseNumber(fromCodePoints(out));
-}
-
-function parseArray(c: Cursor): JsonValue {
-  expect(c, 0x5b);
-  const items: JsonValue[] = [];
-  skipWs(c);
-  if (peek(c) === 0x5d) {
-    c.pos++;
+  if (op === 4) return { kind: 'str', text: readStr(r) };
+  if (op === 5) {
+    const items: JsonValue[] = [];
+    while (peekOp(r) !== 6) items.push(readValue(r));
+    r.op++;
     return { kind: 'arr', items };
   }
-  for (;;) {
-    items.push(parseValue(c));
-    skipWs(c);
-    if (peek(c) === 0x2c) {
-      c.pos++;
-      continue;
+  if (op === 7) {
+    const keys: string[] = [];
+    const values = new Map<string, JsonValue>();
+    while (peekOp(r) !== 8) {
+      if (readOp(r) !== 4) fail('the JSON reading has an object key that is not a string');
+      const key = readStr(r);
+      const v = readValue(r);
+      if (values.has(key)) fail(`duplicate key ${key}`);
+      keys.push(key);
+      values.set(key, v);
     }
-    expect(c, 0x5d);
-    return { kind: 'arr', items };
-  }
-}
-
-function parseObject(c: Cursor): JsonValue {
-  expect(c, 0x7b);
-  const keys: string[] = [];
-  const values = new Map<string, JsonValue>();
-  skipWs(c);
-  if (peek(c) === 0x7d) {
-    c.pos++;
+    r.op++;
     return { kind: 'obj', keys, values };
   }
-  for (;;) {
-    skipWs(c);
-    const key = parseString(c);
-    skipWs(c);
-    expect(c, 0x3a);
-    const v = parseValue(c);
-    if (values.has(key)) fail(`duplicate key ${key}`);
-    keys.push(key);
-    values.set(key, v);
-    skipWs(c);
-    if (peek(c) === 0x2c) {
-      c.pos++;
-      continue;
-    }
-    expect(c, 0x7d);
-    return { kind: 'obj', keys, values };
-  }
+  return fail(`the JSON reading has an unknown op ${op}`);
 }
 
-function parseValue(c: Cursor): JsonValue {
-  skipWs(c);
-  const ch = peek(c);
-  if (ch === 0x7b) return parseObject(c);
-  if (ch === 0x5b) return parseArray(c);
-  if (ch === 0x22) return { kind: 'str', text: parseString(c) };
-  if (ch === 0x74) {
-    word(c, [0x74, 0x72, 0x75, 0x65]);
-    return { kind: 'bool', flag: true };
-  }
-  if (ch === 0x66) {
-    word(c, [0x66, 0x61, 0x6c, 0x73, 0x65]);
-    return { kind: 'bool', flag: false };
-  }
-  if (ch === 0x6e) {
-    word(c, [0x6e, 0x75, 0x6c, 0x6c]);
-    return { kind: 'null' };
-  }
-  return { kind: 'num', num: parseNum(c) };
-}
-
+/**
+ * A JSON text as a value, read by the host (`scanJson`, native on the phones) and built here: the same value, and the same
+ * first fault, as reading it code point by code point. A duplicate key fails once its value is read, as before.
+ */
 export function parseJson(text: string): JsonValue {
-  const cps: number[] = [];
-  for (const ch of text) cps.push(ch.codePointAt(0) as number);
-  const c: Cursor = { cps, pos: 0 };
-  const v = parseValue(c);
-  skipWs(c);
-  if (c.pos !== cps.length) fail('trailing characters');
+  const strs: string[] = [];
+  const nums: number[] = [];
+  const r: JsonRead = { ops: scanJson(text, strs, nums), strs, nums, op: 0, str: 0, num: 0 };
+  const v = readValue(r);
+  if (r.op < r.ops.length) readOp(r);
   return v;
 }
 
@@ -1123,10 +1205,10 @@ function decodeReplaced(o: JsonObj, path: string): ReplacedLeaf {
   };
 }
 
-function decodeChildren(o: JsonObj, path: string): (LayoutBox | ControlBox | ReplacedLeaf | InlineChild)[] {
+function decodeChildren(o: JsonObj, path: string, keep: JsonKeep | null): (LayoutBox | ControlBox | ReplacedLeaf | InlineChild)[] {
   const children: (LayoutBox | ControlBox | ReplacedLeaf | InlineChild)[] = [];
   arr(field(o, 'children', path), `${path}.children`).forEach((c, i) => {
-    children.push(decodeNode(c, `${path}.children[${i}]`));
+    children.push(decodeNode(c, `${path}.children[${i}]`, keep));
   });
   return children;
 }
@@ -1188,10 +1270,12 @@ function controlKind(v: JsonValue, path: string): ControlKind {
   return fail(`${path}: unknown kind ${k}`);
 }
 
-function decodeControl(o: JsonObj, path: string): ControlBox {
+function decodeControl(o: JsonObj, path: string, keep: JsonKeep | null): ControlBox {
+  const kept = keep === null ? undefined : keptBox(keep, o);
+  if (kept !== undefined && kept.kind === 'control') return kept;
   obj(o, ['kind', 'id', 'boxType', 'style', 'control', 'strut', 'children'], path);
-  const children = decodeChildren(o, path);
-  return {
+  const children = decodeChildren(o, path, keep);
+  const box: ControlBox = {
     kind: 'control',
     id: str(field(o, 'id', path), `${path}.id`),
     boxType: lit(field(o, 'boxType', path), ['element', 'anonymous'], `${path}.boxType`) as BoxType,
@@ -1200,13 +1284,17 @@ function decodeControl(o: JsonObj, path: string): ControlBox {
     strut: decodeStrutField(o, path),
     children,
   };
+  if (keep !== null) keepBox(keep, o, box);
+  return box;
 }
 
-function decodeBox(o: JsonObj, path: string): LayoutBox {
+function decodeBox(o: JsonObj, path: string, keep: JsonKeep | null): LayoutBox {
+  const kept = keep === null ? undefined : keptBox(keep, o);
+  if (kept !== undefined && kept.kind === 'box') return kept;
   obj(o, ['kind', 'id', 'boxType', 'style', 'strut', 'marker', 'children'], path);
-  const children = decodeChildren(o, path);
+  const children = decodeChildren(o, path, keep);
   const marker = field(o, 'marker', path);
-  return {
+  const box: LayoutBox = {
     kind: 'box',
     id: str(field(o, 'id', path), `${path}.id`),
     boxType: lit(field(o, 'boxType', path), ['element', 'anonymous', 'block-in-inline'], `${path}.boxType`) as BoxType,
@@ -1215,6 +1303,8 @@ function decodeBox(o: JsonObj, path: string): LayoutBox {
     marker: marker.kind === 'null' ? null : decodeMarker(marker, `${path}.marker`),
     children,
   };
+  if (keep !== null) keepBox(keep, o, box);
+  return box;
 }
 
 function decodeStrut(v: JsonValue, path: string): LineStrut {
@@ -1266,11 +1356,11 @@ function decodeInlineChild(v: JsonValue, path: string): InlineChild {
   return fail(`${path}: unknown inline-level node kind ${k}`);
 }
 
-function decodeNode(v: JsonValue, path: string): LayoutBox | ControlBox | ReplacedLeaf | InlineChild {
+function decodeNode(v: JsonValue, path: string, keep: JsonKeep | null): LayoutBox | ControlBox | ReplacedLeaf | InlineChild {
   if (v.kind !== 'obj') return fail(`${path}: expected a node`);
   const k = kindOf(v, path);
-  if (k === 'box') return decodeBox(v, path);
-  if (k === 'control') return decodeControl(v, path);
+  if (k === 'box') return decodeBox(v, path, keep);
+  if (k === 'control') return decodeControl(v, path, keep);
   if (k === 'replaced') return decodeReplaced(v, path);
   return decodeInlineChild(v, path);
 }
@@ -1296,7 +1386,7 @@ function decodeInput(v: JsonValue): LayoutInput {
     },
     safeArea: { top: numField(safe, 'top', '$.safeArea'), right: numField(safe, 'right', '$.safeArea'), bottom: numField(safe, 'bottom', '$.safeArea'), left: numField(safe, 'left', '$.safeArea') },
     rootFontSize: numField(o, 'rootFontSize', '$'),
-    root: decodeBox(root, '$.root'),
+    root: decodeBox(root, '$.root', null),
   };
 }
 
@@ -3558,14 +3648,14 @@ type PlanLine = { readonly start: number; readonly cps: readonly number[]; reado
 type PlanText = { readonly id: string; readonly textFont: TextFont; readonly lines: readonly PlanLine[] };
 
 /** Every text node's lines as the device places them (line-breaks.ts engineTextLines). */
-function planTextLines(input: LayoutInput, measurer: TextMeasurer, boxes: readonly LayoutRect[]): PlanText[] {
+function planTextLines(input: LayoutInput, measurer: TextMeasurer, boxes: readonly LayoutRect[], kept: KeptLayouts | null): PlanText[] {
   const abs = absoluteRects(boxes);
   const snappedList = snapEdges(boxes);
   const snappedTop = new Map<string, number>();
   boxes.forEach((b, i) => {
     snappedTop.set(b.id, (snappedList[i] as SnappedRect).top);
   });
-  const zoomed = clampedInput(resolvedInput(input, measurer, NO_ENGINE_FAULTS), boxes, measurer);
+  const zoomed = clampedInput(kept === null ? resolvedInput(input, measurer, NO_ENGINE_FAULTS) : resolvedInputKept(input, measurer, kept), boxes, measurer);
   const zBoxes = new Map<string, LayoutBox>();
   const zParent = new Map<string, string>();
   const textContainer = new Map<string, string>();
@@ -3599,7 +3689,11 @@ function planTextLines(input: LayoutInput, measurer: TextMeasurer, boxes: readon
   };
   walk(zoomed.root);
   const rects = new Map<string, LayoutRect>();
-  for (const r of boxes) if (!isLineRect(r)) rects.set(r.id, r);
+  const lineRects = new Map<LayoutRect, boolean>();
+  for (const r of boxes) {
+    if (isLineRect(r)) lineRects.set(r, true);
+    else rects.set(r.id, r);
+  }
   const widths = new Map<string, LU>();
   const contentWidth = (id: string): LU => {
     const hit = widths.get(id);
@@ -3615,15 +3709,21 @@ function planTextLines(input: LayoutInput, measurer: TextMeasurer, boxes: readon
     widths.set(id, w);
     return w;
   };
-  const ctx: Ctx = newCtx(measurer, zoomed.devicePixelRatio, NO_ENGINE_FAULTS, NO_GRID_FAULTS, 'width');
+  const ctx: Ctx = kept === null ? newCtx(measurer, zoomed.devicePixelRatio, NO_ENGINE_FAULTS, NO_GRID_FAULTS, 'width') : keptCtx(measurer, zoomed.devicePixelRatio, kept);
+  // Each text's line rects, in layout order.
+  const linesOf = new Map<string, LayoutRect[]>();
+  for (const b of boxes) {
+    const parent = b.parent;
+    if (parent === null || !lineRects.has(b)) continue;
+    const had = linesOf.get(parent);
+    if (had === undefined) linesOf.set(parent, [b]);
+    else had.push(b);
+  }
   const out: PlanText[] = [];
   for (const r of boxes) {
-    if (isLineRect(r)) continue;
-    const pieces: LayoutRect[] = [];
-    for (const b of boxes) {
-      const parent = b.parent;
-      if (parent !== null && parent === r.id && isLineRect(b)) pieces.push(b);
-    }
+    if (lineRects.has(r)) continue;
+    const listed = linesOf.get(r.id);
+    const pieces: LayoutRect[] = listed === undefined ? [] : listed;
     const marker = markers.get(r.id);
     if (marker !== undefined) {
       const piece = pieces[0];
@@ -3925,20 +4025,20 @@ function jsonAt(v: JsonValue, path: readonly JsonValue[], at: string): JsonValue
   return cur;
 }
 
-function jsonWith(v: JsonValue, path: readonly JsonValue[], from: number, value: JsonValue): JsonValue {
+function jsonWith(v: JsonValue, path: readonly JsonValue[], from: number, value: JsonValue, keep: JsonKeep | null): JsonValue {
   if (from === path.length) return value;
   const p = path[from] as JsonValue;
   if (p.kind === 'str' && v.kind === 'obj') {
     const values = new Map<string, JsonValue>();
-    for (const k of v.keys) values.set(k, k === p.text ? jsonWith(v.values.get(k) as JsonValue, path, from + 1, value) : (v.values.get(k) as JsonValue));
-    return { kind: 'obj', keys: v.keys, values };
+    for (const k of v.keys) values.set(k, k === p.text ? jsonWith(v.values.get(k) as JsonValue, path, from + 1, value, keep) : (v.values.get(k) as JsonValue));
+    return keptJson(keep, 'slot', v, { kind: 'obj', keys: v.keys, values });
   }
   if (p.kind === 'num' && v.kind === 'arr') {
     const items: JsonValue[] = [];
     v.items.forEach((x, i) => {
-      items.push(i === p.num ? jsonWith(x, path, from + 1, value) : x);
+      items.push(i === p.num ? jsonWith(x, path, from + 1, value, keep) : x);
     });
-    return { kind: 'arr', items };
+    return keptJson(keep, 'slot', v, { kind: 'arr', items });
   }
   return fail('a slot path leaves its template');
 }
@@ -3967,11 +4067,11 @@ function slotAt(values: readonly number[], slot: number, path: string): number {
 }
 
 /** The box `node` of an engine-input tree with its style field `key` set to `value`. */
-function withStyleField(v: JsonValue, node: string, key: string, value: JsonValue): JsonValue {
+function withStyleField(v: JsonValue, node: string, key: string, value: JsonValue, keep: JsonKeep | null): JsonValue {
   if (v.kind === 'arr') {
     const items: JsonValue[] = [];
-    for (const x of v.items) items.push(withStyleField(x, node, key, value));
-    return { kind: 'arr', items };
+    for (const x of v.items) items.push(withStyleField(x, node, key, value, keep));
+    return keptJson(keep, 'slot', v, { kind: 'arr', items });
   }
   if (v.kind !== 'obj') return v;
   const id = v.values.get('id');
@@ -3979,13 +4079,13 @@ function withStyleField(v: JsonValue, node: string, key: string, value: JsonValu
   const values = new Map<string, JsonValue>();
   for (const k of v.keys) {
     const x = v.values.get(k) as JsonValue;
-    if (k === 'style' && id !== undefined && id.kind === 'str' && id.text === node && style !== undefined && style.kind === 'obj') values.set(k, jsonWith(x, [{ kind: 'str', text: key }], 0, value));
-    else values.set(k, withStyleField(x, node, key, value));
+    if (k === 'style' && id !== undefined && id.kind === 'str' && id.text === node && style !== undefined && style.kind === 'obj') values.set(k, jsonWith(x, [{ kind: 'str', text: key }], 0, value, keep));
+    else values.set(k, withStyleField(x, node, key, value, keep));
   }
-  return { kind: 'obj', keys: v.keys, values };
+  return keptJson(keep, 'slot', v, { kind: 'obj', keys: v.keys, values });
 }
 
-function slottedRoot(root: JsonValue, fields: readonly SlotField[], refusals: readonly SlotRefusal[], values: readonly number[], path: string): JsonValue {
+function slottedRoot(root: JsonValue, fields: readonly SlotField[], refusals: readonly SlotRefusal[], values: readonly number[], path: string, keep: JsonKeep | null): JsonValue {
   let out = root;
   for (const f of fields) {
     const s = slotAt(values, f.slot, path);
@@ -3993,9 +4093,9 @@ function slottedRoot(root: JsonValue, fields: readonly SlotField[], refusals: re
     if (piece.refused) refusedPiece(refusals, f.slot, slotPiece(s), path);
     let patched = piece.template;
     for (const l of piece.leaves) {
-      patched = jsonWith(patched, l.path, 0, { kind: 'num', num: slotValue(l.value, slotPiece(s), s) });
+      patched = jsonWith(patched, l.path, 0, { kind: 'num', num: slotValue(l.value, slotPiece(s), s) }, keep);
     }
-    out = withStyleField(out, f.node, f.key, patched);
+    out = withStyleField(out, f.node, f.key, patched, keep);
   }
   return out;
 }
@@ -4030,18 +4130,18 @@ function planFaces(plan: JsonObj): Map<string, FontData> {
 }
 
 function planVariant(plan: JsonObj, vi: number): PlanVariant {
-  return slottedVariant(plan, vi, [], [], []);
+  return slottedVariant(plan, vi, [], [], [], null);
 }
 
 /** A variant with every slot field written in at its slot's value. */
-function slottedVariant(plan: JsonObj, vi: number, fields: readonly SlotField[], refusals: readonly SlotRefusal[], values: readonly number[]): PlanVariant {
+function slottedVariant(plan: JsonObj, vi: number, fields: readonly SlotField[], refusals: readonly SlotRefusal[], values: readonly number[], keep: JsonKeep | null): PlanVariant {
   const variants = arr(field(plan, 'variants', '$.plan'), '$.plan.variants');
   if (!Number.isInteger(vi) || vi < 0 || vi >= variants.length) fail(`$.plan.variants: ${vi} is not a variant`);
   const at = `$.plan.variants[${vi}]`;
   const vo = obj(variants[vi] as JsonValue, ['rootFontSize', 'root'], at);
-  const rootValue = slottedRoot(field(vo, 'root', at), fields, refusals, values, '$.slots');
+  const rootValue = slottedRoot(field(vo, 'root', at), fields, refusals, values, '$.slots', keep);
   if (rootValue.kind !== 'obj' || kindOf(rootValue, `${at}.root`) !== 'box') return fail(`${at}.root: expected a box`);
-  return { rootFontSize: numField(vo, 'rootFontSize', at), root: decodeBox(rootValue, `${at}.root`) };
+  return { rootFontSize: numField(vo, 'rootFontSize', at), root: decodeBox(rootValue, `${at}.root`, keep) };
 }
 
 function planAssignment(plan: JsonObj, k: number): PlanAssignmentParts {
@@ -4116,15 +4216,83 @@ export function checkMarklessPlan(line: string): string {
  */
 export function runMarklessLayout(line: string): string {
   try {
-    const parsed = parseJson(line);
-    const keys: string[] = ['assignment', 'dpr', 'viewport', 'safeArea', 'plan'];
-    if (parsed.kind === 'obj' && parsed.values.has('slots')) keys.push('slots');
-    if (parsed.kind === 'obj' && parsed.values.has('sticky')) keys.push('sticky');
-    if (parsed.kind === 'obj' && parsed.values.has('textAreas')) keys.push('textAreas');
-    if (parsed.kind === 'obj' && parsed.values.has('naturals')) keys.push('naturals');
-    if (parsed.kind === 'obj' && parsed.values.has('faults')) keys.push('faults');
-    if (parsed.kind === 'obj' && parsed.values.has('groups')) keys.push('groups');
-    return marklessLayout(obj(parsed, keys, '$'), null);
+    return marklessLayout(layoutObj(parseJson(line)), null, null);
+  } catch (e) {
+    if (e instanceof HarnessError) return `["harness-error",${q(e.detail)}]`;
+    return '["threw"]';
+  }
+}
+
+/** The keys of a runMarklessLayout line. */
+function layoutObj(parsed: JsonValue): JsonObj {
+  const keys: string[] = ['assignment', 'dpr', 'viewport', 'safeArea', 'plan'];
+  if (parsed.kind === 'obj' && parsed.values.has('slots')) keys.push('slots');
+  if (parsed.kind === 'obj' && parsed.values.has('sticky')) keys.push('sticky');
+  if (parsed.kind === 'obj' && parsed.values.has('textAreas')) keys.push('textAreas');
+  if (parsed.kind === 'obj' && parsed.values.has('naturals')) keys.push('naturals');
+  if (parsed.kind === 'obj' && parsed.values.has('faults')) keys.push('faults');
+  if (parsed.kind === 'obj' && parsed.values.has('groups')) keys.push('groups');
+  return obj(parsed, keys, '$');
+}
+
+/**
+ * A Markless plan a host parses once and lays out many times (runMarklessLayoutWithPlan, runMarklessRowsLayoutWithPlan), so a
+ * layout does not read the plan's text again: the plan's value, or null with the reason its text is not JSON, which each
+ * layout from it answers. Anything else the reading throws (a host out of memory) is thrown to the host, not taken for bad text.
+ */
+export type ParsedMarklessPlan = { readonly plan: JsonValue | null; readonly fault: string };
+
+export function parseMarklessPlan(text: string): ParsedMarklessPlan {
+  try {
+    return { plan: parseJson(text), fault: '' };
+  } catch (e) {
+    if (e instanceof HarnessError) return { plan: null, fault: e.detail };
+    throw e;
+  }
+}
+
+/**
+ * A layout line without its plan, and the plan `sent` once: the line runMarklessLayout or runMarklessRowsLayout reads, with that
+ * plan. A factored page's line gives "entries", the indices of the sent plan's assignments this layout's plan holds, in order
+ * (sent with every entry once); the plan it lays out is the sent one holding those assignments only.
+ */
+function withPlan(line: string, sent: ParsedMarklessPlan): JsonValue {
+  const parsed = parseJson(line);
+  if (parsed.kind !== 'obj') return fail('$: expected an object');
+  if (parsed.values.has('plan')) fail('$.plan: the plan was sent once, and the line gives it again');
+  const given = sent.plan;
+  if (given === null) return fail(`$.plan: the plan sent once is not JSON: ${sent.fault}`);
+  let plan: JsonValue = given;
+  if (parsed.values.has('entries')) {
+    if (given.kind !== 'obj') return fail('$.plan: expected an object');
+    const all = arr(field(given, 'assignments', '$.plan'), '$.plan.assignments');
+    const entries = arr(field(parsed, 'entries', '$'), '$.entries');
+    const picked: JsonValue[] = [];
+    for (let i = 0; i < entries.length; i++) {
+      const e = num(entries[i] as JsonValue, `$.entries[${i}]`);
+      if (!Number.isInteger(e) || e < 0 || e >= all.length) fail(`$.entries[${i}]: ${e} is not an assignment of the plan sent`);
+      picked.push(all[e] as JsonValue);
+    }
+    const planValues = new Map<string, JsonValue>();
+    for (const k of given.keys) planValues.set(k, k === 'assignments' ? { kind: 'arr', items: picked } : (given.values.get(k) as JsonValue));
+    plan = { kind: 'obj', keys: given.keys, values: planValues };
+  }
+  const keys: string[] = [];
+  const values = new Map<string, JsonValue>();
+  for (const k of parsed.keys) {
+    if (k === 'entries') continue;
+    keys.push(k);
+    values.set(k, parsed.values.get(k) as JsonValue);
+  }
+  keys.push('plan');
+  values.set('plan', plan);
+  return { kind: 'obj', keys, values };
+}
+
+/** runMarklessLayout of `line` with the plan the host sent once (withPlan). */
+export function runMarklessLayoutWithPlan(line: string, sent: ParsedMarklessPlan): string {
+  try {
+    return marklessLayout(layoutObj(withPlan(line, sent)), null, null);
   } catch (e) {
     if (e instanceof HarnessError) return `["harness-error",${q(e.detail)}]`;
     return '["threw"]';
@@ -4225,7 +4393,7 @@ function marklessAnimation(o: JsonObj): string {
       const tuple = arr(combinations[k] as JsonValue, at);
       const entries: JsonValue[] = [];
       for (let gi = 1; gi < tuple.length; gi++) entries.push(item(tuple, gi, at));
-      v = groupedVariant(plan, planAssignment(plan, num(item(tuple, 0, at), at)), { kind: 'arr', items: entries });
+      v = groupedVariant(plan, planAssignment(plan, num(item(tuple, 0, at), at)), { kind: 'arr', items: entries }, null);
     }
     inputs.push(resolvedInput({ viewport: viewport, devicePixelRatio: 1, viewportUnits: { small: viewport, large: viewport, dynamic: viewport }, safeArea: { top: 0, right: 0, bottom: 0, left: 0 }, rootFontSize: v.rootFontSize, root: v.root }, measurer, NO_ENGINE_FAULTS));
   }
@@ -4262,20 +4430,207 @@ function marklessAnimation(o: JsonObj): string {
 
 export function runMarklessRowsLayout(line: string, shaper: GlyphShaper): string {
   try {
-    const parsed = parseJson(line);
-    const keys: string[] = ['assignment', 'dpr', 'viewport', 'safeArea', 'plan', 'rows'];
-    if (parsed.kind === 'obj' && parsed.values.has('slots')) keys.push('slots');
-    if (parsed.kind === 'obj' && parsed.values.has('texts')) keys.push('texts');
-    if (parsed.kind === 'obj' && parsed.values.has('sticky')) keys.push('sticky');
-    if (parsed.kind === 'obj' && parsed.values.has('textAreas')) keys.push('textAreas');
-    if (parsed.kind === 'obj' && parsed.values.has('naturals')) keys.push('naturals');
-    if (parsed.kind === 'obj' && parsed.values.has('faults')) keys.push('faults');
-    if (parsed.kind === 'obj' && parsed.values.has('groups')) keys.push('groups');
-    return marklessLayout(obj(parsed, keys, '$'), shaper);
+    return marklessLayout(rowsLayoutObj(parseJson(line)), shaper, null);
   } catch (e) {
     if (e instanceof HarnessError) return `["harness-error",${q(e.detail)}]`;
     return '["threw"]';
   }
+}
+
+/** runMarklessRowsLayout of `line` with the plan the host sent once (withPlan). */
+export function runMarklessRowsLayoutWithPlan(line: string, sent: ParsedMarklessPlan, shaper: GlyphShaper): string {
+  try {
+    return marklessLayout(rowsLayoutObj(withPlan(line, sent)), shaper, null);
+  } catch (e) {
+    if (e instanceof HarnessError) return `["harness-error",${q(e.detail)}]`;
+    return '["threw"]';
+  }
+}
+
+/**
+ * One page's layouts kept between calls: a host makes one per page from the plan it sent once, lays every layout of that page out
+ * in it (runMarklessLayoutInSession, runMarklessRowsLayoutInSession) from one thread at a time, and drops it with the page. Each
+ * layout answers exactly as runMarklessLayoutWithPlan and runMarklessRowsLayoutWithPlan answer the same line. It keeps each
+ * ratio's measurer; the JSON nodes and boxes it made (JsonKeep), so a row, text or slot change makes new nodes only from that
+ * change to the root; and per measurer, viewport, safe area and root font size, the layouts made of each node (block.ts
+ * KeptLayouts), which a node not made new answers from. When the JSON nodes turn (SESSION_BOXES), the layouts are dropped too.
+ */
+export type MarklessSession = {
+  readonly sent: ParsedMarklessPlan;
+  readonly json: JsonKeep;
+  measurers: Map<string, SessionMeasurer>;
+  layouts: Map<string, KeptLayouts>;
+  /** Calls, and boxes laid out with kept layouts, since the session last turned (turnSession). */
+  calls: number;
+  laidOut: number;
+  environments: number;
+  /** Each line's answer, by the line: a layout reads only its line, the plan and the measurer, so the same line answers the same. */
+  answers: Map<string, string>;
+  lastAnswers: Map<string, string>;
+  answerCount: number;
+  /** The shaper the kept rows answers were made with; another drops them. */
+  shaper: GlyphShaper | null;
+};
+
+/** A ratio's measurer and the shaper it shapes live text with (null: recorded shapes only). */
+type SessionMeasurer = { readonly live: GlyphShaper | null; readonly measurer: TextMeasurer };
+
+/** The most environments a session keeps layouts for; one more drops them all. */
+const SESSION_ENVIRONMENTS = 8;
+/** The most answers a session keeps between turns of its answers, as with SESSION_BOXES. */
+const SESSION_ANSWERS = 64;
+
+export function newMarklessSession(sent: ParsedMarklessPlan): MarklessSession {
+  return { sent, json: newJsonKeep(), measurers: new Map(), layouts: new Map(), calls: 0, laidOut: 0, environments: 0, answers: new Map(), lastAnswers: new Map(), answerCount: 0, shaper: null };
+}
+
+/** runMarklessLayoutWithPlan of `line`, in the page's session. */
+export function runMarklessLayoutInSession(line: string, session: MarklessSession): string {
+  const key = `layout ${line}`;
+  const had = keptAnswer(session, key);
+  if (had !== null) return had;
+  let out = '';
+  try {
+    out = marklessLayout(layoutObj(withPlan(line, session.sent)), null, session);
+  } catch (e) {
+    out = e instanceof HarnessError ? `["harness-error",${q(e.detail)}]` : '["threw"]';
+  }
+  turnSession(session);
+  keepAnswer(session, key, out);
+  return out;
+}
+
+/** runMarklessRowsLayoutWithPlan of `line`, in the page's session. */
+export function runMarklessRowsLayoutInSession(line: string, session: MarklessSession, shaper: GlyphShaper): string {
+  const key = `rows ${line}`;
+  if (!sameShaper(session.shaper, shaper)) {
+    session.answers = new Map();
+    session.lastAnswers = new Map();
+    session.answerCount = 0;
+    session.shaper = shaper;
+  }
+  const had = keptAnswer(session, key);
+  if (had !== null) return had;
+  let out = '';
+  try {
+    out = marklessLayout(rowsLayoutObj(withPlan(line, session.sent)), shaper, session);
+  } catch (e) {
+    out = e instanceof HarnessError ? `["harness-error",${q(e.detail)}]` : '["threw"]';
+  }
+  turnSession(session);
+  keepAnswer(session, key, out);
+  return out;
+}
+
+/** The answer the session gave this line since its answers last turned, or before it; null if none. */
+function keptAnswer(session: MarklessSession, key: string): string | null {
+  const now = session.answers.get(key);
+  if (now !== undefined) return now;
+  const before = session.lastAnswers.get(key);
+  if (before === undefined) return null;
+  keepAnswer(session, key, before);
+  return before;
+}
+
+/** Keeps a line's answer, except one that threw outside the harness's own refusals (a host out of memory), which may not recur. */
+function keepAnswer(session: MarklessSession, key: string, out: string): void {
+  if (out === '["threw"]') return;
+  if (session.answerCount >= SESSION_ANSWERS) {
+    session.lastAnswers = session.answers;
+    session.answers = new Map();
+    session.answerCount = 0;
+  }
+  session.answers.set(key, out);
+  session.answerCount++;
+}
+
+/**
+ * The most calls, and boxes laid out with kept layouts, between turns. What a session keeps grows with what its calls make: JSON
+ * nodes are counted (SESSION_BOXES), but a refused call's nodes, a tree made anew each call (an img's given natural size), the
+ * layouts kept of them and the texts a measurer has shaped are not; these bound them.
+ */
+const SESSION_CALLS = 256;
+const SESSION_LAID_OUT = 32768;
+
+/**
+ * After a call: when the JSON nodes are past SESSION_BOXES, or the calls or boxes laid out since the last turn are past their bounds,
+ * the session turns. What its JSON nodes made since becomes the last, and the kept layouts and the measurers, with the texts they
+ * shaped, are dropped. The next layout of each environment is made anew.
+ */
+function turnSession(session: MarklessSession): void {
+  session.calls++;
+  const full = session.calls >= SESSION_CALLS || session.laidOut >= SESSION_LAID_OUT;
+  if (!turnJsonKeep(session.json) && !full) return;
+  if (full) turnJsonNow(session.json);
+  dropLayouts(session);
+  session.measurers = new Map();
+  session.calls = 0;
+  session.laidOut = 0;
+}
+
+function dropLayouts(session: MarklessSession): void {
+  session.layouts = new Map();
+  session.environments = 0;
+}
+
+function sameShaper(a: GlyphShaper | null, b: GlyphShaper | null): boolean {
+  if (a === null) return b === null;
+  return b !== null && a === b;
+}
+
+function measurerKey(dpr: number, live: GlyphShaper | null): string {
+  return `${live === null ? 'recorded' : 'live'} ${h(dpr)}`;
+}
+
+/** The measurer the session made at ratio `dpr` with this shaper, or null. */
+function keptMeasurer(session: MarklessSession, dpr: number, live: GlyphShaper | null): TextMeasurer | null {
+  const had = session.measurers.get(measurerKey(dpr, live));
+  return had !== undefined && sameShaper(had.live, live) ? had.measurer : null;
+}
+
+/**
+ * The measurer of the plan's density at ratio `dpr`, kept in the session when there is one; a new shaper makes it again, with
+ * every layout made with the old one dropped.
+ */
+function densityMeasurer(plan: JsonObj, dpr: number, live: GlyphShaper | null, session: MarklessSession | null): TextMeasurer {
+  const faces = planFaces(plan);
+  let density: PlanDensity | null = null;
+  arr(field(plan, 'densities', '$.plan'), '$.plan.densities').forEach((d, i) => {
+    const at = `$.plan.densities[${i}]`;
+    if (density === null && numField(obj(d, planDensityKeys(d), at), 'dpr', at) === dpr) density = planDensity(d, at);
+  });
+  if (density === null) return fail(`the plan holds no text measured at ratio ${dpr}`);
+  const measurer = planMeasurer(faces, density, live);
+  if (session === null) return measurer;
+  if (session.measurers.has(measurerKey(dpr, live))) dropLayouts(session);
+  session.measurers.set(measurerKey(dpr, live), { live, measurer });
+  return measurer;
+}
+
+/** The layouts the session keeps for this measurer and environment. */
+function sessionLayouts(session: MarklessSession, live: GlyphShaper | null, input: LayoutInput): KeptLayouts {
+  const s = input.safeArea;
+  const key = `${measurerKey(input.devicePixelRatio, live)} ${h(input.viewport.width)} ${h(input.viewport.height)} ${h(s.top)} ${h(s.right)} ${h(s.bottom)} ${h(s.left)} ${h(input.rootFontSize)}`;
+  const had = session.layouts.get(key);
+  if (had !== undefined) return had;
+  if (session.environments >= SESSION_ENVIRONMENTS) dropLayouts(session);
+  const made = newKeptLayouts();
+  session.layouts.set(key, made);
+  session.environments++;
+  return made;
+}
+
+/** The keys of a runMarklessRowsLayout line. */
+function rowsLayoutObj(parsed: JsonValue): JsonObj {
+  const keys: string[] = ['assignment', 'dpr', 'viewport', 'safeArea', 'plan', 'rows'];
+  if (parsed.kind === 'obj' && parsed.values.has('slots')) keys.push('slots');
+  if (parsed.kind === 'obj' && parsed.values.has('texts')) keys.push('texts');
+  if (parsed.kind === 'obj' && parsed.values.has('sticky')) keys.push('sticky');
+  if (parsed.kind === 'obj' && parsed.values.has('textAreas')) keys.push('textAreas');
+  if (parsed.kind === 'obj' && parsed.values.has('naturals')) keys.push('naturals');
+  if (parsed.kind === 'obj' && parsed.values.has('faults')) keys.push('faults');
+  if (parsed.kind === 'obj' && parsed.values.has('groups')) keys.push('groups');
+  return obj(parsed, keys, '$');
 }
 
 /** Whether `c` is white space to phase I (css-text-3 §4.1.1). */
@@ -4351,14 +4706,14 @@ function emptyLeaf(v: JsonValue): boolean {
  * dropped when that is empty, as the build drops it), and each box's dashed borders and scrolling those of the row's own
  * assignment; `used` gathers the text leaves it filled; `alone`: `v` is the children of a box that holds one leaf and nothing else.
  */
-function rowCopy(v: JsonValue, row: RowEntry, sink: RowSink, used: Map<string, boolean>, alone: boolean): JsonValue {
+function rowCopy(v: JsonValue, row: RowEntry, sink: RowSink, used: Map<string, boolean>, alone: boolean, keep: JsonKeep | null): JsonValue {
   if (v.kind === 'arr') {
     const items: JsonValue[] = [];
     for (const item of v.items) {
-      const copy = rowCopy(item, row, sink, used, alone);
+      const copy = rowCopy(item, row, sink, used, alone, keep);
       if (!emptyLeaf(copy)) items.push(copy);
     }
-    return { kind: 'arr', items };
+    return keptJson(keep, `row@${row.key}`, v, { kind: 'arr', items });
   }
   if (v.kind !== 'obj') return v;
   const id = v.values.get('id');
@@ -4376,20 +4731,21 @@ function rowCopy(v: JsonValue, row: RowEntry, sink: RowSink, used: Map<string, b
       const mode = v.values.get('whiteSpaceCollapse');
       used.set(id.text, true);
       values.set(k, { kind: 'str', text: rowText(row.texts.get(id.text) as string, mode !== undefined && mode.kind === 'str' ? mode.text : '', `${row.at}.texts: ${id.text}`, alone) });
-    } else values.set(k, rowCopy(value, row, sink, used, k === 'children' && kind !== undefined && kind.kind === 'str' && kind.text === 'box' && value.kind === 'arr' && value.items.length === 1));
+    } else values.set(k, rowCopy(value, row, sink, used, k === 'children' && kind !== undefined && kind.kind === 'str' && kind.text === 'box' && value.kind === 'arr' && value.items.length === 1, keep));
   }
-  return { kind: 'obj', keys: v.keys, values };
+  return keptJson(keep, `row@${row.key}`, v, { kind: 'obj', keys: v.keys, values });
 }
 
 type RowEntry = { readonly key: string; readonly at: string; readonly parts: PlanAssignmentParts; readonly variant: JsonValue; readonly texts: Map<string, string>; readonly leaves: readonly string[]; readonly values: readonly number[] };
 type RowList = { readonly parent: string; readonly template: readonly string[]; readonly rows: readonly RowEntry[] };
 
 /** The variant's tree with each list's template children replaced by one copy per row, in row order. */
-function withRows(v: JsonValue, lists: ReadonlyMap<string, RowList>, sink: RowSink): JsonValue {
+function withRows(v: JsonValue, lists: ReadonlyMap<string, RowList>, sink: RowSink, keep: JsonKeep | null): JsonValue {
+  if (!mayHoldList(keep, v, lists)) return v;
   if (v.kind === 'arr') {
     const items: JsonValue[] = [];
-    for (const item of v.items) items.push(withRows(item, lists, sink));
-    return { kind: 'arr', items };
+    for (const item of v.items) items.push(withRows(item, lists, sink, keep));
+    return keptJson(keep, 'rows', v, { kind: 'arr', items });
   }
   if (v.kind !== 'obj') return v;
   const id = v.values.get('id');
@@ -4402,7 +4758,7 @@ function withRows(v: JsonValue, lists: ReadonlyMap<string, RowList>, sink: RowSi
   for (const k of v.keys) {
     const value = v.values.get(k) as JsonValue;
     if (k !== 'children' || list === null || value.kind !== 'arr') {
-      values.set(k, withRows(value, lists, sink));
+      values.set(k, withRows(value, lists, sink, keep));
       continue;
     }
     const items: JsonValue[] = [];
@@ -4420,24 +4776,24 @@ function withRows(v: JsonValue, lists: ReadonlyMap<string, RowList>, sink: RowSi
         for (const row of list.rows) {
           const used = new Map<string, boolean>();
           for (const tid of list.template) {
-            const source = boxJson(row.variant, tid);
+            const source = keptBoxJson(keep, row.variant, tid);
             if (source === null) return fail(`$.rows: the variant of row ${row.key} has no box ${tid}`);
-            items.push(rowCopy(source, row, sink, used, false));
+            items.push(rowCopy(source, row, sink, used, false, keep));
           }
           for (const leaf of row.leaves) if (!used.has(leaf)) fail(`${row.at}.texts: ${leaf} is no text leaf of the row's template`);
         }
         at += list.template.length;
         placed = true;
       } else {
-        items.push(withRows(child, lists, sink));
+        items.push(withRows(child, lists, sink, keep));
         at += 1;
       }
     }
     if (!placed) fail(`$.rows: ${list.parent} has no child ${list.template[0] as string}`);
     sink.placed.set(list.parent, true);
-    values.set(k, { kind: 'arr', items });
+    values.set(k, keptJson(keep, 'rows', value, { kind: 'arr', items }));
   }
-  return { kind: 'obj', keys: v.keys, values };
+  return keptJson(keep, 'rows', v, { kind: 'obj', keys: v.keys, values });
 }
 
 /** The JSON of a plan variant's root. */
@@ -4520,7 +4876,7 @@ const LEAF_KEY = '\u0000leaf';
  * The page entry's layout tree with each group's owned boxes taken from the group's entry: a box's record and leaves come from its
  * owner's tree, and a box shows where its owner's tree has it under that parent, in the order every tree gives its siblings.
  */
-function groupedRoot(page: JsonValue, trees: readonly JsonValue[], groups: readonly PlanGroup[]): JsonValue {
+function groupedRoot(page: JsonValue, trees: readonly JsonValue[], groups: readonly PlanGroup[], keep: JsonKeep | null): JsonValue {
   const indexes: BoxIndex[] = [indexBoxes(page, '$.plan.variants[page]')];
   for (let gi = 0; gi < trees.length; gi++) indexes.push(indexBoxes(trees[gi] as JsonValue, `$.plan.variants[group ${gi}]`));
   const ownerOf = (id: string): number => {
@@ -4572,8 +4928,8 @@ function groupedRoot(page: JsonValue, trees: readonly JsonValue[], groups: reado
       items.push(kindOf(child, at) === 'box' ? compose(key) : child);
     }
     const values = new Map<string, JsonValue>();
-    for (const k of rec.keys) values.set(k, k === 'children' ? { kind: 'arr', items } : (rec.values.get(k) as JsonValue));
-    return { kind: 'obj', keys: rec.keys, values };
+    for (const k of rec.keys) values.set(k, k === 'children' ? keptJson(keep, 'group', field(rec, 'children', at), { kind: 'arr', items }) : (rec.values.get(k) as JsonValue));
+    return keptJson(keep, 'group', rec, { kind: 'obj', keys: rec.keys, values });
   };
   if (page.kind !== 'obj') return fail('$.plan.variants[page]: expected a box');
   return compose(str(field(page, 'id', '$.plan.variants[page]'), '$.plan.variants[page].id'));
@@ -4582,7 +4938,7 @@ function groupedRoot(page: JsonValue, trees: readonly JsonValue[], groups: reado
 /** Each group's current entry, given as the group's own assignment index, as its plan assignment. */
 type GroupEntries = { readonly groups: readonly PlanGroup[]; readonly entries: readonly PlanAssignmentParts[] };
 
-function groupEntries(plan: JsonObj, given: JsonValue): GroupEntries {
+function groupEntries(plan: JsonObj, given: JsonValue, keep: JsonKeep | null): GroupEntries {
   const groups = planGroups(plan);
   const ks = arr(given, '$.groups');
   if (ks.length !== groups.length) fail(`$.groups: the plan has ${groups.length} groups, and the line gives ${ks.length} entries`);
@@ -4591,14 +4947,14 @@ function groupEntries(plan: JsonObj, given: JsonValue): GroupEntries {
     const g = groups[gi] as PlanGroup;
     const k = num(ks[gi] as JsonValue, `$.groups[${gi}]`);
     if (!Number.isInteger(k) || k < 0 || k >= g.count) fail(`$.groups[${gi}]: ${k} is not an entry of group ${gi}`);
-    entries.push(planAssignment(plan, g.first + k));
+    entries.push(keptAssignment(keep, plan, g.first + k));
   }
   return { groups, entries };
 }
 
 /** The page entry's parts with each owned node's dashed border, scroller and checkbox from its group's entry. */
-function groupedParts(plan: JsonObj, page: PlanAssignmentParts, given: JsonValue): PlanAssignmentParts {
-  const ge: GroupEntries = groupEntries(plan, given);
+function groupedParts(plan: JsonObj, page: PlanAssignmentParts, given: JsonValue, keep: JsonKeep | null): PlanAssignmentParts {
+  const ge: GroupEntries = groupEntries(plan, given, keep);
   const groups = ge.groups;
   const entries = ge.entries;
   if (page.fields.length > 0) fail('$.groups: a plan with slots has no groups');
@@ -4622,20 +4978,31 @@ function groupedParts(plan: JsonObj, page: PlanAssignmentParts, given: JsonValue
 }
 
 /** The page entry's layout tree with each group's owned boxes from its entry, as JSON (groupedRoot). */
-function groupedRootJson(plan: JsonObj, page: PlanAssignmentParts, given: JsonValue): JsonValue {
-  const ge: GroupEntries = groupEntries(plan, given);
+function groupedRootJson(plan: JsonObj, page: PlanAssignmentParts, given: JsonValue, keep: JsonKeep | null): JsonValue {
+  const ge: GroupEntries = groupEntries(plan, given, keep);
   const trees: JsonValue[] = [];
-  for (let gi = 0; gi < ge.entries.length; gi++) trees.push(variantRootJson(plan, (ge.entries[gi] as PlanAssignmentParts).variant));
-  return groupedRoot(variantRootJson(plan, page.variant), trees, ge.groups);
+  let key = `${page.variant}`;
+  for (let gi = 0; gi < ge.entries.length; gi++) {
+    trees.push(variantRootJson(plan, (ge.entries[gi] as PlanAssignmentParts).variant));
+    key += ` ${(ge.entries[gi] as PlanAssignmentParts).variant}`;
+  }
+  // The composed tree reads only these variants' trees and the plan's groups, which a session's plan never changes.
+  if (keep === null) return groupedRoot(variantRootJson(plan, page.variant), trees, ge.groups, null);
+  const had = keep.now.grouped.get(key);
+  if (had !== undefined) return had;
+  const before = keep.last.grouped.get(key);
+  const made = before !== undefined ? before : groupedRoot(variantRootJson(plan, page.variant), trees, ge.groups, keep);
+  keep.now.grouped.set(key, made);
+  return made;
 }
 
-function groupedVariant(plan: JsonObj, page: PlanAssignmentParts, given: JsonValue): PlanVariant {
+function groupedVariant(plan: JsonObj, page: PlanAssignmentParts, given: JsonValue, keep: JsonKeep | null): PlanVariant {
   const variants = arr(field(plan, 'variants', '$.plan'), '$.plan.variants');
   const at = `$.plan.variants[${page.variant}]`;
   const vo = obj(variants[page.variant] as JsonValue, ['rootFontSize', 'root'], at);
-  const root = groupedRootJson(plan, page, given);
+  const root = groupedRootJson(plan, page, given, keep);
   if (root.kind !== 'obj') return fail(`${at}.root: expected a box`);
-  return { rootFontSize: numField(vo, 'rootFontSize', at), root: decodeBox(root, `${at}.root`) };
+  return { rootFontSize: numField(vo, 'rootFontSize', at), root: decodeBox(root, `${at}.root`, keep) };
 }
 
 function variantRootJson(plan: JsonObj, vi: number): JsonValue {
@@ -4711,7 +5078,7 @@ function followedInlineCheck(loading: LayoutInput, measurer: TextMeasurer, abs: 
     if (now === undefined || now.x !== b.x || now.width !== b.width) fail(`an image that follows its image changes the inline size or position of ${id} (runtime-image-size)`);
   }
   const before = new Map<string, readonly PlanLine[]>();
-  for (const t of planTextLines(loading, measurer, base.boxes)) before.set(t.id, t.lines);
+  for (const t of planTextLines(loading, measurer, base.boxes, null)) before.set(t.id, t.lines);
   for (const t of lines) {
     const was = before.get(t.id);
     if (was === undefined || was.length !== t.lines.length) fail(`an image that follows its image changes the lines of ${t.id} (runtime-image-size)`);
@@ -4724,22 +5091,18 @@ function followedInlineCheck(loading: LayoutInput, measurer: TextMeasurer, abs: 
   }
 }
 
-function marklessLayout(o: JsonObj, live: GlyphShaper | null): string {
+function marklessLayout(o: JsonObj, live: GlyphShaper | null, session: MarklessSession | null): string {
     const plan = planObj(field(o, 'plan', '$'));
     const values = slotValues(o, planSlots(plan));
     const dpr = numField(o, 'dpr', '$');
-    const faces = planFaces(plan);
-    let density: PlanDensity | null = null;
-    arr(field(plan, 'densities', '$.plan'), '$.plan.densities').forEach((d, i) => {
-      const at = `$.plan.densities[${i}]`;
-      if (density === null && numField(obj(d, planDensityKeys(d), at), 'dpr', at) === dpr) density = planDensity(d, at);
-    });
-    if (density === null) return fail(`the plan holds no text measured at ratio ${dpr}`);
-    const measurer = planMeasurer(faces, density, live);
-    const pageParts = planAssignment(plan, numField(o, 'assignment', '$'));
-    const parts = o.values.has('groups') ? groupedParts(plan, pageParts, field(o, 'groups', '$')) : pageParts;
-    const spliced = live === null ? null : rowsVariant(plan, parts, field(o, 'rows', '$'), values, o.values.has('texts') ? field(o, 'texts', '$') : null, o.values.has('groups') ? groupedRootJson(plan, pageParts, field(o, 'groups', '$')) : null);
-    const variant = spliced === null ? (o.values.has('groups') ? groupedVariant(plan, pageParts, field(o, 'groups', '$')) : slottedVariant(plan, parts.variant, parts.fields, parts.refusals, values)) : spliced.variant;
+    // A session keeps the measurer it made from this same plan's faces and density, which read nothing else.
+    const had = session === null ? null : keptMeasurer(session, dpr, live);
+    const measurer = had !== null ? had : densityMeasurer(plan, dpr, live, session);
+    const keep = session === null ? null : session.json;
+    const pageParts = keptAssignment(keep, plan, numField(o, 'assignment', '$'));
+    const parts = o.values.has('groups') ? groupedParts(plan, pageParts, field(o, 'groups', '$'), keep) : pageParts;
+    const spliced = live === null ? null : rowsVariant(plan, parts, field(o, 'rows', '$'), values, o.values.has('texts') ? field(o, 'texts', '$') : null, o.values.has('groups') ? groupedRootJson(plan, pageParts, field(o, 'groups', '$'), keep) : null, keep);
+    const variant = spliced === null ? (o.values.has('groups') ? groupedVariant(plan, pageParts, field(o, 'groups', '$'), keep) : slottedVariant(plan, parts.variant, parts.fields, parts.refusals, values, keep)) : spliced.variant;
     const viewport = decodeViewport(field(o, 'viewport', '$'), '$.viewport');
     const safe = obj(field(o, 'safeArea', '$'), ['top', 'right', 'bottom', 'left'], '$.safeArea');
     const followed = followedImageIds(variant.root, []);
@@ -4767,21 +5130,23 @@ function marklessLayout(o: JsonObj, live: GlyphShaper | null): string {
     const scrollers = spliced === null ? parts.scrollers : spliced.scrollers;
 
     const faults = o.values.has('faults') ? decodeFaults(field(o, 'faults', '$')) : NO_ENGINE_FAULTS;
-    const placed = layoutWithInflow(input, measurer, faults, NO_GRID_FAULTS);
+    const kept = session === null || o.values.has('faults') ? null : sessionLayouts(session, live, input);
+    const placed = kept === null ? layoutWithInflow(input, measurer, faults, NO_GRID_FAULTS) : layoutWithInflowKept(input, measurer, kept);
     const r = placed.result;
     // REPL-r1: a row's copy is named <template id>@<row key>, so a stop inside a row names the row.
     if (r.kind !== 'ok') return fail(`the engine refused the plan at ${r.unsupported.nodeId}${holds(r.unsupported.nodeId, '@') ? ' (a row: <template id>@<row key>)' : ''}: ${r.unsupported.code} ${r.unsupported.detail}`);
     const boxes = r.boxes;
+    if (session !== null && kept !== null) session.laidOut += boxes.length;
     const abs = absoluteRects(boxes);
     const styles = new Map<string, LayoutStyle>();
     planStyles(input.root, styles);
     const texts = new Map<string, string>();
     planTexts(input.root, texts);
     const deviceBorders = new Map<string, readonly number[]>();
-    const zoomed = resolvedInput(input, measurer, NO_ENGINE_FAULTS);
+    const zoomed = kept === null ? resolvedInput(input, measurer, NO_ENGINE_FAULTS) : resolvedInputKept(input, measurer, kept);
     planDeviceBorders(zoomed.root, zoomed.devicePixelRatio, deviceBorders);
     const lines = new Map<string, string>();
-    const textLines = planTextLines(input, measurer, boxes);
+    const textLines = planTextLines(input, measurer, boxes, kept);
     for (const t of textLines) {
       const text = texts.get(t.id);
       const at = abs.get(t.id);
@@ -4790,14 +5155,14 @@ function marklessLayout(o: JsonObj, live: GlyphShaper | null): string {
     if (hasNaturals && !faults.runtimeFollowsDeviceCheckSkipped) followedInlineCheck(loading, measurer, abs, textLines);
     // Without planted faults the layout above is the one the scroll ranges and metrics would make again: it is used for both.
     const unfaulted = !o.values.has('faults');
-    const ranges = unfaulted ? scrollRangesOfPlaced(input, measurer, NO_ENGINE_FAULTS, placed) : scrollRanges(input, measurer);
+    const ranges = kept !== null ? scrollRangesOfPlacedKept(input, measurer, placed, kept) : unfaulted ? scrollRangesOfPlaced(input, measurer, NO_ENGINE_FAULTS, placed) : scrollRanges(input, measurer);
     if (ranges.kind === 'refused') return fail(`the engine refused the scroll ranges at ${ranges.nodeId}: ${ranges.detail}`);
     const rangeOf = new Map<string, ScrollRange>();
     for (const sr of ranges.ranges) rangeOf.set(sr.id, sr);
     for (const sr of ranges.refused) if (scrollers.has(sr.id)) fail(`no scroll range for ${sr.id} (at ${sr.nodeId}: ${sr.detail})`);
     const body = input.root.children.find((c) => c.kind === 'box' && c.id === 'body');
     const direction = body !== undefined && body.kind === 'box' ? body.style.direction : input.root.style.direction;
-    const metrics = unfaulted ? scrollMetricsOfPlaced(input, measurer, direction, NO_ENGINE_FAULTS, placed) : scrollMetricsWithFaults(input, measurer, direction, NO_ENGINE_FAULTS);
+    const metrics = kept !== null ? scrollMetricsOfPlacedKept(input, measurer, direction, placed, kept) : unfaulted ? scrollMetricsOfPlaced(input, measurer, direction, NO_ENGINE_FAULTS, placed) : scrollMetricsWithFaults(input, measurer, direction, NO_ENGINE_FAULTS);
     let page = '';
     if (metrics.kind === 'refused') page = `["undecided",${q(metrics.nodeId)},${q(metrics.detail)}]`;
     else {
@@ -4904,11 +5269,12 @@ function pageTexts(textsValue: JsonValue | null): Map<string, string> {
 }
 
 /** `v` with each page text leaf named in `texts` holding its given string, white space processed as the build processes it. */
-function withPageTexts(v: JsonValue, texts: ReadonlyMap<string, string>, used: Map<string, boolean>, alone: boolean): JsonValue {
+function withPageTexts(v: JsonValue, texts: ReadonlyMap<string, string>, used: Map<string, boolean>, alone: boolean, keep: JsonKeep | null): JsonValue {
+  if (!mayHoldText(keep, v, texts)) return v;
   if (v.kind === 'arr') {
     const items: JsonValue[] = [];
-    for (const item of v.items) items.push(withPageTexts(item, texts, used, alone));
-    return { kind: 'arr', items };
+    for (const item of v.items) items.push(withPageTexts(item, texts, used, alone, keep));
+    return keptJson(keep, 'texts', v, { kind: 'arr', items });
   }
   if (v.kind !== 'obj') return v;
   const id = v.values.get('id');
@@ -4920,9 +5286,9 @@ function withPageTexts(v: JsonValue, texts: ReadonlyMap<string, string>, used: M
       const mode = v.values.get('whiteSpaceCollapse');
       used.set(id.text, true);
       values.set(k, { kind: 'str', text: rowText(texts.get(id.text) as string, mode !== undefined && mode.kind === 'str' ? mode.text : '', `$.texts: ${id.text}`, alone) });
-    } else values.set(k, withPageTexts(value, texts, used, k === 'children' && kind !== undefined && kind.kind === 'str' && kind.text === 'box' && value.kind === 'arr' && value.items.length === 1));
+    } else values.set(k, withPageTexts(value, texts, used, k === 'children' && kind !== undefined && kind.kind === 'str' && kind.text === 'box' && value.kind === 'arr' && value.items.length === 1, keep));
   }
-  return { kind: 'obj', keys: v.keys, values };
+  return keptJson(keep, 'texts', v, { kind: 'obj', keys: v.keys, values });
 }
 
 /** The id of every text leaf in `v`. */
@@ -4939,7 +5305,7 @@ function textLeafIds(v: JsonValue, into: Map<string, boolean>): void {
 }
 
 /** The page variant with each list's rows in place of its template ($.rows), with the page's and each row copy's dashed borders and scrolling. */
-function rowsVariant(plan: JsonObj, parts: PlanAssignmentParts, rowsValue: JsonValue, values: readonly number[], textsValue: JsonValue | null, grouped: JsonValue | null): RowsVariant {
+function rowsVariant(plan: JsonObj, parts: PlanAssignmentParts, rowsValue: JsonValue, values: readonly number[], textsValue: JsonValue | null, grouped: JsonValue | null, keep: JsonKeep | null): RowsVariant {
   const slots = planSlots(plan);
   const vi = parts.variant;
   const assignments = arr(field(plan, 'assignments', '$.plan'), '$.plan.assignments');
@@ -4980,9 +5346,9 @@ function rowsVariant(plan: JsonObj, parts: PlanAssignmentParts, rowsValue: JsonV
       if (holds(key, '@')) fail(`${rat}.key: a row key holds no @`);
       if (keys.has(key)) fail(`${rat}.key: row key ${key} is listed twice`);
       keys.set(key, true);
-      const own = planAssignment(plan, k);
+      const own = keptAssignment(keep, plan, k);
       const rowValues = withSlots ? slotList(field(ro, 'slots', rat), slots, `${rat}.slots`) : [];
-      const variant = slotted(plan) ? slottedRoot(variantRootJson(plan, own.variant), own.fields, own.refusals, rowValues, `${rat}.slots`) : variantRootJson(plan, own.variant);
+      const variant = slotted(plan) ? slottedRoot(variantRootJson(plan, own.variant), own.fields, own.refusals, rowValues, `${rat}.slots`, keep) : variantRootJson(plan, own.variant);
       const entry: RowEntry = { key, at: rat, parts: own, variant, texts, leaves, values: rowValues };
       rows.push(entry);
       all.push(entry);
@@ -4999,16 +5365,17 @@ function rowsVariant(plan: JsonObj, parts: PlanAssignmentParts, rowsValue: JsonV
   for (const [id, d] of parts.dashed) sink.dashed.set(id, d);
   for (const [id, on] of parts.scrollers) if (on) sink.scrollers.set(id, true);
   // Factored states: the page's texts are laid out in the tree every table's entry gives (groupedRootJson).
-  const page = grouped !== null ? grouped : slotted(plan) ? slottedRoot(variantRootJson(plan, vi), parts.fields, parts.refusals, values, '$.slots') : variantRootJson(plan, vi);
+  const page = grouped !== null ? grouped : slotted(plan) ? slottedRoot(variantRootJson(plan, vi), parts.fields, parts.refusals, values, '$.slots', keep) : variantRootJson(plan, vi);
   const texts = pageTexts(textsValue);
   const transformed = planTransformed(plan);
   for (const [leaf, _text] of texts) if (transformed.has(leaf)) fail(`$.texts: ${leaf} is laid out with a text-transform, which a phone does not apply to the text it is given`);
   const usedTexts = new Map<string, boolean>();
-  const root = withRows(withPageTexts(page, texts, usedTexts, false), lists, sink);
-  const kept = new Map<string, boolean>();
-  textLeafIds(root, kept);
+  const root = withRows(withPageTexts(page, texts, usedTexts, false, keep), lists, sink, keep);
+  let kept = new Map<string, boolean>();
+  if (keep === null) textLeafIds(root, kept);
+  else kept = keptIds(keep, root, true);
   for (const [leaf, _text] of texts) if (!usedTexts.has(leaf) || !kept.has(leaf)) fail(`$.texts: ${leaf} is no text leaf of the page outside its lists' rows`);
   for (const parent of parents) if (!sink.placed.has(parent) && (lists.get(parent) as RowList).rows.length > 0) fail(`$.rows: the page has no box ${parent} to hold its list's rows`);
   if (root.kind !== 'obj' || kindOf(root, `${at}.root`) !== 'box') return fail(`${at}.root: expected a box`);
-  return { variant: { rootFontSize: numField(vo, 'rootFontSize', at), root: decodeBox(root, `${at}.root`) }, dashed: sink.dashed, scrollers: sink.scrollers, rows: all };
+  return { variant: { rootFontSize: numField(vo, 'rootFontSize', at), root: decodeBox(root, `${at}.root`, keep) }, dashed: sink.dashed, scrollers: sink.scrollers, rows: all };
 }

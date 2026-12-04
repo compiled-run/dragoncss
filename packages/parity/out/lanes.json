@@ -151,6 +151,11 @@
               "cases": 5
             },
             {
+              "corpus": "p1",
+              "suite": "json",
+              "cases": 2044
+            },
+            {
               "corpus": "extended",
               "suite": "engine-dpr",
               "cases": 4269
@@ -206,8 +211,8 @@
               "cases": 400
             }
           ],
-          "caseListSha256": "7f345cc98693d43a09ef67eaf0a779c291b03a9e62d8cef536c87e6336319a22",
-          "totalCases": 680323,
+          "caseListSha256": "f991b29d7ae98f141c1c9a8fb4b4cb52f0f171c7fd05b48297657b21c78d31a5",
+          "totalCases": 682367,
           "run": {
             "toolchain": "Apple Swift version 6.4.2 (swiftlang-6.4.2.1.9 clang-2100.4.1.1)",
             "suites": [
@@ -310,6 +315,13 @@
                 "pass": 5
               },
               {
+                "corpus": "p1",
+                "suite": "json",
+                "declared": 2044,
+                "total": 2044,
+                "pass": 2044
+              },
+              {
                 "corpus": "extended",
                 "suite": "vectors-m2",
                 "declared": 1163,
@@ -402,7 +414,7 @@
               }
             ],
             "digests": {
-              "p1": "7435e1a7a90edd1c12cb3df77256d1cdaa36a8d6e51213d63392f4f9b430aa2b",
+              "p1": "219e38b6a003a4fb44f392cdce6099b6cc73fb5c38daf86571f87bd84e83efd2",
               "extended": "8622ed4a236180bf3f50891a10cd99b2546a29479d13e44aa1c202a661f0e119"
             }
           },
@@ -507,6 +519,11 @@
               "cases": 5
             },
             {
+              "corpus": "p1",
+              "suite": "json",
+              "cases": 2044
+            },
+            {
               "corpus": "extended",
               "suite": "engine-dpr",
               "cases": 4269
@@ -562,8 +579,8 @@
               "cases": 400
             }
           ],
-          "caseListSha256": "7f345cc98693d43a09ef67eaf0a779c291b03a9e62d8cef536c87e6336319a22",
-          "totalCases": 680323,
+          "caseListSha256": "f991b29d7ae98f141c1c9a8fb4b4cb52f0f171c7fd05b48297657b21c78d31a5",
+          "totalCases": 682367,
           "run": null,
           "device": null,
           "evidence": null
@@ -2507,6 +2524,11 @@
               "cases": 5
             },
             {
+              "corpus": "p1",
+              "suite": "json",
+              "cases": 2044
+            },
+            {
               "corpus": "extended",
               "suite": "engine-dpr",
               "cases": 4269
@@ -2562,8 +2584,8 @@
               "cases": 400
             }
           ],
-          "caseListSha256": "7f345cc98693d43a09ef67eaf0a779c291b03a9e62d8cef536c87e6336319a22",
-          "totalCases": 680323,
+          "caseListSha256": "f991b29d7ae98f141c1c9a8fb4b4cb52f0f171c7fd05b48297657b21c78d31a5",
+          "totalCases": 682367,
           "run": {
             "toolchain": "kotlinc-jvm 2.4.20 (JRE 17.0.21+0); openjdk version \"17.0.21\" 2026-10-20",
             "suites": [
@@ -2666,6 +2688,13 @@
                 "pass": 5
               },
               {
+                "corpus": "p1",
+                "suite": "json",
+                "declared": 2044,
+                "total": 2044,
+                "pass": 2044
+              },
+              {
                 "corpus": "extended",
                 "suite": "vectors-m2",
                 "declared": 1163,
@@ -2758,7 +2787,7 @@
               }
             ],
             "digests": {
-              "p1": "7435e1a7a90edd1c12cb3df77256d1cdaa36a8d6e51213d63392f4f9b430aa2b",
+              "p1": "219e38b6a003a4fb44f392cdce6099b6cc73fb5c38daf86571f87bd84e83efd2",
               "extended": "8622ed4a236180bf3f50891a10cd99b2546a29479d13e44aa1c202a661f0e119"
             }
           },
@@ -2863,6 +2892,11 @@
               "cases": 5
             },
             {
+              "corpus": "p1",
+              "suite": "json",
+              "cases": 2044
+            },
+            {
               "corpus": "extended",
               "suite": "engine-dpr",
               "cases": 4269
@@ -2918,8 +2952,8 @@
               "cases": 400
             }
           ],
-          "caseListSha256": "7f345cc98693d43a09ef67eaf0a779c291b03a9e62d8cef536c87e6336319a22",
-          "totalCases": 680323,
+          "caseListSha256": "f991b29d7ae98f141c1c9a8fb4b4cb52f0f171c7fd05b48297657b21c78d31a5",
+          "totalCases": 682367,
           "run": null,
           "device": null,
           "evidence": null

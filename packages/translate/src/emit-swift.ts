@@ -503,6 +503,8 @@ export class SwiftEmitter {
         return `hostParseNumber(${x})`;
       case 'hostFromCodePoint':
         return `hostFromCodePoints(${x})`;
+      case 'hostScanJson':
+        return `hostScanJson(${x}, ${y}, ${a[2]})`;
       case 'plantInt32':
         return `Double(Int32(truncatingIfNeeded: Int64(${x})))`;
     }
