@@ -137,8 +137,12 @@ export function findReusable(runs: readonly Run[], branch: string, head: string)
   return null;
 }
 
-/** regen-on-ci.yml's own REGEN_BRANCH_SLOTS and DEVICE_YIELD_SECONDS: the branch regens it lets run at once, and how long one waits for device lanes. */
+/**
+ * regen-on-ci.yml's own REGEN_BRANCH_SLOTS, DEVICE_SIDE_SLOTS and DEVICE_YIELD_SECONDS: the branch regens it lets run at once, those
+ * it lets run beside a device lanes run (whose three iOS jobs leave two of the five macOS runners), and how long one waits for it.
+ */
 export const REGEN_BRANCH_SLOTS = 3;
+export const DEVICE_SIDE_SLOTS = 1;
 export const DEVICE_YIELD_S = 5400;
 export const SLOT_POLL_S = 120;
 
@@ -167,7 +171,8 @@ export function slotState(deps: Deps, repo: string): { readonly branch: number; 
 }
 
 /**
- * Waits here, before dispatching, while a device lanes run is queued or running or every branch regen slot is taken, for at most
+ * Waits here, before dispatching, while a device lanes run is queued or running and DEVICE_SIDE_SLOTS branch regens already run
+ * beside it, or every branch regen slot is taken, for at most
  * DEVICE_YIELD_S from the first wait for this branch and head (shared by --once polls); then the dispatch goes and the run waits
  * for its slot itself. A dispatched run waits inside its resolve job, which holds a runner the whole time: a few waiting runs
  * filled the repository's concurrent jobs and queued the landing's own rounds. Returns 'go' at once, 'waited' after sleeping (the
@@ -190,7 +195,7 @@ export function waitForSlot(deps: Deps, repo: string, key: string, o: { readonly
       deps.log(`listing the queued and running regens failed (${e instanceof Error ? e.message : String(e)}); dispatching, and the run waits for its slot itself`);
       return go();
     }
-    const busy = s.devices > 0 ? `${s.devices} device lanes run(s) are queued or running` : s.branch >= REGEN_BRANCH_SLOTS ? `${s.branch} branch regens are queued or running (${REGEN_BRANCH_SLOTS} at once)` : null;
+    const busy = s.devices > 0 && s.branch >= DEVICE_SIDE_SLOTS ? `${s.devices} device lanes run(s) are queued or running and ${s.branch} branch regen(s) beside them (${DEVICE_SIDE_SLOTS} at once)` : s.branch >= REGEN_BRANCH_SLOTS ? `${s.branch} branch regens are queued or running (${REGEN_BRANCH_SLOTS} at once)` : null;
     // The wait starts at the first busy poll (kept across --once polls), never at a dispatch that did not wait.
     if (busy !== null) t0 ??= deps.since?.(key) ?? deps.now();
     const why = busy !== null && t0 !== null && deps.now() - t0 < DEVICE_YIELD_S * 1000 ? busy : null;

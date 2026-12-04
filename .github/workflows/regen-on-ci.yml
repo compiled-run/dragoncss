@@ -89,14 +89,16 @@ jobs:
       # A worker's branch regen waits on this free Linux job, oldest first, while REGEN_BRANCH_SLOTS older ones are queued or
       # running: each holds a macOS runner (5 at once). The landing no longer waits on device lanes, so its regen rounds run one
       # at a time and hold one runner, which the fifth leaves free: a label run or a patch-mode regen holds no branch regen back.
-      # It still waits while a device lanes run is queued or running (its four iOS jobs take four of the five), for at most
-      # DEVICE_YIELD_SECONDS, so that run never queues for a runner a worker took meanwhile. The landing's own runs never wait.
+      # While a device lanes run is queued or running (its three iOS jobs take three of the five), only DEVICE_SIDE_SLOTS older
+      # branch regens run beside it (one round, one runner, at a time), for at most DEVICE_YIELD_SECONDS, so that run never
+      # queues for a runner a worker took meanwhile. The landing's own runs never wait.
       - name: Wait for a branch regen slot
         if: github.event_name == 'workflow_dispatch' && inputs.branch != ''
         env:
           GH_TOKEN: ${{ github.token }}
           REPO: ${{ github.repository }}
           REGEN_BRANCH_SLOTS: '3'
+          DEVICE_SIDE_SLOTS: '1'
           DEVICE_YIELD_SECONDS: '5400'
           # 9 calls a poll: two waiting runs stay well under the token's 1000 requests an hour.
           POLL_SECONDS: '120'
@@ -133,8 +135,8 @@ jobs:
             done
             if [ "$failed" = 1 ]; then
               echo "regen-on-ci: listing the queued and running runs failed; trying again in $POLL_SECONDS s"
-            elif [ "$devices" -gt 0 ] && [ "$waited" -lt "$DEVICE_YIELD_SECONDS" ]; then
-              [ "$told_devices" = 1 ] || echo "regen-on-ci: $devices device lanes run(s) are queued or running; waiting until they end (at most $DEVICE_YIELD_SECONDS s)"
+            elif [ "$devices" -gt 0 ] && [ "$ahead" -ge "$DEVICE_SIDE_SLOTS" ] && [ "$waited" -lt "$DEVICE_YIELD_SECONDS" ]; then
+              [ "$told_devices" = 1 ] || echo "regen-on-ci: $devices device lanes run(s) are queued or running and $ahead older branch regen(s) beside them ($DEVICE_SIDE_SLOTS at once); waiting until they end (at most $DEVICE_YIELD_SECONDS s)"
               told_devices=1
             elif [ "$ahead" -ge "$REGEN_BRANCH_SLOTS" ]; then
               [ "$told_slots" = 1 ] || echo "regen-on-ci: $ahead older branch regens are queued or running; waiting for one of $REGEN_BRANCH_SLOTS slots"
