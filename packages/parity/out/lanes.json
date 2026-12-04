@@ -2587,7 +2587,7 @@
           "caseListSha256": "f991b29d7ae98f141c1c9a8fb4b4cb52f0f171c7fd05b48297657b21c78d31a5",
           "totalCases": 682367,
           "run": {
-            "toolchain": "kotlinc-jvm 2.4.21 (JRE 21.0.13+9-LTS); openjdk version \"21.0.13\" 2026-10-20 LTS",
+            "toolchain": "kotlinc-jvm 2.4.20 (JRE 17.0.21+0); openjdk version \"17.0.21\" 2026-10-20",
             "suites": [
               {
                 "corpus": "p1",
