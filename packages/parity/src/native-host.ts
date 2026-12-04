@@ -4,9 +4,9 @@
 // Build output goes to the gitignored packages/parity/out/native/<target>/; nothing native is committed.
 import { spawnSync } from 'node:child_process';
 import { createHash } from 'node:crypto';
-import { existsSync, linkSync, mkdirSync, readdirSync, readFileSync, realpathSync, rmSync, writeFileSync } from 'node:fs';
+import { existsSync, linkSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, realpathSync, rmSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
-import { availableParallelism } from 'node:os';
+import { availableParallelism, tmpdir } from 'node:os';
 import type { LayoutBox, LayoutInput, LayoutRect, TextMeasurer } from '@dragon/layout';
 import type { LU } from '@dragon/layout';
 import { AHEM_FACE_ID, deviceShapedMeasurer, layout, LU_PER_PX, menuListArrows, NO_ENGINE_FAULTS, opacityAlpha8, outlineOffsetPx, outlineRings, outlineWidthPx, platformFontSize, replacedPaint, resolveBorder, resolvePadding, resolvedInput, roundedShape, runtimeImagePaint, scrollRanges, snapEdges, zoomFontSize, zoomInput } from '@dragon/layout';
@@ -30,6 +30,7 @@ import { forcedDeviceCases } from './forced-device.ts';
 import { NATIVE_CONFIG, nativeCompileOnce } from './native-compile.ts';
 export { NATIVE_CONFIG, nativeCompile, nativeCompileOnce } from './native-compile.ts';
 import { BUILD_CACHE, hit, publish, pruneCache, replace } from '../../translate/src/build-cache.ts';
+import { execAsync } from './device-exec.ts';
 import { repoPath } from './paths.ts';
 import type { NativeTarget } from './targets.ts';
 import { referenceShapedMeasurer } from './text-shaper-host.ts';
@@ -1306,6 +1307,38 @@ export function iosCommands(paths: readonly string[], faces: readonly ShimFace[]
 }
 
 const ms = (t0: number): string => ((Date.now() - t0) / 1000).toFixed(1);
+
+/**
+ * Builds the iOS app's DragonCore and DragonCases libraries (iosCommands' first two commands; no shim, host module or app cache) in a
+ * scratch directory, so a generated case file swiftc rejects fails the host lanes instead of the next device run. The log lines; a
+ * missing iOS simulator SDK goes to missingToolchain (translate native.ts), which throws under DRAGON_REQUIRE_NATIVE=1.
+ */
+export async function compileIosCases(missingToolchain: (subject: string, missing: string) => string): Promise<string[]> {
+  const sdk = run('xcrun', ['--sdk', 'iphonesimulator', '--show-sdk-version']);
+  if (sdk.status !== 0) return [missingToolchain('the iOS device cases compile', `no iOS simulator SDK (xcrun exit ${sdk.status})`)];
+  const files = hostSources('ios', xcodeVersion());
+  const commands = iosCommands(files.map((f) => f.path)).slice(0, 2);
+  const work = mkdtempSync(join(tmpdir(), 'dragon-ios-cases-'));
+  const log: string[] = [];
+  try {
+    writeSources(work, files);
+    mkdirSync(join(work, 'modules'), { recursive: true });
+    const values = { W: work, CORES: String(availableParallelism()), SHIM_SWIFT_INCLUDE };
+    for (const [i, c] of commands.entries()) {
+      const name = ['swiftc DragonCore -O', 'swiftc DragonCases -Onone'][i] as string;
+      const t0 = Date.now();
+      const [cmd, ...args] = expand(c, values);
+      const r = await execAsync(cmd as string, args, { timeoutMs: 1_800_000, allowFailure: 'a rejected case file is reported below with swiftc\'s errors' });
+      // A diagnostic echoes its source line, which in a case file runs to megabytes, so only the error lines are kept, clipped.
+      const errors = r.out.split('\n').filter((l) => l.includes('error: ')).slice(0, 20).map((l) => l.slice(0, 600));
+      if (!r.ok) throw new Error(`${name} (iOS 15 simulator) failed on the generated device cases (${r.signal ?? `exit ${r.status}`}):\n  ${errors.length > 0 ? errors.join('\n  ') : r.out.slice(-2000)}`);
+      log.push(`${name}: ${ms(t0)} s`);
+    }
+  } finally {
+    rmSync(work, { recursive: true, force: true });
+  }
+  return log;
+}
 
 /** The iOS host app: swiftc for the iOS 15 simulator target (three modules, iosCommands), Info.plist and Ahem, ad-hoc signed. */
 export function buildIos(opts: BuildOptions = {}): BuildResult {

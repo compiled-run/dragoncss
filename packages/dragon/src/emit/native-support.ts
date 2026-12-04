@@ -3231,9 +3231,12 @@ const VALUE_CLASSES: Readonly<Record<string, string>> = {
 /** The translated engine's union type of TrackSize (grid.ts input), the element type of a track-size array. */
 const TRACK_SIZE_UNION = 'U_TrackSize_breadth_TrackSize_fitContent_TrackSize_minmax';
 
+/** The Swift type of a translated engine array; a union element is its own name, an alias of the translator's union base class. */
+export const swiftEngineArrayType = (elem: string): string => `JsArray<${elem}>`;
+
 /** A typed array of the translated engine: JsArray in Swift, jsArrayOf in Kotlin. */
-function engineArray(lang: Lang, elem: string, union: boolean, items: readonly string[]): string {
-  return lang === 'swift' ? `JsArray<${union ? 'any ' : ''}${elem}>([${items.join(', ')}])` : `jsArrayOf<${elem}>(${items.join(', ')})`;
+function engineArray(lang: Lang, elem: string, items: readonly string[]): string {
+  return lang === 'swift' ? `${swiftEngineArrayType(elem)}([${items.join(', ')}])` : `jsArrayOf<${elem}>(${items.join(', ')})`;
 }
 
 type TrackSizeInput = import('@dragon/layout').TrackSize;
@@ -3295,12 +3298,12 @@ function gridValue(lang: Lang, field: 'grid' | 'gridItem', v: unknown, str: (s: 
     return `GridItemStyle(${gridSpanValue(lang, g.column, str)}, ${gridSpanValue(lang, g.row, str)}, ${str(g.justifySelf)})`;
   }
   const g = v as import('@dragon/layout').GridContainerStyle;
-  const sizes = (ts: readonly TrackSizeInput[]): string => engineArray(lang, TRACK_SIZE_UNION, true, ts.map((t) => trackSizeValue(lang, t, str)));
-  const reps = (rs: readonly import('@dragon/layout').TrackRepeater[]): string => engineArray(lang, 'TrackRepeater', false, rs.map((r) => `TrackRepeater(${doubleLit(r.count)}, ${sizes(r.sizes)})`));
-  const lines = (ls: readonly number[]): string => engineArray(lang, 'Double', false, ls.map(doubleLit));
+  const sizes = (ts: readonly TrackSizeInput[]): string => engineArray(lang, TRACK_SIZE_UNION, ts.map((t) => trackSizeValue(lang, t, str)));
+  const reps = (rs: readonly import('@dragon/layout').TrackRepeater[]): string => engineArray(lang, 'TrackRepeater', rs.map((r) => `TrackRepeater(${doubleLit(r.count)}, ${sizes(r.sizes)})`));
+  const lines = (ls: readonly number[]): string => engineArray(lang, 'Double', ls.map(doubleLit));
   const autoRepeat = (r: import('@dragon/layout').GridAutoRepeat | null): string => {
     if (r === null) return lang === 'swift' ? 'nil' : 'null';
-    const names = engineArray(lang, 'GridLineName', false, r.lineNames.map((n) => `GridLineName(${lines(n.explicit)}, ${lines(n.repeat)}, ${lines(n.implicit)})`));
+    const names = engineArray(lang, 'GridLineName', r.lineNames.map((n) => `GridLineName(${lines(n.explicit)}, ${lines(n.repeat)}, ${lines(n.implicit)})`));
     return `GridAutoRepeat(${str(r.type)}, ${doubleLit(r.index)}, ${sizes(r.sizes)}, ${names})`;
   };
   return `GridContainerStyle(${[
@@ -3325,7 +3328,7 @@ function anchorValue(lang: Lang, v: unknown, str: (s: string) => string): string
       ...[o.marginTop, o.marginRight, o.marginBottom, o.marginLeft, o.width, o.height, o.minWidth, o.minHeight, o.maxWidth, o.maxHeight].map((x) => engineValue(lang, x)),
       ...[o.widthAnchor, o.heightAnchor, o.minWidthAnchor, o.minHeightAnchor, o.maxWidthAnchor, o.maxHeightAnchor].map(size), str(o.justifySelf), str(o.alignSelf),
     ].join(', ')})`;
-  return `AnchorStyle(${a.anchor === null ? none : str(a.anchor)}, ${engineArray(lang, 'AnchorOption', false, a.options.map(option))}, ${str(a.order)})`;
+  return `AnchorStyle(${a.anchor === null ? none : str(a.anchor)}, ${engineArray(lang, 'AnchorOption', a.options.map(option))}, ${str(a.order)})`;
 }
 
 /** The translated union of CalcExpr (V2 of the value model), named by the translator's unionName: its members' names pass 200 characters. */
@@ -3347,7 +3350,7 @@ function calcValue(lang: Lang, o: Record<string, unknown>): string | null {
   const list = CALC_LISTS[kind];
   if (list !== undefined) {
     const terms = (o['terms'] as unknown[]).map(e);
-    return `${list}(${str(kind)}, ${lang === 'swift' ? `JsArray<any ${CALC_UNION}>([${terms.join(', ')}])` : `jsArrayOf<${CALC_UNION}>(${terms.join(', ')})`})`;
+    return `${list}(${str(kind)}, ${engineArray(lang, CALC_UNION, terms)})`;
   }
   switch (kind) {
     case 'calc':
@@ -3436,6 +3439,20 @@ export function environmentArgs(viewport: { readonly width: number; readonly hei
 
 /** The translated union of a box's children (LayoutBox | ControlBox | TextLeaf | ReplacedLeaf). */
 const CHILDREN_UNION = 'U_ControlBox_InlineBox_LayoutBox_LineBreak_ReplacedLeaf_TextLeaf';
+/** The translated union of an inline box's children (InlineBox | LineBreak | TextLeaf). */
+const INLINE_UNION = 'U_InlineBox_LineBreak_TextLeaf';
+
+/** Every engine class field the device cases fill with an engine array, and the element type the emitter names for it. */
+export const ENGINE_ARRAY_FIELDS: readonly { readonly cls: string; readonly field: string; readonly elem: string }[] = [
+  ...Object.values(CALC_LISTS).map((cls) => ({ cls, field: 'terms', elem: CALC_UNION })),
+  { cls: 'TrackRepeater', field: 'sizes', elem: TRACK_SIZE_UNION },
+  { cls: 'GridAutoRepeat', field: 'sizes', elem: TRACK_SIZE_UNION },
+  { cls: 'AnchorStyle', field: 'options', elem: 'AnchorOption' },
+  { cls: 'ControlKind_selectMenulist', field: 'options', elem: 'TextLeaf' },
+  { cls: 'LayoutBox', field: 'children', elem: CHILDREN_UNION },
+  { cls: 'ControlBox', field: 'children', elem: CHILDREN_UNION },
+  { cls: 'InlineBox', field: 'children', elem: INLINE_UNION },
+];
 
 /**
  * MQ-R1 (T067 R5, R6): environmentArgs with the viewport the state machine holds (the media root's CSS size, in the generated
@@ -3459,7 +3476,7 @@ export function inputFunctions(lang: Lang, root: import('@dragon/layout').Layout
     if (f === 'multicol') return multicolValue(lang, v);
     if (f === 'textBoxTrim') return textBoxTrimValue(lang, v);
     if (f === 'anchor') return anchorValue(lang, v, str);
-    if (f === 'zoom') return engineArray(lang, 'Double', false, (v as readonly number[]).map(doubleLit));
+    if (f === 'zoom') return engineArray(lang, 'Double', (v as readonly number[]).map(doubleLit));
     return f === 'grid' || f === 'gridItem' ? gridValue(lang, f, v, str) : engineValue(lang, v);
   };
   const styleOf = (st: import('@dragon/layout').LayoutStyle): string => `LayoutStyle(${STYLE_FIELDS.map((f) => fieldValue(st, f)).join(', ')})`;
@@ -3468,11 +3485,11 @@ export function inputFunctions(lang: Lang, root: import('@dragon/layout').Layout
     const natural = c.natural.kind === 'image' ? `NaturalSizeValue_image(${str('image')}, ${doubleLit(c.natural.width)}, ${doubleLit(c.natural.height)})` : c.natural.kind === 'runtime' ? `NaturalSizeValue_runtime(${str('runtime')})` : c.natural.kind === 'followed' ? `NaturalSizeValue_followed(${str('followed')}, ${doubleLit(c.natural.width)}, ${doubleLit(c.natural.height)})` : `NaturalSizeValue_none(${str('none')})`;
     return `ReplacedLeaf(${str('replaced')}, ${str(c.id)}, ${styleOf(c.style)}, ${natural}, ${doubleLit(c.defaultWidth)}, ${doubleLit(c.defaultHeight)}, ${str(c.objectFit)}, ${engineValue(lang, c.objectPositionX)}, ${engineValue(lang, c.objectPositionY)})`;
   };
-  const list = (union: string, items: readonly string[]): string => (lang === 'swift' ? `JsArray<any ${union}>([${items.join(', ')}])` : `jsArrayOf<${union}>(${items.join(', ')})`);
+  const list = (union: string, items: readonly string[]): string => engineArray(lang, union, items);
   const inline = (c: import('@dragon/layout').InlineChild): string => {
     if (c.kind === 'text') return `TextLeaf(${str('text')}, ${str(c.id)}, ${str(c.text)}, ${fontSpecValue(lang, c.font)}, ${lineHeightValue(lang, c.lineHeight)}, ${str(c.whiteSpaceCollapse)}, ${str(c.textWrapMode)}, ${engineValue(lang, c.letterSpacing)}, ${engineValue(lang, c.wordSpacing)}, ${str(c.overflowWrap)}, ${str(c.wordBreak)}, ${String(c.smallCaps)}, ${variantNumericValue(lang, c.variantNumeric)})`;
     if (c.kind === 'br') return `LineBreak(${str('br')}, ${str(c.id)}, ${fontSpecValue(lang, c.font)}, ${lineHeightValue(lang, c.lineHeight)})`;
-    return `InlineBox(${str('inline')}, ${str(c.id)}, ${styleOf(c.style)}, ${fontSpecValue(lang, c.font)}, ${lineHeightValue(lang, c.lineHeight)}, ${list('U_InlineBox_LineBreak_TextLeaf', c.children.map(inline))})`;
+    return `InlineBox(${str('inline')}, ${str(c.id)}, ${styleOf(c.style)}, ${fontSpecValue(lang, c.font)}, ${lineHeightValue(lang, c.lineHeight)}, ${list(INLINE_UNION, c.children.map(inline))})`;
   };
   const none = lang === 'swift' ? 'nil' : 'null';
   // GEN-c: a list item's marker in the translated ListMarker's field order (input.ts): id, kind, symbol, text, font, lineHeight.
@@ -3491,7 +3508,7 @@ export function inputFunctions(lang: Lang, root: import('@dragon/layout').Layout
       case 'fieldset': return `ControlKind_fieldset(${str('fieldset')})`;
       case 'legend': return `ControlKind_legend(${str('legend')})`;
       case 'theme-leaf': return `ControlKind_themeLeaf(${str('theme-leaf')})`;
-      case 'select-menulist': return `ControlKind_selectMenulist(${str('select-menulist')}, ${fontSpecValue(lang, c.font)}, ${lineHeightValue(lang, c.lineHeight)}, ${doubleLit(c.arrowWidth)}, ${lang === 'swift' ? `JsArray<TextLeaf>([${c.options.map(inline).join(', ')}])` : `jsArrayOf<TextLeaf>(${c.options.map(inline).join(', ')})`})`;
+      case 'select-menulist': return `ControlKind_selectMenulist(${str('select-menulist')}, ${fontSpecValue(lang, c.font)}, ${lineHeightValue(lang, c.lineHeight)}, ${doubleLit(c.arrowWidth)}, ${engineArray(lang, 'TextLeaf', c.options.map(inline))})`;
       case 'select-inner': return `ControlKind_selectInner(${str('select-inner')})`;
       default: {
         const unknown: never = c;

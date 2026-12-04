@@ -7,7 +7,7 @@ import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { describe, expect, it, onTestFinished } from 'vitest';
-import { CALC_LISTS, CALC_UNION, checkedConversionSource, inputFunctions, STYLE_FIELDS } from '../src/emit/native-support.ts';
+import { CALC_LISTS, CALC_UNION, checkedConversionSource, ENGINE_ARRAY_FIELDS, inputFunctions, STYLE_FIELDS, swiftEngineArrayType } from '../src/emit/native-support.ts';
 import type { EmitCase, NativeProgram } from '../src/internal.ts';
 import { createProjectWith, emitAndroidViewsCases, emitNativeSupport, emitUikitCases, nativeLayoutProjection, nativePrograms, NO_FAULTS, VOCABULARY, WRITE_CSS } from '../src/internal.ts';
 import { div, inputFor, text } from './helpers.ts';
@@ -137,6 +137,19 @@ describe('the emitted Swift and Kotlin', () => {
     for (const cls of Object.values(CALC_LISTS)) {
       const lists = (decls.find((d) => d.kind === 'class' && d.name === cls)?.fields ?? []).filter((f) => f.ty.k === 'array' && f.ty.elem?.k === 'union');
       expect(lists.map((f) => f.ty.elem?.name), cls).toEqual([CALC_UNION]);
+    }
+  }, 120_000);
+  it('spell every engine array the device cases build as the translator spells that field in Swift', async () => {
+    type Ty = { readonly k: string };
+    type Decl = { readonly kind: string; readonly name: string; readonly fields?: readonly { readonly name: string; readonly ty: Ty }[] };
+    const { lowerAll } = (await import(pathToFileURL(join(root, 'packages/translate/src/generate.ts')).href)) as { lowerAll: () => { engine: { decls: readonly Decl[] } } };
+    const { SwiftEmitter } = (await import(pathToFileURL(join(root, 'packages/translate/src/emit-swift.ts')).href)) as { SwiftEmitter: new (o: object, classes: ReadonlyMap<string, Decl>) => { ty: (t: Ty) => string } };
+    const decls = lowerAll().engine.decls;
+    const em = new SwiftEmitter({ access: 'public', stringsEnum: 'S', strings: new Map() }, new Map(decls.filter((d) => d.kind === 'class').map((d) => [d.name, d])));
+    for (const { cls, field, elem } of ENGINE_ARRAY_FIELDS) {
+      const ty = decls.find((d) => d.kind === 'class' && d.name === cls)?.fields?.find((f) => f.name === field)?.ty;
+      if (ty === undefined) throw new Error(`the translated engine has no ${cls}.${field}`);
+      expect(swiftEngineArrayType(elem), `${cls}.${field}`).toBe(em.ty(ty));
     }
   }, 120_000);
 });
