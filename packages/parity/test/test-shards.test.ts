@@ -131,7 +131,8 @@ describe('test-files.yml groups (group-files)', () => {
         const vars = env < 0 ? [] : h.slice(env + 1, end < 0 ? h.length : env + 1 + end);
         return [...h.filter((l) => /^ {4}(runs-on|timeout-minutes):/.test(l)), ...vars.filter((l) => !l.startsWith('      FILES:'))];
       };
-      expect(keep(header(a)), name).toEqual(keep(header(b)));
+      // A full-test chrome shard runs on a slot or on macos-26 by its matrix entry; test-files.yml's one chrome job is a slot's.
+      expect(keep(header(a)), name).toEqual(keep(header(b)).map((l) => l.replace(" && matrix.where == 'mini'", '')));
       // Every step before the test run.
       const setup = (job: string): string => job.slice(job.indexOf('\n    steps:\n'), job.search(/\n {6}- (name: vitest run|[&*]vitest\n)/));
       expect(setup(a), name).toBe(setup(b));
