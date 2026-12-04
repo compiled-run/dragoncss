@@ -14,8 +14,8 @@ import type { HostSource } from '../device-lanes.ts';
 import { allRunFailures, failuresByKind, runTargetOnDevices } from '../device-lanes.ts';
 import { requireDeviceLease, stopStartedNow } from '../device-run.ts';
 import type { DeviceRun, LaneFault, LanesFile } from '../lanes.ts';
-import { casesNotRun, checkLaneParity, fileStatusProblems, LANE_FAULTS, LANES_JSON, lanesFile, laneSources, notPassed, plantLaneFault, readLanesFile, referenceProof, runHostLane, evidenceBehind, staleCovers, staleLanes, writeLanesFile } from '../lanes.ts';
-import { buildAndroid, buildIos } from '../native-host.ts';
+import { casesNotRun, checkLaneParity, fileStatusProblems, LANE_FAULTS, LANES_JSON, lanesFile, laneSources, notPassed, plantLaneFault, readLanesFile, referenceProof, runHostLane, evidenceBehind, staleCovers, staleLanes, translateNative, writeLanesFile } from '../lanes.ts';
+import { buildAndroid, buildIos, compileIosCases } from '../native-host.ts';
 import { repoPath } from '../paths.ts';
 import type { NativeTarget } from '../targets.ts';
 import { nativeTargets } from '../targets.ts';
@@ -116,13 +116,19 @@ if (runHost || runDevice) {
     // The apps build in their own processes while the host lanes run; a target whose build failed runs no devices and fails the run.
     const builds = runDevice ? prebuildApps(mine.map((t) => t.target), (l) => console.log(l)) : Promise.resolve([]);
     const h0 = Date.now();
+    // The iOS device case files compile beside the host lanes, so a batch's regeneration catches one swiftc rejects.
+    const iosCases = async (): Promise<void> => {
+      if (!targets.some((t) => t.target === 'ios')) return;
+      for (const l of await compileIosCases((await translateNative()).missingToolchain)) console.log(`parity:lanes --run-host: ios device cases: ${l}`);
+    };
     const hostRuns = runHost
-      ? Promise.all(
-          targets.map(async (t) => {
+      ? Promise.all([
+          ...targets.map(async (t) => {
             host.set(t.target, await runHostLane(t));
             console.log(hostTiming(t.target, t.hostCli, h0));
           }),
-        ).then(() => console.log(`parity:lanes --run-host: host lanes done in ${((Date.now() - h0) / 1000).toFixed(0)} s`))
+          iosCases(),
+        ]).then(() => console.log(`parity:lanes --run-host: host lanes done in ${((Date.now() - h0) / 1000).toFixed(0)} s`))
       : null;
     // Judged below, after the devices are stopped; a host run a device waits on is handed its failure.
     hostRuns?.catch(() => undefined);
