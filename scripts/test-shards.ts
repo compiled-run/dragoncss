@@ -1,9 +1,10 @@
 // The full `pnpm test` split for CI (.github/workflows/full-test.yml) by recorded file durations, so the shards end together.
-//   node scripts/test-shards.ts plan <group> <shard> <count>   the files of one shard (1-based), one per line
+//   node scripts/test-shards.ts plan <group> <shard> <count> [<slots>]  the files of one shard (1-based), one per line; with
+//                                                              slots, shards 1..slots run on the mini slots and the rest hosted
 //   node scripts/test-shards.ts all                            every test file with its group, tab-separated
 //   node scripts/test-shards.ts group-files [--root <dir>] <file>... the requested files of the tree at dir with their groups, as
 //                                                              all prints them; any file that is not a test file is refused
-//   node scripts/test-shards.ts refresh <vitest-json-report>... rewrites scripts/test-durations.json from CI reports
+//   node scripts/test-shards.ts refresh <report>... [--hosted <report>...] updates scripts/test-durations.json from CI reports
 // Groups decide the runner: native (swiftc or kotlinc builds; arm64 Linux, swift.org Swift 6.4.0), platform-free
 // (packages/layout and packages/dragon; ubuntu), chrome (everything else; macos-26). A file without a recorded duration inherits
 // a share of its parent's (a recorded file whose name it extends, split among the parent and its new parts), else the median.
@@ -52,14 +53,31 @@ export function testFiles(root: string = ROOT): string[] {
   return out.sort();
 }
 
-/** Recorded seconds per file; a malformed file is an error, never an empty record. */
-export function parseDurations(text: string): Record<string, number> {
+/** Recorded seconds per file (key files: on a slot or the native and ubuntu runners; key hosted: on hosted macos-26), strictly. */
+function parseRecord(text: string, key: 'files' | 'hosted'): Record<string, number> {
   const v: unknown = JSON.parse(text);
   if (typeof v !== 'object' || v === null || Array.isArray(v)) throw new Error(`${DURATIONS_FILE} is not an object`);
-  const files = (v as { files?: unknown }).files;
-  if (typeof files !== 'object' || files === null || Array.isArray(files)) throw new Error(`${DURATIONS_FILE} has no files object`);
+  const files = (v as Record<string, unknown>)[key] ?? (key === 'hosted' ? {} : undefined);
+  if (typeof files !== 'object' || files === null || Array.isArray(files)) throw new Error(`${DURATIONS_FILE} has no ${key} object`);
   for (const [f, s] of Object.entries(files)) if (typeof s !== 'number' || !(s >= 0)) throw new Error(`${DURATIONS_FILE}: ${f} has no duration`);
   return files as Record<string, number>;
+}
+
+/** Recorded seconds per file; a malformed file is an error, never an empty record. */
+export const parseDurations = (text: string): Record<string, number> => parseRecord(text, 'files');
+
+/** Recorded seconds per chrome file on a hosted macos-26 runner (3 cores, 7 GB), where compute-heavy files run several times slower. */
+export const parseHostedDurations = (text: string): Record<string, number> => parseRecord(text, 'hosted');
+
+export type Runner = 'mini' | 'hosted';
+
+/**
+ * The 90th percentile of hosted over slot seconds, over the files recorded on both that take at least 5 s on a slot (1 with none):
+ * the cost factor of a file not yet run hosted. Measured 2026-12-05, about one such file in six ran 2.5 to 31 times its slot time.
+ */
+export function hostedRatio(durations: Readonly<Record<string, number>>, hosted: Readonly<Record<string, number>>): number {
+  const r = Object.keys(hosted).filter((f) => (durations[f] ?? 0) >= 5).map((f) => (hosted[f] as number) / (durations[f] as number)).sort((a, b) => a - b);
+  return r.length === 0 ? 1 : (r[Math.floor(r.length * 0.9)] as number);
 }
 
 /**
@@ -98,13 +116,24 @@ export function costs(files: readonly string[], durations: Readonly<Record<strin
 
 export function plan(files: readonly string[], durations: Readonly<Record<string, number>>, count: number): string[][] {
   if (!Number.isInteger(count) || count < 1) throw new Error(`shard count must be a positive whole number, not ${count}`);
+  return planOn(files, durations, {}, Array.from({ length: count }, () => 'mini'));
+}
+
+/**
+ * The files split onto shards that run on different runners: each file, longest first by its slot cost, goes to the shard where it
+ * would end earliest, costed at that runner's seconds (ties to the lowest shard). On a hosted shard a file costs its hosted
+ * record, else its slot cost times hostedRatio. With one kind of runner this is plan's least-loaded-shard split.
+ */
+export function planOn(files: readonly string[], durations: Readonly<Record<string, number>>, hosted: Readonly<Record<string, number>>, runners: readonly Runner[]): string[][] {
+  if (runners.length < 1) throw new Error('a plan needs at least one shard');
   const each = costs(files, durations);
-  const cost = (f: string): number => each.get(f) as number;
-  const shards = Array.from({ length: count }, () => ({ files: [] as string[], total: 0 }));
-  for (const f of [...files].sort((a, b) => cost(b) - cost(a) || (a < b ? -1 : 1))) {
-    const s = shards.reduce((m, x) => (x.total < m.total ? x : m), shards[0]!);
+  const ratio = hostedRatio(durations, hosted);
+  const cost = (f: string, on: Runner): number => (on === 'hosted' ? (hosted[f] ?? (each.get(f) as number) * ratio) : (each.get(f) as number));
+  const shards = runners.map((on) => ({ on, files: [] as string[], total: 0 }));
+  for (const f of [...files].sort((a, b) => cost(b, 'mini') - cost(a, 'mini') || (a < b ? -1 : 1))) {
+    const s = shards.reduce((m, x) => (x.total + cost(f, x.on) < m.total + cost(f, m.on) ? x : m), shards[0]!);
     s.files.push(f);
-    s.total += cost(f);
+    s.total += cost(f, s.on);
   }
   return shards.map((s) => s.files.sort());
 }
@@ -150,12 +179,15 @@ export function groupFiles(requested: readonly string[], root: string = ROOT): M
 
 function main(): void {
   const [mode, ...rest] = process.argv.slice(2);
-  const durations = (): Record<string, number> => parseDurations(readFileSync(join(ROOT, DURATIONS_FILE), 'utf8'));
-  if (mode === 'plan' && rest.length === 3) {
-    const [group, shard, count] = [rest[0] as Group, Number(rest[1]), Number(rest[2])];
+  const text = (): string => readFileSync(join(ROOT, DURATIONS_FILE), 'utf8');
+  if (mode === 'plan' && (rest.length === 3 || rest.length === 4)) {
+    const [group, shard, count, mini] = [rest[0] as Group, Number(rest[1]), Number(rest[2]), Number(rest[3] ?? rest[2])];
     if (!GROUPS.includes(group)) throw new Error(`unknown group ${group}; the groups are ${GROUPS.join(', ')}`);
+    if (!Number.isInteger(count) || count < 1) throw new Error(`shard count must be a positive whole number, not ${rest[2]}`);
     if (!Number.isInteger(shard) || shard < 1 || shard > count) throw new Error(`shard ${rest[1]} is not 1..${rest[2]}`);
-    const files = plan(testFiles().filter((f) => groupOfFile(f) === group), durations(), count)[shard - 1]!;
+    if (!Number.isInteger(mini) || mini < 0 || mini > count) throw new Error(`slot shard count ${rest[3]} is not 0..${rest[2]}`);
+    const runners = Array.from({ length: count }, (_, i): Runner => (i < mini ? 'mini' : 'hosted'));
+    const files = planOn(testFiles().filter((f) => groupOfFile(f) === group), parseDurations(text()), parseHostedDurations(text()), runners)[shard - 1]!;
     if (files.length === 0) throw new Error(`${group} shard ${shard}/${count} has no files; lower the shard count`);
     console.log(files.join('\n'));
   } else if (mode === 'all' && rest.length === 0) {
@@ -163,12 +195,19 @@ function main(): void {
   } else if (mode === 'group-files' && rest.length > (rest[0] === '--root' ? 2 : 0)) {
     const [root, files] = rest[0] === '--root' ? [resolve(rest[1] as string), rest.slice(2)] : [ROOT, rest];
     for (const [g, list] of groupFiles(files, root)) for (const f of list) console.log(`${f}\t${g}`);
-  } else if (mode === 'refresh' && rest.length > 0) {
-    const files = durationsOf(rest.map((p) => JSON.parse(readFileSync(p, 'utf8')) as Report), ROOT);
-    writeFileSync(join(ROOT, DURATIONS_FILE), `${JSON.stringify({ note: 'Seconds per test file on the CI runners (full-test.yml), written by node scripts/test-shards.ts refresh <reports>.', files }, null, 1)}\n`);
-    console.log(`${Object.keys(files).length} file durations written to ${DURATIONS_FILE}`);
+  } else if (mode === 'refresh' && rest.length > 0 && rest[0] !== '--hosted') {
+    const at = rest.indexOf('--hosted');
+    const read = (ps: readonly string[]): Record<string, number> => durationsOf(ps.map((p) => JSON.parse(readFileSync(p, 'utf8')) as Report), ROOT);
+    const live = new Set(testFiles());
+    const merged = (old: Record<string, number>, now: Record<string, number>): Record<string, number> =>
+      Object.fromEntries(Object.entries({ ...old, ...now }).filter(([f]) => live.has(f)).sort(([a], [b]) => (a < b ? -1 : 1)));
+    const files = merged(parseDurations(text()), read(at < 0 ? rest : rest.slice(0, at)));
+    const hosted = merged(parseHostedDurations(text()), read(at < 0 ? [] : rest.slice(at + 1)));
+    const note = 'Seconds per test file on the CI runners (full-test.yml): files on the slots and the native and ubuntu runners, hosted on hosted macos-26; node scripts/test-shards.ts refresh <reports> [--hosted <hosted chrome reports>] replaces the files the reports ran.';
+    writeFileSync(join(ROOT, DURATIONS_FILE), `${JSON.stringify({ note, files, hosted }, null, 1)}\n`);
+    console.log(`${Object.keys(files).length} file durations and ${Object.keys(hosted).length} hosted ones written to ${DURATIONS_FILE}`);
   } else {
-    console.error('usage: test-shards.ts plan <native|platform-free|chrome> <shard> <count> | all | group-files [--root <dir>] <file>... | refresh <vitest-json-report>...');
+    console.error('usage: test-shards.ts plan <native|platform-free|chrome> <shard> <count> [<slot shards, the first ones; the rest are hosted>] | all | group-files [--root <dir>] <file>... | refresh <vitest-json-report>... [--hosted <hosted chrome report>...]');
     process.exit(2);
   }
 }

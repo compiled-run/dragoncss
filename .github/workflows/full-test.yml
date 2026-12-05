@@ -2,7 +2,7 @@
 # sharded, plus the `pnpm regen` fixed-point check. Judged exactly as a local run: no tolerance, filter or retry is added; a
 # failing test fails the run. The device-record tests judge the committed lanes.json as they do locally.
 # The groups and the shards are scripts/test-shards.ts's: files split by their recorded durations (scripts/test-durations.json),
-# longest first onto the least loaded shard, so the shards end together. The summary checks every test file ran exactly once.
+# longest first onto the shard where it would end earliest, so the shards end together. The summary checks every test file ran exactly once.
 #   platform-free: packages/layout and packages/dragon (as ci.yml) on ubuntu-latest, except the native files.
 #   native (ubuntu-24.04-arm, 4 shards): every file that uses a native toolchain, by name or content (test-shards.ts), with
 #     swift.org Swift 6.4.0 and Kotlin 2.4.20 required, and a run that reports "blocked (owner tooling)" fails.
@@ -15,10 +15,14 @@
 # The summary job merges the shards' JSON reports into full-test-results (every test's state) and fails on any failure.
 # Trigger: workflow_dispatch with a commit sha (the landing driver), or the `fulltest` label on a pull request.
 # runner (workflow_dispatch only): mini (the default), the owner's Mac mini slots (label dragon-mini;
-#   setup in docs/self-hosted-runners.md), where the chrome files run in MINI_CHROME_SHARDS (12) shards, or hosted, the
-#   macos-26 path above, the fallback when no slot is up. A self-hosted
+#   setup in docs/self-hosted-runners.md), where the chrome files run in mini_shards (6, one per slot) shards on the slots and
+#   hosted_shards (4) more on macos-26 at the same time, or hosted, the macos-26 path above, the fallback when no slot is up.
+#   Batches 57, 59 and 60 ran 12 shards on the 6 slots: the second 6 waited 25-38 min for a slot, and a shard took 2.5-5 times
+#   as long in the full slots as alone, so the hosted runners add capacity rather than queueing behind the slots. Each file is
+#   costed per runner (the hosted record in test-durations.json): compute-heavy files ran 4-31 times slower on a 3-core hosted
+#   runner, so the planner keeps them on the slots. A self-hosted
 #   runner on this public repository must never run pull request or fork code, so: every runs-on that names dragon-mini is
-#   `github.event_name == 'workflow_dispatch' && inputs.runner == 'mini' && 'dragon-mini' || <hosted image>`; resolve refuses
+#   `github.event_name == 'workflow_dispatch' && inputs.runner == 'mini' && <matrix condition> && 'dragon-mini' || <hosted image>`; resolve refuses
 #   a mini run whose sha no branch of this repository contains; and each slot's job-started hook, outside the repository,
 #   fails before any step every job that is not a workflow_dispatch of this repository's full-test.yml or regen-on-ci.yml.
 # markless-apps (workflow_dispatch with markless_apps, which is off by default, beside the shards; a landing runs the same guard
@@ -47,6 +51,16 @@ on:
         default: mini
         type: choice
         options: [hosted, mini]
+      mini_shards:
+        description: With runner mini, the chrome shards on the mini slots (at most one per slot)
+        required: false
+        default: 6
+        type: number
+      hosted_shards:
+        description: With runner mini, the chrome shards on macos-26 beside the slots (0 for none)
+        required: false
+        default: 4
+        type: number
       markless_apps:
         description: Also build the real Markless apps against this commit (markless-apps, 2 slots, up to 72 min); off for landings, which run the guard on mini-1
         required: false
@@ -68,6 +82,7 @@ jobs:
     outputs:
       sha: ${{ steps.r.outputs.sha }}
       chrome_count: ${{ steps.r.outputs.chrome_count }}
+      chrome_mini: ${{ steps.r.outputs.chrome_mini }}
       chrome_shards: ${{ steps.r.outputs.chrome_shards }}
       markless: ${{ steps.r.outputs.markless }}
     steps:
@@ -76,19 +91,26 @@ jobs:
           SHA: ${{ inputs.sha || github.event.pull_request.head.sha }}
           MINI: ${{ github.event_name == 'workflow_dispatch' && inputs.runner == 'mini' }}
           REPO: ${{ github.repository }}
-          MINI_CHROME_SHARDS: 12
+          MINI_SHARDS: ${{ inputs.mini_shards }}
+          HOSTED_SHARDS: ${{ inputs.hosted_shards }}
           APPS: ${{ github.event_name == 'workflow_dispatch' && inputs.markless_apps }}
         run: |
           [[ "$SHA" =~ ^[0-9a-f]{40}$ ]] || { echo "::error::not a full commit sha: $SHA"; exit 1; }
           count=4
+          mini=0
+          shards=$(jq -cn '[range(1; 5) | {shard: ., where: "hosted"}]')
           if [ "$MINI" = true ]; then
+            [[ "$MINI_SHARDS" =~ ^[1-6]$ ]] || { echo "::error::mini_shards is $MINI_SHARDS; the slots take 1 to 6 (one per slot)"; exit 1; }
+            [[ "$HOSTED_SHARDS" =~ ^[0-4]$ ]] || { echo "::error::hosted_shards is $HOSTED_SHARDS; 0 to 4 (the free plan runs 5 macOS jobs at once)"; exit 1; }
             # A self-hosted slot runs only commits on this repository's own branches: never a pull request's merge or head ref.
             git init -q "$RUNNER_TEMP/refs" && cd "$RUNNER_TEMP/refs"
             git fetch -q --filter=tree:0 --no-tags "https://github.com/$REPO.git" '+refs/heads/*:refs/remotes/origin/*'
             on=$(git for-each-ref --contains "$SHA" --count=1 --format='%(refname:lstrip=3)' refs/remotes/origin 2>/dev/null || true)
             [ -n "$on" ] || { echo "::error::$SHA is on no branch of $REPO; runner=mini runs only commits of this repository's branches"; exit 1; }
             echo "$SHA is on branch $on" >> "$GITHUB_STEP_SUMMARY"
-            count=$MINI_CHROME_SHARDS
+            count=$((MINI_SHARDS + HOSTED_SHARDS))
+            mini=$MINI_SHARDS
+            shards=$(jq -cn --argjson m "$MINI_SHARDS" --argjson n "$count" '[range(1; $n + 1) | {shard: ., where: (if . <= $m then "mini" else "hosted" end)}]')
           fi
           if [ "$APPS" = true ]; then
             markless=$(git ls-remote https://github.com/compiled-run/markless.git refs/heads/main | cut -f1)
@@ -98,8 +120,9 @@ jobs:
           fi
           echo "sha=$SHA" >> "$GITHUB_OUTPUT"
           echo "chrome_count=$count" >> "$GITHUB_OUTPUT"
-          echo "chrome_shards=$(jq -cn --argjson n "$count" '[range(1; $n + 1)]')" >> "$GITHUB_OUTPUT"
-          echo "full test of $SHA, $count chrome shards on ${{ inputs.runner || 'hosted' }}" >> "$GITHUB_STEP_SUMMARY"
+          echo "chrome_mini=$mini" >> "$GITHUB_OUTPUT"
+          echo "chrome_shards=$shards" >> "$GITHUB_OUTPUT"
+          echo "full test of $SHA, $count chrome shards: $(jq -r 'group_by(.where) | map("\(length) on \(.[0].where)") | join(", ")' <<< "$shards")" >> "$GITHUB_STEP_SUMMARY"
 
   platform-free:
     needs: resolve
@@ -268,12 +291,13 @@ jobs:
           path: ${{ runner.temp }}/report
 
   chrome:
+    name: chrome (${{ matrix.shard }})
     needs: resolve
     strategy:
       fail-fast: false
       matrix:
-        shard: ${{ fromJSON(needs.resolve.outputs.chrome_shards) }}
-    runs-on: ${{ github.event_name == 'workflow_dispatch' && inputs.runner == 'mini' && 'dragon-mini' || 'macos-26' }}
+        include: ${{ fromJSON(needs.resolve.outputs.chrome_shards) }}
+    runs-on: ${{ github.event_name == 'workflow_dispatch' && inputs.runner == 'mini' && matrix.where == 'mini' && 'dragon-mini' || 'macos-26' }}
     timeout-minutes: 120
     # android-profile.test.ts holds every fixture's native and enforced compiles (about 3 GB at its peak); macOS sizes the default heap near 2 GB.
     env:
@@ -324,7 +348,7 @@ jobs:
           set -o pipefail
           mkdir -p "$RUNNER_TEMP/report"
           [ "$RUNNER_ENVIRONMENT" != self-hosted ] || export VITEST_MAX_WORKERS=2
-          list=$(node scripts/test-shards.ts plan chrome ${{ matrix.shard }} ${{ needs.resolve.outputs.chrome_count }}) || { echo "::error::the shard planner failed"; exit 1; }
+          list=$(node scripts/test-shards.ts plan chrome ${{ matrix.shard }} ${{ needs.resolve.outputs.chrome_count }} ${{ needs.resolve.outputs.chrome_mini }}) || { echo "::error::the shard planner failed"; exit 1; }
           files=(); while IFS= read -r f; do files+=("$f"); done <<< "$list"
           npx vitest run "${files[@]}" --reporter=default --reporter=json --outputFile="$RUNNER_TEMP/report/chrome-${{ matrix.shard }}.json" 2>&1 | tee "$RUNNER_TEMP/shard.log"
       - name: No native run was blocked (owner tooling)
