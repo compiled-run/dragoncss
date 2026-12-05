@@ -91,8 +91,8 @@ jobs:
           SHA: ${{ inputs.sha || github.event.pull_request.head.sha }}
           MINI: ${{ github.event_name == 'workflow_dispatch' && inputs.runner == 'mini' }}
           REPO: ${{ github.repository }}
-          MINI_SHARDS: ${{ inputs.mini_shards || 6 }}
-          HOSTED_SHARDS: ${{ inputs.hosted_shards || 0 }}
+          MINI_SHARDS: ${{ inputs.mini_shards }}
+          HOSTED_SHARDS: ${{ inputs.hosted_shards }}
           APPS: ${{ github.event_name == 'workflow_dispatch' && inputs.markless_apps }}
         run: |
           [[ "$SHA" =~ ^[0-9a-f]{40}$ ]] || { echo "::error::not a full commit sha: $SHA"; exit 1; }
