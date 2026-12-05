@@ -4826,21 +4826,50 @@ function planGroups(plan: JsonObj): PlanGroup[] {
 /** One table's layout tree, by box id: each box and its parent box's id ('' at the root). */
 type BoxIndex = { readonly boxes: Map<string, JsonObj>; readonly parents: Map<string, string> };
 
-function indexBoxes(root: JsonValue, at: string): BoxIndex {
+type NthVisited = { readonly path: string | null; readonly count: number };
+
+/** The path of the node indexBoxes visits at `order` (from 0) under `v`, walked as indexBoxes walks; `from` is `v`'s order. */
+function nthVisited(v: JsonValue, path: string, order: number, from: number): NthVisited {
+  if (from === order) return { path, count: from + 1 };
+  let count = from + 1;
+  if (v.kind !== 'obj' || !v.values.has('id')) return { path: null, count };
+  const kind = v.values.get('kind');
+  const kids = v.values.get('children');
+  if (kind === undefined || kind.kind !== 'str' || kind.text !== 'box' || kids === undefined || kids.kind !== 'arr') return { path: null, count };
+  for (let i = 0; i < kids.items.length; i++) {
+    const walked = nthVisited(kids.items[i] as JsonValue, `${path}.children[${i}]`, order, count);
+    if (walked.path !== null) return walked;
+    count = walked.count;
+  }
+  return { path: null, count };
+}
+
+export function indexBoxes(root: JsonValue, at: string): BoxIndex {
   const boxes = new Map<string, JsonObj>();
   const parents = new Map<string, string>();
-  // Every child with an id (a box, a control, a replaced leaf); only boxes hold children.
-  const visit = (v: JsonValue, parent: string, path: string): void => {
-    if (v.kind !== 'obj' || !v.values.has('id')) return;
-    const id = str(field(v, 'id', path), `${path}.id`);
-    if (boxes.has(id)) fail(`${path}: box ${id} is listed twice`);
+  // A node's path is spelled only for a refusal, by walking to it again by its place in the visiting order.
+  const pathOf = (order: number): string => {
+    const walked = nthVisited(root, at, order, 0);
+    return walked.path === null ? at : walked.path;
+  };
+  // Every child with an id (a box, a control, a replaced leaf); only boxes hold children. Returns the next node's order.
+  const visit = (v: JsonValue, parent: string, order: number): number => {
+    if (v.kind !== 'obj') return order + 1;
+    const idValue = v.values.get('id');
+    if (idValue === undefined) return order + 1;
+    const id = idValue.kind === 'str' ? idValue.text : str(idValue, `${pathOf(order)}.id`);
+    if (boxes.has(id)) fail(`${pathOf(order)}: box ${id} is listed twice`);
     boxes.set(id, v);
     parents.set(id, parent);
-    if (kindOf(v, path) !== 'box') return;
-    const kids = arr(field(v, 'children', path), `${path}.children`);
-    for (let i = 0; i < kids.length; i++) visit(kids[i] as JsonValue, id, `${path}.children[${i}]`);
+    const kind = v.values.get('kind');
+    if ((kind !== undefined && kind.kind === 'str' ? kind.text : kindOf(v, pathOf(order))) !== 'box') return order + 1;
+    const children = v.values.get('children');
+    const kids = children !== undefined && children.kind === 'arr' ? children.items : arr(field(v, 'children', pathOf(order)), `${pathOf(order)}.children`);
+    let next = order + 1;
+    for (let i = 0; i < kids.length; i++) next = visit(kids[i] as JsonValue, id, next);
+    return next;
   };
-  visit(root, '', at);
+  visit(root, '', 0);
   return { boxes, parents };
 }
 
