@@ -235,6 +235,8 @@ type JsonGen = {
   readonly assignments: Map<JsonValue, PlanAssignmentParts>;
   /** The box with an id in a row's variant tree (boxJson), by the tree and the id. */
   readonly found: Map<JsonValue, Map<string, JsonObj>>;
+  /** Each plan variant tree's boxes and parents (indexBoxes), by the tree. */
+  readonly indexes: Map<JsonValue, BoxIndex>;
   boxCount: number;
 };
 
@@ -242,7 +244,7 @@ type JsonGen = {
 type JsonKeep = { now: JsonGen; last: JsonGen };
 
 function newJsonGen(): JsonGen {
-  return { made: new Map(), boxes: new Map(), ids: new Map(), leaves: new Map(), grouped: new Map(), assignments: new Map(), found: new Map(), boxCount: 0 };
+  return { made: new Map(), boxes: new Map(), ids: new Map(), leaves: new Map(), grouped: new Map(), assignments: new Map(), found: new Map(), indexes: new Map(), boxCount: 0 };
 }
 
 function newJsonKeep(): JsonKeep {
@@ -4826,6 +4828,17 @@ function planGroups(plan: JsonObj): PlanGroup[] {
 /** One table's layout tree, by box id: each box and its parent box's id ('' at the root). */
 type BoxIndex = { readonly boxes: Map<string, JsonObj>; readonly parents: Map<string, string> };
 
+/** indexBoxes, kept by the tree: a plan's variant trees never change, so a session indexes each once. */
+function keptIndex(keep: JsonKeep | null, tree: JsonValue, at: string): BoxIndex {
+  if (keep === null) return indexBoxes(tree, at);
+  const had = keep.now.indexes.get(tree);
+  if (had !== undefined) return had;
+  const before = keep.last.indexes.get(tree);
+  const made = before !== undefined ? before : indexBoxes(tree, at);
+  keep.now.indexes.set(tree, made);
+  return made;
+}
+
 type NthVisited = { readonly path: string | null; readonly count: number };
 
 /** The path of the node indexBoxes visits at `order` (from 0) under `v`, walked as indexBoxes walks; `from` is `v`'s order. */
@@ -4910,8 +4923,8 @@ const LEAF_KEY = '\u0000leaf';
  * owner's tree, and a box shows where its owner's tree has it under that parent, in the order every tree gives its siblings.
  */
 function groupedRoot(page: JsonValue, trees: readonly JsonValue[], groups: readonly PlanGroup[], keep: JsonKeep | null): JsonValue {
-  const indexes: BoxIndex[] = [indexBoxes(page, '$.plan.variants[page]')];
-  for (let gi = 0; gi < trees.length; gi++) indexes.push(indexBoxes(trees[gi] as JsonValue, `$.plan.variants[group ${gi}]`));
+  const indexes: BoxIndex[] = [keptIndex(keep, page, '$.plan.variants[page]')];
+  for (let gi = 0; gi < trees.length; gi++) indexes.push(keptIndex(keep, trees[gi] as JsonValue, `$.plan.variants[group ${gi}]`));
   const ownerOf = (id: string): number => {
     for (let gi = 0; gi < groups.length; gi++) if ((groups[gi] as PlanGroup).owned.has(id)) return gi + 1;
     return 0;
