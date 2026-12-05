@@ -4,7 +4,7 @@ public final class SelectError: JsError {
   public let detail: JsString
   public init(_ detail: JsString) throws {
     self.detail = detail
-    super.init(message: jsConcat(S.s1144, detail))
+    super.init(message: jsConcat(S.s1145, detail))
   }
 }
 
@@ -228,7 +228,7 @@ public func rtSelect_rectOf(_ s: SelectState, _ id: JsString) throws -> LayoutRe
   let r: LayoutRect? = s.abs.get(id)
   // ts: packages/layout/src/rt-select.ts:155
   if (r == nil) {
-    throw try SelectError(jsConcat(S.s1238, id))
+    throw try SelectError(jsConcat(S.s1239, id))
   }
   return try jsUnwrap(r)
 }
@@ -238,7 +238,7 @@ public func rtSelect_zoomedBox(_ s: SelectState, _ id: JsString) throws -> Layou
   let b: LayoutBox? = s.zoomed.get(id)
   // ts: packages/layout/src/rt-select.ts:161
   if (b == nil) {
-    throw try SelectError(jsConcat(S.s1014, id))
+    throw try SelectError(jsConcat(S.s1015, id))
   }
   return try jsUnwrap(b)
 }
@@ -289,7 +289,7 @@ public func rtSelect_selectableUnder(_ s: SelectState, _ parent: Double, _ id: J
   let own: Bool = try (!rtSelect_listed(s.facts.unselectable, id))
   // ts: packages/layout/src/rt-select.ts:180
   if (own && (!inherited)) {
-    throw try SelectError(jsConcat(id, S.s149))
+    throw try SelectError(jsConcat(id, S.s150))
   }
   return own
 }
@@ -305,7 +305,7 @@ public func rtSelect_caretsOf(_ s: SelectState, _ leaf: TextLeaf, _ start: Doubl
       let m: U_MeasureResult_okFalse_MeasureResult_okTrue = try s.ctx.measurer.measureRange(leaf.text, start, k, font)
       // ts: packages/layout/src/rt-select.ts:190
       if (!m.shared_ok) {
-        throw try SelectError(jsConcat(leaf.id, S.s284, (m as! MeasureResult_okFalse).reason))
+        throw try SelectError(jsConcat(leaf.id, S.s285, (m as! MeasureResult_okFalse).reason))
       }
       _ = try jsPush(out, units_add(x, (m as! MeasureResult_okTrue).measure.width))
       k += 1.0
@@ -358,21 +358,21 @@ public func rtSelect_lineBlock(_ s: SelectState, _ b: LayoutBox, _ parent: Doubl
           let leaf: TextLeaf? = jsAt(zLeaves, p.leaf)
           // ts: packages/layout/src/rt-select.ts:216
           if (leaf == nil) {
-            throw try SelectError(jsConcat(b.id, S.s308, jsNumberToString(p.leaf)))
+            throw try SelectError(jsConcat(b.id, S.s309, jsNumberToString(p.leaf)))
           }
           // ts: packages/layout/src/rt-select.ts:217
           if (p.truncated || (jsLength(p.shifts) > 0.0)) {
-            throw try SelectError(jsConcat(jsUnwrap(leaf).id, S.s295))
+            throw try SelectError(jsConcat(jsUnwrap(leaf).id, S.s296))
           }
           let n: NodeDraft = try jsUnwrap(jsAt(s.nodes, (first + p.leaf)))
           let j: Double = n.pieces
           n.pieces = (j + 1.0)
-          let own: LayoutRect = try rtSelect_rectOf(s, jsConcat(jsUnwrap(leaf).id, S.s317, jsNumberToString(j)))
+          let own: LayoutRect = try rtSelect_rectOf(s, jsConcat(jsUnwrap(leaf).id, S.s318, jsNumberToString(j)))
           let x: Double = try units_add(left, p.x)
           let y: Double = try units_add(top, p.top)
           // ts: packages/layout/src/rt-select.ts:225
           if ((own.x != x) || (own.y != y)) {
-            throw try SelectError(jsConcat(jsUnwrap(leaf).id, S.s317, jsNumberToString(j), S.s108, jsNumberToString(own.x), S.s233, jsNumberToString(own.y), S.s206, jsNumberToString(x), S.s233, jsNumberToString(y)))
+            throw try SelectError(jsConcat(jsUnwrap(leaf).id, S.s318, jsNumberToString(j), S.s108, jsNumberToString(own.x), S.s234, jsNumberToString(own.y), S.s207, jsNumberToString(x), S.s234, jsNumberToString(y)))
           }
           _ = try jsPush(pieces, SelectPiece((first + p.leaf), p.start, p.visibleEnd, rtSelect_caretsOf(s, jsUnwrap(leaf), p.start, p.visibleEnd, x), y, units_add(p.ascent, p.descent)))
           // ts: packages/layout/src/rt-select.ts:227
@@ -391,7 +391,7 @@ public func rtSelect_lineBlock(_ s: SelectState, _ b: LayoutBox, _ parent: Doubl
     while (i < jsLength(s.nodes)) {
       // ts: packages/layout/src/rt-select.ts:232
       if try (jsUnwrap(jsAt(s.nodes, i)).from < 0.0) {
-        throw try SelectError(jsConcat(jsUnwrap(jsAt(s.nodes, i)).id, S.s190))
+        throw try SelectError(jsConcat(jsUnwrap(jsAt(s.nodes, i)).id, S.s191))
       }
       i += 1.0
     }
@@ -462,7 +462,7 @@ public func rtSelect_blockOf(_ s: SelectState, _ b: LayoutBox, _ parent: Double)
   }
   // ts: packages/layout/src/rt-select.ts:262
   if (reach > blk.bottom) {
-    throw try SelectError(jsConcat(b.id, S.s220))
+    throw try SelectError(jsConcat(b.id, S.s221))
   }
   // ts: packages/layout/src/rt-select.ts:263
   if (node >= 0.0) {
@@ -476,19 +476,19 @@ public func rtSelect_boxRefusal(_ b: LayoutBox) throws -> JsString? {
   let st: LayoutStyle = b.style
   // ts: packages/layout/src/rt-select.ts:269
   if (st.display != S.s_block) {
-    return jsConcat(b.id, S.s109, st.display, S.s256)
+    return jsConcat(b.id, S.s109, st.display, S.s257)
   }
   // ts: packages/layout/src/rt-select.ts:270
   if (st.position != S.s_static) {
-    return jsConcat(b.id, S.s147, st.position, S.s256)
+    return jsConcat(b.id, S.s148, st.position, S.s257)
   }
   // ts: packages/layout/src/rt-select.ts:271
   if (st.direction != S.s_ltr) {
-    return jsConcat(b.id, S.s148)
+    return jsConcat(b.id, S.s149)
   }
   // ts: packages/layout/src/rt-select.ts:272
   if (st.textAlign == S.s_justify) {
-    return jsConcat(b.id, S.s153)
+    return jsConcat(b.id, S.s154)
   }
   // ts: packages/layout/src/rt-select.ts:273
   if try (((box_hasPercent(st.paddingTop) || box_hasPercent(st.paddingRight)) || box_hasPercent(st.paddingBottom)) || box_hasPercent(st.paddingLeft)) {
@@ -509,11 +509,11 @@ public func rtSelect_boxRefusal(_ b: LayoutBox) throws -> JsString? {
       if (c.kind == S.s_text) {
         // ts: packages/layout/src/rt-select.ts:277
         if ((c as! TextLeaf).whiteSpaceCollapse != S.s_collapse) {
-          return jsConcat((c as! TextLeaf).id, S.s181)
+          return jsConcat((c as! TextLeaf).id, S.s182)
         }
         // ts: packages/layout/src/rt-select.ts:278
         if ((c as! TextLeaf).font.family != text_AHEM_FACE_ID) {
-          return jsConcat((c as! TextLeaf).id, S.s114, (c as! TextLeaf).font.family, S.s328)
+          return jsConcat((c as! TextLeaf).id, S.s114, (c as! TextLeaf).font.family, S.s329)
         }
       }
       // ts: packages/layout/src/rt-select.ts:280
@@ -549,7 +549,7 @@ public func rtSelect_selectionTableOf(_ input: LayoutInput, _ measurer: TextMeas
   let out: U_LayoutResult_ok_LayoutResult_unsupported = try layout_layout(input, measurer)
   // ts: packages/layout/src/rt-select.ts:300
   if (out.kind != S.s_ok) {
-    throw try SelectError(jsConcat(S.s1239, (out as! LayoutResult_unsupported).unsupported.code, S.s21, (out as! LayoutResult_unsupported).unsupported.nodeId, S.s223))
+    throw try SelectError(jsConcat(S.s1240, (out as! LayoutResult_unsupported).unsupported.code, S.s21, (out as! LayoutResult_unsupported).unsupported.nodeId, S.s224))
   }
   var zoomed: LayoutInput
   // ts: packages/layout/src/rt-select.ts:302
@@ -558,7 +558,7 @@ public func rtSelect_selectionTableOf(_ input: LayoutInput, _ measurer: TextMeas
   } catch let e {
     // ts: packages/layout/src/rt-select.ts:305
     if (e is UnsupportedSignal) {
-      throw try SelectError(jsConcat(S.s1239, (e as! UnsupportedSignal).unsupported.code, S.s21, (e as! UnsupportedSignal).unsupported.nodeId, S.s223))
+      throw try SelectError(jsConcat(S.s1240, (e as! UnsupportedSignal).unsupported.code, S.s21, (e as! UnsupportedSignal).unsupported.nodeId, S.s224))
     }
     throw e
   }
@@ -596,7 +596,7 @@ public func rtSelect_lineStart(_ line: SelectLine) throws -> Caret {
   let p: SelectPiece? = jsAt(line.pieces, 0.0)
   // ts: packages/layout/src/rt-select.ts:324
   if (p == nil) {
-    throw try SelectError(S.s637)
+    throw try SelectError(S.s638)
   }
   return try Caret(jsUnwrap(p).node, jsUnwrap(p).start)
 }
@@ -606,7 +606,7 @@ public func rtSelect_lineEnd(_ line: SelectLine) throws -> Caret {
   let p: SelectPiece? = jsAt(line.pieces, (jsLength(line.pieces) - 1.0))
   // ts: packages/layout/src/rt-select.ts:330
   if (p == nil) {
-    throw try SelectError(S.s637)
+    throw try SelectError(S.s638)
   }
   return try Caret(jsUnwrap(p).node, jsUnwrap(p).end)
 }
@@ -849,7 +849,7 @@ public func rtSelect_caretRect(_ t: SelectTable, _ c: Caret) throws -> CaretRect
       }
     }
   }
-  throw try SelectError(jsConcat(S.s1003, jsNumberToString(c.offset), S.s170, jsNumberToString(c.node)))
+  throw try SelectError(jsConcat(S.s1004, jsNumberToString(c.offset), S.s171, jsNumberToString(c.node)))
 }
 
 // ts: packages/layout/src/rt-select.ts:456
@@ -983,9 +983,9 @@ public func rtSelect_selectedText(_ t: SelectTable, _ anchor: Caret, _ focus: Ca
 public func rtSelect_caretCode(_ c: Caret?) throws -> JsString {
   // ts: packages/layout/src/rt-select.ts:546
   if (c == nil) {
-    return S.s260
+    return S.s261
   }
-  return try jsConcat(jsToStringRadix16(jsUnwrap(c).node), S.s269, jsToStringRadix16(jsUnwrap(c).offset))
+  return try jsConcat(jsToStringRadix16(jsUnwrap(c).node), S.s270, jsToStringRadix16(jsUnwrap(c).offset))
 }
 
 // ts: packages/layout/src/rt-select.ts:551
@@ -1021,9 +1021,9 @@ public func rtSelect_selectAnswers(_ t: SelectTable, _ points: JsArray<Double>, 
       // ts: packages/layout/src/rt-select.ts:568
       if try ((a != nil) && (jsUnwrap(jsAt(t.nodes, jsUnwrap(a).node)).kind == S.s_text)) {
         let r: CaretRect = try rtSelect_caretRect(t, jsUnwrap(a))
-        try out = jsConcat(out, S.s3, jsToStringRadix16(r.x), S.s233, jsToStringRadix16(r.y), S.s233, jsToStringRadix16(r.height))
+        try out = jsConcat(out, S.s3, jsToStringRadix16(r.x), S.s234, jsToStringRadix16(r.y), S.s234, jsToStringRadix16(r.height))
       }
-      out = jsConcat(out, S.s320)
+      out = jsConcat(out, S.s321)
       i += 2.0
     }
   }
@@ -1034,7 +1034,7 @@ public func rtSelect_selectAnswers(_ t: SelectTable, _ points: JsArray<Double>, 
       let a: Caret? = try rtSelect_anchorAt(t, jsUnwrap(jsAt(drags, i)), jsUnwrap(jsAt(drags, (i + 1.0))))
       let f: Caret? = try rtSelect_focusAt(t, jsUnwrap(jsAt(drags, (i + 2.0))), jsUnwrap(jsAt(drags, (i + 3.0))))
       let text: JsString = try (((a == nil) || (f == nil)) ? S.s0 : rtSelect_selectedText(t, jsUnwrap(a), jsUnwrap(f)))
-      try out = jsConcat(out, jsToStringRadix16(rtSelect_codePointCount(text)), S.s283, text, S.s320)
+      try out = jsConcat(out, jsToStringRadix16(rtSelect_codePointCount(text)), S.s284, text, S.s321)
       i += 4.0
     }
   }

@@ -542,7 +542,7 @@ public func block_withBlockInInlineLines(_ frag: Frag, _ firstLine: Double, _ en
   let start: Double = ((direction == S.s_rtl) ? frag.width : units_ZERO)
   // ts: packages/layout/src/block.ts:502
   func line(_ j: Double, _ x: Double, _ y: Double, _ width: Double, _ height: Double) throws -> Box_Placed {
-    return Box_Placed(Frag(jsConcat(frag.id, S.s317, jsNumberToString(j)), width, height, nil, JsArray<Box_Placed>([]), JsArray<OutOfFlow>([]), nil, nil), x, y)
+    return Box_Placed(Frag(jsConcat(frag.id, S.s318, jsNumberToString(j)), width, height, nil, JsArray<Box_Placed>([]), JsArray<OutOfFlow>([]), nil, nil), x, y)
   }
   let lines: JsArray<Box_Placed> = try JsArray<Box_Placed>([line(0.0, start, firstLine, units_ZERO, units_ZERO), line(1.0, units_ZERO, units_ZERO, frag.width, frag.height), line(2.0, start, units_add(frag.height, block_collapsed(end)), units_ZERO, units_ZERO)])
   return Frag(frag.id, frag.width, frag.height, frag.baseline, jsConcatArrays([frag.children, lines]), frag.outOfFlow, frag.inflow, frag.lines)
@@ -606,7 +606,7 @@ public func block_layoutOwnContents(_ ctx: Ctx, _ node: U_ControlBox_LayoutBox, 
   let s: LayoutStyle = box.style
   // ts: packages/layout/src/block.ts:545
   if ((s.containSize == S.s_size) && ((s.display != S.s_block) || (!s.containLayout))) {
-    try unsupported_unsupported(S.s_size_containment, box.id, S.s729, jsConcat(S.s1154, box.id, S.s4, s.display, (s.containLayout ? S.s0 : S.s259), S.s228))
+    try unsupported_unsupported(S.s_size_containment, box.id, S.s730, jsConcat(S.s1155, box.id, S.s4, s.display, (s.containLayout ? S.s0 : S.s260), S.s229))
   }
   try position_checkOutOfFlowSiblings(ctx, box)
   // ts: packages/layout/src/block.ts:551
@@ -752,7 +752,7 @@ public func block_layoutTextField(_ ctx: Ctx, _ box: LayoutBox, _ field: Control
   }
   // ts: packages/layout/src/block.ts:700
   if try (editorNormal && (inline_fontMetricsOf(ctx, box.id, field.font).lineGap != 0.0)) {
-    try unsupported_unsupported(S.s_text_field_line_height, box.id, S.s765, jsConcat(box.id, S.s196))
+    try unsupported_unsupported(S.s_text_field_line_height, box.id, S.s766, jsConcat(box.id, S.s197))
   }
   let editor: Box_Placed? = try jsFind(flow, { (p: Box_Placed) throws -> Bool in
     return (p.frag.id == editorId)
@@ -950,7 +950,7 @@ public func block_blockLevelInlineSize(_ ctx: Ctx, _ node: U_ControlBox_LayoutBo
     }
     // ts: packages/layout/src/block.ts:883
     if try ratio_hasAspectRatio(s, ctx.faults) {
-      try unsupported_unsupported(S.s_intrinsic_size_keyword, box.id, S.s751, jsConcat(k, S.s207))
+      try unsupported_unsupported(S.s_intrinsic_size_keyword, box.id, S.s752, jsConcat(k, S.s208))
     }
     // ts: packages/layout/src/block.ts:885
     if (k == S.s_stretch) {
@@ -1032,7 +1032,7 @@ public func block_placeWithMargins(_ m: InlineMargins, _ container: InlineContai
   } else if m.end.auto {
     try usedEnd = units_sub(units_sub(available, width), usedStart)
   }
-  let webkit: Double = try ((((!m.start.auto) && (!m.end.auto)) && (container.textAlign == S.s266)) ? units_divInt(units_clampNegativeToZero(units_sub(m.cbInline, units_add(width, inlineSum))), 2.0) : units_ZERO)
+  let webkit: Double = try ((((!m.start.auto) && (!m.end.auto)) && (container.textAlign == S.s267)) ? units_divInt(units_clampNegativeToZero(units_sub(m.cbInline, units_add(width, inlineSum))), 2.0) : units_ZERO)
   var bfcLineOffset: Double
   // ts: packages/layout/src/block.ts:975
   if container.newFormattingContext {
@@ -1059,7 +1059,7 @@ public func block_markerPlaced(_ marker: MarkerBox, _ y: Double?, _ borderBoxWid
   let children: JsArray<Box_Placed> = JsArray<Box_Placed>([])
   // ts: packages/layout/src/block.ts:1039
   if (t != nil) {
-    let line: Box_Placed = try Box_Placed(Frag(jsConcat(jsUnwrap(t).id, S.s318), marker.width, jsUnwrap(t).height, nil, JsArray<Box_Placed>([]), JsArray<OutOfFlow>([]), nil, nil), units_ZERO, units_ZERO)
+    let line: Box_Placed = try Box_Placed(Frag(jsConcat(jsUnwrap(t).id, S.s319), marker.width, jsUnwrap(t).height, nil, JsArray<Box_Placed>([]), JsArray<OutOfFlow>([]), nil, nil), units_ZERO, units_ZERO)
     _ = try jsPush(children, Box_Placed(Frag(jsUnwrap(t).id, marker.width, jsUnwrap(t).height, nil, JsArray<Box_Placed>([line]), JsArray<OutOfFlow>([]), nil, nil), units_ZERO, jsUnwrap(t).top))
   }
   return try Box_Placed(Frag(marker.id, marker.width, marker.height, nil, children, JsArray<OutOfFlow>([]), nil, nil), marker_markerX(marker, borderBoxWidth, direction), ((y == nil) ? units_ZERO : jsUnwrap(y)))
@@ -1075,7 +1075,7 @@ public func block_layoutBlockFlow(_ ctx: Ctx, _ box: LayoutBox, _ a: FlowArgs) t
   let kids: JsArray<U_ControlBox_InlineBox_LayoutBox_LineBreak_ReplacedLeaf_TextLeaf> = box.children
   // ts: packages/layout/src/block.ts:1054
   if ((box.style.multicol != nil) && (((box.strut == nil) && (jsLength(kids) > 0.0)) || (a.marker != nil))) {
-    try unsupported_unsupported(S.s_multicol, box.id, S.s742, jsConcat(S.s1246, box.id, S.s3, ((a.marker != nil) ? S.s911 : S.s879), S.s248))
+    try unsupported_unsupported(S.s_multicol, box.id, S.s743, jsConcat(S.s1248, box.id, S.s3, ((a.marker != nil) ? S.s912 : S.s880), S.s249))
   }
   // ts: packages/layout/src/block.ts:1057
   if (box.strut != nil) {
@@ -1093,11 +1093,11 @@ public func block_layoutBlockFlow(_ ctx: Ctx, _ box: LayoutBox, _ a: FlowArgs) t
   if try jsSome(kids, { (k: U_ControlBox_InlineBox_LayoutBox_LineBreak_ReplacedLeaf_TextLeaf) throws -> Bool in
     return (((k.kind != S.s_box) && (k.kind != S.s_control)) && (k.kind != S.s_replaced))
 }) {
-    throw JsError(message: jsConcat(box.id, S.s300))
+    throw JsError(message: jsConcat(box.id, S.s301))
   }
   // ts: packages/layout/src/block.ts:1070
   if ((box.style.textBoxTrim != nil) && (jsLength(kids) > 0.0)) {
-    try unsupported_unsupported(S.s_text_box_trim, box.id, S.s741, jsConcat(S.s1209, box.id, S.s246))
+    try unsupported_unsupported(S.s_text_box_trim, box.id, S.s742, jsConcat(S.s1210, box.id, S.s247))
   }
   let direction: JsString = try block_directionOf(ctx, box)
   let placed: JsArray<Box_Placed> = JsArray<Box_Placed>([])
@@ -1141,7 +1141,7 @@ public func block_layoutBlockFlow(_ ctx: Ctx, _ box: LayoutBox, _ a: FlowArgs) t
         if try float_isFloat(ctx, kid) {
           // ts: packages/layout/src/block.ts:1110
           if (kid.kind == S.s_control) {
-            try unsupported_unsupported(S.s_float, (kid as! ControlBox).id, S.s366, jsConcat(S.s591, (kid as! ControlBox).id))
+            try unsupported_unsupported(S.s_float, (kid as! ControlBox).id, S.s367, jsConcat(S.s592, (kid as! ControlBox).id))
           }
           let top: Double = try (((!seen) && a.canCollapseTop) ? units_ZERO : units_add(cursor, block_collapsed(strut)))
           let f: FloatLayout = try float_layoutFloat(ctx, kid, a.contentWidth, a.childBasis)
@@ -1164,7 +1164,7 @@ public func block_layoutBlockFlow(_ ctx: Ctx, _ box: LayoutBox, _ a: FlowArgs) t
           try inline = block_blockLevelInlineSize(ctx, kid, a.contentWidth, direction, container)
           // ts: packages/layout/src/block.ts:1137
           if ((clampLeft > 0.0) && (kid.kind == S.s_control)) {
-            try unsupported_unsupported(S.s_line_clamp, (kid as! ControlBox).id, S.s745, jsConcat((kid as! ControlBox).id, S.s85, box.id, S.s99))
+            try unsupported_unsupported(S.s_line_clamp, (kid as! ControlBox).id, S.s746, jsConcat((kid as! ControlBox).id, S.s85, box.id, S.s99))
           }
           let clamp: ClampedChild? = try (((clampLeft > 0.0) && (kid.kind == S.s_box)) ? (lineClamp_clampChild(ctx, box, (kid as! LayoutBox), inline.borderBoxWidth, a.contentWidth, clampLeft, jsSlice(kids, (k + 1.0))) as ClampedChild?) : (nil as ClampedChild?))
           // ts: packages/layout/src/block.ts:1139
@@ -1275,7 +1275,7 @@ public func block_inlineMarkerY(_ box: LayoutBox, _ marker: MarkerBox, _ content
   let aligned: MarkerAlignment = try marker_alignMarker(marker, contentTop, first)
   // ts: packages/layout/src/block.ts:1245
   if (aligned.push != units_ZERO) {
-    throw JsError(message: jsConcat(box.id, S.s315))
+    throw JsError(message: jsConcat(box.id, S.s316))
   }
   return aligned.y
 }
