@@ -358,7 +358,27 @@ function placeOutOfFlow(ctx: Ctx, input: LayoutInput, out: Placement, icb: Conta
     if (p.oof.box.style.anchor !== null && area !== null) unsupported('anchor-order', p.oof.box.id, 'css-anchor-position-1 §3', `the anchored ${p.oof.box.id} has a grid area as its containing block, which is not laid out yet`);
     const r = p.oof.box.style.anchor === null ? layoutAbsolute(ctx, p.oof.box, cb, staticX, staticY) : layoutAnchored(ctx, p.oof.box, cb, staticX, staticY, out.absolute);
     flatten(r.frag, p.parent, sub(r.x, p.originX), sub(r.y, p.originY), p.originX, p.originY, out);
+    if (p.oof.box.style.position === 'fixed') out.constraints.push(fixedConstraint(p.oof.box.id, out, icb));
   }
+}
+
+/** Far past any page a phone scrolls: a fixed box's containing block, for stickyShift, never stops it. */
+const UNBOUNDED = 1073741824 as LU;
+
+/**
+ * CSS2 §9.6.1: a fixed box keeps its place in the viewport at every scroll offset, which stickyShift gives a sticky box whose top
+ * and left insets are its offsets in the viewport at scroll 0 and whose containing block never stops it; so a host moves it on
+ * scroll as it moves a sticky box. Its viewport is the initial containing block, the only one this engine gives a fixed box.
+ */
+function fixedConstraint(id: string, out: Placement, icb: ContainingBlock): StickyConstraint {
+  const r = out.absolute.get(id);
+  if (r === undefined) throw new Error(`the fixed ${id} is not placed`);
+  return {
+    id, x: r.x, y: r.y, width: r.width, height: r.height,
+    cbLeft: r.x, cbTop: r.y, cbRight: UNBOUNDED, cbBottom: UNBOUNDED,
+    viewportWidth: icb.width, viewportHeight: icb.height,
+    top: r.y, right: null, bottom: null, left: r.x,
+  };
 }
 
 /**

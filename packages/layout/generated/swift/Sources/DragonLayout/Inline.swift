@@ -552,7 +552,7 @@ public func inline_checkRtlText(_ box: LayoutBox, _ leaves: JsArray<TextLeaf>, _
       _i105 += 1
       // ts: packages/layout/src/inline.ts:222
       if try (!inline_isRtlSafe(t.text)) {
-        try unsupported_unsupported(S.s_bidi_neutral, t.id, S.s562, jsConcat(S.s1192, box.id, S.s77))
+        try unsupported_unsupported(S.s_bidi_neutral, t.id, S.s563, jsConcat(S.s1193, box.id, S.s77))
       }
     }
   }
@@ -568,7 +568,7 @@ public func inline_checkRtlText(_ box: LayoutBox, _ leaves: JsArray<TextLeaf>, _
       if (it.kind == S.s_br) {
         // ts: packages/layout/src/inline.ts:230
         if (zwsp >= 0.0) {
-          try unsupported_unsupported(S.s_bidi_neutral, jsUnwrap(jsAt(leaves, zwsp)).id, S.s560, jsConcat(S.s558, box.id, S.s217))
+          try unsupported_unsupported(S.s_bidi_neutral, jsUnwrap(jsAt(leaves, zwsp)).id, S.s561, jsConcat(S.s559, box.id, S.s218))
         }
         continue
       }
@@ -593,7 +593,7 @@ public func inline_checkRtlText(_ box: LayoutBox, _ leaves: JsArray<TextLeaf>, _
   }
   // ts: packages/layout/src/inline.ts:241
   if (zwsp >= 0.0) {
-    try unsupported_unsupported(S.s_bidi_neutral, jsUnwrap(jsAt(leaves, zwsp)).id, S.s560, jsConcat(S.s559, box.id, S.s217))
+    try unsupported_unsupported(S.s_bidi_neutral, jsUnwrap(jsAt(leaves, zwsp)).id, S.s561, jsConcat(S.s560, box.id, S.s218))
   }
   try inline_checkRtlAtomics(box, items)
 }
@@ -671,7 +671,7 @@ public func inline_checkRtlAtomics(_ box: LayoutBox, _ items: JsArray<Inline_Ite
               }
               // ts: packages/layout/src/inline.ts:272
               if ((!before) || (!after)) {
-                try unsupported_unsupported(S.s_bidi_neutral, box.id, S.s561, jsConcat(S.s635, box.id, S.s210))
+                try unsupported_unsupported(S.s_bidi_neutral, box.id, S.s562, jsConcat(S.s636, box.id, S.s211))
               }
             }
             j += 1.0
@@ -740,7 +740,7 @@ public func inline_inlineChildren(_ box: LayoutBox) throws -> JsArray<U_ControlB
       _i109 += 1
       // ts: packages/layout/src/inline.ts:330
       if try ((((c.kind == S.s_box) || (c.kind == S.s_replaced)) || (c.kind == S.s_control)) && (!inlineBox_isAtomicInline(c))) {
-        throw JsError(message: jsConcat(box.id, S.s161))
+        throw JsError(message: jsConcat(box.id, S.s162))
       }
       _ = jsPush(out, c)
     }
@@ -758,12 +758,12 @@ public func inline_leafFontOf(_ t: TextLeaf) throws -> TextFont {
   let ls: U_4133948d6cf9737b = t.letterSpacing
   // ts: packages/layout/src/inline.ts:344
   if (ls.kind != S.s_px) {
-    throw JsError(message: jsConcat(t.id, S.s288, ls.kind, S.s155))
+    throw JsError(message: jsConcat(t.id, S.s289, ls.kind, S.s156))
   }
   let ws: U_4133948d6cf9737b = t.wordSpacing
   // ts: packages/layout/src/inline.ts:346
   if (ws.kind != S.s_px) {
-    throw JsError(message: jsConcat(t.id, S.s288, ws.kind, S.s211))
+    throw JsError(message: jsConcat(t.id, S.s289, ws.kind, S.s212))
   }
   return TextFont(t.font.family, t.font.size, (ls as! Px).value, (ws as! Px).value, t.smallCaps, t.variantNumeric)
 }
@@ -772,7 +772,7 @@ public func inline_leafFontOf(_ t: TextLeaf) throws -> TextFont {
 public func inline_resolvedLineHeight(_ id: JsString, _ lh: U_LineHeightCalc_NormalValue_NumberValue_Percent_Px) throws -> U_NormalValue_NumberValue_Px {
   // ts: packages/layout/src/inline.ts:352
   if ((lh.kind == S.s_percent) || (lh.kind == S.s_calc)) {
-    throw JsError(message: jsConcat(id, S.s288, lh.kind, S.s156))
+    throw JsError(message: jsConcat(id, S.s289, lh.kind, S.s157))
   }
   return lh
 }
@@ -793,7 +793,7 @@ public func inline_metricsOf(_ ctx: Ctx, _ id: JsString, _ font: FontSpec, _ lin
 public func inline_fontMetricsOf(_ ctx: Ctx, _ id: JsString, _ font: FontSpec) throws -> FontMetrics {
   // ts: packages/layout/src/inline.ts:374
   if try (!ctx.measurer.hasFace(font.family)) {
-    try unsupported_unsupported(S.s_text_glyph, id, S.s735, jsConcat(id, S.s163, font.family, S.s253))
+    try unsupported_unsupported(S.s_text_glyph, id, S.s736, jsConcat(id, S.s164, font.family, S.s254))
   }
   return try ctx.measurer.metrics(inline_fontOf(font))
 }
@@ -820,16 +820,16 @@ public func inline_checkInlineBox(_ ctx: Ctx, _ b: InlineBox) throws -> Void {
   let decorated: Bool = try ((((((((((!inline_zeroEdge(s.marginLeft)) || (!inline_zeroEdge(s.marginRight))) || (!inline_zeroEdge(s.paddingTop))) || (!inline_zeroEdge(s.paddingRight))) || (!inline_zeroEdge(s.paddingBottom))) || (!inline_zeroEdge(s.paddingLeft))) || (bor.top != 0.0)) || (bor.right != 0.0)) || (bor.bottom != 0.0)) || (bor.left != 0.0))
   // ts: packages/layout/src/inline.ts:399
   if decorated {
-    try unsupported_unsupported(S.s_inline_box_decoration, b.id, S.s357, jsConcat(S.s894, b.id, S.s48))
+    try unsupported_unsupported(S.s_inline_box_decoration, b.id, S.s358, jsConcat(S.s895, b.id, S.s48))
   }
   let va: U_LengthCalc_Percent_Px_VerticalAlignKeywordValue = s.verticalAlign
   // ts: packages/layout/src/inline.ts:401
   if ((va.kind != S.s_keyword) || ((va as! VerticalAlignKeywordValue).value != S.s_baseline)) {
-    try unsupported_unsupported(S.s_vertical_align, b.id, S.s358, jsConcat(S.s1282, b.id, S.s5))
+    try unsupported_unsupported(S.s_vertical_align, b.id, S.s359, jsConcat(S.s1284, b.id, S.s5))
   }
   // ts: packages/layout/src/inline.ts:402
   if (s.position != S.s_static) {
-    try unsupported_unsupported(S.s_inline_box_position, b.id, S.s363, jsConcat(S.s584, s.position, S.s86, b.id))
+    try unsupported_unsupported(S.s_inline_box_position, b.id, S.s364, jsConcat(S.s585, s.position, S.s86, b.id))
   }
 }
 
@@ -838,21 +838,21 @@ public func inline_checkAtomic(_ a: U_ControlBox_LayoutBox_ReplacedLeaf) throws 
   let s: LayoutStyle = a.shared_style
   // ts: packages/layout/src/inline.ts:413
   if (s.position != S.s_static) {
-    try unsupported_unsupported(S.s_inline_box_position, a.shared_id, S.s363, jsConcat(S.s584, s.position, S.s23, a.shared_id))
+    try unsupported_unsupported(S.s_inline_box_position, a.shared_id, S.s364, jsConcat(S.s585, s.position, S.s23, a.shared_id))
   }
   let va: U_LengthCalc_Percent_Px_VerticalAlignKeywordValue = s.verticalAlign
   // ts: packages/layout/src/inline.ts:415
   if ((va.kind != S.s_keyword) || ((va as! VerticalAlignKeywordValue).value != S.s_baseline)) {
-    try unsupported_unsupported(S.s_vertical_align, a.shared_id, S.s358, jsConcat(S.s1283, a.shared_id, S.s5))
+    try unsupported_unsupported(S.s_vertical_align, a.shared_id, S.s359, jsConcat(S.s1285, a.shared_id, S.s5))
   }
   // ts: packages/layout/src/inline.ts:416
   if (((s.height.kind == S.s_stretch) || (s.minHeight.kind == S.s_stretch)) || (s.maxHeight.kind == S.s_stretch)) {
-    try unsupported_unsupported(S.s_intrinsic_size_keyword, a.shared_id, S.s750, jsConcat(S.s612, a.shared_id, S.s239))
+    try unsupported_unsupported(S.s_intrinsic_size_keyword, a.shared_id, S.s751, jsConcat(S.s613, a.shared_id, S.s240))
   }
   let percent: Bool = try (((((s.height.kind == S.s_percent) || (s.height.kind == S.s_calc)) && box_hasPercent(s.height)) || ((s.minHeight.kind != S.s_auto) && box_hasPercent(s.minHeight))) || ((s.maxHeight.kind != S.s_none) && box_hasPercent(s.maxHeight)))
   // ts: packages/layout/src/inline.ts:418
   if percent {
-    try unsupported_unsupported(S.s_percent_height_flex, a.shared_id, S.s356, jsConcat(S.s601, a.shared_id, S.s255))
+    try unsupported_unsupported(S.s_percent_height_flex, a.shared_id, S.s357, jsConcat(S.s602, a.shared_id, S.s256))
   }
 }
 
@@ -867,14 +867,14 @@ public func inline_flattenTop(_ ctx: Ctx, _ kids: JsArray<U_ControlBox_InlineBox
       _i110 += 1
       // ts: packages/layout/src/inline.ts:424
       if try ((k.kind == S.s_control) && (!inlineBox_isAtomicInline((k as! ControlBox)))) {
-        throw JsError(message: jsConcat((k as! ControlBox).id, S.s289))
+        throw JsError(message: jsConcat((k as! ControlBox).id, S.s290))
       }
       // ts: packages/layout/src/inline.ts:425
       if (((k.kind == S.s_box) || (k.kind == S.s_replaced)) || (k.kind == S.s_control)) {
         try inline_checkAtomic(k)
         let atom: Double = jsLength(out.atomics)
         _ = jsPush(out.atomics, k)
-        _ = jsPush(out.items, Inline_Item(S.s_atomic, -1.0, -1.0, S.s1311, inline_OBJECT, -1.0, -1.0, atom))
+        _ = jsPush(out.items, Inline_Item(S.s_atomic, -1.0, -1.0, S.s1313, inline_OBJECT, -1.0, -1.0, atom))
       } else {
         try inline_flatten(ctx, JsArray<U_InlineBox_LineBreak_TextLeaf>([k]), -1.0, out)
       }
@@ -982,7 +982,7 @@ public func inline_tagIndex(_ items: JsArray<Inline_Item>, _ b: Double, _ kind: 
       i += 1.0
     }
   }
-  throw JsError(message: jsConcat(S.s990, kind, S.s195, jsNumberToString(b)))
+  throw JsError(message: jsConcat(S.s991, kind, S.s196, jsNumberToString(b)))
 }
 
 // ts: packages/layout/src/inline.ts:495
@@ -1048,7 +1048,7 @@ public func inline_flattenIfc(_ ctx: Ctx, _ box: LayoutBox) throws -> Ifc {
         _i114 += 1
         // ts: packages/layout/src/inline.ts:522
         if (t.font.family != text_AHEM_FACE_ID) {
-          try unsupported_unsupported(S.s_atomic_beside_shaped_text, t.id, S.s361, jsConcat(S.s1191, t.id, S.s82, box.id, S.s208, jsUnwrap(atom).shared_id, S.s6))
+          try unsupported_unsupported(S.s_atomic_beside_shaped_text, t.id, S.s362, jsConcat(S.s1192, t.id, S.s82, box.id, S.s209, jsUnwrap(atom).shared_id, S.s6))
         }
       }
     }
@@ -1071,7 +1071,7 @@ public func inline_flattenIfc(_ ctx: Ctx, _ box: LayoutBox) throws -> Ifc {
             _i116 += 1
             // ts: packages/layout/src/inline.ts:528
             if try (jsUnwrap(jsCodePointAt0(ch)) == 173.0) {
-              try unsupported_unsupported(S.s_letter_spacing, t.id, S.s762, jsConcat(t.id, S.s50))
+              try unsupported_unsupported(S.s_letter_spacing, t.id, S.s763, jsConcat(t.id, S.s50))
             }
           }
         }
@@ -1087,18 +1087,18 @@ public func inline_flattenIfc(_ ctx: Ctx, _ box: LayoutBox) throws -> Ifc {
             _i117 += 1
             // ts: packages/layout/src/inline.ts:531
             if try (jsUnwrap(jsCodePointAt0(ch)) == 173.0) {
-              try unsupported_unsupported(S.s_word_spacing, t.id, S.s761, jsConcat(t.id, S.s73))
+              try unsupported_unsupported(S.s_word_spacing, t.id, S.s762, jsConcat(t.id, S.s73))
             }
           }
         }
       }
       // ts: packages/layout/src/inline.ts:534
       if (t.smallCaps && (t.font.family != text_AHEM_FACE_ID)) {
-        try unsupported_unsupported(S.s_font_variant_caps, t.id, S.s736, jsConcat(S.s1160, t.id, S.s250))
+        try unsupported_unsupported(S.s_font_variant_caps, t.id, S.s737, jsConcat(S.s1161, t.id, S.s251))
       }
       // ts: packages/layout/src/inline.ts:535
       if try (t.smallCaps && ((inline_leafFontOf(t).letterSpacing != 0.0) || (inline_leafFontOf(t).wordSpacing != 0.0))) {
-        try unsupported_unsupported(S.s_font_variant_caps, t.id, S.s736, jsConcat(t.id, S.s66))
+        try unsupported_unsupported(S.s_font_variant_caps, t.id, S.s737, jsConcat(t.id, S.s66))
       }
       // ts: packages/layout/src/inline.ts:536
       do {
@@ -1116,9 +1116,9 @@ public func inline_flattenIfc(_ ctx: Ctx, _ box: LayoutBox) throws -> Ifc {
           if (!m.shared_ok) {
             // ts: packages/layout/src/inline.ts:540
             if ((m as! MeasureResult_okFalse).code == S.s_text_script) {
-              try unsupported_unsupported(S.s_text_script, t.id, S.s1022, (m as! MeasureResult_okFalse).reason)
+              try unsupported_unsupported(S.s_text_script, t.id, S.s1023, (m as! MeasureResult_okFalse).reason)
             }
-            try unsupported_unsupported(S.s_text_glyph, t.id, S.s735, (m as! MeasureResult_okFalse).reason)
+            try unsupported_unsupported(S.s_text_glyph, t.id, S.s736, (m as! MeasureResult_okFalse).reason)
           }
           // ts: packages/layout/src/inline.ts:544
           if (t.lineHeight.kind == S.s_normal) {
@@ -1134,7 +1134,7 @@ public func inline_flattenIfc(_ ctx: Ctx, _ box: LayoutBox) throws -> Ifc {
                   _i119 += 1
                   // ts: packages/layout/src/inline.ts:548
                   if (run.face != t.font.family) {
-                    try unsupported_unsupported(S.s_text_glyph, t.id, S.s740, jsConcat(t.id, S.s39, run.face, S.s203))
+                    try unsupported_unsupported(S.s_text_glyph, t.id, S.s741, jsConcat(t.id, S.s39, run.face, S.s204))
                   }
                 }
               }
@@ -1144,20 +1144,20 @@ public func inline_flattenIfc(_ ctx: Ctx, _ box: LayoutBox) throws -> Ifc {
       }
       // ts: packages/layout/src/inline.ts:553
       if try ((first != nil) && (t.textWrapMode != jsUnwrap(first).textWrapMode)) {
-        try unsupported_unsupported(S.s_mixed_text_wrap_mode, t.id, S.s764, jsConcat(S.s1194, box.id))
+        try unsupported_unsupported(S.s_mixed_text_wrap_mode, t.id, S.s765, jsConcat(S.s1195, box.id))
       }
       // ts: packages/layout/src/inline.ts:558
       if (t.wordBreak == S.s_auto_phrase) {
-        try unsupported_unsupported(S.s_word_break, t.id, S.s755, jsConcat(S.s1301, t.wordBreak, S.s172, t.id))
+        try unsupported_unsupported(S.s_word_break, t.id, S.s756, jsConcat(S.s1303, t.wordBreak, S.s173, t.id))
       }
       // ts: packages/layout/src/inline.ts:559
       if try ((first != nil) && ((t.overflowWrap != jsUnwrap(first).overflowWrap) || (t.wordBreak != jsUnwrap(first).wordBreak))) {
-        try unsupported_unsupported(S.s_mixed_text_wrap_mode, t.id, S.s756, jsConcat(S.s1193, box.id))
+        try unsupported_unsupported(S.s_mixed_text_wrap_mode, t.id, S.s757, jsConcat(S.s1194, box.id))
       }
       let preservedBreakWord: Bool = (((t.overflowWrap == S.s_break_word) && (t.wordBreak == S.s_normal)) && (t.whiteSpaceCollapse == S.s_preserve))
       // ts: packages/layout/src/inline.ts:566
       if ((((t.overflowWrap != S.s_normal) || (t.wordBreak != S.s_normal)) && (t.whiteSpaceCollapse != S.s_collapse)) && (!preservedBreakWord)) {
-        try unsupported_unsupported(S.s_word_break, t.id, S.s757, jsConcat(S.s1037, t.overflowWrap, S.s16, t.wordBreak, S.s172, t.id, S.s258, t.whiteSpaceCollapse))
+        try unsupported_unsupported(S.s_word_break, t.id, S.s758, jsConcat(S.s1038, t.overflowWrap, S.s16, t.wordBreak, S.s173, t.id, S.s259, t.whiteSpaceCollapse))
       }
     }
   }
@@ -1295,7 +1295,7 @@ public func inline_lineFeedSegments(_ t: TextLeaf) throws -> JsArray<JsString> {
 public func inline_checkPreservedText(_ ctx: Ctx, _ box: LayoutBox, _ flat: Flat, _ mode: JsString) throws -> Void {
   // ts: packages/layout/src/inline.ts:672
   if ((jsLength(flat.boxes) > 0.0) || (jsLength(flat.brs) > 0.0)) {
-    try unsupported_unsupported(S.s_mixed_white_space, box.id, S.s763, jsConcat(S.s1286, mode, S.s198, box.id))
+    try unsupported_unsupported(S.s_mixed_white_space, box.id, S.s764, jsConcat(S.s1288, mode, S.s199, box.id))
   }
   // ts: packages/layout/src/inline.ts:673
   do {
@@ -1306,23 +1306,23 @@ public func inline_checkPreservedText(_ ctx: Ctx, _ box: LayoutBox, _ flat: Flat
       _i122 += 1
       // ts: packages/layout/src/inline.ts:674
       if (t.whiteSpaceCollapse != mode) {
-        try unsupported_unsupported(S.s_mixed_white_space, t.id, S.s763, jsConcat(S.s1195, box.id))
+        try unsupported_unsupported(S.s_mixed_white_space, t.id, S.s764, jsConcat(S.s1196, box.id))
       }
       // ts: packages/layout/src/inline.ts:675
       if ((mode == S.s_break_spaces) && (t.font.family != text_AHEM_FACE_ID)) {
-        try unsupported_unsupported(S.s_line_break, t.id, S.s764, jsConcat(S.s1287, t.id, S.s7))
+        try unsupported_unsupported(S.s_line_break, t.id, S.s765, jsConcat(S.s1289, t.id, S.s7))
       }
       // ts: packages/layout/src/inline.ts:677
       if try (inline_leafFontOf(t).letterSpacing != 0.0) {
-        try unsupported_unsupported(S.s_letter_spacing, t.id, S.s762, jsConcat(t.id, S.s51, mode))
+        try unsupported_unsupported(S.s_letter_spacing, t.id, S.s763, jsConcat(t.id, S.s51, mode))
       }
       // ts: packages/layout/src/inline.ts:678
       if try (inline_leafFontOf(t).wordSpacing != 0.0) {
-        try unsupported_unsupported(S.s_word_spacing, t.id, S.s761, jsConcat(t.id, S.s74, mode))
+        try unsupported_unsupported(S.s_word_spacing, t.id, S.s762, jsConcat(t.id, S.s74, mode))
       }
       // ts: packages/layout/src/inline.ts:679
       if t.smallCaps {
-        try unsupported_unsupported(S.s_font_variant_caps, t.id, S.s736, jsConcat(t.id, S.s67, mode))
+        try unsupported_unsupported(S.s_font_variant_caps, t.id, S.s737, jsConcat(t.id, S.s67, mode))
       }
       // ts: packages/layout/src/inline.ts:680
       do {
@@ -1334,11 +1334,11 @@ public func inline_checkPreservedText(_ ctx: Ctx, _ box: LayoutBox, _ flat: Flat
           let cp: Double = try jsUnwrap(jsCodePointAt0(ch))
           // ts: packages/layout/src/inline.ts:682
           if (cp == 9.0) {
-            try unsupported_unsupported(S.s_tab_stop, t.id, S.s753, jsConcat(S.s605, t.id, S.s325))
+            try unsupported_unsupported(S.s_tab_stop, t.id, S.s754, jsConcat(S.s606, t.id, S.s326))
           }
           // ts: packages/layout/src/inline.ts:683
           if (((cp < 32.0) && (cp != inline_LINE_FEED)) || (cp == 127.0)) {
-            try unsupported_unsupported(S.s_preserved_control, t.id, S.s752, jsConcat(S.s1248, jsToUpperCase(jsToStringRadix16(cp)), S.s81, t.id))
+            try unsupported_unsupported(S.s_preserved_control, t.id, S.s753, jsConcat(S.s1250, jsToUpperCase(jsToStringRadix16(cp)), S.s81, t.id))
           }
         }
       }
@@ -1346,7 +1346,7 @@ public func inline_checkPreservedText(_ ctx: Ctx, _ box: LayoutBox, _ flat: Flat
   }
   // ts: packages/layout/src/inline.ts:686
   if try (block_directionOf(ctx, box) == S.s_rtl) {
-    try unsupported_unsupported(S.s_bidi_neutral, box.id, S.s560, jsConcat(S.s1094, box.id, S.s197))
+    try unsupported_unsupported(S.s_bidi_neutral, box.id, S.s561, jsConcat(S.s1095, box.id, S.s198))
   }
 }
 
@@ -1380,7 +1380,7 @@ public func inline_checkPreservedBesideInline(_ box: LayoutBox, _ kids: JsArray<
       _i125 += 1
       // ts: packages/layout/src/inline.ts:695
       if (t.whiteSpaceCollapse != S.s_collapse) {
-        try unsupported_unsupported(S.s_mixed_white_space, t.id, S.s763, jsConcat(S.s1286, t.whiteSpaceCollapse, S.s199, box.id))
+        try unsupported_unsupported(S.s_mixed_white_space, t.id, S.s764, jsConcat(S.s1288, t.whiteSpaceCollapse, S.s200, box.id))
       }
     }
   }
@@ -1390,11 +1390,11 @@ public func inline_checkPreservedBesideInline(_ box: LayoutBox, _ kids: JsArray<
 public func inline_checkAtomicContext(_ ctx: Ctx, _ box: LayoutBox) throws -> Void {
   // ts: packages/layout/src/inline.ts:703
   if (box.style.textAlign == S.s_justify) {
-    try unsupported_unsupported(S.s_text_align, box.id, S.s759, jsConcat(S.s1206, box.id, S.s244))
+    try unsupported_unsupported(S.s_text_align, box.id, S.s760, jsConcat(S.s1207, box.id, S.s245))
   }
   // ts: packages/layout/src/inline.ts:704
   if try inline_truncates(ctx, box) {
-    try unsupported_unsupported(S.s_text_overflow, box.id, S.s744, jsConcat(S.s1224, box.id, S.s244))
+    try unsupported_unsupported(S.s_text_overflow, box.id, S.s745, jsConcat(S.s1225, box.id, S.s245))
   }
 }
 
@@ -1439,7 +1439,7 @@ public func inline_latinScopeRefusal(_ text: JsString) throws -> JsString {
       }
       // ts: packages/layout/src/inline.ts:730
       if ((sc != scriptData_USCRIPT_COMMON) && (sc != scriptData_USCRIPT_INHERITED)) {
-        return try jsConcat(S.s557, jsToUpperCase(jsToStringRadix16(cp)), S.s141)
+        return try jsConcat(S.s558, jsToUpperCase(jsToStringRadix16(cp)), S.s142)
       }
       let ext: JsArray<Double> = try scriptData_scriptExtensions(cp)
       var latin: Bool = false
@@ -1459,7 +1459,7 @@ public func inline_latinScopeRefusal(_ text: JsString) throws -> JsString {
       let plain: Bool = try ((jsLength(ext) == 1.0) && ((jsUnwrap(jsAt(ext, 0.0)) == scriptData_USCRIPT_COMMON) || (jsUnwrap(jsAt(ext, 0.0)) == scriptData_USCRIPT_INHERITED)))
       // ts: packages/layout/src/inline.ts:735
       if ((!latin) && (!plain)) {
-        return try jsConcat(S.s557, jsToUpperCase(jsToStringRadix16(cp)), S.s92)
+        return try jsConcat(S.s558, jsToUpperCase(jsToStringRadix16(cp)), S.s92)
       }
     }
   }
@@ -1480,7 +1480,7 @@ public func inline_checkShapedText(_ ctx: Ctx, _ box: LayoutBox, _ leaves: JsArr
         let r: JsString = try inline_latinScopeRefusal(t.text)
         // ts: packages/layout/src/inline.ts:748
         if (r != S.s0) {
-          try unsupported_unsupported(S.s_text_script, t.id, S.s1022, jsConcat(r, S.s323))
+          try unsupported_unsupported(S.s_text_script, t.id, S.s1023, jsConcat(r, S.s324))
         }
       }
     }
@@ -1507,7 +1507,7 @@ public func inline_checkShapedText(_ ctx: Ctx, _ box: LayoutBox, _ leaves: JsArr
       let tf: TextFont = try inline_leafFontOf(t)
       // ts: packages/layout/src/inline.ts:761
       if try ((((((((prev != nil) && (pf != nil)) && (jsUnwrap(prev).font.family == t.font.family)) && (jsUnwrap(prev).font.size == t.font.size)) && (jsUnwrap(pf).letterSpacing == tf.letterSpacing)) && (jsUnwrap(pf).wordSpacing == tf.wordSpacing)) && (jsUnwrap(pf).smallCaps == tf.smallCaps)) && text_sameNumeric(jsUnwrap(pf).variantNumeric, tf.variantNumeric)) {
-        try unsupported_unsupported(S.s_text_shaping_run, t.id, S.s760, jsConcat(jsUnwrap(prev).id, S.s15, t.id, S.s17))
+        try unsupported_unsupported(S.s_text_shaping_run, t.id, S.s761, jsConcat(jsUnwrap(prev).id, S.s15, t.id, S.s17))
       }
       last = it.leaf
     }
@@ -1642,7 +1642,7 @@ public func inline_opportunities(_ ctx: Ctx, _ box: LayoutBox, _ cps: JsArray<Do
         _i133 += 1
         // ts: packages/layout/src/inline.ts:840
         if (cp == inline_OBJECT) {
-          try unsupported_unsupported(S.s_word_break, box.id, S.s755, jsConcat(S.s1302, box.id, S.s133))
+          try unsupported_unsupported(S.s_word_break, box.id, S.s756, jsConcat(S.s1304, box.id, S.s133))
         }
       }
     }
@@ -1657,7 +1657,7 @@ public func inline_opportunities(_ ctx: Ctx, _ box: LayoutBox, _ cps: JsArray<Do
           _i134 += 1
           // ts: packages/layout/src/inline.ts:841
           if try (text_coveredIndex(cp) < 0.0) {
-            try unsupported_unsupported(S.s_line_break, box.id, S.s754, jsConcat(S.s557, jsToUpperCase(jsToStringRadix16(cp)), S.s145))
+            try unsupported_unsupported(S.s_line_break, box.id, S.s755, jsConcat(S.s558, jsToUpperCase(jsToStringRadix16(cp)), S.s146))
           }
         }
       }
@@ -1785,7 +1785,7 @@ public func inline_ahemOpportunities(_ box: LayoutBox, _ cps: JsArray<Double>, _
       _i137 += 1
       // ts: packages/layout/src/inline.ts:897
       if try (text_coveredIndex(cp) < 0.0) {
-        try unsupported_unsupported(S.s_line_break, box.id, S.s754, jsConcat(S.s557, jsToUpperCase(jsToStringRadix16(cp)), S.s145))
+        try unsupported_unsupported(S.s_line_break, box.id, S.s755, jsConcat(S.s558, jsToUpperCase(jsToStringRadix16(cp)), S.s146))
       }
     }
   }
@@ -2141,7 +2141,7 @@ public func inline_latinOpportunities(_ box: LayoutBox, _ cps: JsArray<Double>, 
       _i139 += 1
       // ts: packages/layout/src/inline.ts:1128
       if try (inline_latinBreakClass(cp) < 0.0) {
-        try unsupported_unsupported(S.s_line_break, box.id, S.s754, jsConcat(S.s557, jsToUpperCase(jsToStringRadix16(cp)), S.s145))
+        try unsupported_unsupported(S.s_line_break, box.id, S.s755, jsConcat(S.s558, jsToUpperCase(jsToStringRadix16(cp)), S.s146))
       }
     }
   }
@@ -2245,11 +2245,11 @@ public func inline_breakAllOpportunities(_ box: LayoutBox, _ cps: JsArray<Double
       let cp: Double = try jsUnwrap(jsAt(cps, i))
       // ts: packages/layout/src/inline.ts:1243
       if try (inline_latinBreakClass(cp) < 0.0) {
-        try unsupported_unsupported(S.s_line_break, box.id, S.s754, jsConcat(S.s557, jsToUpperCase(jsToStringRadix16(cp)), S.s145))
+        try unsupported_unsupported(S.s_line_break, box.id, S.s755, jsConcat(S.s558, jsToUpperCase(jsToStringRadix16(cp)), S.s146))
       }
       // ts: packages/layout/src/inline.ts:1244
       if (cp == inline_SOFT_HYPHEN) {
-        try unsupported_unsupported(S.s_word_break, box.id, S.s755, jsConcat(S.s1303, box.id, S.s133))
+        try unsupported_unsupported(S.s_word_break, box.id, S.s756, jsConcat(S.s1305, box.id, S.s133))
       }
       i += 1.0
     }
@@ -2346,9 +2346,9 @@ public func inline_width(_ ctx: Ctx, _ ifc: Ifc, _ adv: JsArray<Double>, _ start
     if (!m.shared_ok) {
       // ts: packages/layout/src/inline.ts:1304
       if ((m as! MeasureResult_okFalse).code == S.s_text_script) {
-        try unsupported_unsupported(S.s_text_script, t.id, S.s1022, (m as! MeasureResult_okFalse).reason)
+        try unsupported_unsupported(S.s_text_script, t.id, S.s1023, (m as! MeasureResult_okFalse).reason)
       }
-      try unsupported_unsupported(S.s_text_glyph, t.id, S.s735, (m as! MeasureResult_okFalse).reason)
+      try unsupported_unsupported(S.s_text_glyph, t.id, S.s736, (m as! MeasureResult_okFalse).reason)
     }
     try total = units_add(total, (m as! MeasureResult_okTrue).measure.width)
   }
@@ -2383,9 +2383,9 @@ public func inline_cachedWidth(_ ctx: Ctx, _ ifc: Ifc, _ adv: JsArray<Double>, _
     if (!m.shared_ok) {
       // ts: packages/layout/src/inline.ts:1333
       if ((m as! MeasureResult_okFalse).code == S.s_text_script) {
-        try unsupported_unsupported(S.s_text_script, t.id, S.s1022, (m as! MeasureResult_okFalse).reason)
+        try unsupported_unsupported(S.s_text_script, t.id, S.s1023, (m as! MeasureResult_okFalse).reason)
       }
-      try unsupported_unsupported(S.s_text_glyph, t.id, S.s735, (m as! MeasureResult_okFalse).reason)
+      try unsupported_unsupported(S.s_text_glyph, t.id, S.s736, (m as! MeasureResult_okFalse).reason)
     }
     try total = units_add(total, (m as! MeasureResult_okTrue).measure.width)
   }
@@ -2532,7 +2532,7 @@ public func inline_breakLines(_ ctx: Ctx, _ ifc: Ifc, _ adv: JsArray<Double>, _ 
           let it: Inline_Item = try jsUnwrap(jsAt(ifc.items, i))
           // ts: packages/layout/src/inline.ts:1429
           if (it.kind == S.s_open) {
-            try unsupported_unsupported(S.s_inline_empty_line, jsUnwrap(jsAt(ifc.boxes, it.box)).id, S.s362, jsConcat(S.s894, jsUnwrap(jsAt(ifc.boxes, it.box)).id, S.s193))
+            try unsupported_unsupported(S.s_inline_empty_line, jsUnwrap(jsAt(ifc.boxes, it.box)).id, S.s363, jsConcat(S.s895, jsUnwrap(jsAt(ifc.boxes, it.box)).id, S.s194))
           }
           i += 1.0
         }
@@ -2620,7 +2620,7 @@ public func inline_graphemeBreakIn(_ ctx: Ctx, _ ifc: Ifc, _ adv: JsArray<Double
 public func inline_needsAccurateEnd(_ ctx: Ctx, _ box: LayoutBox) throws -> Bool {
   let a: JsString = box.style.textAlign
   let rtl: Bool = try (block_directionOf(ctx, box) == S.s_rtl)
-  return ((((((a == S.s_end) || (a == S.s_center)) || (a == S.s266)) || (a == S.s_justify)) || ((a == S.s_left) && rtl)) || ((a == S.s_right) && (!rtl)))
+  return ((((((a == S.s_end) || (a == S.s_center)) || (a == S.s267)) || (a == S.s_justify)) || ((a == S.s_left) && rtl)) || ((a == S.s_right) && (!rtl)))
 }
 
 // ts: packages/layout/src/inline.ts:1500
@@ -2762,13 +2762,13 @@ public func inline_shapedItemsOf(_ ctx: Ctx, _ ifc: Ifc) throws -> ShapedItems {
       if (!s.shared_ok) {
         // ts: packages/layout/src/inline.ts:1559
         if ((s as! ShapedItem_okFalse).code == S.s_text_script) {
-          try unsupported_unsupported(S.s_text_script, t.id, S.s1022, (s as! ShapedItem_okFalse).reason)
+          try unsupported_unsupported(S.s_text_script, t.id, S.s1023, (s as! ShapedItem_okFalse).reason)
         }
-        try unsupported_unsupported(S.s_text_glyph, t.id, S.s735, (s as! ShapedItem_okFalse).reason)
+        try unsupported_unsupported(S.s_text_glyph, t.id, S.s736, (s as! ShapedItem_okFalse).reason)
       }
       // ts: packages/layout/src/inline.ts:1562
       if ((s as! ShapedItem_okTrue).result.end != (i - first)) {
-        try unsupported_unsupported(S.s_text_glyph, t.id, S.s735, jsConcat(t.id, S.s78))
+        try unsupported_unsupported(S.s_text_glyph, t.id, S.s736, jsConcat(t.id, S.s78))
       }
       let opps: JsArray<Double> = JsArray<Double>([])
       // ts: packages/layout/src/inline.ts:1564
@@ -2889,7 +2889,7 @@ public func inline_breakShapedLines(_ ctx: Ctx, _ box: LayoutBox, _ ifc: Ifc, _ 
     let why: JsString? = try shaping_breakMayShape(s.items, inline_needsAccurateEnd(ctx, box), anywhere, (ctx.lineEdges == S.s_width))
     // ts: packages/layout/src/inline.ts:1624
     if (why != nil) {
-      try inline_widthDepends(ctx, jsConcat(box.id, S.s284, jsUnwrap(why)))
+      try inline_widthDepends(ctx, jsConcat(box.id, S.s285, jsUnwrap(why)))
     } else if (ctx.lineEdges == S.s_shape) {
       try shaping_shapeEveryUnsafeEdge(s.items, anywhere)
     }
@@ -2897,7 +2897,7 @@ public func inline_breakShapedLines(_ ctx: Ctx, _ box: LayoutBox, _ ifc: Ifc, _ 
   let r: U_BrokenLines_okFalse_BrokenLines_okTrue = try shaping_breakItemLines(s.items, units_add(available, slack), wrap, inline_needsAccurateEnd(ctx, box), (!ctx.faults.fitWithoutEpsilon), (ifc.mode == S.s_preserve), indent, ctx.faults.indentEveryLine, ctx.faults.indentAfterBr, anywhere)
   // ts: packages/layout/src/inline.ts:1628
   if (!r.shared_ok) {
-    try unsupported_unsupported(S.s_line_break, box.id, S.s754, (r as! BrokenLines_okFalse).reason)
+    try unsupported_unsupported(S.s_line_break, box.id, S.s755, (r as! BrokenLines_okFalse).reason)
   }
   let lines: JsArray<Inline_Line> = JsArray<Inline_Line>([])
   var start: Double = 0.0
@@ -2924,7 +2924,7 @@ public func inline_breakShapedLines(_ ctx: Ctx, _ box: LayoutBox, _ ifc: Ifc, _ 
       let it: Inline_Item = try jsUnwrap(jsAt(ifc.items, i))
       // ts: packages/layout/src/inline.ts:1639
       if (it.kind == S.s_open) {
-        try unsupported_unsupported(S.s_inline_empty_line, jsUnwrap(jsAt(ifc.boxes, it.box)).id, S.s362, jsConcat(S.s894, jsUnwrap(jsAt(ifc.boxes, it.box)).id, S.s193))
+        try unsupported_unsupported(S.s_inline_empty_line, jsUnwrap(jsAt(ifc.boxes, it.box)).id, S.s363, jsConcat(S.s895, jsUnwrap(jsAt(ifc.boxes, it.box)).id, S.s194))
       }
       i += 1.0
     }
@@ -2987,7 +2987,7 @@ public func inline_spanWidth(_ ctx: Ctx, _ ifc: Ifc, _ adv: JsArray<Double>, _ l
       } else if (end >= p.visibleTo) {
         try total = units_add(total, p.visibleWidth)
       } else {
-        throw JsError(message: jsConcat(S.s611, jsNumberToString(start), S.s234, jsNumberToString(end), S.s225, jsNumberToString(p.from), S.s234, jsNumberToString(p.to), S.s223))
+        throw JsError(message: jsConcat(S.s612, jsNumberToString(start), S.s235, jsNumberToString(end), S.s226, jsNumberToString(p.from), S.s235, jsNumberToString(p.to), S.s224))
       }
     }
   }
@@ -3050,15 +3050,15 @@ public func inline_justifyLine(_ ctx: Ctx, _ box: LayoutBox, _ ifc: Ifc, _ adv: 
       let it: Inline_Item = try jsUnwrap(jsAt(ifc.items, i))
       // ts: packages/layout/src/inline.ts:1727
       if try ((it.kind == S.s_char) && (inline_leafFontOf(jsUnwrap(jsAt(ifc.leaves, it.leaf))).letterSpacing != 0.0)) {
-        try unsupported_unsupported(S.s_text_align, box.id, S.s759, jsConcat(S.s1202, jsUnwrap(jsAt(ifc.leaves, it.leaf)).id, S.s229))
+        try unsupported_unsupported(S.s_text_align, box.id, S.s760, jsConcat(S.s1203, jsUnwrap(jsAt(ifc.leaves, it.leaf)).id, S.s230))
       }
       // ts: packages/layout/src/inline.ts:1728
       if try ((it.kind == S.s_char) && (inline_leafFontOf(jsUnwrap(jsAt(ifc.leaves, it.leaf))).wordSpacing != 0.0)) {
-        try unsupported_unsupported(S.s_text_align, box.id, S.s759, jsConcat(S.s1204, jsUnwrap(jsAt(ifc.leaves, it.leaf)).id, S.s229))
+        try unsupported_unsupported(S.s_text_align, box.id, S.s760, jsConcat(S.s1205, jsUnwrap(jsAt(ifc.leaves, it.leaf)).id, S.s230))
       }
       // ts: packages/layout/src/inline.ts:1729
       if try ((it.kind == S.s_char) && jsUnwrap(jsAt(ifc.leaves, it.leaf)).smallCaps) {
-        try unsupported_unsupported(S.s_text_align, box.id, S.s759, jsConcat(S.s1203, jsUnwrap(jsAt(ifc.leaves, it.leaf)).id, S.s229))
+        try unsupported_unsupported(S.s_text_align, box.id, S.s760, jsConcat(S.s1204, jsUnwrap(jsAt(ifc.leaves, it.leaf)).id, S.s230))
       }
       i += 1.0
     }
@@ -3070,7 +3070,7 @@ public func inline_justifyLine(_ ctx: Ctx, _ box: LayoutBox, _ ifc: Ifc, _ adv: 
       let it: Inline_Item = try jsUnwrap(jsAt(ifc.items, i))
       // ts: packages/layout/src/inline.ts:1735
       if try ((it.kind == S.s_char) && inline_maybeCjkIdeographOrSymbol(it.cp)) {
-        try unsupported_unsupported(S.s_text_align, box.id, S.s759, jsConcat(S.s1199, jsToUpperCase(jsToStringRadix16(it.cp)), S.s235))
+        try unsupported_unsupported(S.s_text_align, box.id, S.s760, jsConcat(S.s1200, jsToUpperCase(jsToStringRadix16(it.cp)), S.s236))
       }
       i += 1.0
     }
@@ -3095,7 +3095,7 @@ public func inline_justifyLine(_ ctx: Ctx, _ box: LayoutBox, _ ifc: Ifc, _ adv: 
         final = i
         // ts: packages/layout/src/inline.ts:1745
         if ((it.cp == inline_TAB) || (it.cp == inline_LINE_FEED)) {
-          try unsupported_unsupported(S.s_text_align, box.id, S.s759, S.s1200)
+          try unsupported_unsupported(S.s_text_align, box.id, S.s760, S.s1201)
         }
         // ts: packages/layout/src/inline.ts:1746
         if try inline_treatAsSpace(it.cp) {
@@ -3111,11 +3111,11 @@ public func inline_justifyLine(_ ctx: Ctx, _ box: LayoutBox, _ ifc: Ifc, _ adv: 
   }
   // ts: packages/layout/src/inline.ts:1751
   if try (inline_treatAsSpace(jsUnwrap(jsAt(ifc.items, first)).cp) || inline_treatAsSpace(jsUnwrap(jsAt(ifc.items, final)).cp)) {
-    try unsupported_unsupported(S.s_text_align, box.id, S.s759, S.s1201)
+    try unsupported_unsupported(S.s_text_align, box.id, S.s760, S.s1202)
   }
   // ts: packages/layout/src/inline.ts:1752
   if try (jsUnwrap(jsAt(ifc.items, final)).cp == inline_SOFT_HYPHEN) {
-    try unsupported_unsupported(S.s_text_align, box.id, S.s759, S.s1198)
+    try unsupported_unsupported(S.s_text_align, box.id, S.s760, S.s1199)
   }
   // ts: packages/layout/src/inline.ts:1753
   if (count == 0.0) {
@@ -3161,7 +3161,7 @@ public func inline_ahemJustifiedRuns(_ box: LayoutBox, _ ifc: Ifc, _ line: Inlin
     let em: Double = try units_floatToInlineRaw(units_platformFontSize(t.font.size))
     // ts: packages/layout/src/inline.ts:1785
     if (!jsIsInteger(em)) {
-      try unsupported_unsupported(S.s_text_align, box.id, S.s759, jsConcat(S.s1197, t.id, S.s221, jsNumberToString(units_platformFontSize(t.font.size)), S.s1101))
+      try unsupported_unsupported(S.s_text_align, box.id, S.s760, jsConcat(S.s1198, t.id, S.s222, jsNumberToString(units_platformFontSize(t.font.size)), S.s1102))
     }
     var raw: Double = 0.0
     // ts: packages/layout/src/inline.ts:1787
@@ -3170,7 +3170,7 @@ public func inline_ahemJustifiedRuns(_ box: LayoutBox, _ ifc: Ifc, _ line: Inlin
       let units: Double? = ((k < 0.0) ? (nil as Double?) : (jsAt(text_AHEM_FONT_DATA.advances, k) as Double?))
       // ts: packages/layout/src/inline.ts:1790
       if (units == nil) {
-        try unsupported_unsupported(S.s_text_glyph, t.id, S.s735, jsConcat(S.s557, jsToUpperCase(jsToStringRadix16(jsUnwrap(jsAt(ifc.items, i)).cp)), S.s127))
+        try unsupported_unsupported(S.s_text_glyph, t.id, S.s736, jsConcat(S.s558, jsToUpperCase(jsToStringRadix16(jsUnwrap(jsAt(ifc.items, i)).cp)), S.s127))
       }
       try raw = ((raw + ((jsUnwrap(units) / text_AHEM_FONT_DATA.unitsPerEm) * em)) + jsUnwrap(jsAt(expansions, (i - line.start))))
       i += 1.0
@@ -3192,11 +3192,11 @@ public func inline_shapedJustifiedRuns(_ line: Inline_Line, _ expansions: JsArra
       _i150 += 1
       // ts: packages/layout/src/inline.ts:1803
       if ((p.from < line.start) || (p.visibleTo > line.visibleEnd)) {
-        throw JsError(message: jsConcat(S.s1256, jsNumberToString(p.from), S.s234, jsNumberToString(p.to), S.s230))
+        throw JsError(message: jsConcat(S.s1258, jsNumberToString(p.from), S.s235, jsNumberToString(p.to), S.s231))
       }
       // ts: packages/layout/src/inline.ts:1804
       if (p.view == nil) {
-        throw JsError(message: jsConcat(S.s1256, jsNumberToString(p.from), S.s234, jsNumberToString(p.to), S.s226))
+        throw JsError(message: jsConcat(S.s1258, jsNumberToString(p.from), S.s235, jsNumberToString(p.to), S.s227))
       }
       let view: LineView = try ((p.visibleTo < p.to) ? shaping_subView(jsUnwrap(p.view), p.offset, (p.offset + (p.visibleTo - p.from))) : jsUnwrap(p.view))
       let own: JsArray<Double> = JsArray<Double>([])
@@ -3230,7 +3230,7 @@ public func inline_justifiedSpan(_ j: Justified, _ start: Double, _ end: Double)
       }
       // ts: packages/layout/src/inline.ts:1818
       if (end < r.to) {
-        throw JsError(message: jsConcat(S.s611, jsNumberToString(start), S.s234, jsNumberToString(end), S.s224, jsNumberToString(r.from), S.s234, jsNumberToString(r.to), S.s223))
+        throw JsError(message: jsConcat(S.s612, jsNumberToString(start), S.s235, jsNumberToString(end), S.s225, jsNumberToString(r.from), S.s235, jsNumberToString(r.to), S.s224))
       }
       try total = units_add(total, r.width)
     }
@@ -3260,7 +3260,7 @@ public func inline_shiftsOf(_ line: Inline_Line, _ from: Double, _ to: Double) t
 
 // ts: packages/layout/src/inline.ts:1839
 public func inline_alignOffset(_ ctx: Ctx, _ box: LayoutBox, _ free: Double) throws -> Double {
-  let align: JsString = ((box.style.textAlign == S.s_justify) ? S.s_start : ((box.style.textAlign == S.s266) ? S.s_center : box.style.textAlign))
+  let align: JsString = ((box.style.textAlign == S.s_justify) ? S.s_start : ((box.style.textAlign == S.s267) ? S.s_center : box.style.textAlign))
   let rtl: Bool = try (block_directionOf(ctx, box) == S.s_rtl)
   // ts: packages/layout/src/inline.ts:1844
   if (free <= 0.0) {
@@ -3362,35 +3362,35 @@ public func inline_wrapStyleContext(_ ctx: Ctx, _ box: LayoutBox, _ ifc: Ifc, _ 
   var beside: JsString = S.s0
   // ts: packages/layout/src/inline.ts:1932
   if ((((leaf == nil) || (jsLength(ifc.boxes) > 0.0)) || (jsLength(ifc.brs) > 0.0)) || (jsLength(ifc.atomics) > 0.0)) {
-    beside = S.s675
+    beside = S.s676
   } else if try (ifc.shaped || (jsUnwrap(leaf).font.family != text_AHEM_FACE_ID)) {
-    beside = S.s886
+    beside = S.s887
   } else if try (((strut == nil) || (jsUnwrap(strut).font.family != jsUnwrap(leaf).font.family)) || (jsUnwrap(strut).font.size != jsUnwrap(leaf).font.size)) {
-    beside = S.s885
+    beside = S.s886
   } else if ((ifc.mode != S.s_collapse) || (!ifc.wrap)) {
-    beside = S.s1296
-  } else if try (((ifc.anywhere || ifc.minAnywhere) || (jsUnwrap(leaf).overflowWrap != S.s_normal)) || (jsUnwrap(leaf).wordBreak != S.s_normal)) {
-    beside = S.s1294
-  } else if try ((!inline_zeroSpacing(jsUnwrap(leaf).letterSpacing)) || (!inline_zeroSpacing(jsUnwrap(leaf).wordSpacing))) {
-    beside = S.s1293
-  } else if try jsUnwrap(leaf).smallCaps {
-    beside = S.s888
-  } else if try inline_holdsSoftHyphen(ifc) {
-    beside = S.s1292
-  } else if (indent != units_ZERO) {
     beside = S.s1298
+  } else if try (((ifc.anywhere || ifc.minAnywhere) || (jsUnwrap(leaf).overflowWrap != S.s_normal)) || (jsUnwrap(leaf).wordBreak != S.s_normal)) {
+    beside = S.s1296
+  } else if try ((!inline_zeroSpacing(jsUnwrap(leaf).letterSpacing)) || (!inline_zeroSpacing(jsUnwrap(leaf).wordSpacing))) {
+    beside = S.s1295
+  } else if try jsUnwrap(leaf).smallCaps {
+    beside = S.s889
+  } else if try inline_holdsSoftHyphen(ifc) {
+    beside = S.s1294
+  } else if (indent != units_ZERO) {
+    beside = S.s1300
   } else if (box.style.textAlign == S.s_justify) {
-    beside = S.s1297
-  } else if (box.style.lineClamp != 0.0) {
-    beside = S.s1290
-  } else if ((box.style.textOverflow == S.s_ellipsis) && ((box.style.overflowX != S.s_visible) || (box.style.overflowY != S.s_visible))) {
     beside = S.s1299
+  } else if (box.style.lineClamp != 0.0) {
+    beside = S.s1292
+  } else if ((box.style.textOverflow == S.s_ellipsis) && ((box.style.overflowX != S.s_visible) || (box.style.overflowY != S.s_visible))) {
+    beside = S.s1301
   } else if (box.marker != nil) {
-    beside = S.s1291
+    beside = S.s1293
   }
   // ts: packages/layout/src/inline.ts:1945
   if (beside != S.s0) {
-    try unsupported_unsupported(S.s_text_wrap_style, box.id, S.s764, jsConcat(S.s1229, kind, S.s172, box.id, S.s3, beside, S.s135))
+    try unsupported_unsupported(S.s_text_wrap_style, box.id, S.s765, jsConcat(S.s1230, kind, S.s173, box.id, S.s3, beside, S.s136))
   }
 }
 
@@ -3614,19 +3614,19 @@ public func inline_textIndentOf(_ ctx: Ctx, _ box: LayoutBox, _ ifc: Ifc, _ avai
   var beside: JsString = S.s0
   // ts: packages/layout/src/inline.ts:2063
   if (box.boxType == S.s_anonymous) {
-    beside = S.s887
+    beside = S.s888
   } else if (ifc.mode != S.s_collapse) {
-    beside = S.s1295
-  } else if (box.style.textAlign == S.s_justify) {
     beside = S.s1297
-  } else if ((box.style.textOverflow == S.s_ellipsis) && ((box.style.overflowX != S.s_visible) || (box.style.overflowY != S.s_visible))) {
+  } else if (box.style.textAlign == S.s_justify) {
     beside = S.s1299
+  } else if ((box.style.textOverflow == S.s_ellipsis) && ((box.style.overflowX != S.s_visible) || (box.style.overflowY != S.s_visible))) {
+    beside = S.s1301
   } else if (jsLength(ifc.atomics) > 0.0) {
-    beside = S.s674
+    beside = S.s675
   }
   // ts: packages/layout/src/inline.ts:2068
   if (beside != S.s0) {
-    try unsupported_unsupported(S.s_text_indent, box.id, S.s761, jsConcat(S.s1221, box.id, S.s3, beside, S.s135))
+    try unsupported_unsupported(S.s_text_indent, box.id, S.s762, jsConcat(S.s1222, box.id, S.s3, beside, S.s136))
   }
   return try box_resolveLength(v, available, ctx.faults)
 }
@@ -3745,42 +3745,42 @@ public func inline_checkMulticolContext(_ box: LayoutBox, _ ifc: Ifc) throws -> 
   let minHeight: U_Auto_LengthCalc_Percent_Px_Stretch = s.minHeight
   // ts: packages/layout/src/inline.ts:2170
   if (jsLength(ifc.atomics) > 0.0) {
-    try inline_refuseMulticol(box, S.s877)
+    try inline_refuseMulticol(box, S.s878)
   }
   // ts: packages/layout/src/inline.ts:2171
   if (jsLength(ifc.boxes) > 0.0) {
-    try inline_refuseMulticol(box, S.s878)
+    try inline_refuseMulticol(box, S.s879)
   }
   // ts: packages/layout/src/inline.ts:2172
   if (ifc.mode != S.s_collapse) {
-    try inline_refuseMulticol(box, S.s1096)
+    try inline_refuseMulticol(box, S.s1097)
   }
   // ts: packages/layout/src/inline.ts:2173
   if (s.lineClamp != 0.0) {
-    try inline_refuseMulticol(box, S.s699)
+    try inline_refuseMulticol(box, S.s700)
   }
   // ts: packages/layout/src/inline.ts:2174
   if ((s.overflowX != S.s_visible) || (s.overflowY != S.s_visible)) {
-    try inline_refuseMulticol(box, S.s701)
+    try inline_refuseMulticol(box, S.s702)
   }
   let zeroMin: Bool = ((minHeight.kind == S.s_auto) || ((minHeight.kind == S.s_px) && ((minHeight as! Px).value == 0.0)))
   // ts: packages/layout/src/inline.ts:2176
   if (((s.height.kind != S.s_auto) || (s.maxHeight.kind != S.s_none)) || (!zeroMin)) {
-    try inline_refuseMulticol(box, S.s869)
+    try inline_refuseMulticol(box, S.s870)
   }
   // ts: packages/layout/src/inline.ts:2177
   if ((s.columnGap.kind != S.s_px) && (s.columnGap.kind != S.s_normal)) {
-    try inline_refuseMulticol(box, S.s867)
+    try inline_refuseMulticol(box, S.s868)
   }
   // ts: packages/layout/src/inline.ts:2178
   if (s.textIndent.kind != S.s_px) {
-    try inline_refuseMulticol(box, S.s868)
+    try inline_refuseMulticol(box, S.s869)
   }
 }
 
 // ts: packages/layout/src/inline.ts:2181
 public func inline_refuseMulticol(_ box: LayoutBox, _ what: JsString) throws -> Never {
-  try unsupported_unsupported(S.s_multicol, box.id, S.s742, jsConcat(S.s1246, box.id, S.s3, what, S.s248))
+  try unsupported_unsupported(S.s_multicol, box.id, S.s743, jsConcat(S.s1248, box.id, S.s3, what, S.s249))
 }
 
 // ts: packages/layout/src/inline.ts:2186
@@ -3803,15 +3803,15 @@ public func inline_placeAtomicLines(_ ctx: Ctx, _ box: LayoutBox, _ ifc: Ifc, _ 
   }
   // ts: packages/layout/src/inline.ts:2195
   if (wrapStyle.kind != S.s_auto) {
-    try inline_widthDepends(ctx, jsConcat(box.id, S.s314, wrapStyle.kind))
+    try inline_widthDepends(ctx, jsConcat(box.id, S.s315, wrapStyle.kind))
   }
   // ts: packages/layout/src/inline.ts:2196
   if ((box.style.lineClamp != 0.0) || ((box.style.textOverflow == S.s_ellipsis) && ((box.style.overflowX != S.s_visible) || (box.style.overflowY != S.s_visible)))) {
-    try inline_widthDepends(ctx, jsConcat(box.id, S.s290))
+    try inline_widthDepends(ctx, jsConcat(box.id, S.s291))
   }
   // ts: packages/layout/src/inline.ts:2197
   if ((!ifc.shaped) && (jsLength(ifc.leaves) > 0.0)) {
-    try inline_widthDepends(ctx, jsConcat(box.id, S.s304))
+    try inline_widthDepends(ctx, jsConcat(box.id, S.s305))
   }
   let greedy: JsArray<Inline_Line> = try (ifc.shaped ? inline_breakShapedLines(ctx, box, ifc, available, indent, true) : inline_breakLines(ctx, ifc, adv, available, indent))
   let broken: JsArray<Inline_Line> = try ((wrapStyle.kind == S.s_auto) ? greedy : inline_wrapStyleLines(ctx, box, ifc, adv, available, greedy))
@@ -3832,7 +3832,7 @@ public func inline_placeAtomicLines(_ ctx: Ctx, _ box: LayoutBox, _ ifc: Ifc, _ 
           let lastItem: Inline_Item? = jsAt(ifc.items, (unjustified.end - 1.0))
           // ts: packages/layout/src/inline.ts:2211
           if try ((((box.style.textAlign == S.s_justify) && (n != (jsLength(broken) - 1.0))) && (!unjustified.forced)) && ((lastItem == nil) || (jsUnwrap(lastItem).kind != S.s_nl))) {
-            try unsupported_unsupported(S.s_text_align, box.id, S.s759, jsConcat(S.s1205, box.id, S.s135))
+            try unsupported_unsupported(S.s_text_align, box.id, S.s760, jsConcat(S.s1206, box.id, S.s136))
           }
           let placed: PlacedLine = try inline_placePreservedLine(ctx, box, ifc, adv, unjustified, available, top)
           _ = jsPush(out, AtomicLine(placed, JsArray<Double>([]), JsArray<Rect>([])))
@@ -4047,35 +4047,35 @@ public func inline_checkTextBoxTrimContext(_ ctx: Ctx, _ box: LayoutBox, _ ifc: 
   let gridItem: GridItemStyle? = box.style.gridItem
   // ts: packages/layout/src/inline.ts:2362
   if (box.style.multicol != nil) {
-    try unsupported_unsupported(S.s_text_box_trim, box.id, S.s741, jsConcat(S.s1213, box.id, S.s137))
+    try unsupported_unsupported(S.s_text_box_trim, box.id, S.s742, jsConcat(S.s1214, box.id, S.s138))
   }
   // ts: packages/layout/src/inline.ts:2363
   if ((position != S.s_static) && (position != S.s_relative)) {
-    try unsupported_unsupported(S.s_text_box_trim, box.id, S.s741, jsConcat(S.s1209, box.id, S.s249, position, S.s236))
+    try unsupported_unsupported(S.s_text_box_trim, box.id, S.s742, jsConcat(S.s1210, box.id, S.s250, position, S.s237))
   }
   // ts: packages/layout/src/inline.ts:2364
   if (float != S.s_none) {
-    try unsupported_unsupported(S.s_text_box_trim, box.id, S.s741, jsConcat(S.s1210, box.id, S.s137))
+    try unsupported_unsupported(S.s_text_box_trim, box.id, S.s742, jsConcat(S.s1211, box.id, S.s138))
   }
   // ts: packages/layout/src/inline.ts:2365
   if (gridItem != nil) {
-    try unsupported_unsupported(S.s_text_box_trim, box.id, S.s741, jsConcat(S.s1211, box.id, S.s137))
+    try unsupported_unsupported(S.s_text_box_trim, box.id, S.s742, jsConcat(S.s1212, box.id, S.s138))
   }
   // ts: packages/layout/src/inline.ts:2366
   if (ifc.mode != S.s_collapse) {
-    try unsupported_unsupported(S.s_text_box_trim, box.id, S.s741, jsConcat(S.s1209, box.id, S.s257))
+    try unsupported_unsupported(S.s_text_box_trim, box.id, S.s742, jsConcat(S.s1210, box.id, S.s258))
   }
   // ts: packages/layout/src/inline.ts:2367
   if (atomics > 0.0) {
-    try unsupported_unsupported(S.s_text_box_trim, box.id, S.s741, jsConcat(S.s1209, box.id, S.s245))
+    try unsupported_unsupported(S.s_text_box_trim, box.id, S.s742, jsConcat(S.s1210, box.id, S.s246))
   }
   // ts: packages/layout/src/inline.ts:2368
   if (box.style.lineClamp != 0.0) {
-    try unsupported_unsupported(S.s_text_box_trim, box.id, S.s741, jsConcat(S.s1212, box.id, S.s137))
+    try unsupported_unsupported(S.s_text_box_trim, box.id, S.s742, jsConcat(S.s1213, box.id, S.s138))
   }
   // ts: packages/layout/src/inline.ts:2369
   if try inline_truncates(ctx, box) {
-    try unsupported_unsupported(S.s_text_box_trim, box.id, S.s741, jsConcat(S.s1209, box.id, S.s254))
+    try unsupported_unsupported(S.s_text_box_trim, box.id, S.s742, jsConcat(S.s1210, box.id, S.s255))
   }
 }
 
@@ -4087,7 +4087,7 @@ public func inline_truncates(_ ctx: Ctx, _ box: LayoutBox) throws -> Bool {
   }
   // ts: packages/layout/src/inline.ts:2375
   if try (block_directionOf(ctx, box) == S.s_rtl) {
-    try unsupported_unsupported(S.s_text_overflow, box.id, S.s744, jsConcat(S.s1223, box.id, S.s137))
+    try unsupported_unsupported(S.s_text_overflow, box.id, S.s745, jsConcat(S.s1224, box.id, S.s138))
   }
   return true
 }
@@ -4100,15 +4100,15 @@ public func inline_checkClampContext(_ ctx: Ctx, _ box: LayoutBox, _ ifc: Ifc, _
   }
   // ts: packages/layout/src/inline.ts:2386
   if try (block_directionOf(ctx, box) == S.s_rtl) {
-    try unsupported_unsupported(S.s_line_clamp, box.id, S.s745, jsConcat(S.s268, box.id, S.s137))
+    try unsupported_unsupported(S.s_line_clamp, box.id, S.s746, jsConcat(S.s269, box.id, S.s138))
   }
   // ts: packages/layout/src/inline.ts:2387
   if (ifc.mode != S.s_collapse) {
-    try unsupported_unsupported(S.s_line_clamp, box.id, S.s745, jsConcat(S.s267, box.id, S.s257))
+    try unsupported_unsupported(S.s_line_clamp, box.id, S.s746, jsConcat(S.s268, box.id, S.s258))
   }
   // ts: packages/layout/src/inline.ts:2388
   if (atomics > 0.0) {
-    try unsupported_unsupported(S.s_line_clamp, box.id, S.s745, jsConcat(S.s267, box.id, S.s245))
+    try unsupported_unsupported(S.s_line_clamp, box.id, S.s746, jsConcat(S.s268, box.id, S.s246))
   }
 }
 
@@ -4152,14 +4152,14 @@ public func inline_truncatePieces(_ ctx: Ctx, _ box: LayoutBox, _ ifc: Ifc, _ av
       _i162 += 1
       // ts: packages/layout/src/inline.ts:2425
       if try (jsUnwrap(jsAt(ifc.firstContent, b)) < 0.0) {
-        try unsupported_unsupported(S.s_text_overflow, jsUnwrap(jsAt(ifc.boxes, b)).id, S.s744, jsConcat(S.s1236, jsUnwrap(jsAt(ifc.boxes, b)).id, S.s138, box.id))
+        try unsupported_unsupported(S.s_text_overflow, jsUnwrap(jsAt(ifc.boxes, b)).id, S.s745, jsConcat(S.s1237, jsUnwrap(jsAt(ifc.boxes, b)).id, S.s139, box.id))
       }
     }
   }
   let strut: LineStrut? = box.strut
   // ts: packages/layout/src/inline.ts:2428
   if (strut == nil) {
-    throw JsError(message: jsConcat(box.id, S.s291))
+    throw JsError(message: jsConcat(box.id, S.s292))
   }
   let sources: JsArray<TruncSource> = JsArray<TruncSource>([])
   // ts: packages/layout/src/inline.ts:2430
@@ -4173,15 +4173,15 @@ public func inline_truncatePieces(_ ctx: Ctx, _ box: LayoutBox, _ ifc: Ifc, _ av
       let font: TextFont = try inline_leafFontOf(t)
       // ts: packages/layout/src/inline.ts:2434
       if (font.letterSpacing != 0.0) {
-        try unsupported_unsupported(S.s_text_overflow, t.id, S.s744, jsConcat(t.id, S.s52, box.id))
+        try unsupported_unsupported(S.s_text_overflow, t.id, S.s745, jsConcat(t.id, S.s52, box.id))
       }
       // ts: packages/layout/src/inline.ts:2435
       if (font.wordSpacing != 0.0) {
-        try unsupported_unsupported(S.s_text_overflow, t.id, S.s744, jsConcat(t.id, S.s75, box.id))
+        try unsupported_unsupported(S.s_text_overflow, t.id, S.s745, jsConcat(t.id, S.s75, box.id))
       }
       // ts: packages/layout/src/inline.ts:2436
       if font.smallCaps {
-        try unsupported_unsupported(S.s_text_overflow, t.id, S.s744, jsConcat(t.id, S.s68, box.id))
+        try unsupported_unsupported(S.s_text_overflow, t.id, S.s745, jsConcat(t.id, S.s68, box.id))
       }
       _ = jsPush(sources, TruncSource(t.text, font, p.start, p.visibleEnd, p.x, p.width))
     }
@@ -4340,7 +4340,7 @@ public func inline_placePreservedLine(_ ctx: Ctx, _ box: LayoutBox, _ ifc: Ifc, 
   }
   // ts: packages/layout/src/inline.ts:2544
   if try (inline_truncates(ctx, box) && (shown > units_add(available, units_fromRaw(1.0)))) {
-    try unsupported_unsupported(S.s_text_overflow, box.id, S.s744, jsConcat(S.s1249, box.id, S.s177))
+    try unsupported_unsupported(S.s_text_overflow, box.id, S.s745, jsConcat(S.s1251, box.id, S.s178))
   }
   return PlacedLine(top, height, baseline, pieces, JsArray<Double>([]), JsArray<Rect>([]), JsArray<Double>([]), JsArray<Rect>([]), nil)
 }
@@ -4370,7 +4370,7 @@ public func inline_boundingOf(_ rects: JsArray<Rect>) throws -> Rect {
 // ts: packages/layout/src/inline.ts:2570
 public func inline_fragmentOf(_ id: JsString, _ rects: JsArray<Rect>, _ origin: Point, _ bounding: Rect) throws -> Box_Placed {
   let children: JsArray<Box_Placed> = try jsMapI(rects, { (p: Rect, j: Double) throws -> Box_Placed in
-    return try Box_Placed(Frag(jsConcat(id, S.s317, jsNumberToString(j)), p.width, p.height, nil, JsArray<Box_Placed>([]), JsArray<OutOfFlow>([]), nil, nil), units_sub(p.x, bounding.x), units_sub(p.y, bounding.y))
+    return try Box_Placed(Frag(jsConcat(id, S.s318, jsNumberToString(j)), p.width, p.height, nil, JsArray<Box_Placed>([]), JsArray<OutOfFlow>([]), nil, nil), units_sub(p.x, bounding.x), units_sub(p.y, bounding.y))
 })
   let frag: Frag = Frag(id, bounding.width, bounding.height, nil, children, JsArray<OutOfFlow>([]), nil, nil)
   return try Box_Placed(frag, units_add(origin.x, bounding.x), units_add(origin.y, bounding.y))
@@ -4549,7 +4549,7 @@ public func inline_collectFragments(_ ctx: Ctx, _ ifc: Ifc, _ atoms: JsArray<Ato
     }
     // ts: packages/layout/src/inline.ts:2648
     if ((jsLength(rects) == 0.0) && (jsLength(lines) > 0.0)) {
-      throw JsError(message: jsConcat(b.id, S.s139))
+      throw JsError(message: jsConcat(b.id, S.s140))
     }
     // ts: packages/layout/src/inline.ts:2649
     if (jsLength(rects) == 0.0) {
@@ -4584,7 +4584,7 @@ public func inline_collectFragments(_ ctx: Ctx, _ ifc: Ifc, _ atoms: JsArray<Ato
     }
     // ts: packages/layout/src/inline.ts:2660
     if (!out.placed.has(br.id)) {
-      throw JsError(message: jsConcat(br.id, S.s139))
+      throw JsError(message: jsConcat(br.id, S.s140))
     }
 })
   try jsForEachI(ifc.atomics, { (a: U_ControlBox_LayoutBox_ReplacedLeaf, ai: Double) throws -> Void in
@@ -4614,7 +4614,7 @@ public func inline_collectFragments(_ ctx: Ctx, _ ifc: Ifc, _ atoms: JsArray<Ato
     }
     // ts: packages/layout/src/inline.ts:2670
     if (!out.placed.has(a.shared_id)) {
-      throw JsError(message: jsConcat(a.shared_id, S.s139))
+      throw JsError(message: jsConcat(a.shared_id, S.s140))
     }
 })
 }
@@ -4652,7 +4652,7 @@ public func inline_placeTopFragments(_ kids: JsArray<U_ControlBox_InlineBox_Layo
       _i178 += 1
       // ts: packages/layout/src/inline.ts:2686
       if try ((k.kind == S.s_control) && (!inlineBox_isAtomicInline((k as! ControlBox)))) {
-        throw JsError(message: jsConcat((k as! ControlBox).id, S.s289))
+        throw JsError(message: jsConcat((k as! ControlBox).id, S.s290))
       }
       // ts: packages/layout/src/inline.ts:2687
       if (((k.kind == S.s_box) || (k.kind == S.s_replaced)) || (k.kind == S.s_control)) {
@@ -4797,11 +4797,11 @@ public func inline_shapedIntrinsicSize(_ ctx: Ctx, _ box: LayoutBox, _ ifc: Ifc,
       // ts: packages/layout/src/inline.ts:2789
       if try (((((lastChar != nil) && (jsUnwrap(lastChar).kind == S.s_char)) && (jsUnwrap(lastChar).cp == 173.0)) && (!b.forced)) && (!ctx.faults.softHyphenWidthMissing)) {
         let t: TextLeaf = try jsUnwrap(jsAt(ifc.leaves, jsUnwrap(lastChar).leaf))
-        let h: U_MeasureResult_okFalse_MeasureResult_okTrue = try ctx.measurer.measure(S.s1309, inline_fontOf(t.font))
-        let hyphen: U_MeasureResult_okFalse_MeasureResult_okTrue = try (h.shared_ok ? (h as U_MeasureResult_okFalse_MeasureResult_okTrue) : (ctx.measurer.measure(S.s260, inline_fontOf(t.font)) as U_MeasureResult_okFalse_MeasureResult_okTrue))
+        let h: U_MeasureResult_okFalse_MeasureResult_okTrue = try ctx.measurer.measure(S.s1311, inline_fontOf(t.font))
+        let hyphen: U_MeasureResult_okFalse_MeasureResult_okTrue = try (h.shared_ok ? (h as U_MeasureResult_okFalse_MeasureResult_okTrue) : (ctx.measurer.measure(S.s261, inline_fontOf(t.font)) as U_MeasureResult_okFalse_MeasureResult_okTrue))
         // ts: packages/layout/src/inline.ts:2793
         if (!hyphen.shared_ok) {
-          try unsupported_unsupported(S.s_text_glyph, t.id, S.s758, (hyphen as! MeasureResult_okFalse).reason)
+          try unsupported_unsupported(S.s_text_glyph, t.id, S.s759, (hyphen as! MeasureResult_okFalse).reason)
         }
         try w = units_add(w, (hyphen as! MeasureResult_okTrue).measure.width)
       }

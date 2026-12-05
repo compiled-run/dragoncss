@@ -2,7 +2,8 @@
 // engine's rules: the viewport is the containing block whatever is positioned between, the static position is the absolute one,
 // and a fixed box is in no scrollable overflow.
 import { describe, expect, it } from 'vitest';
-import { absoluteRects, ahemMeasurer, layoutWithFaults, NO_ENGINE_FAULTS, scrollRanges, validateLayoutInput } from '../src/index.ts';
+import { absoluteRects, ahemMeasurer, layoutWithFaults, NO_ENGINE_FAULTS, scrollRanges, stickyConstraints, stickyShift, validateLayoutInput } from '../src/index.ts';
+import type { LU } from '../src/units.ts';
 import type { LayoutBox, LayoutInput } from '../src/index.ts';
 import { hitRefusal } from '../src/rt-hit.ts';
 import { box, neutralEnvironment, pct, px } from './helpers.ts';
@@ -41,6 +42,20 @@ describe('POSX-f: position: fixed', () => {
     if (r.kind !== 'ok') throw new Error(r.detail);
     expect(r.ranges.map((g) => [g.id, g.maxX, g.maxY])).toEqual([['s', 0, 0]]);
     expect(r.refused).toEqual([]);
+  });
+
+  it('keeps its place in the viewport when the page scrolls: its scroll constraint shifts it by the scroll offset', () => {
+    const root = box('root', {}, [
+      box('page', { height: px(2000) }),
+      box('tabs', { position: 'fixed', left: px(0), right: px(0), bottom: px(0), height: px(40) }),
+      box('rel', { position: 'relative' }, [box('corner', { position: 'fixed', top: px(5), right: px(5), width: px(10), height: px(10) })]),
+    ]);
+    const constraints = stickyConstraints(env(root), ahemMeasurer);
+    expect(constraints.map((c) => c.id)).toEqual(['tabs', 'corner']);
+    for (const c of constraints) {
+      expect(stickyShift(c, 0 as LU, 0 as LU)).toEqual({ dx: 0, dy: 0 });
+      for (const [sx, sy] of [[0, 640], [64, 1700 * 64], [3, 1]]) expect(stickyShift(c, sx as LU, sy as LU)).toEqual({ dx: sx, dy: sy });
+    }
   });
 
   it('validates as an out-of-flow box but never the root, and the hit table models it', () => {

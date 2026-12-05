@@ -512,7 +512,7 @@ public func environment_resolveSpacing(_ property: JsString, _ e: U_4133948d6cf9
   }
   // ts: packages/layout/src/environment.ts:429
   if try calc_calcHasPercent(e) {
-    try unsupported_unsupported(property, env.node, ((property == S.s_letter_spacing) ? S.s762 : S.s761), jsConcat(S.s600, property, S.s172, env.node, S.s9))
+    try unsupported_unsupported(property, env.node, ((property == S.s_letter_spacing) ? S.s763 : S.s762), jsConcat(S.s601, property, S.s173, env.node, S.s9))
   }
   return try Px(S.s_px, units_cssLengthFixed(environment_lengthDouble(LengthCalc(S.s_calc, e, S.s_all), env)))
 }
@@ -911,7 +911,7 @@ public func environment_fontLengths(_ font: FontSpec, _ env: Env) throws -> Font
 public func environment_refuseUnknownFace(_ m: TextMeasurer, _ font: FontSpec, _ env: Env) throws -> Void {
   // ts: packages/layout/src/environment.ts:716
   if try (!m.hasFace(font.family)) {
-    try unsupported_unsupported(S.s_text_glyph, env.node, S.s735, jsConcat(env.node, S.s163, font.family, S.s253))
+    try unsupported_unsupported(S.s_text_glyph, env.node, S.s736, jsConcat(env.node, S.s164, font.family, S.s254))
   }
 }
 
@@ -1046,7 +1046,7 @@ public func environment_leafPx(_ e: U_4133948d6cf9737b, _ env: Env) throws -> Do
   case S.s_env:
     return try units_zoomCssPx(((e as! EnvLength).value * environment_safeAreaInset((e as! EnvLength).side, env)), z)
   case S.s_font_percent, S.s_font_calc:
-    throw JsError(message: jsConcat(S.s584, e.kind, S.s165))
+    throw JsError(message: jsConcat(S.s585, e.kind, S.s166))
   default:
     return nil
   }
