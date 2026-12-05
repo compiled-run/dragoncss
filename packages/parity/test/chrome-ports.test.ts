@@ -295,6 +295,17 @@ export function resolve(registry: Registry, path: string): Entry[] {
   );
 }
 
+// Each audit in this file changes at most one file's text; parsing the other ~1,900 again cost 90% of every audit.
+const citationMemo = new Map<string, { text: string; citations: readonly Citation[] }>();
+/** citationsIn, kept per file for the first text seen; a different text for that file is parsed afresh and not kept. */
+function repoCitations(file: string, text: string): readonly Citation[] {
+  const kept = citationMemo.get(file);
+  if (kept?.text === text) return kept.citations;
+  const citations = citationsIn(file, text);
+  if (!kept) citationMemo.set(file, { text, citations });
+  return citations;
+}
+
 /** Every problem with a registry against the given sources: an empty list means the registry is complete and consistent. */
 export function audit(registry: Registry, sources: ReadonlyMap<string, string>, cleanRoom: readonly string[], read: RepoReader = readRepo): string[] {
   const problems: string[] = [];
@@ -374,7 +385,7 @@ export function audit(registry: Registry, sources: ReadonlyMap<string, string>, 
   const citedPairs = new Set<string>(); // `${file}\0${upstream}`
   const notChromeUsed = new Set<string>();
   for (const [file, text] of sources) {
-    for (const c of citationsIn(file, text)) {
+    for (const c of repoCitations(file, text)) {
       const where = `${c.file}:${c.line} cites ${c.token}`;
       // Exact paths only: a Chrome file that shares a notChrome file's name is still a Chrome citation.
       const nc = registry.notChrome.findIndex((n) => Array.isArray(n.cited) && n.cited.includes(c.path));
