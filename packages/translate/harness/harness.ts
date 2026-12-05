@@ -4240,15 +4240,152 @@ function layoutObj(parsed: JsonValue): JsonObj {
  * layout does not read the plan's text again: the plan's value, or null with the reason its text is not JSON, which each
  * layout from it answers. Anything else the reading throws (a host out of memory) is thrown to the host, not taken for bad text.
  */
-export type ParsedMarklessPlan = { readonly plan: JsonValue | null; readonly fault: string };
+/**
+ * A plan read once. Its `variants` and `assignments` items are kept as places in the flat reading (`lazy`, by key) and built
+ * the first time a layout names them; `plan` holds every other field, and those two as empty lists.
+ */
+export type ParsedMarklessPlan = { readonly plan: JsonValue | null; readonly fault: string; readonly lazy: Map<string, PlanItems> };
+
+/** A plan list's items: where each starts in the flat reading, and each one built once read, by its index. */
+type PlanItems = { readonly r: JsonRead; readonly ops: readonly number[]; readonly strs: readonly number[]; readonly nums: readonly number[]; readonly made: Map<string, JsonValue> };
+
+/** Whether a plan list is one a layout reads only in part: one tree per variant, one entry per assignment. */
+export function lazyPlanList(key: string): boolean {
+  return key === 'variants' || key === 'assignments';
+}
 
 export function parseMarklessPlan(text: string): ParsedMarklessPlan {
+  const strs: string[] = [];
+  const nums: number[] = [];
+  return planFromReading(scanJson(text, strs, nums), strs, nums, null);
+}
+
+/**
+ * parseMarklessPlan of a plan the build read already (plan-scan.ts): its flat reading, and `places`, where each lazy list's items
+ * start, which the build checked so nothing is passed over here. Per lazy list in reading order: its item count n, then n
+ * triples (op, string, number positions) where each item starts, then the triple where the list's reading ends.
+ */
+export function parseMarklessPlanScanned(ops: number[], strs: string[], nums: number[], places: number[]): ParsedMarklessPlan {
+  return planFromReading(ops, strs, nums, { list: places, at: 0 });
+}
+
+/** Where a build-read plan's lazy list items start (parseMarklessPlanScanned), read in order. */
+type PlanPlaces = { readonly list: readonly number[]; at: number };
+
+function planFromReading(ops: number[], strs: string[], nums: number[], places: PlanPlaces | null): ParsedMarklessPlan {
+  const lazy = new Map<string, PlanItems>();
   try {
-    return { plan: parseJson(text), fault: '' };
+    const r: JsonRead = { ops, strs, nums, op: 0, str: 0, num: 0 };
+    const v = peekOp(r) === 7 ? readPlanTop(r, lazy, places) : readValue(r);
+    if (r.op < r.ops.length) readOp(r);
+    return { plan: v, fault: '', lazy };
   } catch (e) {
-    if (e instanceof HarnessError) return { plan: null, fault: e.detail };
+    if (e instanceof HarnessError) return { plan: null, fault: e.detail, lazy: new Map<string, PlanItems>() };
     throw e;
   }
+}
+
+/** The next number of a build-read plan's places. */
+function nextPlace(p: PlanPlaces): number {
+  const n = p.list[p.at];
+  if (n === undefined) return fail('the plan places ended early');
+  p.at++;
+  return n;
+}
+
+/** The plan object, as readValue reads it, but with each LAZY_PLAN_LISTS list passed over and its items' places kept in `lazy`. */
+function readPlanTop(r: JsonRead, lazy: Map<string, PlanItems>, places: PlanPlaces | null): JsonValue {
+  readOp(r);
+  const keys: string[] = [];
+  const values = new Map<string, JsonValue>();
+  while (peekOp(r) !== 8) {
+    if (readOp(r) !== 4) fail('the JSON reading has an object key that is not a string');
+    const key = readStr(r);
+    let v: JsonValue;
+    if (lazyPlanList(key) && peekOp(r) === 5) {
+      readOp(r);
+      const ops: number[] = [];
+      const strs: number[] = [];
+      const nums: number[] = [];
+      if (places !== null) {
+        const n = nextPlace(places);
+        for (let i = 0; i < n; i++) {
+          ops.push(nextPlace(places));
+          strs.push(nextPlace(places));
+          nums.push(nextPlace(places));
+        }
+        r.op = nextPlace(places);
+        r.str = nextPlace(places);
+        r.num = nextPlace(places);
+        if (peekOp(r) !== 6) fail(`the plan places do not end ${key} where its reading does`);
+      } else
+        while (peekOp(r) !== 6) {
+          ops.push(r.op);
+          strs.push(r.str);
+          nums.push(r.num);
+          skipValue(r);
+        }
+      r.op++;
+      lazy.set(key, { r, ops, strs, nums, made: new Map<string, JsonValue>() });
+      v = { kind: 'arr', items: [] };
+    } else v = readValue(r);
+    if (values.has(key)) fail(`duplicate key ${key}`);
+    keys.push(key);
+    values.set(key, v);
+  }
+  r.op++;
+  return { kind: 'obj', keys, values };
+}
+
+/** Passes over one value of a flat reading, failing where readValue would fail on it, building nothing. */
+function skipValue(r: JsonRead): void {
+  const op = readOp(r);
+  if (op === 0 || op === 1 || op === 2) return;
+  if (op === 3) {
+    if (r.num >= r.nums.length) fail('the JSON reading ended early');
+    r.num++;
+    return;
+  }
+  if (op === 4) {
+    readStr(r);
+    return;
+  }
+  if (op === 5) {
+    while (peekOp(r) !== 6) skipValue(r);
+    r.op++;
+    return;
+  }
+  if (op === 7) {
+    const seen = new Map<string, boolean>();
+    while (peekOp(r) !== 8) {
+      if (readOp(r) !== 4) fail('the JSON reading has an object key that is not a string');
+      const key = readStr(r);
+      skipValue(r);
+      if (seen.has(key)) fail(`duplicate key ${key}`);
+      seen.set(key, true);
+    }
+    r.op++;
+    return;
+  }
+  fail(`the JSON reading has an unknown op ${op}`);
+}
+
+/** Item `i` of a lazily read plan list, built the first time it is asked for. */
+function planItem(items: PlanItems, i: number): JsonValue {
+  const key = `${i}`;
+  const had = items.made.get(key);
+  if (had !== undefined) return had;
+  const r: JsonRead = { ops: items.r.ops, strs: items.r.strs, nums: items.r.nums, op: items.ops[i] as number, str: items.strs[i] as number, num: items.nums[i] as number };
+  const v = readValue(r);
+  items.made.set(key, v);
+  return v;
+}
+
+/** A lazily read plan list with the items `wanted` (by index) built and every other one null: a layout reads only the ones it names. */
+function planList(items: PlanItems, wanted: Map<string, boolean> | null): JsonValue {
+  const out: JsonValue[] = [];
+  for (let i = 0; i < items.ops.length; i++) out.push(wanted === null || wanted.has(`${i}`) ? planItem(items, i) : { kind: 'null' });
+  return { kind: 'arr', items: out };
 }
 
 /**
@@ -4263,18 +4400,38 @@ function withPlan(line: string, sent: ParsedMarklessPlan): JsonValue {
   const given = sent.plan;
   if (given === null) return fail(`$.plan: the plan sent once is not JSON: ${sent.fault}`);
   let plan: JsonValue = given;
+  const lazyAssignments = sent.lazy.get('assignments');
+  const lazyVariants = sent.lazy.get('variants');
   if (parsed.values.has('entries')) {
     if (given.kind !== 'obj') return fail('$.plan: expected an object');
-    const all = arr(field(given, 'assignments', '$.plan'), '$.plan.assignments');
+    const count = lazyAssignments !== undefined ? lazyAssignments.ops.length : arr(field(given, 'assignments', '$.plan'), '$.plan.assignments').length;
     const entries = arr(field(parsed, 'entries', '$'), '$.entries');
     const picked: JsonValue[] = [];
+    const variantsUsed = new Map<string, boolean>();
     for (let i = 0; i < entries.length; i++) {
       const e = num(entries[i] as JsonValue, `$.entries[${i}]`);
-      if (!Number.isInteger(e) || e < 0 || e >= all.length) fail(`$.entries[${i}]: ${e} is not an assignment of the plan sent`);
-      picked.push(all[e] as JsonValue);
+      if (!Number.isInteger(e) || e < 0 || e >= count) fail(`$.entries[${i}]: ${e} is not an assignment of the plan sent`);
+      const a = lazyAssignments !== undefined ? planItem(lazyAssignments, e) : (arr(field(given, 'assignments', '$.plan'), '$.plan.assignments')[e] as JsonValue);
+      picked.push(a);
+      // An assignment names its variant; one that names none, or not a number, fails where the layout reads it, as before.
+      if (a.kind === 'obj') {
+        const vi = a.values.get('variant');
+        if (vi !== undefined && vi.kind === 'num') variantsUsed.set(`${vi.num}`, true);
+      }
     }
     const planValues = new Map<string, JsonValue>();
-    for (const k of given.keys) planValues.set(k, k === 'assignments' ? { kind: 'arr', items: picked } : (given.values.get(k) as JsonValue));
+    for (const k of given.keys) {
+      if (k === 'assignments') planValues.set(k, { kind: 'arr', items: picked });
+      else if (k === 'variants' && lazyVariants !== undefined) planValues.set(k, planList(lazyVariants, variantsUsed));
+      else planValues.set(k, given.values.get(k) as JsonValue);
+    }
+    plan = { kind: 'obj', keys: given.keys, values: planValues };
+  } else if (given.kind === 'obj' && (sent.lazy.has('variants') || sent.lazy.has('assignments'))) {
+    const planValues = new Map<string, JsonValue>();
+    for (const k of given.keys) {
+      const items = sent.lazy.get(k);
+      planValues.set(k, items !== undefined ? planList(items, null) : (given.values.get(k) as JsonValue));
+    }
     plan = { kind: 'obj', keys: given.keys, values: planValues };
   }
   const keys: string[] = [];
