@@ -4250,17 +4250,33 @@ export type ParsedMarklessPlan = { readonly plan: JsonValue | null; readonly fau
 type PlanItems = { readonly r: JsonRead; readonly ops: readonly number[]; readonly strs: readonly number[]; readonly nums: readonly number[]; readonly made: Map<string, JsonValue> };
 
 /** Whether a plan list is one a layout reads only in part: one tree per variant, one entry per assignment. */
-function lazyPlanList(key: string): boolean {
+export function lazyPlanList(key: string): boolean {
   return key === 'variants' || key === 'assignments';
 }
 
 export function parseMarklessPlan(text: string): ParsedMarklessPlan {
+  const strs: string[] = [];
+  const nums: number[] = [];
+  return planFromReading(scanJson(text, strs, nums), strs, nums, null);
+}
+
+/**
+ * parseMarklessPlan of a plan the build read already (plan-scan.ts): its flat reading, and `places`, where each lazy list's items
+ * start, which the build checked so nothing is passed over here. Per lazy list in reading order: its item count n, then n
+ * triples (op, string, number positions) where each item starts, then the triple where the list's reading ends.
+ */
+export function parseMarklessPlanScanned(ops: number[], strs: string[], nums: number[], places: number[]): ParsedMarklessPlan {
+  return planFromReading(ops, strs, nums, { list: places, at: 0 });
+}
+
+/** Where a build-read plan's lazy list items start (parseMarklessPlanScanned), read in order. */
+type PlanPlaces = { readonly list: readonly number[]; at: number };
+
+function planFromReading(ops: number[], strs: string[], nums: number[], places: PlanPlaces | null): ParsedMarklessPlan {
   const lazy = new Map<string, PlanItems>();
   try {
-    const strs: string[] = [];
-    const nums: number[] = [];
-    const r: JsonRead = { ops: scanJson(text, strs, nums), strs, nums, op: 0, str: 0, num: 0 };
-    const v = peekOp(r) === 7 ? readPlanTop(r, lazy) : readValue(r);
+    const r: JsonRead = { ops, strs, nums, op: 0, str: 0, num: 0 };
+    const v = peekOp(r) === 7 ? readPlanTop(r, lazy, places) : readValue(r);
     if (r.op < r.ops.length) readOp(r);
     return { plan: v, fault: '', lazy };
   } catch (e) {
@@ -4269,8 +4285,16 @@ export function parseMarklessPlan(text: string): ParsedMarklessPlan {
   }
 }
 
+/** The next number of a build-read plan's places. */
+function nextPlace(p: PlanPlaces): number {
+  const n = p.list[p.at];
+  if (n === undefined) return fail('the plan places ended early');
+  p.at++;
+  return n;
+}
+
 /** The plan object, as readValue reads it, but with each LAZY_PLAN_LISTS list passed over and its items' places kept in `lazy`. */
-function readPlanTop(r: JsonRead, lazy: Map<string, PlanItems>): JsonValue {
+function readPlanTop(r: JsonRead, lazy: Map<string, PlanItems>, places: PlanPlaces | null): JsonValue {
   readOp(r);
   const keys: string[] = [];
   const values = new Map<string, JsonValue>();
@@ -4283,12 +4307,24 @@ function readPlanTop(r: JsonRead, lazy: Map<string, PlanItems>): JsonValue {
       const ops: number[] = [];
       const strs: number[] = [];
       const nums: number[] = [];
-      while (peekOp(r) !== 6) {
-        ops.push(r.op);
-        strs.push(r.str);
-        nums.push(r.num);
-        skipValue(r);
-      }
+      if (places !== null) {
+        const n = nextPlace(places);
+        for (let i = 0; i < n; i++) {
+          ops.push(nextPlace(places));
+          strs.push(nextPlace(places));
+          nums.push(nextPlace(places));
+        }
+        r.op = nextPlace(places);
+        r.str = nextPlace(places);
+        r.num = nextPlace(places);
+        if (peekOp(r) !== 6) fail(`the plan places do not end ${key} where its reading does`);
+      } else
+        while (peekOp(r) !== 6) {
+          ops.push(r.op);
+          strs.push(r.str);
+          nums.push(r.num);
+          skipValue(r);
+        }
       r.op++;
       lazy.set(key, { r, ops, strs, nums, made: new Map<string, JsonValue>() });
       v = { kind: 'arr', items: [] };
