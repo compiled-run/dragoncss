@@ -525,13 +525,17 @@ function lit(v: JsonValue, allowed: readonly string[], path: string): string {
   return s;
 }
 
+// The two readers below name the field's path only when they fail: they run for every node of every layout, and building the
+// path each time was a quarter of what a new layout allocates on Android.
 function kindOf(v: JsonValue, path: string): string {
   if (v.kind !== 'obj') return fail(`${path}: expected a tagged object`);
-  return str(field(v, 'kind', path), `${path}.kind`);
+  const kind = field(v, 'kind', path);
+  return kind.kind === 'str' ? kind.text : str(kind, `${path}.kind`);
 }
 
 function numField(o: JsonObj, k: string, path: string): number {
-  return num(field(o, k, path), `${path}.${k}`);
+  const v = field(o, k, path);
+  return v.kind === 'num' ? v.num : num(v, `${path}.${k}`);
 }
 
 function calcTerms(o: JsonObj, path: string): CalcExpr[] {
