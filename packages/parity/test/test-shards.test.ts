@@ -4,7 +4,7 @@ import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'nod
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
-import { costs, durationsOf, GROUPS, groupFiles, groupOf, groupOfFile, parseDurations, plan, testFiles } from '../../../scripts/test-shards.ts';
+import { costs, durationsOf, GROUPS, groupFiles, groupOf, groupOfFile, hostedRatio, parseDurations, parseHostedDurations, plan, planOn, testFiles } from '../../../scripts/test-shards.ts';
 import { repoPath } from '../src/paths.ts';
 
 describe('test shards', () => {
@@ -37,6 +37,19 @@ describe('test shards', () => {
     const c = costs(['t/planted-swift-a.test.ts', 't/planted-swift-b.test.ts', 't/parity.test.ts', 't/parity-determinism-1.test.ts', 't/new.test.ts'], d);
     expect(Object.fromEntries(c)).toEqual({ 't/planted-swift-a.test.ts': 350, 't/planted-swift-b.test.ts': 350, 't/parity.test.ts': 200, 't/parity-determinism-1.test.ts': 200, 't/new.test.ts': 6 });
   });
+  it('costs each file at the runner of its shard, so a file far slower hosted stays on a slot', () => {
+    // heavy took 30 times its slot time on a hosted runner (device-lanes.test.ts did, 2026-12-05); light ran as fast there.
+    const d = { heavy: 100, light: 100, x: 50, y: 50 };
+    const h = { heavy: 3000, light: 100, x: 50, y: 50 };
+    expect(plan(['heavy', 'light', 'x', 'y'], d, 2)).toEqual(planOn(['heavy', 'light', 'x', 'y'], d, {}, ['mini', 'mini']));
+    expect(planOn(['heavy', 'light', 'x', 'y'], d, h, ['hosted', 'mini'])).toEqual([['light', 'x'], ['heavy', 'y']]);
+    // A file not run hosted yet costs its slot time times the 90th-percentile ratio there, so it is not placed there blind.
+    expect(hostedRatio(d, h)).toBe(30);
+    expect(hostedRatio({ a: 10, b: 10, c: 2 }, { a: 10, b: 20, c: 200 })).toBe(2);
+    expect(hostedRatio(d, {})).toBe(1);
+    expect(planOn(['new', 'light'], { new: 100, light: 100 }, { light: 100 }, ['hosted', 'mini'])).toEqual([['light'], ['new']]);
+    expect(() => planOn(['a'], d, h, [])).toThrow('at least one shard');
+  });
 
   it('lists every test file vitest runs', () => {
     const files = testFiles();
@@ -47,6 +60,9 @@ describe('test shards', () => {
     expect(parseDurations('{"files":{"a":1.5}}')).toEqual({ a: 1.5 });
     expect(() => parseDurations('{"files":{"a":-1}}')).toThrow('a has no duration');
     expect(() => parseDurations('[]')).toThrow('is not an object');
+    expect(parseHostedDurations('{"files":{"a":1.5}}')).toEqual({});
+    expect(parseHostedDurations('{"files":{},"hosted":{"a":4}}')).toEqual({ a: 4 });
+    expect(() => parseHostedDurations('{"files":{},"hosted":{"a":"x"}}')).toThrow('a has no duration');
     expect(durationsOf([{ testResults: [{ name: '/w/r/packages/x/test/a.test.ts', startTime: 1000, endTime: 3550 }] }], '/w/r')).toEqual({ 'packages/x/test/a.test.ts': 2.6 });
     expect(() => durationsOf([{ testResults: [{ name: 'packages/x/test/a.test.ts', startTime: 5, endTime: 1 }] }], '/w')).toThrow('no start and end time');
   });
