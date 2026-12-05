@@ -141,4 +141,33 @@ describe('a Markless plan sent once', () => {
     expect(harness.runMarklessLayoutWithPlan(without({ ...fields, entries: [x.assignments.length] }), sent)).toBe(`["harness-error","$.entries[0]: ${x.assignments.length} is not an assignment of the plan sent"]`);
     expect(harness.runMarklessLayoutWithPlan('[]', sent)).toBe('["harness-error","$: expected an object"]');
   });
+
+  it("builds a plan's variants and assignments only when a line names them, and refuses a plan wherever the whole reading would", () => {
+    delete process.env['DRAGON_STATE_GROUPS'];
+    let checked = 0;
+    for (const input of INPUTS) {
+      const path = `${DIR}/${input}`;
+      const x = marklessStyleExport(readFileSync(repoPath(path), 'utf8'), path, undefined, 'system', undefined, true).exported.targets.ios!;
+      const plan = x.plan as unknown as { variants: unknown[]; assignments: { variant: number }[] };
+      if (plan.variants.length < 2 || plan.assignments.length < 2) continue;
+      const sent = harness.parseMarklessPlan(JSON.stringify(plan)) as Parsed & { lazy: Map<string, { made: Map<string, unknown> }> };
+      const made = (key: string): number[] => [...sent.lazy.get(key)!.made.keys()].map(Number).sort((a, b) => a - b);
+      expect(made('variants')).toEqual([]);
+      expect(made('assignments')).toEqual([]);
+      const k = plan.assignments.length - 1;
+      const fields = { assignment: 0, dpr: x.dpr, viewport: x.viewport, safeArea: SAFE, entries: [k] };
+      const kept = harness.runMarklessLayoutWithPlan(without(fields), sent);
+      expect(kept).toBe(harness.runMarklessLayoutWithPlan(without(fields), harness.parseMarklessPlan(JSON.stringify(plan))));
+      expect(made('assignments')).toEqual([k]);
+      expect(made('variants')).toEqual([plan.assignments[k]!.variant]);
+      // A fault inside a list item, which no layout has named yet, is the plan's fault from the start, as reading it whole gives.
+      const text = JSON.stringify(plan);
+      const last = text.lastIndexOf('"variant":');
+      expect(harness.parseMarklessPlan(`${text.slice(0, last)}"variant":0,${text.slice(last)}`).plan).toBeNull();
+      expect((harness.parseMarklessPlan(`${text.slice(0, last)}"variant":0,${text.slice(last)}`) as Parsed & { fault: string }).fault).toBe('duplicate key variant');
+      expect((harness.parseMarklessPlan(`${text.slice(0, last)}"variant":tru${text.slice(last + 10)}`) as Parsed & { fault: string }).plan).toBeNull();
+      checked++;
+    }
+    expect(checked).toBeGreaterThan(0);
+  });
 });
