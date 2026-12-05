@@ -4242,9 +4242,10 @@ function layoutObj(parsed: JsonValue): JsonObj {
  */
 /**
  * A plan read once. Its `variants` and `assignments` items are kept as places in the flat reading (`lazy`, by key) and built
- * the first time a layout names them; `plan` holds every other field, and those two as empty lists.
+ * the first time a layout names them; `plan` holds every other field, and those two as empty lists. `whole` keeps, under
+ * "plan", the plan with every item built, once a line without entries has asked for it.
  */
-export type ParsedMarklessPlan = { readonly plan: JsonValue | null; readonly fault: string; readonly lazy: Map<string, PlanItems> };
+export type ParsedMarklessPlan = { readonly plan: JsonValue | null; readonly fault: string; readonly lazy: Map<string, PlanItems>; readonly whole: Map<string, JsonValue> };
 
 /** A plan list's items: where each starts in the flat reading, and each one built once read, by its index. */
 type PlanItems = { readonly r: JsonRead; readonly ops: readonly number[]; readonly strs: readonly number[]; readonly nums: readonly number[]; readonly made: Map<string, JsonValue> };
@@ -4278,9 +4279,9 @@ function planFromReading(ops: number[], strs: string[], nums: number[], places: 
     const r: JsonRead = { ops, strs, nums, op: 0, str: 0, num: 0 };
     const v = peekOp(r) === 7 ? readPlanTop(r, lazy, places) : readValue(r);
     if (r.op < r.ops.length) readOp(r);
-    return { plan: v, fault: '', lazy };
+    return { plan: v, fault: '', lazy, whole: new Map<string, JsonValue>() };
   } catch (e) {
-    if (e instanceof HarnessError) return { plan: null, fault: e.detail, lazy: new Map<string, PlanItems>() };
+    if (e instanceof HarnessError) return { plan: null, fault: e.detail, lazy: new Map<string, PlanItems>(), whole: new Map<string, JsonValue>() };
     throw e;
   }
 }
@@ -4427,12 +4428,17 @@ function withPlan(line: string, sent: ParsedMarklessPlan): JsonValue {
     }
     plan = { kind: 'obj', keys: given.keys, values: planValues };
   } else if (given.kind === 'obj' && (sent.lazy.has('variants') || sent.lazy.has('assignments'))) {
-    const planValues = new Map<string, JsonValue>();
-    for (const k of given.keys) {
-      const items = sent.lazy.get(k);
-      planValues.set(k, items !== undefined ? planList(items, null) : (given.values.get(k) as JsonValue));
+    const had = sent.whole.get('plan');
+    if (had !== undefined) plan = had;
+    else {
+      const planValues = new Map<string, JsonValue>();
+      for (const k of given.keys) {
+        const items = sent.lazy.get(k);
+        planValues.set(k, items !== undefined ? planList(items, null) : (given.values.get(k) as JsonValue));
+      }
+      plan = { kind: 'obj', keys: given.keys, values: planValues };
+      sent.whole.set('plan', plan);
     }
-    plan = { kind: 'obj', keys: given.keys, values: planValues };
   }
   const keys: string[] = [];
   const values = new Map<string, JsonValue>();
