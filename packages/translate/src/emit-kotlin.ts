@@ -1,6 +1,6 @@
 // Kotlin emitter: prints the IR. Every type, conversion and library call was decided by lowering; this file only chooses syntax.
 import type { ClassDecl, ConstDecl, Decl, Expr, FuncDecl, Param, Stmt, Ty, UnionDecl } from './ir.ts';
-import { assignedLocals, terminates } from './walk.ts';
+import { appendOnlyStrings, assignedLocals, terminates } from './walk.ts';
 
 const KEYWORDS = new Set([
   'as', 'break', 'class', 'continue', 'do', 'else', 'false', 'for', 'fun', 'if', 'in', 'interface', 'is', 'null', 'object', 'package',
@@ -36,6 +36,8 @@ export function kotlinNum(v: number): string {
 export class KotlinEmitter {
   private readonly unions: ReadonlyMap<string, UnionDecl>;
   private tmp = 0;
+  /** The emitted function's append-only string locals (appendOnlyStrings), kept in a StringBuilder. */
+  private builders: ReadonlySet<string> = new Set();
   /** Each block being emitted: its local names, true for a local function, which a value reference names as ::f. */
   private readonly scopes: Map<string, boolean>[] = [];
   constructor(unions: ReadonlyMap<string, UnionDecl>) {
@@ -127,7 +129,12 @@ export class KotlinEmitter {
   }
 
   funcDecl(f: FuncDecl): string {
-    return [`// ts: ${f.loc.file}:${f.loc.line}`, `fun ${f.name}(${this.params(f.params)}): ${this.ty(f.ret)} {`, ...this.body(f.params, f.body, f.ret, 1), '}'].join('\n');
+    this.builders = appendOnlyStrings(f.params, f.body);
+    try {
+      return [`// ts: ${f.loc.file}:${f.loc.line}`, `fun ${f.name}(${this.params(f.params)}): ${this.ty(f.ret)} {`, ...this.body(f.params, f.body, f.ret, 1), '}'].join('\n');
+    } finally {
+      this.builders = new Set();
+    }
   }
 
   constDecl(c: ConstDecl): string {
@@ -166,6 +173,7 @@ export class KotlinEmitter {
       case 'let':
         this.declareLocal(s.name, false);
         if (s.init === null) return [`${p}var ${kotlinId(s.name)}: ${this.ty(s.ty)}`];
+        if (this.builders.has(s.name)) return [`${p}val ${kotlinId(s.name)}: StringBuilder = StringBuilder(${this.ex(s.init)})`];
         return [`${p}${s.mutable ? 'var' : 'val'} ${kotlinId(s.name)}: ${this.ty(s.ty)} = ${this.ex(s.init)}`];
       case 'localFunc':
         this.declareLocal(s.name, true);
@@ -173,6 +181,7 @@ export class KotlinEmitter {
       case 'expr':
         return [`${p}${this.ex(s.e)}`];
       case 'assign':
+        if (s.target.e === 'local' && this.builders.has(s.target.name)) return [`${p}${kotlinId(s.target.name)}.append(${this.ex(s.value)})`];
         return [`${p}${this.ex(s.target)} ${s.op} ${this.ex(s.value)}`];
       case 'if':
         return [src, ...this.ifChain(s, d)];
@@ -261,6 +270,7 @@ export class KotlinEmitter {
       case 'null':
         return 'null';
       case 'local':
+        if (this.builders.has(e.name)) return `${kotlinId(e.name)}.toString()`;
         return this.isLocalFunc(e.name) ? `::${kotlinId(e.name)}` : kotlinId(e.name);
       case 'global':
         return e.ty.k === 'fn' ? `::${e.name}` : e.name;
