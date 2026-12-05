@@ -3,7 +3,7 @@
 import { readFileSync, writeFileSync } from 'node:fs';
 import { writeMarklessPlanScan } from './plan-scan.ts';
 
-const args = process.argv.slice(2);
+const args = process.argv.slice(2).filter((a) => a !== '--');
 if (args.length === 0 || args.length % 2 !== 0) {
   process.stderr.write('usage: plan-scan-cli.ts <plan.json> <plan.scan> [...]\n');
   process.exit(2);
