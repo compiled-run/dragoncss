@@ -3859,6 +3859,37 @@ function planLines(t: PlanText, text: string, at: LayoutRect, m: TextMeasurer): 
   return `${out}]`;
 }
 
+function fontKey(f: TextFont): string {
+  const v = f.variantNumeric;
+  return `${q(f.family)},${h(f.size)},${h(f.letterSpacing)},${h(f.wordSpacing)},${f.smallCaps ? 1 : 0},${q(v.figure)},${q(v.spacing)},${q(v.fraction)},${v.ordinal ? 1 : 0},${v.slashedZero ? 1 : 0}`;
+}
+
+/** Everything planLines reads besides its measurer, which `measured` names. */
+function planLinesKey(measured: string, t: PlanText, text: string, at: LayoutRect): string {
+  let key = `${measured};${fontKey(t.textFont)};${q(text)};${h(at.x)},${h(at.y)}`;
+  for (const line of t.lines) {
+    key += `;${line.start},${line.cps.length},${numsHex(line.shifts)},${h(line.rect.x)},${h(line.rect.y)},${h(line.snappedTop)},${h(line.halfLeading)}`;
+    const e = line.ellipsis;
+    if (e !== null) key += `,${h(e.x)},${q(fromCodePoints(e.cps))},${fontKey(e.font)}`;
+  }
+  return key;
+}
+
+/** planLines, reused from the session for the same inputs; the session keeps as many as its answers' turns allow. */
+function keptPlanLines(session: MarklessSession, measured: string, t: PlanText, text: string, at: LayoutRect, m: TextMeasurer): string {
+  const key = planLinesKey(measured, t, text, at);
+  const now = session.lineTexts.get(key);
+  if (now !== undefined) return now;
+  const before = session.lastLineTexts.get(key);
+  const out = before !== undefined ? before : planLines(t, text, at, m);
+  if (session.lineTexts.size >= SESSION_LINE_TEXTS) {
+    session.lastLineTexts = session.lineTexts;
+    session.lineTexts = new Map();
+  }
+  session.lineTexts.set(key, out);
+  return out;
+}
+
 /** A dashed or dotted box's border operations (native-style-export.ts dashedBorder), or the empty string. */
 function planDashed(d: PlanDashed, rect: LayoutRect, widths: readonly number[]): string {
   let dashed = false;
@@ -4649,7 +4680,10 @@ export type MarklessSession = {
   answers: Map<string, string>;
   lastAnswers: Map<string, string>;
   answerCount: number;
-  /** The shaper the kept rows answers were made with; another drops them. */
+  /** Each text's lines as planLines wrote them, by everything planLines reads (planLinesKey), turned as the answers are. */
+  lineTexts: Map<string, string>;
+  lastLineTexts: Map<string, string>;
+  /** The shaper the kept rows answers and line texts were made with; another drops them. */
   shaper: GlyphShaper | null;
 };
 
@@ -4660,9 +4694,11 @@ type SessionMeasurer = { readonly live: GlyphShaper | null; readonly measurer: T
 const SESSION_ENVIRONMENTS = 8;
 /** The most answers a session keeps between turns of its answers, as with SESSION_BOXES. */
 const SESSION_ANSWERS = 64;
+/** The most texts' lines a session keeps between turns of them: a page's texts in a few of its states. */
+const SESSION_LINE_TEXTS = 16384;
 
 export function newMarklessSession(sent: ParsedMarklessPlan): MarklessSession {
-  return { sent, json: newJsonKeep(), measurers: new Map(), layouts: new Map(), calls: 0, laidOut: 0, environments: 0, answers: new Map(), lastAnswers: new Map(), answerCount: 0, shaper: null };
+  return { sent, json: newJsonKeep(), measurers: new Map(), layouts: new Map(), calls: 0, laidOut: 0, environments: 0, answers: new Map(), lastAnswers: new Map(), answerCount: 0, lineTexts: new Map(), lastLineTexts: new Map(), shaper: null };
 }
 
 /** runMarklessLayoutWithPlan of `line`, in the page's session. */
@@ -4688,6 +4724,8 @@ export function runMarklessRowsLayoutInSession(line: string, session: MarklessSe
     session.answers = new Map();
     session.lastAnswers = new Map();
     session.answerCount = 0;
+    session.lineTexts = new Map();
+    session.lastLineTexts = new Map();
     session.shaper = shaper;
   }
   const had = keptAnswer(session, key);
@@ -5407,7 +5445,7 @@ function marklessLayout(o: JsonObj, live: GlyphShaper | null, session: MarklessS
     for (const t of textLines) {
       const text = texts.get(t.id);
       const at = abs.get(t.id);
-      if (text !== undefined && at !== undefined) lines.set(t.id, planLines(t, text, at, measurer));
+      if (text !== undefined && at !== undefined) lines.set(t.id, session === null ? planLines(t, text, at, measurer) : keptPlanLines(session, measurerKey(dpr, live), t, text, at, measurer));
     }
     if (hasNaturals && !faults.runtimeFollowsDeviceCheckSkipped) followedInlineCheck(loading, measurer, abs, textLines);
     // Without planted faults the layout above is the one the scroll ranges and metrics would make again: it is used for both.
