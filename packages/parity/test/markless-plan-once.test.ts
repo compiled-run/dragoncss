@@ -15,6 +15,11 @@ const harness = (await import(new URL('../../translate/harness/harness.ts', impo
   parseMarklessPlan(text: string): Parsed;
   runMarklessLayoutWithPlan(line: string, sent: Parsed): string;
   runMarklessRowsLayoutWithPlan(line: string, sent: Parsed, shaper: Shaper): string;
+  parseMarklessPlanScanned(ops: number[], strs: string[], nums: number[], places: number[]): Parsed & { readonly fault: string; readonly lazy: Map<string, { made: Map<string, unknown> }> };
+};
+const scan = (await import(new URL('../../translate/harness/plan-scan.ts', import.meta.url).href)) as {
+  writeMarklessPlanScan(text: string): Uint8Array;
+  readMarklessPlanScan(bytes: Uint8Array, strs: string[], nums: number[], places: number[]): number[];
 };
 
 const { bitsHex } = (await import(new URL('../../translate/harness/host.ts', import.meta.url).href)) as { bitsHex(x: number): string };
@@ -22,6 +27,26 @@ const { bitsHex } = (await import(new URL('../../translate/harness/host.ts', imp
 const DIR = 'examples/markless-styles/input';
 const INPUTS = readdirSync(repoPath(DIR)).filter((f) => f.endsWith('.native-style-input.json')).sort();
 const SAFE = { top: 0, right: 0, bottom: 0, left: 0 };
+
+// Exporting an example is most of this file's time: each one is exported once, keyed by the state-groups setting it reads.
+const exports = new Map<string, ReturnType<typeof marklessStyleExport>['exported']>();
+function exportOf(path: string): ReturnType<typeof marklessStyleExport>['exported'] {
+  const key = `${process.env['DRAGON_STATE_GROUPS'] ?? ''} ${path}`;
+  let x = exports.get(key);
+  if (x === undefined) {
+    x = marklessStyleExport(readFileSync(repoPath(path), 'utf8'), path, undefined, 'system', undefined, true).exported;
+    exports.set(key, x);
+  }
+  return x;
+}
+
+/** A plan's text as the build reads it flat (plan-scan.ts), then read back as a phone reads it. */
+function scanned(text: string): Parsed & { readonly fault: string; readonly lazy: Map<string, { made: Map<string, unknown> }> } {
+  const strs: string[] = [];
+  const nums: number[] = [];
+  const places: number[] = [];
+  return harness.parseMarklessPlanScanned(scan.readMarklessPlanScan(scan.writeMarklessPlanScan(text), strs, nums, places), strs, nums, places);
+}
 
 /** A layout line's fields without its plan, as JSON text: the line the keyed path reads. */
 const without = (fields: Readonly<Record<string, unknown>>): string => JSON.stringify(fields);
@@ -41,18 +66,19 @@ describe('a Markless plan sent once', () => {
     else process.env['DRAGON_STATE_GROUPS'] = was;
   });
 
-  it('lays every assignment of every example page out exactly as the whole line does, on both targets', () => {
+  it('lays every assignment of every example page out exactly as the whole line does, from its text and as the build read it, on both targets', () => {
     delete process.env['DRAGON_STATE_GROUPS'];
     let compared = 0;
     for (const file of INPUTS) {
-      const path = `${DIR}/${file}`;
-      const exported = marklessStyleExport(readFileSync(repoPath(path), 'utf8'), path, undefined, 'system', undefined, true).exported;
+      const exported = exportOf(`${DIR}/${file}`);
       for (const t of ['ios', 'android'] as const) {
         const x = exported.targets[t];
         if (x === undefined || x.plan === undefined || x.plan === null) continue;
         const text = JSON.stringify(x.plan);
         const sent = harness.parseMarklessPlan(text);
         expect(sent.plan, `${file} ${t}`).not.toBeNull();
+        const read = scanned(text);
+        expect(read.fault, `${file} ${t}`).toBe('');
         // A slotted page is laid out at each slot's initial value, as the build lays it out.
         const slots = exported.slots === undefined || exported.slots.length === 0 ? {} : { slots: exported.slots.map((s) => bitsHex(s.initial)) };
         for (let k = 0; k < x.assignments.length; k++) {
@@ -60,6 +86,7 @@ describe('a Markless plan sent once', () => {
             const fields = { assignment: k, dpr: x.dpr, viewport: x.viewport, safeArea: SAFE, ...slots, ...flags };
             const want = harness.runMarklessLayout(whole(fields, x.plan));
             expect(harness.runMarklessLayoutWithPlan(without(fields), sent), `${file} ${t} assignment ${k}`).toBe(want);
+            expect(harness.runMarklessLayoutWithPlan(without(fields), read), `${file} ${t} assignment ${k}, read by the build`).toBe(want);
             if (want.startsWith('["ok"')) compared++;
           }
         }
@@ -70,8 +97,7 @@ describe('a Markless plan sent once', () => {
 
   it("lays a list's rows and the page's own texts out exactly as the whole line does", () => {
     delete process.env['DRAGON_STATE_GROUPS'];
-    const path = `${DIR}/rows.native-style-input.json`;
-    const exported = marklessStyleExport(readFileSync(repoPath(path), 'utf8'), path, undefined, 'system', undefined, true).exported;
+    const exported = exportOf(`${DIR}/rows.native-style-input.json`);
     let compared = 0;
     for (const t of ['ios', 'android'] as const) {
       const x = exported.targets[t]!;
@@ -100,8 +126,7 @@ describe('a Markless plan sent once', () => {
 
   it("lays a factored page out from the entries a line names exactly as from a plan holding only those entries", () => {
     process.env['DRAGON_STATE_GROUPS'] = 'always';
-    const path = `${DIR}/groups.native-style-input.json`;
-    const exported = marklessStyleExport(readFileSync(repoPath(path), 'utf8'), path, undefined, 'system', undefined, true).exported;
+    const exported = exportOf(`${DIR}/groups.native-style-input.json`);
     let compared = 0;
     for (const t of ['ios', 'android'] as const) {
       const x = exported.targets[t]!;
@@ -130,8 +155,7 @@ describe('a Markless plan sent once', () => {
 
   it('refuses a line that gives the plan again, a plan that did not parse and an entry the plan sent does not hold', () => {
     delete process.env['DRAGON_STATE_GROUPS'];
-    const path = `${DIR}/fluid.native-style-input.json`;
-    const x = marklessStyleExport(readFileSync(repoPath(path), 'utf8'), path, undefined, 'system', undefined, true).exported.targets.ios!;
+    const x = exportOf(`${DIR}/fluid.native-style-input.json`).targets.ios!;
     const sent = harness.parseMarklessPlan(JSON.stringify(x.plan));
     const fields = { assignment: 0, dpr: x.dpr, viewport: x.viewport, safeArea: SAFE };
     expect(harness.runMarklessLayoutWithPlan(whole(fields, x.plan), sent)).toBe('["harness-error","$.plan: the plan was sent once, and the line gives it again"]');
@@ -140,5 +164,48 @@ describe('a Markless plan sent once', () => {
     expect(harness.runMarklessLayoutWithPlan(without(fields), broken)).toBe('["harness-error","$.plan: the plan sent once is not JSON: trailing characters"]');
     expect(harness.runMarklessLayoutWithPlan(without({ ...fields, entries: [x.assignments.length] }), sent)).toBe(`["harness-error","$.entries[0]: ${x.assignments.length} is not an assignment of the plan sent"]`);
     expect(harness.runMarklessLayoutWithPlan('[]', sent)).toBe('["harness-error","$: expected an object"]');
+  });
+
+  it("builds a plan's variants and assignments only when a line names them, and refuses a plan wherever the whole reading would", () => {
+    delete process.env['DRAGON_STATE_GROUPS'];
+    let checked = 0;
+    for (const input of INPUTS) {
+      const x = exportOf(`${DIR}/${input}`).targets.ios!;
+      const plan = x.plan as unknown as { variants: unknown[]; assignments: { variant: number }[] };
+      if (plan.variants.length < 2 || plan.assignments.length < 2) continue;
+      const k = plan.assignments.length - 1;
+      const fields = { assignment: 0, dpr: x.dpr, viewport: x.viewport, safeArea: SAFE, entries: [k] };
+      const want = harness.runMarklessLayoutWithPlan(without(fields), harness.parseMarklessPlan(JSON.stringify(plan)));
+      for (const sent of [harness.parseMarklessPlan(JSON.stringify(plan)) as Parsed & { lazy: Map<string, { made: Map<string, unknown> }> }, scanned(JSON.stringify(plan))]) {
+        const made = (key: string): number[] => [...sent.lazy.get(key)!.made.keys()].map(Number).sort((a, b) => a - b);
+        expect(made('variants')).toEqual([]);
+        expect(made('assignments')).toEqual([]);
+        expect(harness.runMarklessLayoutWithPlan(without(fields), sent)).toBe(want);
+        expect(made('assignments')).toEqual([k]);
+        expect(made('variants')).toEqual([plan.assignments[k]!.variant]);
+      }
+      // A fault inside a list item, which no layout has named yet, is the plan's fault from the start, as reading it whole gives.
+      const text = JSON.stringify(plan);
+      const last = text.lastIndexOf('"variant":');
+      expect(harness.parseMarklessPlan(`${text.slice(0, last)}"variant":0,${text.slice(last)}`).plan).toBeNull();
+      expect((harness.parseMarklessPlan(`${text.slice(0, last)}"variant":0,${text.slice(last)}`) as Parsed & { fault: string }).fault).toBe('duplicate key variant');
+      expect((harness.parseMarklessPlan(`${text.slice(0, last)}"variant":tru${text.slice(last + 10)}`) as Parsed & { fault: string }).plan).toBeNull();
+      checked++;
+    }
+    expect(checked).toBeGreaterThan(0);
+  });
+
+  it('refuses at build a plan a phone would refuse, and a phone refuses places that do not match the reading', () => {
+    expect(() => scan.writeMarklessPlanScan('{"variants":[{"a":1,"a":2}],"assignments":[]}')).toThrow('duplicate key a');
+    expect(() => scan.writeMarklessPlanScan('{"variants":[tru]}')).toThrow('not one a phone reads');
+    const strs: string[] = [];
+    const nums: number[] = [];
+    const places: number[] = [];
+    const ops = scan.readMarklessPlanScan(scan.writeMarklessPlanScan('{"variants":[{"a":1},{"a":2}],"assignments":[]}'), strs, nums, places);
+    expect(harness.parseMarklessPlanScanned(ops, strs, nums, places).fault).toBe('');
+    expect(harness.parseMarklessPlanScanned(ops, strs, nums, places.slice(0, 4)).fault).toBe('the plan places ended early');
+    const moved = [...places];
+    moved[7] = (moved[7] as number) - 1;
+    expect(harness.parseMarklessPlanScanned(ops, strs, nums, moved).fault).toBe('the plan places do not end variants where its reading does');
   });
 });
