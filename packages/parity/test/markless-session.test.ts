@@ -277,11 +277,11 @@ describe('a Markless page session', () => {
     const shaper = systemFontsFor('ios', x.dpr).shaper as never;
     const repeat = x.planRepeats![0]!;
     const session = harness.newMarklessSession(sent);
-    // The fault: every kept copy's texts read as the same as the row's (one text, none differing).
+    // The fault: every kept copy's texts read as the same as the row's (none of its own differ, and it holds each of the row's).
     type Kept = { texts: Map<string, string> };
     const anyTexts = (): Map<string, string> => {
       const m = new Map<string, string>();
-      Object.defineProperty(m, 'size', { get: () => 1 });
+      m.has = () => true;
       return m;
     };
     const copies = session.json.now.rowCopies;

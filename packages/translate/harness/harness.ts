@@ -3882,11 +3882,13 @@ function keptPlanLines(session: MarklessSession, measured: string, t: PlanText, 
   if (now !== undefined) return now;
   const before = session.lastLineTexts.get(key);
   const out = before !== undefined ? before : planLines(t, text, at, m);
-  if (session.lineTexts.size >= SESSION_LINE_TEXTS) {
+  if (session.lineTextCount >= SESSION_LINE_TEXTS) {
     session.lastLineTexts = session.lineTexts;
     session.lineTexts = new Map();
+    session.lineTextCount = 0;
   }
   session.lineTexts.set(key, out);
+  session.lineTextCount++;
   return out;
 }
 
@@ -4683,6 +4685,7 @@ export type MarklessSession = {
   /** Each text's lines as planLines wrote them, by everything planLines reads (planLinesKey), turned as the answers are. */
   lineTexts: Map<string, string>;
   lastLineTexts: Map<string, string>;
+  lineTextCount: number;
   /** The shaper the kept rows answers and line texts were made with; another drops them. */
   shaper: GlyphShaper | null;
 };
@@ -4698,7 +4701,7 @@ const SESSION_ANSWERS = 64;
 const SESSION_LINE_TEXTS = 16384;
 
 export function newMarklessSession(sent: ParsedMarklessPlan): MarklessSession {
-  return { sent, json: newJsonKeep(), measurers: new Map(), layouts: new Map(), calls: 0, laidOut: 0, environments: 0, answers: new Map(), lastAnswers: new Map(), answerCount: 0, lineTexts: new Map(), lastLineTexts: new Map(), shaper: null };
+  return { sent, json: newJsonKeep(), measurers: new Map(), layouts: new Map(), calls: 0, laidOut: 0, environments: 0, answers: new Map(), lastAnswers: new Map(), answerCount: 0, lineTexts: new Map(), lastLineTexts: new Map(), lineTextCount: 0, shaper: null };
 }
 
 /** runMarklessLayoutWithPlan of `line`, in the page's session. */
@@ -4726,6 +4729,7 @@ export function runMarklessRowsLayoutInSession(line: string, session: MarklessSe
     session.answerCount = 0;
     session.lineTexts = new Map();
     session.lastLineTexts = new Map();
+    session.lineTextCount = 0;
     session.shaper = shaper;
   }
   const had = keptAnswer(session, key);
@@ -4956,8 +4960,11 @@ function rowCopy(v: JsonValue, row: RowEntry, sink: RowSink, used: Map<string, b
 }
 
 function sameTexts(a: ReadonlyMap<string, string>, b: ReadonlyMap<string, string>): boolean {
-  if (a.size !== b.size) return false;
-  for (const [id, text] of a) if (b.get(id) !== text) return false;
+  for (const [id, text] of a) {
+    const other = b.get(id);
+    if (other === undefined || other !== text) return false;
+  }
+  for (const [id, _text] of b) if (!a.has(id)) return false;
   return true;
 }
 
