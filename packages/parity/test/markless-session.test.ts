@@ -9,7 +9,8 @@ import { systemFontsFor } from '../src/system-fonts/provider.ts';
 
 type Shaper = never;
 type Parsed = { readonly plan: unknown };
-type Session = { readonly json: { now: { boxes: Map<unknown, unknown>; rowCopies: Map<unknown, never> } } };
+type KeptRowCopy = { texts: Map<string, string> };
+type Session = { readonly json: { now: { boxes: Map<unknown, unknown>; rowCopies: Map<unknown, Map<string, KeptRowCopy>> } } };
 const harness = (await import(new URL('../../translate/harness/harness.ts', import.meta.url).href)) as {
   parseMarklessPlan(text: string): Parsed;
   runMarklessLayoutWithPlan(line: string, sent: Parsed): string;
@@ -278,7 +279,6 @@ describe('a Markless page session', () => {
     const repeat = x.planRepeats![0]!;
     const session = harness.newMarklessSession(sent);
     // The fault: every kept copy's texts read as the same as the row's (none of its own differ, and it holds each of the row's).
-    type Kept = { texts: Map<string, string> };
     const anyTexts = (): Map<string, string> => {
       const m = new Map<string, string>();
       m.has = () => true;
@@ -286,7 +286,7 @@ describe('a Markless page session', () => {
     };
     const copies = session.json.now.rowCopies;
     const setCopies = copies.set.bind(copies);
-    copies.set = (source: unknown, inner: Map<string, Kept>) => {
+    copies.set = (source: unknown, inner: Map<string, KeptRowCopy>) => {
       const get = inner.get.bind(inner);
       inner.get = (key: string) => {
         const had = get(key);
