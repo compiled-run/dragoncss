@@ -2,8 +2,8 @@
 // each document Chrome clicks every point of a grid and reads the caret its selection collapses to, with that caret's rect, and
 // drags from a few anchors to sampled points and reads Selection.toString and the focus; the model, built from the engine's layout of the same
 // document compiled for native, must place every caret, rect and selected string where Chrome does.
-import { describe, expect, it } from 'vitest';
-import type { Page } from 'playwright';
+import { afterAll, beforeAll, describe, expect, it } from 'vitest';
+import type { Browser, Page } from 'playwright';
 import type { Caret, SelectTable } from '../../layout/src/rt-select.ts';
 import { anchorAt, caretRect, focusAt, pxToLu, selectedText } from '../../layout/src/rt-select.ts';
 import { launchChrome, openPage } from '../src/chrome.ts';
@@ -105,13 +105,22 @@ describe('selection model (T154 slice 2a): carets, caret rects and selected text
     expect(() => selectCase(float)).toThrow(/float/);
   });
 
-  it('places every caret and selects every string where Chrome does', async () => {
-    const browser = await launchChrome();
-    const problems: string[] = [];
+  // One test per document, sharing one Chrome, so no single test pays for every document's clicks and drags.
+  describe('against Chrome', () => {
+    let browser: Browser | undefined;
     let clicks = 0;
     let drags = 0;
-    try {
-      for (const d of SELECT_DOCS) {
+    beforeAll(async () => {
+      browser = await launchChrome();
+    });
+    afterAll(async () => {
+      await browser?.close();
+    });
+
+    for (const d of SELECT_DOCS) {
+      it(`places every caret and selects every string of ${d.id} where Chrome does`, async () => {
+        if (browser === undefined) throw new Error('Chrome did not launch');
+        const problems: string[] = [];
         const t = selectCase(d).table;
         const page = await openPage(browser, selectHtml(d), ENVIRONMENT);
         const inexact = (await page.evaluate(`(() => { const c = document.createElement('canvas').getContext('2d'); c.font = '10px Ahem'; return c.measureText('AAAAAAAAAA').width; })()`)) !== 100;
@@ -137,12 +146,13 @@ describe('selection model (T154 slice 2a): carets, caret rects and selected text
           if (!sameCaret(focus, wantFocus, inexact)) problems.push(`${d.id} drag ${ax},${ay} to ${x},${y}: Chrome's focus ${JSON.stringify(focus)}, model ${JSON.stringify(wantFocus)}`);
         }
         await page.context().close();
-      }
-    } finally {
-      await browser.close();
+        expect(problems.length === 0 ? [] : [`${problems.length} mismatches`, ...problems.slice(0, 40)]).toEqual([]);
+      }, 900_000);
     }
-    expect(problems.length === 0 ? [] : [`${problems.length} mismatches`, ...problems.slice(0, 40)]).toEqual([]);
-    expect(clicks).toBeGreaterThan(500);
-    expect(drags).toBeGreaterThan(200);
-  }, 900_000);
+
+    it('clicked more than 500 points and dragged more than 200 times across the documents', () => {
+      expect(clicks).toBeGreaterThan(500);
+      expect(drags).toBeGreaterThan(200);
+    });
+  });
 });
