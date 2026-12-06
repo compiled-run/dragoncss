@@ -27,7 +27,7 @@ import { buttonContentShift, controlOf, plainBox, searchCancelButtonSize, search
 import { layoutFlexContainer } from './flex.ts';
 import type { GridFaults } from './grid.ts';
 import { gridOutOfFlow, layoutGridContainer, NO_GRID_FAULTS } from './grid.ts';
-import type { Ifc } from './inline.ts';
+import type { Ifc, PlacedLine } from './inline.ts';
 import { fontMetricsOf, layoutInline, metricsOf } from './inline.ts';
 import type { MarkerAlignment, MarkerBox } from './marker.ts';
 import { alignMarker, layoutMarker, markerX } from './marker.ts';
@@ -348,6 +348,7 @@ export const NO_ENGINE_FAULTS: EngineFaults = {
  * inline formatting context buildIfc made under this ctx, by its block container, which nothing changes while a layout runs.
  * layouts and intrinsics: each layoutContents result and intrinsic inline size made under this ctx, by the node object, which is
  * all those read besides their arguments and this ctx's measurer, ratio, faults and lineEdges, none of which changes while a layout runs.
+ * placed: the lines placeLines placed in each box, by the same reasoning.
  */
 /**
  * How a layout treats a line edge that can be shaped again where the text is not safe to break: 'width' makes the layout depend on
@@ -356,11 +357,11 @@ export const NO_ENGINE_FAULTS: EngineFaults = {
  */
 export type LineEdges = 'width' | 'shape' | 'trust';
 
-export type Ctx = { readonly measurer: TextMeasurer; readonly devicePixelRatio: number; readonly faults: EngineFaults; readonly gridFaults: GridFaults; readonly ifcs: Map<LayoutBox, Ifc>; readonly widthDependence: string[]; readonly lineEdges: LineEdges; readonly layouts: Map<LayoutBox | ControlBox, ContentsMemo[]>; readonly intrinsics: Map<LayoutBox | ControlBox, IntrinsicMemo[]> };
+export type Ctx = { readonly measurer: TextMeasurer; readonly devicePixelRatio: number; readonly faults: EngineFaults; readonly gridFaults: GridFaults; readonly ifcs: Map<LayoutBox, Ifc>; readonly widthDependence: string[]; readonly lineEdges: LineEdges; readonly layouts: Map<LayoutBox | ControlBox, ContentsMemo[]>; readonly intrinsics: Map<LayoutBox | ControlBox, IntrinsicMemo[]>; readonly placed: Map<LayoutBox, PlacedLinesMemo[]> };
 
 /** A ctx with nothing made under it yet. */
 export function newCtx(measurer: TextMeasurer, devicePixelRatio: number, faults: EngineFaults, gridFaults: GridFaults, lineEdges: LineEdges): Ctx {
-  return { measurer, devicePixelRatio, faults, gridFaults, ifcs: new Map(), widthDependence: [], lineEdges, layouts: new Map(), intrinsics: new Map() };
+  return { measurer, devicePixelRatio, faults, gridFaults, ifcs: new Map(), widthDependence: [], lineEdges, layouts: new Map(), intrinsics: new Map(), placed: new Map() };
 }
 
 /**
@@ -378,15 +379,23 @@ export type IntrinsicMemo = { readonly kind: string; readonly size: LU; readonly
  * that environment (environment.ts resolveEnvironment). Nodes are never changed once made, so a node object kept is laid out again
  * exactly as before; a changed node is a new object and is laid out anew.
  */
-export type KeptLayouts = { readonly ifcs: Map<LayoutBox, Ifc>; readonly layouts: Map<LayoutBox | ControlBox, ContentsMemo[]>; readonly intrinsics: Map<LayoutBox | ControlBox, IntrinsicMemo[]>; readonly resolved: Map<LayoutBox | ControlBox, LayoutBox | ControlBox> };
+export type KeptLayouts = {
+  readonly ifcs: Map<LayoutBox, Ifc>;
+  readonly layouts: Map<LayoutBox | ControlBox, ContentsMemo[]>;
+  readonly intrinsics: Map<LayoutBox | ControlBox, IntrinsicMemo[]>;
+  readonly resolved: Map<LayoutBox | ControlBox, LayoutBox | ControlBox>;
+  readonly placed: Map<LayoutBox, PlacedLinesMemo[]>;
+};
+/** The lines placeLines placed in a box at an available width, with the width dependence it noted. */
+export type PlacedLinesMemo = { readonly available: LU; readonly lines: PlacedLine[]; readonly why: string };
 
 export function newKeptLayouts(): KeptLayouts {
-  return { ifcs: new Map(), layouts: new Map(), intrinsics: new Map(), resolved: new Map() };
+  return { ifcs: new Map(), layouts: new Map(), intrinsics: new Map(), resolved: new Map(), placed: new Map() };
 }
 
 /** A ctx that reads and adds to what `kept` holds; its width dependence starts empty. */
 export function keptCtx(measurer: TextMeasurer, devicePixelRatio: number, kept: KeptLayouts): Ctx {
-  return { measurer, devicePixelRatio, faults: NO_ENGINE_FAULTS, gridFaults: NO_GRID_FAULTS, ifcs: kept.ifcs, widthDependence: [], lineEdges: 'width', layouts: kept.layouts, intrinsics: kept.intrinsics };
+  return { measurer, devicePixelRatio, faults: NO_ENGINE_FAULTS, gridFaults: NO_GRID_FAULTS, ifcs: kept.ifcs, widthDependence: [], lineEdges: 'width', layouts: kept.layouts, intrinsics: kept.intrinsics, placed: kept.placed };
 }
 
 /** Whether a memo with this width dependence answers under ctx. */
