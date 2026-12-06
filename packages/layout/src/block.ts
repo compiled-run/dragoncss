@@ -386,8 +386,8 @@ export type KeptLayouts = {
   readonly resolved: Map<LayoutBox | ControlBox, LayoutBox | ControlBox>;
   readonly placed: Map<LayoutBox, PlacedLinesMemo[]>;
 };
-/** The lines placeLines placed in a box at an available width, with the width dependence it noted. */
-export type PlacedLinesMemo = { readonly available: LU; readonly lines: PlacedLine[]; readonly why: string };
+/** The lines placeLines placed in a box at an available width, with its width dependence as ContentsMemo's. */
+export type PlacedLinesMemo = { readonly available: LU; readonly lines: PlacedLine[]; readonly why: string; readonly sure: boolean };
 
 export function newKeptLayouts(): KeptLayouts {
   return { ifcs: new Map(), layouts: new Map(), intrinsics: new Map(), resolved: new Map(), placed: new Map() };
