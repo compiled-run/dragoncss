@@ -66,10 +66,11 @@ describe('a Markless plan sent once', () => {
     else process.env['DRAGON_STATE_GROUPS'] = was;
   });
 
-  it('lays every assignment of every example page out exactly as the whole line does, from its text and as the build read it, on both targets', () => {
-    delete process.env['DRAGON_STATE_GROUPS'];
-    let compared = 0;
-    for (const file of INPUTS) {
+  // One test per example page, so no single test pays for exporting all of them.
+  let compared = 0;
+  for (const file of INPUTS) {
+    it(`lays every assignment of ${file} out exactly as the whole line does, from its text and as the build read it, on both targets`, () => {
+      delete process.env['DRAGON_STATE_GROUPS'];
       const exported = exportOf(`${DIR}/${file}`);
       for (const t of ['ios', 'android'] as const) {
         const x = exported.targets[t];
@@ -91,7 +92,10 @@ describe('a Markless plan sent once', () => {
           }
         }
       }
-    }
+    });
+  }
+
+  it('laid out more than 100 assignments across the example pages', () => {
     expect(compared).toBeGreaterThan(100);
   });
 
