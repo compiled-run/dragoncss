@@ -12,6 +12,7 @@ public func jsRound(_ x: Double) -> Double {
   let r = x.rounded(.down)
   return (x - r >= 0.5) ? r + 1 : r
 }`;
+  // A string's units are hashed as one byte buffer: Array's own hash combines one unit per call, a third of a check-in layout on iOS.
   const equality = fault === 'canonical-equality'
     ? `  public static func == (a: JsString, b: JsString) -> Bool {
     if a.u.allSatisfy({ $0 < 0x80 }) && b.u.allSatisfy({ $0 < 0x80 }) { return a.u == b.u }
@@ -19,7 +20,7 @@ public func jsRound(_ x: Double) -> Double {
   }
   public func hash(into h: inout Hasher) { h.combine(description) }`
     : `  public static func == (a: JsString, b: JsString) -> Bool { a.u == b.u }
-  public func hash(into h: inout Hasher) { h.combine(u) }`;
+  public func hash(into h: inout Hasher) { h.combine(u.count); u.withUnsafeBytes { h.combine(bytes: $0) } }`;
   const codePoints = fault === 'character-iteration'
     ? `/// for...of over a string.
 public func jsCodePoints(_ s: JsString) -> JsArray<JsString> {
