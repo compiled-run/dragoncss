@@ -3,7 +3,7 @@
 import { availableParallelism } from 'node:os';
 import { MessageChannel, type MessagePort, receiveMessageOnPort, Worker, isMainThread, parentPort, workerData } from 'node:worker_threads';
 import type { NativeStyleTarget, StateProgram } from 'dragon';
-import type { PlanDensity } from './markless-plan.ts';
+import type { PlanDensity, PlanReach } from './markless-plan.ts';
 
 /** One target's recording at one ratio: what recordDensity reads, with the system fonts of systemFontsFor(t, dpr). */
 export type DensityJob = {
@@ -17,6 +17,7 @@ export type DensityJob = {
   readonly checkHeights: boolean;
   /** The compile's fontFallbacks (systemMeasurer). */
   readonly fallbacks: Readonly<Record<string, string>>;
+  readonly reach: PlanReach;
 };
 /** A recording, or what recordDensity threw: its message, and its name and stack where it threw an Error. */
 export type DensityResult = { readonly density: PlanDensity } | { readonly error: string; readonly name?: string; readonly stack?: string };
@@ -120,7 +121,7 @@ if (!isMainThread && parentPort !== null && (workerData as { port?: MessagePort 
       // Planted fault for the pool's own test: a recording that fails as an engine bug does, with a TypeError.
       if (process.env['DRAGON_PLAN_WORKER_FAULT'] === 'type-error') (undefined as unknown as number[]).map((x) => x);
       for (const [, bytes] of job.authorFiles) registerFace(bytes);
-      result = { density: recordDensity(job.t, job.sp, systemFontsFor(job.t, job.dpr), job.bundled, new Map(job.authorFiles), job.dpr, job.height, job.checkHeights, job.fallbacks) };
+      result = { density: recordDensity(job.t, job.sp, systemFontsFor(job.t, job.dpr), job.bundled, new Map(job.authorFiles), job.dpr, job.height, job.checkHeights, job.fallbacks, job.reach) };
     } catch (e) {
       result = densityError(e);
     }

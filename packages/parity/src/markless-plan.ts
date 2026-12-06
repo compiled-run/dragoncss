@@ -1,6 +1,6 @@
 // The layout plan of a Markless export: what a phone needs to lay a page out again at its own size with Dragon's translated engine
 // (harness.ts runMarklessLayout). Per assignment its engine input variant, dashed borders and scroll containers; per ratio the text
-// shaping the build measured, recorded at every root width a phone in PLAN_WIDTHS can have, so the device never shapes text.
+// shaping the build measured, recorded at every root width a device in its reach (PLAN_REACHES) can have, so the device never shapes text.
 // The text is recorded at one viewport height: a page whose text changes with the height is refused.
 import { pathToFileURL } from 'node:url';
 import type { CalcExpr, ControlBox, FontData, FontLengths, FontMetrics, FontSpec, GlyphShaper, InlineChild, LayoutBox, LayoutInput, LayoutStyle, LineHeightValue, ReplacedLeaf, TextMeasurer } from '@dragon/layout';
@@ -29,6 +29,23 @@ export const PLAN_DENSITIES: { readonly [T in NativeStyleTarget]: readonly numbe
 export const PLAN_WIDTHS = { min: 320, max: 1400 } as const;
 /** The viewport heights in CSS px at which the plan's text must be the text recorded at the export's height. */
 export const PLAN_HEIGHTS = { min: 320, max: 1400 } as const;
+
+/** How far one target's plan reaches: the ratios it records text at, the root widths it records, and the heights its text is checked at. */
+export type PlanReach = { readonly densities: readonly number[]; readonly widths: { readonly min: number; readonly max: number }; readonly heights: { readonly min: number; readonly max: number } };
+/** The phones' and tablets' reach of each target: every plan has it unless its build asks for another. */
+const PHONE_REACH: { readonly [T in NativeStyleTarget]: PlanReach } = {
+  ios: { densities: PLAN_DENSITIES.ios, widths: PLAN_WIDTHS, heights: PLAN_HEIGHTS },
+  android: { densities: PLAN_DENSITIES.android, widths: PLAN_WIDTHS, heights: PLAN_HEIGHTS },
+};
+/**
+ * The reaches a build can ask for. mac: the iOS target in a Mac window (Mac Catalyst), on 1x and 2x displays, at window sizes up to
+ * 2560 x 1600 css px; its Android plan is the phones'.
+ */
+export const PLAN_REACHES = {
+  phone: PHONE_REACH,
+  mac: { ios: { densities: [1, 2], widths: { min: 320, max: 2560 }, heights: { min: 320, max: 1600 } }, android: PHONE_REACH.android },
+} as const satisfies Readonly<Record<string, { readonly [T in NativeStyleTarget]: PlanReach }>>;
+export type PlanReachName = keyof typeof PLAN_REACHES;
 
 export type PlanDensity = {
   readonly dpr: number;
@@ -158,11 +175,11 @@ export function mergedPlan(page: MarklessPlan, groups: readonly { readonly plan:
 
 type Write = { readonly kind: string } & Readonly<Record<string, unknown>>;
 
-/** The root widths a phone of ratio dpr in PLAN_WIDTHS can have: every whole device px, and every whole CSS px (Chrome on Android). */
-export function planWidths(dpr: number): number[] {
+/** The root widths a device of ratio dpr in `widths` (PLAN_WIDTHS) can have: every whole device px, and every whole CSS px (Chrome on Android). */
+export function planWidths(dpr: number, widths: PlanReach['widths'] = PLAN_WIDTHS): number[] {
   const out = new Set<number>();
-  for (let px = Math.ceil(PLAN_WIDTHS.min * dpr); px <= Math.floor(PLAN_WIDTHS.max * dpr); px++) out.add(px / dpr);
-  for (let w = PLAN_WIDTHS.min; w <= PLAN_WIDTHS.max; w++) out.add(w);
+  for (let px = Math.ceil(widths.min * dpr); px <= Math.floor(widths.max * dpr); px++) out.add(px / dpr);
+  for (let w = widths.min; w <= widths.max; w++) out.add(w);
   return [...out].sort((a, b) => a - b);
 }
 
@@ -326,14 +343,14 @@ export function densityThrown(r: Extract<DensityResult, { readonly error: string
 }
 
 /**
- * One ratio's recording: every variant at every PLAN_WIDTHS root width, then checked at PLAN_HEIGHTS' heights. A layout whose
+ * One ratio's recording: every variant at every root width of the reach, then checked at the reach's heights. A layout whose
  * measuring calls cannot change with the root width (layout's widthDependence) stands for every width; a line edge shaped again where
  * the text is not safe to break does not count, since the layout shapes each such edge any width could (layoutForPlan 'shape').
  * DRAGON_PLAN_WIDTHS=every lays out each width with no edge shaped ahead, the export the default's must contain; =check records as
  * the default does, then lays out each width and throws at a call the recording lacks; =first trusts every first layout, the planted
  * fault =every's bytes catch; =trust shapes no edge ahead and then checks as =check does, the planted fault that check must catch.
  */
-export function recordDensity(t: NativeStyleTarget, sp: StateProgram, system: SystemFonts, bundled: readonly string[], authorFiles: ReadonlyMap<string, Uint8Array>, dpr: number, height: number, checkHeights = true, familyFallbacks: Readonly<Record<string, string>> = {}): PlanDensity {
+export function recordDensity(t: NativeStyleTarget, sp: StateProgram, system: SystemFonts, bundled: readonly string[], authorFiles: ReadonlyMap<string, Uint8Array>, dpr: number, height: number, checkHeights = true, familyFallbacks: Readonly<Record<string, string>> = {}, reach: PlanReach = PHONE_REACH[t]): PlanDensity {
   const widthsMode = process.env['DRAGON_PLAN_WIDTHS'];
   const calls = new Map<string, readonly unknown[]>();
   const fallbacks = new Map<string, readonly unknown[]>();
@@ -370,7 +387,7 @@ export function recordDensity(t: NativeStyleTarget, sp: StateProgram, system: Sy
     return true;
   };
   const m = systemMeasurer(system, sp, bundled, dpr, authorFiles, recorder, familyFallbacks);
-  const widths = planWidths(dpr);
+  const widths = planWidths(dpr, reach.widths);
   sp.variants.forEach((_, vi) => {
     for (const [i, width] of widths.entries()) if (stands(m, vi, width, height, i === 0)) break;
   });
@@ -399,7 +416,7 @@ export function recordDensity(t: NativeStyleTarget, sp: StateProgram, system: Sy
     });
   if (!checkHeights) return { dpr, calls: [...calls.values()], ...(fallbacks.size === 0 ? {} : { fallbacks: [...fallbacks.values()] }), metrics: [...metrics.values()], lengths: [...lengths.values()] };
   sp.variants.forEach((_, vi) => {
-    for (const h of [PLAN_HEIGHTS.min, PLAN_HEIGHTS.max]) for (const [i, width] of widths.entries()) {
+    for (const h of [reach.heights.min, reach.heights.max]) for (const [i, width] of widths.entries()) {
       const whole = stands(strict, vi, width, h, i === 0);
       if (unrecorded.length > 0) throw new Error(`${t}: variant ${vi} at ${width} x ${h} css px and ${dpr}x ${unrecorded[0]}, which it does not at height ${height}; the plan records text at one viewport height, so a page whose text depends on the height (a font size in vh, vmin or vmax, a text box sized by the height) has none`);
       if (whole) break;
@@ -416,16 +433,16 @@ export function recordDensity(t: NativeStyleTarget, sp: StateProgram, system: Sy
 /** The program a target's plan records: its own, or with interaction states every variant one of them lays out too. */
 export const planStateProgram = (sp: StateProgram, interaction?: InteractionProgram): StateProgram => (interaction === undefined ? sp : { ...sp, variants: interaction.variants });
 
-export function marklessPlan(t: NativeStyleTarget, sp: StateProgram, system: (dpr: number) => SystemFonts, bundled: readonly string[], authorFiles: ReadonlyMap<string, Uint8Array>, height: number, interaction?: InteractionProgram, recorded?: readonly DensityResult[], checkHeights = true, fallbacks: Readonly<Record<string, string>> = {}): MarklessPlan {
+export function marklessPlan(t: NativeStyleTarget, sp: StateProgram, system: (dpr: number) => SystemFonts, bundled: readonly string[], authorFiles: ReadonlyMap<string, Uint8Array>, height: number, interaction?: InteractionProgram, recorded?: readonly DensityResult[], checkHeights = true, fallbacks: Readonly<Record<string, string>> = {}, reach: PlanReach = PHONE_REACH[t]): MarklessPlan {
   // With interaction states each state is one more plan assignment, after the program's, in level then state order.
   const all = planStateProgram(sp, interaction);
-  const densities = PLAN_DENSITIES[t].map((dpr, i) => {
+  const densities = reach.densities.map((dpr, i) => {
     const r = recorded?.[i];
-    if (r === undefined) return recordDensity(t, all, system(dpr), bundled, authorFiles, dpr, height, checkHeights, fallbacks);
+    if (r === undefined) return recordDensity(t, all, system(dpr), bundled, authorFiles, dpr, height, checkHeights, fallbacks, reach);
     if ('error' in r) throw densityThrown(r);
     return r.density;
   });
-  const faces = systemFaceData(system(PLAN_DENSITIES[t][0] as number), all, bundled);
+  const faces = systemFaceData(system(reach.densities[0] as number), all, bundled);
   const entry = (program: NativeProgram, variant: number): PlanAssignment => {
     const dashed: (readonly unknown[])[] = [];
     const scroll: string[] = [];

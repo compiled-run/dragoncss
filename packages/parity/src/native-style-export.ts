@@ -18,9 +18,9 @@ import { viewportDirectionOf } from './scroll-metrics.ts';
 import { registerFace } from './text-shaper-host.ts';
 import { repoPath } from './paths.ts';
 import { systemMeasurer } from './system-fonts/measurer.ts';
-import type { MarklessPlan, PlanAssignment, PlanDensity } from './markless-plan.ts';
+import type { MarklessPlan, PlanAssignment, PlanDensity, PlanReach, PlanReachName } from './markless-plan.ts';
 import type { GroupProduct, ProductLevel } from './state-groups.ts';
-import { densityError, heightDependence, marklessPlan, mergedPlan, PLAN_DENSITIES, planInteractionAssignments, planStateProgram, planWidths, recordDensity } from './markless-plan.ts';
+import { densityError, heightDependence, marklessPlan, mergedPlan, PLAN_REACHES, planInteractionAssignments, planStateProgram, planWidths, recordDensity } from './markless-plan.ts';
 import { byteBudget, exportByteBound, traceStage } from './export-trace.ts';
 import type { DensityJob, DensityResult } from './markless-plan-workers.ts';
 import { planWorkers, recordDensitiesInWorkers } from './markless-plan-workers.ts';
@@ -105,6 +105,8 @@ export type ExportTarget = {
   readonly bands?: { readonly atoms: readonly unknown[]; readonly bands: readonly (readonly boolean[])[]; readonly conditions: readonly string[] };
   /** Only when asked for: what a phone needs to lay every assignment out again at its own size (markless-plan.ts). */
   readonly plan?: MarklessPlan;
+  /** Only with a plan of another reach than the phones' (PLAN_REACHES): the ratios and sizes it holds, so a host keeps its window inside them. */
+  readonly planReach?: PlanReach;
   /** With a plan, from a Markless input, per assignment: each Dragon id the plan's geometry names, with the input's id for it. */
   readonly planNames?: readonly (readonly (readonly [string, string])[])[];
   /**
@@ -345,7 +347,8 @@ export const exportBands = (o: { readonly bands: { readonly table: { readonly at
   o.bands === null ? {} : { bands: { atoms: o.bands.table.atoms, bands: o.bands.table.bands, conditions: o.bands.conditions } };
 
 /** The export of every emitted target; a blocked target throws, naming its reason, since an export without it would drop styles. */
-export function nativeStyleExport(styles: NativeStyles, component: string, source: string, devices: { readonly [T in NativeStyleTarget]: ExportDevice } = EXPORT_DEVICES, inputFonts: readonly { readonly id: string; readonly file: string; readonly bytes: Uint8Array }[] = [], systemFonts: ((t: NativeStyleTarget, dpr: number) => SystemFonts) | null = null, plan = false): NativeStyleExport {
+export function nativeStyleExport(styles: NativeStyles, component: string, source: string, devices: { readonly [T in NativeStyleTarget]: ExportDevice } = EXPORT_DEVICES, inputFonts: readonly { readonly id: string; readonly file: string; readonly bytes: Uint8Array }[] = [], systemFonts: ((t: NativeStyleTarget, dpr: number) => SystemFonts) | null = null, plan = false, reachName: PlanReachName = 'phone'): NativeStyleExport {
+  const reachOf = (t: NativeStyleTarget): PlanReach => PLAN_REACHES[reachName][t];
   const inputFaces = new Map(inputFonts.map((f) => [registerFace(f.bytes), f.file]));
   const systemUsed = new Map<string, Record<string, unknown>>();
   if (!styles.ok) throw new Error(`${component}: no export: ${Object.entries(styles.targets).map(([t, o]) => `${t} ${o.kind === 'blocked' ? o.reason : 'emitted'}`).join('; ')}`);
@@ -385,7 +388,7 @@ export function nativeStyleExport(styles: NativeStyles, component: string, sourc
       const o = styles.targets[t];
       if (o?.kind !== 'emitted') return [];
       const sp = recordedProgram(o);
-      return PLAN_DENSITIES[t].flatMap((dpr) => chunksOf(sp).map((chunk): DensityJob => ({ t, sp: chunk, bundled: [...inputFaces.keys()], authorFiles, dpr, height: devices[t].viewport.height, checkHeights: recordedHeights(o), fallbacks: o.fontFallbacks ?? {} })));
+      return reachOf(t).densities.flatMap((dpr) => chunksOf(sp).map((chunk): DensityJob => ({ t, sp: chunk, bundled: [...inputFaces.keys()], authorFiles, dpr, height: devices[t].viewport.height, checkHeights: recordedHeights(o), fallbacks: o.fontFallbacks ?? {}, reach: reachOf(t) })));
     });
     for (const t of ['ios', 'android'] as const) {
       const o = styles.targets[t];
@@ -393,12 +396,12 @@ export function nativeStyleExport(styles: NativeStyles, component: string, sourc
       const sp = recordedProgram(o);
       const states = o.interaction?.levels.reduce((n, l) => n + l.deltas.length, 0) ?? 0;
       const why = process.env['DRAGON_PLAN_HEIGHT_CHECK'] === 'always' ? 'always' : heightDependence(sp, (o.bands?.table.atoms ?? []).map((a) => a.feature));
-      const widths = PLAN_DENSITIES[t].reduce((n, dpr) => n + planWidths(dpr).length, 0);
-      traceStage('record', { target: t, assignments: o.program.assignments.length, interactionStates: states, variants: sp.variants.length, densities: PLAN_DENSITIES[t].length, widths, layouts: sp.variants.length * widths * (recordedHeights(o) ? 3 : 1), heightCheck: why === null ? 'none' : JSON.stringify(why), jobs: jobs.filter((j) => j.t === t).length });
+      const widths = reachOf(t).densities.reduce((n, dpr) => n + planWidths(dpr, reachOf(t).widths).length, 0);
+      traceStage('record', { target: t, assignments: o.program.assignments.length, interactionStates: states, variants: sp.variants.length, densities: reachOf(t).densities.length, widths, layouts: sp.variants.length * widths * (recordedHeights(o) ? 3 : 1), heightCheck: why === null ? 'none' : JSON.stringify(why), jobs: jobs.filter((j) => j.t === t).length });
     }
     const results = recordDensitiesInWorkers(jobs, workers);
     traceStage('recorded', { jobs: jobs.length, workers });
-    for (const t of ['ios', 'android'] as const) recorded.set(t, PLAN_DENSITIES[t].map((dpr) => joined(results.filter((_, i) => jobs[i]?.t === t && jobs[i]?.dpr === dpr), dpr)));
+    for (const t of ['ios', 'android'] as const) recorded.set(t, reachOf(t).densities.map((dpr) => joined(results.filter((_, i) => jobs[i]?.t === t && jobs[i]?.dpr === dpr), dpr)));
   }
   for (const t of ['ios', 'android'] as const) {
     const o = styles.targets[t];
@@ -496,13 +499,13 @@ export function nativeStyleExport(styles: NativeStyles, component: string, sourc
     // A factored page's tables are composed over its combinations (state-groups.ts composedAnim), which leaves out empty ones.
     const animated = animTables !== undefined && (o.groups !== undefined || animatesAnything(animTables)) ? { anim: animTables } : {};
     const planOf = (program: StateProgram, ip: InteractionProgram | undefined, densities: readonly DensityResult[] | undefined): MarklessPlan | null =>
-      plan && systemFonts !== null ? marklessPlan(t, program, (dpr) => systemFonts(t, dpr), [...inputFaces.keys()], new Map(inputFonts.map((f) => [registerFace(f.bytes), f.bytes])), d.viewport.height, ip, densities, checksHeights(o), o.fontFallbacks ?? {}) : null;
+      plan && systemFonts !== null ? marklessPlan(t, program, (dpr) => systemFonts(t, dpr), [...inputFaces.keys()], new Map(inputFonts.map((f) => [registerFace(f.bytes), f.bytes])), d.viewport.height, ip, densities, checksHeights(o), o.fontFallbacks ?? {}, reachOf(t)) : null;
     // Factored states without workers: the one recording of every table's variants, here.
     if (plan && systemFonts !== null && o.groups !== undefined && !recorded.has(t)) {
       const all = recordedProgram(o);
-      recorded.set(t, PLAN_DENSITIES[t].map((dpr): DensityResult => {
+      recorded.set(t, reachOf(t).densities.map((dpr): DensityResult => {
         try {
-          return { density: recordDensity(t, all, systemFonts(t, dpr), [...inputFaces.keys()], new Map(inputFonts.map((f) => [registerFace(f.bytes), f.bytes])), dpr, d.viewport.height, recordedHeights(o), o.fontFallbacks ?? {}) };
+          return { density: recordDensity(t, all, systemFonts(t, dpr), [...inputFaces.keys()], new Map(inputFonts.map((f) => [registerFace(f.bytes), f.bytes])), dpr, d.viewport.height, recordedHeights(o), o.fontFallbacks ?? {}, reachOf(t)) };
         } catch (e) {
           return densityError(e);
         }
@@ -513,7 +516,7 @@ export function nativeStyleExport(styles: NativeStyles, component: string, sourc
     // One plan lays every table out; a group's entries follow the page's, so a phone combines its tables' variants.
     const groupPlans = o.groups?.map((g) => ({ plan: planOf(g.program, g.interaction, recorded.get(t)), owned: g.owned })) ?? [];
     const merged = pagePlan === null || groupPlans.length === 0 ? pagePlan : mergedPlan(pagePlan, groupPlans.map((g) => ({ plan: g.plan as MarklessPlan, owned: g.owned })));
-    const laidOut = merged === null ? {} : { plan: merged };
+    const laidOut = merged === null ? {} : reachOf(t) === PLAN_REACHES.phone[t] ? { plan: merged } : { plan: merged, planReach: reachOf(t) };
     // A fallback face the plan's other widths find: the export's own provider finds it again, to describe it.
     for (const density of merged === null ? [] : merged.densities) {
       for (const c of density.fallbacks ?? []) {
