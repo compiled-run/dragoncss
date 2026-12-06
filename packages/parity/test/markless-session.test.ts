@@ -9,7 +9,7 @@ import { systemFontsFor } from '../src/system-fonts/provider.ts';
 
 type Shaper = never;
 type Parsed = { readonly plan: unknown };
-type Session = { readonly json: { now: { boxes: Map<unknown, unknown> } } };
+type Session = { readonly json: { now: { boxes: Map<unknown, unknown>; rowCopies: Map<unknown, never> } } };
 const harness = (await import(new URL('../../translate/harness/harness.ts', import.meta.url).href)) as {
   parseMarklessPlan(text: string): Parsed;
   runMarklessLayoutWithPlan(line: string, sent: Parsed): string;
@@ -121,6 +121,44 @@ describe('a Markless page session', () => {
     expect(compared).toBeGreaterThan(30);
   });
 
+  it('lays a long list out through changes to one row (its text, its state, rows added, removed and moved) as fresh layouts do, at 50 and 500 rows', () => {
+    delete process.env['DRAGON_STATE_GROUPS'];
+    const x0 = exportOf('rows.native-style-input.json');
+    let compared = 0;
+    for (const t of ['ios', 'android'] as const) {
+      const x = x0.targets[t]!;
+      const sent = harness.parseMarklessPlan(JSON.stringify(x.plan));
+      const shaper = systemFontsFor(t, x.dpr).shaper as never;
+      const repeat = x.planRepeats![0]!;
+      for (const n of [50, 500]) {
+        const session = harness.newMarklessSession(sent);
+        const mid = Math.floor(n / 2);
+        let rows: RowsFields[] = Array.from({ length: n }, (_, i) => ({ key: `k${i}`, assignment: i % 2 === 0 ? 1 : 3, title: `Note number ${i} about the groceries` }));
+        const edit = (i: number, change: Partial<RowsFields>): RowsFields[] => rows.map((r, j) => (j === i ? { ...r, ...change } : r));
+        const steps: [string, () => RowsFields[]][] = [
+          ['first', () => rows],
+          ['typed', () => edit(mid, { title: `${rows[mid]!.title} and bread` })],
+          ['typed until it wraps', () => edit(mid, { title: `${rows[mid]!.title}, eggs, milk and a very long list of other things to buy tonight` })],
+          ['state', () => edit(mid, { assignment: rows[mid]!.assignment === 1 ? 3 : 1 })],
+          ['added', () => [...rows.slice(0, mid), { key: 'new', assignment: 1, title: 'A row added in the middle' }, ...rows.slice(mid)]],
+          ['removed', () => rows.filter((r) => r.key !== `k${mid + 1}`)],
+          ['moved', () => [rows[rows.length - 1]!, ...rows.slice(0, rows.length - 1)]],
+          ['emptied', () => edit(mid, { title: '' })],
+          ['typed again', () => edit(mid, { title: 'Groceries' })],
+        ];
+        for (const [name, next] of steps) {
+          rows = next();
+          const line = JSON.stringify({ assignment: 1, dpr: x.dpr, viewport: x.viewport, safeArea: SAFE, rows: [{ parent: repeat.parent, template: repeat.template, rows: rows.map((r) => ({ key: r.key, assignment: r.assignment, texts: [['h6:text0', r.title]] })) }], sticky: true, textAreas: true });
+          const want = harness.runMarklessRowsLayoutWithPlan(line, sent, shaper);
+          expect(want.startsWith('["ok"'), `${t} ${n} rows, ${name}: ${want.slice(0, 200)}`).toBe(true);
+          expect(harness.runMarklessRowsLayoutInSession(line, session, shaper), `${t} ${n} rows, ${name}`).toBe(want);
+          compared++;
+        }
+      }
+    }
+    expect(compared).toBe(36);
+  });
+
   it("lays a factored page's entries out in every order a host can move between them as fresh layouts do", () => {
     process.env['DRAGON_STATE_GROUPS'] = 'always';
     const x0 = exportOf('groups.native-style-input.json');
@@ -222,6 +260,41 @@ describe('a Markless page session', () => {
       return set(o, b);
     };
     const line = (title: string): string => JSON.stringify({ assignment: 1, dpr: x.dpr, viewport: x.viewport, safeArea: SAFE, rows: [{ parent: repeat.parent, template: repeat.template, rows: [{ key: 'a', assignment: 1, texts: [['h6:text0', title]] }] }] });
+    const first = line('Groceries');
+    const want = harness.runMarklessRowsLayoutWithPlan(first, sent, shaper);
+    expect(want.startsWith('["ok"')).toBe(true);
+    expect(harness.runMarklessRowsLayoutInSession(first, session, shaper)).toBe(want);
+    const typed = line('Groceries, bread, eggs, milk and a very long list of other things to buy on the way home tonight');
+    const stale = harness.runMarklessRowsLayoutInSession(typed, session, shaper);
+    expect(stale.startsWith('["ok"')).toBe(true);
+    expect(stale).not.toBe(harness.runMarklessRowsLayoutWithPlan(typed, sent, shaper));
+  });
+
+  it("PLANTED: a session that reuses a row's copy by the row's key without comparing its texts answers a typed title stale", () => {
+    delete process.env['DRAGON_STATE_GROUPS'];
+    const x = exportOf('rows.native-style-input.json').targets.ios!;
+    const sent = harness.parseMarklessPlan(JSON.stringify(x.plan));
+    const shaper = systemFontsFor('ios', x.dpr).shaper as never;
+    const repeat = x.planRepeats![0]!;
+    const session = harness.newMarklessSession(sent);
+    // The fault: every kept copy's texts read as the same as the row's (one text, none differing).
+    type Kept = { texts: Map<string, string> };
+    const anyTexts = (): Map<string, string> => {
+      const m = new Map<string, string>();
+      Object.defineProperty(m, 'size', { get: () => 1 });
+      return m;
+    };
+    const copies = session.json.now.rowCopies;
+    const setCopies = copies.set.bind(copies);
+    copies.set = (source: unknown, inner: Map<string, Kept>) => {
+      const get = inner.get.bind(inner);
+      inner.get = (key: string) => {
+        const had = get(key);
+        return had === undefined ? undefined : { ...had, texts: anyTexts() };
+      };
+      return setCopies(source, inner);
+    };
+    const line = (title: string): string => JSON.stringify({ assignment: 1, dpr: x.dpr, viewport: x.viewport, safeArea: SAFE, rows: [{ parent: repeat.parent, template: repeat.template, rows: [{ key: 'a', assignment: 1, texts: [['h6:text0', title]] }, { key: 'b', assignment: 3, texts: [['h6:text0', 'Call the plumber']] }] }] });
     const first = line('Groceries');
     const want = harness.runMarklessRowsLayoutWithPlan(first, sent, shaper);
     expect(want.startsWith('["ok"')).toBe(true);
