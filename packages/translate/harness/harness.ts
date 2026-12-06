@@ -237,14 +237,26 @@ type JsonGen = {
   readonly found: Map<JsonValue, Map<string, JsonObj>>;
   /** Each plan variant tree's boxes and parents (indexBoxes), by the tree. */
   readonly indexes: Map<JsonValue, BoxIndex>;
+  /** Each row's copy of a template box (rowCopy), by the box's JSON node and the row's key. */
+  readonly rowCopies: Map<JsonValue, Map<string, RowCopy>>;
   boxCount: number;
+};
+
+/** A row's copy of one template box, with the texts and parts it was made from and what it added to the sink. */
+type RowCopy = {
+  readonly texts: Map<string, string>;
+  readonly parts: PlanAssignmentParts;
+  readonly copy: JsonValue;
+  readonly dashed: Map<string, PlanDashed>;
+  readonly scrollers: Map<string, boolean>;
+  readonly used: Map<string, boolean>;
 };
 
 /** The JSON nodes and boxes a page session keeps: what it made or used since its last turn (now), and before it (last). */
 type JsonKeep = { now: JsonGen; last: JsonGen };
 
 function newJsonGen(): JsonGen {
-  return { made: new Map(), boxes: new Map(), ids: new Map(), leaves: new Map(), grouped: new Map(), assignments: new Map(), found: new Map(), indexes: new Map(), boxCount: 0 };
+  return { made: new Map(), boxes: new Map(), ids: new Map(), leaves: new Map(), grouped: new Map(), assignments: new Map(), found: new Map(), indexes: new Map(), rowCopies: new Map(), boxCount: 0 };
 }
 
 function newJsonKeep(): JsonKeep {
@@ -4905,6 +4917,42 @@ function rowCopy(v: JsonValue, row: RowEntry, sink: RowSink, used: Map<string, b
   return keptJson(keep, `row@${row.key}`, v, { kind: 'obj', keys: v.keys, values });
 }
 
+function sameTexts(a: ReadonlyMap<string, string>, b: ReadonlyMap<string, string>): boolean {
+  if (a.size !== b.size) return false;
+  for (const [id, text] of a) if (b.get(id) !== text) return false;
+  return true;
+}
+
+/** rowCopy of a template box, reused from the session when the row's key, texts and parts are the ones it was made from. */
+function keptRowCopy(source: JsonValue, row: RowEntry, sink: RowSink, used: Map<string, boolean>, keep: JsonKeep | null): JsonValue {
+  if (keep === null) return rowCopy(source, row, sink, used, false, keep);
+  let now = keep.now.rowCopies.get(source);
+  if (now === undefined) {
+    now = new Map<string, RowCopy>();
+    keep.now.rowCopies.set(source, now);
+  }
+  let had = now.get(row.key);
+  if (had === undefined) {
+    const last = keep.last.rowCopies.get(source);
+    had = last === undefined ? undefined : last.get(row.key);
+  }
+  if (had !== undefined && had.parts === row.parts && sameTexts(had.texts, row.texts)) {
+    now.set(row.key, had);
+    for (const [id, d] of had.dashed) sink.dashed.set(id, d);
+    for (const [id, _on] of had.scrollers) sink.scrollers.set(id, true);
+    for (const [id, _on] of had.used) used.set(id, true);
+    return had.copy;
+  }
+  const own: RowSink = { dashed: new Map<string, PlanDashed>(), scrollers: new Map<string, boolean>(), placed: sink.placed };
+  const ownUsed = new Map<string, boolean>();
+  const copy = rowCopy(source, row, own, ownUsed, false, keep);
+  for (const [id, d] of own.dashed) sink.dashed.set(id, d);
+  for (const [id, _on] of own.scrollers) sink.scrollers.set(id, true);
+  for (const [id, _on] of ownUsed) used.set(id, true);
+  now.set(row.key, { texts: row.texts, parts: row.parts, copy, dashed: own.dashed, scrollers: own.scrollers, used: ownUsed });
+  return copy;
+}
+
 type RowEntry = { readonly key: string; readonly at: string; readonly parts: PlanAssignmentParts; readonly variant: JsonValue; readonly texts: Map<string, string>; readonly leaves: readonly string[]; readonly values: readonly number[] };
 type RowList = { readonly parent: string; readonly template: readonly string[]; readonly rows: readonly RowEntry[] };
 
@@ -4947,7 +4995,7 @@ function withRows(v: JsonValue, lists: ReadonlyMap<string, RowList>, sink: RowSi
           for (const tid of list.template) {
             const source = keptBoxJson(keep, row.variant, tid);
             if (source === null) return fail(`$.rows: the variant of row ${row.key} has no box ${tid}`);
-            items.push(rowCopy(source, row, sink, used, false, keep));
+            items.push(keptRowCopy(source, row, sink, used, keep));
           }
           for (const leaf of row.leaves) if (!used.has(leaf)) fail(`${row.at}.texts: ${leaf} is no text leaf of the row's template`);
         }
