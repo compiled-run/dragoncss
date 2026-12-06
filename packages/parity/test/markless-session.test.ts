@@ -26,10 +26,18 @@ const INPUTS = readdirSync(repoPath(DIR)).filter((f) => f.endsWith('.native-styl
 const SAFE = { top: 0, right: 0, bottom: 0, left: 0 };
 const NOTCH = { top: 47, right: 0, bottom: 34, left: 0 };
 
-const exportOf = (file: string) => {
+// Exporting an example is most of this file's time: each one is exported once, keyed by the state-groups setting it reads.
+const exports = new Map<string, ReturnType<typeof marklessStyleExport>['exported']>();
+function exportOf(file: string): ReturnType<typeof marklessStyleExport>['exported'] {
   const path = `${DIR}/${file}`;
-  return marklessStyleExport(readFileSync(repoPath(path), 'utf8'), path, undefined, 'system', undefined, true).exported;
-};
+  const key = `${process.env['DRAGON_STATE_GROUPS'] ?? ''} ${path}`;
+  let x = exports.get(key);
+  if (x === undefined) {
+    x = marklessStyleExport(readFileSync(repoPath(path), 'utf8'), path, undefined, 'system', undefined, true).exported;
+    exports.set(key, x);
+  }
+  return x;
+}
 
 type RowsFields = { readonly key: string; readonly assignment: number; readonly title: string };
 
@@ -62,10 +70,11 @@ describe('a Markless page session', () => {
     else process.env['DRAGON_STATE_GROUPS'] = was;
   });
 
-  it('lays every assignment of every example page out, forward, back and at a second safe area, as fresh layouts do', () => {
-    delete process.env['DRAGON_STATE_GROUPS'];
-    let compared = 0;
-    for (const file of INPUTS) {
+  // One test per example page, so no single test pays for exporting all of them.
+  let compared = 0;
+  for (const file of INPUTS) {
+    it(`lays every assignment of ${file} out, forward, back and at a second safe area, as fresh layouts do`, () => {
+      delete process.env['DRAGON_STATE_GROUPS'];
       const exported = exportOf(file);
       for (const t of ['ios', 'android'] as const) {
         const x = exported.targets[t];
@@ -83,7 +92,10 @@ describe('a Markless page session', () => {
           }
         }
       }
-    }
+    });
+  }
+
+  it('laid out more than 300 assignments across the example pages', () => {
     expect(compared).toBeGreaterThan(300);
   });
 
