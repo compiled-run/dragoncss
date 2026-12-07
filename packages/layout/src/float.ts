@@ -130,11 +130,12 @@ function sharesFormattingContext(ctx: Ctx, node: LayoutNode): boolean {
  */
 export function floatsBottom(ctx: Ctx, box: LayoutBox, placed: readonly Placed[], cbInline: LU): LU | null {
   let bottom: LU | null = null;
+  const byId = new Map<string, Placed>();
+  for (const x of placed) byId.set(x.frag.id, x);
   for (const k of box.children) {
     if (k.kind !== 'box' && k.kind !== 'replaced') continue;
-    let p: Placed | null = null;
-    for (const x of placed) if (x.frag.id === k.id) p = x;
-    if (p === null) continue;
+    const p = byId.get(k.id);
+    if (p === undefined) continue;
     let b: LU | null = null;
     if (isFloat(ctx, k)) {
       b = add(add(p.y, p.frag.height), resolveMarginWith(k.style.marginBottom, cbInline, ctx.faults).value);

@@ -237,14 +237,26 @@ type JsonGen = {
   readonly found: Map<JsonValue, Map<string, JsonObj>>;
   /** Each plan variant tree's boxes and parents (indexBoxes), by the tree. */
   readonly indexes: Map<JsonValue, BoxIndex>;
+  /** Each row's copy of a template box (rowCopy), by the box's JSON node and the row's key. */
+  readonly rowCopies: Map<JsonValue, Map<string, RowCopy>>;
   boxCount: number;
+};
+
+/** A row's copy of one template box, with the texts and parts it was made from and what it added to the sink. */
+type RowCopy = {
+  readonly texts: Map<string, string>;
+  readonly parts: PlanAssignmentParts;
+  readonly copy: JsonValue;
+  readonly dashed: Map<string, PlanDashed>;
+  readonly scrollers: Map<string, boolean>;
+  readonly used: Map<string, boolean>;
 };
 
 /** The JSON nodes and boxes a page session keeps: what it made or used since its last turn (now), and before it (last). */
 type JsonKeep = { now: JsonGen; last: JsonGen };
 
 function newJsonGen(): JsonGen {
-  return { made: new Map(), boxes: new Map(), ids: new Map(), leaves: new Map(), grouped: new Map(), assignments: new Map(), found: new Map(), indexes: new Map(), boxCount: 0 };
+  return { made: new Map(), boxes: new Map(), ids: new Map(), leaves: new Map(), grouped: new Map(), assignments: new Map(), found: new Map(), indexes: new Map(), rowCopies: new Map(), boxCount: 0 };
 }
 
 function newJsonKeep(): JsonKeep {
@@ -3847,6 +3859,39 @@ function planLines(t: PlanText, text: string, at: LayoutRect, m: TextMeasurer): 
   return `${out}]`;
 }
 
+function fontKey(f: TextFont): string {
+  const v = f.variantNumeric;
+  return `${q(f.family)},${h(f.size)},${h(f.letterSpacing)},${h(f.wordSpacing)},${f.smallCaps ? 1 : 0},${q(v.figure)},${q(v.spacing)},${q(v.fraction)},${v.ordinal ? 1 : 0},${v.slashedZero ? 1 : 0}`;
+}
+
+/** Everything planLines reads besides its measurer, which `measured` names. */
+function planLinesKey(measured: string, t: PlanText, text: string, at: LayoutRect): string {
+  let key = `${measured};${fontKey(t.textFont)};${q(text)};${h(at.x)},${h(at.y)}`;
+  for (const line of t.lines) {
+    key += `;${line.start},${line.cps.length},${numsHex(line.shifts)},${h(line.rect.x)},${h(line.rect.y)},${h(line.snappedTop)},${h(line.halfLeading)}`;
+    const e = line.ellipsis;
+    if (e !== null) key += `,${h(e.x)},${q(fromCodePoints(e.cps))},${fontKey(e.font)}`;
+  }
+  return key;
+}
+
+/** planLines, reused from the session for the same inputs; the session keeps as many as its answers' turns allow. */
+function keptPlanLines(session: MarklessSession, measured: string, t: PlanText, text: string, at: LayoutRect, m: TextMeasurer): string {
+  const key = planLinesKey(measured, t, text, at);
+  const now = session.lineTexts.get(key);
+  if (now !== undefined) return now;
+  const before = session.lastLineTexts.get(key);
+  const out = before !== undefined ? before : planLines(t, text, at, m);
+  if (session.lineTextCount >= SESSION_LINE_TEXTS) {
+    session.lastLineTexts = session.lineTexts;
+    session.lineTexts = new Map();
+    session.lineTextCount = 0;
+  }
+  session.lineTexts.set(key, out);
+  session.lineTextCount++;
+  return out;
+}
+
 /** A dashed or dotted box's border operations (native-style-export.ts dashedBorder), or the empty string. */
 function planDashed(d: PlanDashed, rect: LayoutRect, widths: readonly number[]): string {
   let dashed = false;
@@ -4637,7 +4682,11 @@ export type MarklessSession = {
   answers: Map<string, string>;
   lastAnswers: Map<string, string>;
   answerCount: number;
-  /** The shaper the kept rows answers were made with; another drops them. */
+  /** Each text's lines as planLines wrote them, by everything planLines reads (planLinesKey), turned as the answers are. */
+  lineTexts: Map<string, string>;
+  lastLineTexts: Map<string, string>;
+  lineTextCount: number;
+  /** The shaper the kept rows answers and line texts were made with; another drops them. */
   shaper: GlyphShaper | null;
 };
 
@@ -4648,9 +4697,11 @@ type SessionMeasurer = { readonly live: GlyphShaper | null; readonly measurer: T
 const SESSION_ENVIRONMENTS = 8;
 /** The most answers a session keeps between turns of its answers, as with SESSION_BOXES. */
 const SESSION_ANSWERS = 64;
+/** The most texts' lines a session keeps between turns of them: a page's texts in a few of its states. */
+const SESSION_LINE_TEXTS = 16384;
 
 export function newMarklessSession(sent: ParsedMarklessPlan): MarklessSession {
-  return { sent, json: newJsonKeep(), measurers: new Map(), layouts: new Map(), calls: 0, laidOut: 0, environments: 0, answers: new Map(), lastAnswers: new Map(), answerCount: 0, shaper: null };
+  return { sent, json: newJsonKeep(), measurers: new Map(), layouts: new Map(), calls: 0, laidOut: 0, environments: 0, answers: new Map(), lastAnswers: new Map(), answerCount: 0, lineTexts: new Map(), lastLineTexts: new Map(), lineTextCount: 0, shaper: null };
 }
 
 /** runMarklessLayoutWithPlan of `line`, in the page's session. */
@@ -4676,6 +4727,9 @@ export function runMarklessRowsLayoutInSession(line: string, session: MarklessSe
     session.answers = new Map();
     session.lastAnswers = new Map();
     session.answerCount = 0;
+    session.lineTexts = new Map();
+    session.lastLineTexts = new Map();
+    session.lineTextCount = 0;
     session.shaper = shaper;
   }
   const had = keptAnswer(session, key);
@@ -4905,6 +4959,45 @@ function rowCopy(v: JsonValue, row: RowEntry, sink: RowSink, used: Map<string, b
   return keptJson(keep, `row@${row.key}`, v, { kind: 'obj', keys: v.keys, values });
 }
 
+function sameTexts(a: ReadonlyMap<string, string>, b: ReadonlyMap<string, string>): boolean {
+  for (const [id, text] of a) {
+    const other = b.get(id);
+    if (other === undefined || other !== text) return false;
+  }
+  for (const [id, _text] of b) if (!a.has(id)) return false;
+  return true;
+}
+
+/** rowCopy of a template box, reused from the session when the row's key, texts and parts are the ones it was made from. */
+function keptRowCopy(source: JsonValue, row: RowEntry, sink: RowSink, used: Map<string, boolean>, keep: JsonKeep | null): JsonValue {
+  if (keep === null) return rowCopy(source, row, sink, used, false, keep);
+  let now = keep.now.rowCopies.get(source);
+  if (now === undefined) {
+    now = new Map<string, RowCopy>();
+    keep.now.rowCopies.set(source, now);
+  }
+  let had = now.get(row.key);
+  if (had === undefined) {
+    const last = keep.last.rowCopies.get(source);
+    had = last === undefined ? undefined : last.get(row.key);
+  }
+  if (had !== undefined && had.parts === row.parts && sameTexts(had.texts, row.texts)) {
+    now.set(row.key, had);
+    for (const [id, d] of had.dashed) sink.dashed.set(id, d);
+    for (const [id, _on] of had.scrollers) sink.scrollers.set(id, true);
+    for (const [id, _on] of had.used) used.set(id, true);
+    return had.copy;
+  }
+  const own: RowSink = { dashed: new Map<string, PlanDashed>(), scrollers: new Map<string, boolean>(), placed: sink.placed };
+  const ownUsed = new Map<string, boolean>();
+  const copy = rowCopy(source, row, own, ownUsed, false, keep);
+  for (const [id, d] of own.dashed) sink.dashed.set(id, d);
+  for (const [id, _on] of own.scrollers) sink.scrollers.set(id, true);
+  for (const [id, _on] of ownUsed) used.set(id, true);
+  now.set(row.key, { texts: row.texts, parts: row.parts, copy, dashed: own.dashed, scrollers: own.scrollers, used: ownUsed });
+  return copy;
+}
+
 type RowEntry = { readonly key: string; readonly at: string; readonly parts: PlanAssignmentParts; readonly variant: JsonValue; readonly texts: Map<string, string>; readonly leaves: readonly string[]; readonly values: readonly number[] };
 type RowList = { readonly parent: string; readonly template: readonly string[]; readonly rows: readonly RowEntry[] };
 
@@ -4947,7 +5040,7 @@ function withRows(v: JsonValue, lists: ReadonlyMap<string, RowList>, sink: RowSi
           for (const tid of list.template) {
             const source = keptBoxJson(keep, row.variant, tid);
             if (source === null) return fail(`$.rows: the variant of row ${row.key} has no box ${tid}`);
-            items.push(rowCopy(source, row, sink, used, false, keep));
+            items.push(keptRowCopy(source, row, sink, used, keep));
           }
           for (const leaf of row.leaves) if (!used.has(leaf)) fail(`${row.at}.texts: ${leaf} is no text leaf of the row's template`);
         }
@@ -5359,7 +5452,7 @@ function marklessLayout(o: JsonObj, live: GlyphShaper | null, session: MarklessS
     for (const t of textLines) {
       const text = texts.get(t.id);
       const at = abs.get(t.id);
-      if (text !== undefined && at !== undefined) lines.set(t.id, planLines(t, text, at, measurer));
+      if (text !== undefined && at !== undefined) lines.set(t.id, session === null ? planLines(t, text, at, measurer) : keptPlanLines(session, measurerKey(dpr, live), t, text, at, measurer));
     }
     if (hasNaturals && !faults.runtimeFollowsDeviceCheckSkipped) followedInlineCheck(loading, measurer, abs, textLines);
     // Without planted faults the layout above is the one the scroll ranges and metrics would make again: it is used for both.

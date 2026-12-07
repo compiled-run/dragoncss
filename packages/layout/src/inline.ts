@@ -10,8 +10,8 @@ import type { WrapCandidate } from './text-wrap.ts';
 import { linePenaltyOf, scoreBreakPoints } from './text-wrap.ts';
 import type { Frag, Placed, Point } from './box.ts';
 import { hasPercent, resolveBorder, resolveLength } from './box.ts';
-import type { Ctx } from './block.ts';
-import { directionOf } from './block.ts';
+import type { Ctx, PlacedLinesMemo } from './block.ts';
+import { directionOf, memoAnswers, notedSince, noteAgain } from './block.ts';
 import type { LineBreakFaults } from './linebreak.ts';
 import { asciiPairBreaks } from './linebreak.ts';
 import type { FontMetrics } from './text.ts';
@@ -2090,7 +2090,21 @@ function intrinsicIndentOf(ctx: Ctx, box: LayoutBox, lineWidth: LU): LU {
  * line-break reference all read it. A leaf that shows nothing on a line has no piece there.
  */
 export function placeLines(ctx: Ctx, box: LayoutBox, available: LU): PlacedLine[] {
-  return placeIfcLines(ctx, box, buildIfc(ctx, box), available);
+  const kept = ctx.placed.get(box);
+  if (kept !== undefined) {
+    for (const m of kept) {
+      if (m.available === available && memoAnswers(ctx, m.sure)) {
+        noteAgain(ctx, m.why);
+        return m.lines;
+      }
+    }
+  }
+  const before = ctx.widthDependence.length;
+  const lines = placeIfcLines(ctx, box, buildIfc(ctx, box), available);
+  const memo: PlacedLinesMemo = { available, lines, why: notedSince(ctx, before), sure: before === 0 };
+  if (kept === undefined) ctx.placed.set(box, [memo]);
+  else kept.push(memo);
+  return lines;
 }
 
 export function placeIfcLines(ctx: Ctx, box: LayoutBox, ifc: Ifc, available: LU): PlacedLine[] {
