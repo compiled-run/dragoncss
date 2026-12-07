@@ -500,11 +500,11 @@ fun rtInterpolate_applyTransformOps(start: Matrix2D, ops: JsArray<TransformOp>, 
   var m: Matrix2D = start
   // ts: packages/layout/src/rt-interpolate.ts:353
   run {
-    val _a350 = ops
-    var _i350 = 0
-    while (_i350 < _a350.size) {
-      val op: TransformOp = _a350[_i350]
-      _i350++
+    val _a352 = ops
+    var _i352 = 0
+    while (_i352 < _a352.size) {
+      val op: TransformOp = _a352[_i352]
+      _i352++
       val fam: String = rtInterpolate_family(op.fn)
       // ts: packages/layout/src/rt-interpolate.ts:355
       if (jsStrEq(fam, "translate")) {
@@ -600,11 +600,11 @@ fun rtInterpolate_multiplySmall(digits: JsArray<Double>, factor: Double): JsArra
   var carry: Double = 0.0
   // ts: packages/layout/src/rt-interpolate.ts:410
   run {
-    val _a351 = digits
-    var _i351 = 0
-    while (_i351 < _a351.size) {
-      val d: Double = _a351[_i351]
-      _i351++
+    val _a353 = digits
+    var _i353 = 0
+    while (_i353 < _a353.size) {
+      val d: Double = _a353[_i353]
+      _i353++
       val t: Double = ((d * factor) + carry)
       val q: Double = rtEasing_floorOf((t / 10.0))
       jsPush(out, (t - (q * 10.0)))

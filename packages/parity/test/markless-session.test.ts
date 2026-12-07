@@ -160,6 +160,33 @@ describe('a Markless page session', () => {
     expect(compared).toBe(36);
   });
 
+  it('lays pages out at every width of a window dragged wider and back, past the kept environments, as fresh layouts do', () => {
+    delete process.env['DRAGON_STATE_GROUPS'];
+    const widths = [...Array.from({ length: 16 }, (_, k) => 320 + k * 67), ...Array.from({ length: 16 }, (_, k) => 1385 - k * 61)];
+    let compared = 0;
+    for (const file of ['rows.native-style-input.json', 'fluid.native-style-input.json']) {
+      const x0 = exportOf(file);
+      for (const t of ['ios', 'android'] as const) {
+        const x = x0.targets[t]!;
+        const sent = harness.parseMarklessPlan(JSON.stringify(x.plan));
+        const shaper = systemFontsFor(t, x.dpr).shaper as never;
+        const repeat = x.planRepeats?.[0];
+        const session = harness.newMarklessSession(sent);
+        for (const width of widths) {
+          const viewport = { width, height: x.viewport.height };
+          const safeArea = { ...SAFE, left: width % 5 };
+          const rows = repeat === undefined ? {} : { rows: [{ parent: repeat.parent, template: repeat.template, rows: rowsJourney()[4]!.map((r) => ({ key: r.key, assignment: r.assignment, texts: [['h6:text0', r.title]] })) }] };
+          const line = JSON.stringify({ assignment: repeat === undefined ? 0 : 1, dpr: x.dpr, viewport, safeArea, ...rows, sticky: true, textAreas: true });
+          const want = repeat === undefined ? harness.runMarklessLayoutWithPlan(line, sent) : harness.runMarklessRowsLayoutWithPlan(line, sent, shaper);
+          const got = repeat === undefined ? harness.runMarklessLayoutInSession(line, session) : harness.runMarklessRowsLayoutInSession(line, session, shaper);
+          expect(got, `${file} ${t} at ${width}`).toBe(want);
+          if (want.startsWith('["ok"')) compared++;
+        }
+      }
+    }
+    expect(compared).toBe(128);
+  });
+
   it("lays a factored page's entries out in every order a host can move between them as fresh layouts do", () => {
     process.env['DRAGON_STATE_GROUPS'] = 'always';
     const x0 = exportOf('groups.native-style-input.json');

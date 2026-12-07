@@ -60,7 +60,7 @@ import type {
   VerticalAlignValue,
   ViewportLength,
 } from './input.ts';
-import type { EngineFaults } from './block.ts';
+import type { EngineFaults, SharedLayouts } from './block.ts';
 import { calcHasPercent, evaluateCalc, resolveCalc } from './calc.ts';
 import { menuListInnerInsets, textAreaScrollbar, zoomTrackLength } from './controls.ts';
 import type { FontLengths, TextMeasurer } from './text.ts';
@@ -130,6 +130,8 @@ type Env = {
   readonly node: string;
   /** Each box already resolved in this environment (block.ts KeptLayouts), or null to resolve every box. */
   readonly resolved: Map<LayoutBox | ControlBox, LayoutBox | ControlBox> | null;
+  /** What this environment shares with others of another viewport or safe area (block.ts SharedLayouts), or null. */
+  readonly shared: SharedLayouts | null;
 };
 
 /** Blink's initial font size (medium), which planted fault rootFontSizeIgnored reads for rem. */
@@ -151,13 +153,20 @@ export function applyEnvironment(input: LayoutInput, faults: EngineFaults): Layo
 
 /** The input resolved for its environment with the measurer's font metrics, in zoomed px with devicePixelRatio 1. */
 export function resolveEnvironment(input: LayoutInput, faults: EngineFaults, measurer: TextMeasurer): LayoutInput {
-  return resolveEnvironmentKept(input, faults, measurer, null);
+  return resolveEnvironmentKept(input, faults, measurer, null, null);
 }
 
-/** resolveEnvironment, reading and adding to `resolved`, which holds boxes resolved in this same environment. */
-export function resolveEnvironmentKept(input: LayoutInput, faults: EngineFaults, measurer: TextMeasurer, resolved: Map<LayoutBox | ControlBox, LayoutBox | ControlBox> | null): LayoutInput {
+/**
+ * resolveEnvironment, reading and adding to `resolved`, which holds boxes resolved in this same environment, and to `shared`, which
+ * holds what environments of another viewport or safe area share.
+ */
+export function resolveEnvironmentKept(input: LayoutInput, faults: EngineFaults, measurer: TextMeasurer, resolved: Map<LayoutBox | ControlBox, LayoutBox | ControlBox> | null, shared: SharedLayouts | null): LayoutInput {
   const z = input.devicePixelRatio;
-  if (z === 1 && !boxNeedsEnvironment(input.root, faults)) return input;
+  if (z === 1 && !boxNeedsEnvironment(input.root, faults)) {
+    // No box reads the environment, so each is laid out as it is, alike in every viewport.
+    if (shared !== null) markFree(input.root, shared);
+    return input;
+  }
   const u = input.viewportUnits;
   const large = viewportBase(u.large.width, u.large.height, z, faults);
   const env: Env = {
@@ -173,6 +182,7 @@ export function resolveEnvironmentKept(input: LayoutInput, faults: EngineFaults,
     faults,
     node: input.root.id,
     resolved,
+    shared,
   };
   const viewport = z === 1 ? input.viewport : { width: zoomViewportPx(input.viewport.width, z), height: zoomViewportPx(input.viewport.height, z) };
   return { viewport, devicePixelRatio: 1, viewportUnits: input.viewportUnits, safeArea: input.safeArea, rootFontSize: input.rootFontSize, root: resolveBox(input.root, env) };
@@ -257,10 +267,55 @@ function atElement(parent: Env, id: string, s: LayoutStyle): Env {
 function resolveBox(b: LayoutBox, parent: Env): LayoutBox {
   const kept = parent.resolved === null ? undefined : parent.resolved.get(b);
   if (kept !== undefined && kept.kind === 'box') return kept;
+  const shared = sharedResolved(b, parent);
+  if (shared !== undefined && shared.kind === 'box') return shared;
   const env = atElement(parent, b.id, b.style);
   const r: LayoutBox = { kind: 'box', id: b.id, boxType: b.boxType, style: resolveStyle(b.style, env), strut: resolveStrutOf(b, env), marker: b.marker === null ? null : resolveMarker(b.marker, env), children: resolveChildren(b.children, env) };
-  if (parent.resolved !== null) parent.resolved.set(b, r);
+  keepResolved(b, r, parent);
   return r;
+}
+
+/** The box resolved for `b` in an environment of another viewport or safe area, when `b`'s subtree reads neither; it is kept here too. */
+function sharedResolved(b: LayoutBox | ControlBox, env: Env): LayoutBox | ControlBox | undefined {
+  if (env.shared === null) return undefined;
+  const had = env.shared.resolved.get(b);
+  if (had !== undefined && env.resolved !== null) env.resolved.set(b, had);
+  return had;
+}
+
+/** Keeps `r`, resolved for `b`, in this environment, and for every viewport and safe area when `b`'s subtree reads neither. */
+function keepResolved(b: LayoutBox | ControlBox, r: LayoutBox | ControlBox, env: Env): void {
+  if (env.resolved !== null) env.resolved.set(b, r);
+  if (env.shared === null || boxReadsViewport(b, env.shared)) return;
+  env.shared.resolved.set(b, r);
+  markFree(r, env.shared);
+}
+
+/** Marks a box laid out and its descendants as holding no viewport or safe-area value. */
+function markFree(b: LayoutBox | ControlBox, shared: SharedLayouts): void {
+  if (shared.free.has(b)) return;
+  shared.free.set(b, true);
+  for (const c of b.children) if (c.kind === 'box' || c.kind === 'control') markFree(c, shared);
+}
+
+/** Whether an input box's subtree reads the viewport or the safe area (boxDependencies), each box answered once. */
+function boxReadsViewport(b: LayoutBox | ControlBox, shared: SharedLayouts): boolean {
+  const had = shared.readsViewport.get(b);
+  if (had !== undefined) return had;
+  const out = noDependencies();
+  styleDependencies(b.style, out);
+  if (b.strut !== null) fontDependencies(b.strut.font, b.strut.lineHeight, out);
+  if (b.kind === 'box' && b.marker !== null) fontDependencies(b.marker.font, b.marker.lineHeight, out);
+  let reads = false;
+  for (const c of b.children) {
+    if (c.kind === 'box' || c.kind === 'control') {
+      if (boxReadsViewport(c, shared)) reads = true;
+    } else if (c.kind === 'replaced') styleDependencies(c.style, out);
+    else inlineDependencies(c, out);
+  }
+  if (out.small || out.large || out.dynamic || out.safeArea) reads = true;
+  shared.readsViewport.set(b, reads);
+  return reads;
 }
 
 function resolveStrutOf(b: LayoutBox | ControlBox, env: Env): LineStrut | null {
@@ -275,8 +330,10 @@ function resolveChildren(children: readonly (LayoutBox | ControlBox | ReplacedLe
 function resolveControl(b: ControlBox, parent: Env): ControlBox {
   const kept = parent.resolved === null ? undefined : parent.resolved.get(b);
   if (kept !== undefined && kept.kind === 'control') return kept;
+  const shared = sharedResolved(b, parent);
+  if (shared !== undefined && shared.kind === 'control') return shared;
   const r = resolveControlOnce(b, parent);
-  if (parent.resolved !== null) parent.resolved.set(b, r);
+  keepResolved(b, r, parent);
   return r;
 }
 

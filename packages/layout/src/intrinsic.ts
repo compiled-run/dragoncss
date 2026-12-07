@@ -23,7 +23,8 @@ const NONE: NoneValue = { kind: 'none' };
 // CalculateMinMaxSizesIgnoringChildren). css-contain-2 §3.1: under size or inline-size containment it is contain-intrinsic-width, none
 // being 0.
 export function intrinsicContentInlineSize(ctx: Ctx, node: LayoutBox | ControlBox, kind: IntrinsicKind): LU {
-  const kept = ctx.intrinsics.get(node);
+  const memos = ctx.shared !== null && ctx.shared.free.has(node) ? ctx.shared.intrinsics : ctx.intrinsics;
+  const kept = memos.get(node);
   if (kept !== undefined) {
     for (const m of kept) {
       if (m.kind === kind && memoAnswers(ctx, m.sure)) {
@@ -35,7 +36,7 @@ export function intrinsicContentInlineSize(ctx: Ctx, node: LayoutBox | ControlBo
   const before = ctx.widthDependence.length;
   const size = intrinsicContentInlineSizeOnce(ctx, node, kind);
   const memo: IntrinsicMemo = { kind, size, why: notedSince(ctx, before), sure: before === 0 };
-  if (kept === undefined) ctx.intrinsics.set(node, [memo]);
+  if (kept === undefined) memos.set(node, [memo]);
   else kept.push(memo);
   return size;
 }

@@ -103,7 +103,7 @@ export function layoutWithInflowKept(given: LayoutInput, measurer: TextMeasurer,
 
 /** resolvedInput without planted faults, reusing and adding to the boxes `kept` resolved in this environment. */
 export function resolvedInputKept(given: LayoutInput, measurer: TextMeasurer, kept: KeptLayouts): LayoutInput {
-  return resolveEnvironmentKept(given, NO_ENGINE_FAULTS, layoutMeasurer(measurer, NO_ENGINE_FAULTS), kept.resolved);
+  return resolveEnvironmentKept(given, NO_ENGINE_FAULTS, layoutMeasurer(measurer, NO_ENGINE_FAULTS), kept.resolved, kept.shared);
 }
 
 function layoutWithEdges(given: LayoutInput, measurer: TextMeasurer, faults: EngineFaults, gridFaults: GridFaults, lineEdges: LineEdges, kept: KeptLayouts | null): LayoutWithInflow {

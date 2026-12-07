@@ -123,11 +123,11 @@ public func rtInteraction_checkInteractionTables(_ t: InteractionTables, _ state
   let lengths: JsArray<Double> = JsArray<Double>([jsLength(t.focusable), jsLength(t.touchConsumesTap), jsLength(t.keyboardInput), jsLength(t.chainOf), jsLength(t.activeChainOf), jsLength(t.pointerFocusOf), jsLength(t.keyboardFocusOf), jsLength(t.forcedHoverOf), jsLength(t.forcedActiveOf), jsLength(t.forcedFocusOf), jsLength(t.forcedFocusVisibleOf)])
   // ts: packages/layout/src/rt-interaction.ts:120
   do {
-    let _a349 = lengths
-    var _i349 = 0
-    while _i349 < _a349.items.count {
-      let l: Double = _a349.items[_i349]
-      _i349 += 1
+    let _a351 = lengths
+    var _i351 = 0
+    while _i351 < _a351.items.count {
+      let l: Double = _a351.items[_i351]
+      _i351 += 1
       // ts: packages/layout/src/rt-interaction.ts:120
       if (l != n) {
         throw try InteractionError(jsConcat(S.s614, jsNumberToString(l), S.s41, jsNumberToString(n), S.s40))

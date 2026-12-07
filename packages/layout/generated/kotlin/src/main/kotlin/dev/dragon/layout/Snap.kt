@@ -27,11 +27,11 @@ fun snap_snapEdges(boxes: JsArray<LayoutRect>): JsArray<SnappedRect> {
   val out: JsArray<SnappedRect> = jsArrayOf<SnappedRect>()
   // ts: packages/layout/src/snap.ts:32
   run {
-    val _a423 = boxes
-    var _i423 = 0
-    while (_i423 < _a423.size) {
-      val b: LayoutRect = _a423[_i423]
-      _i423++
+    val _a425 = boxes
+    var _i425 = 0
+    while (_i425 < _a425.size) {
+      val b: LayoutRect = _a425[_i425]
+      _i425++
       val r: LayoutRect? = abs.get(b.id)
       // ts: packages/layout/src/snap.ts:34
       if ((r == null)) {
