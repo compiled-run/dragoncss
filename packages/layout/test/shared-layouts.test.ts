@@ -3,7 +3,7 @@
 import { describe, expect, it } from 'vitest';
 import { newKeptLayouts, newSharedLayouts, NO_ENGINE_FAULTS, type IntrinsicMemo, type SharedLayouts } from '../src/block.ts';
 import { NO_GRID_FAULTS } from '../src/grid.ts';
-import type { GridContainerStyle, GridItemStyle, LayoutBox, LayoutInput, LayoutLength, TrackSize } from '../src/index.ts';
+import type { ControlBox, GridContainerStyle, GridItemStyle, LayoutBox, LayoutInput, TrackSize } from '../src/index.ts';
 import { ahemMeasurer } from '../src/index.ts';
 import { layoutWithInflow, layoutWithInflowKept, resolvedInput, resolvedInputKept } from '../src/layout.ts';
 import { box, neutralEnvironment, px, text } from './helpers.ts';
@@ -15,8 +15,9 @@ const grid: GridContainerStyle = {
   templateColumns: [{ count: 4, sizes: [fr] }], templateRows: [], autoColumns: [AUTO], autoRows: [AUTO], explicitColumnCount: 4, explicitRowCount: 0,
   autoRepeatColumns: null, autoRepeatRows: null, autoFlow: 'row', dense: false, justifyItems: 'normal',
 };
-const vw = (value: number): LayoutLength => ({ kind: 'calc', range: 'non-negative', expr: { kind: 'viewport', value, axis: 'width', size: 'large' } });
-const safeLeft: LayoutLength = { kind: 'calc', range: 'non-negative', expr: { kind: 'env', value: 1, side: 'left' } };
+type Padding = LayoutBox['style']['paddingLeft'];
+const vw = (value: number): Padding => ({ kind: 'calc', range: 'non-negative', expr: { kind: 'viewport', value, axis: 'width', size: 'large' } });
+const safeLeft: Padding = { kind: 'calc', range: 'non-negative', expr: { kind: 'env', value: 1, side: 'left' } };
 
 function card(i: number, over: Partial<LayoutBox['style']> = {}): LayoutBox {
   return box(`card${i}`, { gridItem: item, paddingLeft: px(8), paddingRight: px(8), ...over }, [box(`title${i}`, {}, [text(`text${i}`, `XX XXXX ${'X'.repeat(3 + (i % 5))} XXX`)])]);
@@ -36,9 +37,9 @@ function at(root: LayoutBox, width: number, dpr: number): LayoutInput {
 /** Widths a window is dragged through: up past the session's eight environments and back down. */
 const WIDTHS = [...Array.from({ length: 24 }, (_, k) => 320 + k * 53), ...Array.from({ length: 24 }, (_, k) => 1539 - k * 47)];
 
-class Counted extends Map<unknown, IntrinsicMemo[]> {
+class Counted extends Map<LayoutBox | ControlBox, IntrinsicMemo[]> {
   hits = 0;
-  override get(k: unknown): IntrinsicMemo[] | undefined {
+  override get(k: LayoutBox | ControlBox): IntrinsicMemo[] | undefined {
     const v = super.get(k);
     if (v !== undefined) this.hits++;
     return v;
