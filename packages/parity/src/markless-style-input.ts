@@ -13,6 +13,7 @@ import { referenceMeasurer } from './native-host.ts';
 import { systemMeasurer } from './system-fonts/measurer.ts';
 import { registerFace } from './text-shaper-host.ts';
 import { FONT_REFERENCE_MAP } from './font-reference.ts';
+import type { PlanReachName } from './markless-plan.ts';
 import { checkPlan, HEIGHT_FEATURES, heightDependence, hexBits, PLAN_HEIGHTS, planAnswers, planRowsAnswers, planStateProgram, slottedLayout } from './markless-plan.ts';
 import type { MarklessPlan } from './markless-plan.ts';
 import { withFontMapAssets } from './fixture-groups/fonts.ts';
@@ -796,12 +797,12 @@ export function marklessCompiledTargets(parsed: MarklessStyleInput, fonts: reado
  * `decoded`: the sfnt of each WOFF or WOFF2 author font, by its path relative to the input (DECODED_FONTS_DIR), which the export
  * lists with `from: 'input'` and the caller writes there.
  */
-export function marklessStyleExport(inputText: string, inputPath: string, readFile?: (file: string) => Uint8Array, mode: MarklessFonts = 'pinned', at?: MarklessAtSize, plan = false, faults?: CompilerFaults): { readonly input: FrontEndResult; readonly exported: MarklessStyleExport; readonly decoded: readonly { readonly file: string; readonly bytes: Uint8Array }[] } {
+export function marklessStyleExport(inputText: string, inputPath: string, readFile?: (file: string) => Uint8Array, mode: MarklessFonts = 'pinned', at?: MarklessAtSize, plan = false, faults?: CompilerFaults, reach: PlanReachName = 'phone'): { readonly input: FrontEndResult; readonly exported: MarklessStyleExport; readonly decoded: readonly { readonly file: string; readonly bytes: Uint8Array }[] } {
   const parsed = parseMarklessStyleInput(inputText);
   if ((parsed.fonts ?? []).length + (parsed.images ?? []).length > 0 && readFile === undefined) fail('the input names font or image files, and no reader for them was given');
   const fonts = readFile === undefined ? [] : marklessFontFiles(parsed, readFile);
   const images = readFile === undefined ? [] : marklessImageFiles(parsed, readFile);
-  const done = exportMarkless(parsed, inputText, inputPath, fonts, mode, at, plan, images, faults);
+  const done = exportMarkless(parsed, inputText, inputPath, fonts, mode, at, plan, images, faults, reach);
   const slots = parsed.slots ?? [];
   if (slots.length === 0) return { ...done, exported: withSamePlanLayout(done.exported, []) };
   if (!plan) fail(`${parsed.component} has style values that follow state (slots ${slots.map((s) => s.id).join(', ')}), which a phone applies only with the layout plan (--plan)`);
@@ -1020,9 +1021,9 @@ const planNamesOf = (a: ExportAssignment, rename: (id: string) => string): (read
 /** Every interaction state's assignment of a target, in level order. */
 const interactionStates = (x: Pick<ExportTarget, 'interaction'>): readonly ExportAssignment[] => x.interaction?.levels.flatMap((l) => l.states) ?? [];
 
-function exportMarkless(parsed: MarklessStyleInput, inputText: string, inputPath: string, fonts: readonly MarklessFontFile[], mode: MarklessFonts, at: MarklessAtSize | undefined, plan: boolean, images: readonly MarklessImageFile[] = [], faults?: CompilerFaults): { readonly input: FrontEndResult; readonly styles: NativeStyles; readonly exported: MarklessStyleExport; readonly decoded: readonly { readonly file: string; readonly bytes: Uint8Array }[] } {
+function exportMarkless(parsed: MarklessStyleInput, inputText: string, inputPath: string, fonts: readonly MarklessFontFile[], mode: MarklessFonts, at: MarklessAtSize | undefined, plan: boolean, images: readonly MarklessImageFile[] = [], faults?: CompilerFaults, reach: PlanReachName = 'phone'): { readonly input: FrontEndResult; readonly styles: NativeStyles; readonly exported: MarklessStyleExport; readonly decoded: readonly { readonly file: string; readonly bytes: Uint8Array }[] } {
   const { input, styles, compiled, devices } = compileMarkless(parsed, inputText, inputPath, fonts, mode, at, images, faults);
-  const raw = nativeStyleExport(styles, parsed.component, inputPath, devices, fonts.map((f) => ({ id: f.id, file: f.sfntFile, bytes: f.sfnt })), mode === 'system' ? systemFontsFor : null, plan);
+  const raw = nativeStyleExport(styles, parsed.component, inputPath, devices, fonts.map((f) => ({ id: f.id, file: f.sfntFile, bytes: f.sfnt })), mode === 'system' ? systemFontsFor : null, plan, reach);
   const rekey = cellKey(parsed);
   const cellValues = (a: ExportAssignment): Record<string, unknown> => Object.fromEntries(Object.entries(a.values).map(([k, v]) => [rekey(k), v]));
   const dragonIds = dragonNodeIds(parsed);

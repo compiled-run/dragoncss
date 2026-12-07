@@ -7,7 +7,7 @@ import { describe, expect, it } from 'vitest';
 import { checkMarklessExport, marklessStyleExport, marklessTextHeightProof } from '../src/markless-style-input.ts';
 import { paintRows } from '../src/markless-style-compare.ts';
 import type { MarklessPlan } from '../src/markless-plan.ts';
-import { heightDependence, PLAN_DENSITIES, planWidths } from '../src/markless-plan.ts';
+import { heightDependence, PLAN_DENSITIES, PLAN_REACHES, planWidths } from '../src/markless-plan.ts';
 import type { ExportNode } from '../src/native-style-export.ts';
 import { repoPath } from '../src/paths.ts';
 import { checkboxColors } from '../../dragon/src/forms/checkbox.ts';
@@ -373,6 +373,36 @@ describe('the layout plan of a Markless export', () => {
       expect(moved[0]).toBe('ok');
       const d = stickyShift(c, fromRaw(0), fromRaw(Math.floor(scroll * LU_PER_PX)));
       expect([hexBits(moved[1][0]![1]), hexBits(moved[1][0]![2])], `${scroll}`).toEqual([d.dx / LU_PER_PX, d.dy / LU_PER_PX]);
+    }
+  });
+
+  it('records a Mac reach only when asked: the iOS plan at 1x and 2x to 2560 css px, which lays out on the device as the export does', () => {
+    const text = readFileSync(repoPath(FLUID), 'utf8');
+    const phone = marklessStyleExport(text, FLUID, undefined, 'system', undefined, true).exported;
+    expect(phone.targets.ios!.planReach).toBeUndefined();
+    expect(phone.targets.android!.planReach).toBeUndefined();
+    expect(planWidths(1, PLAN_REACHES.mac.ios.widths).at(-1)).toBe(2560);
+    for (const [width, height, dpr] of [[1920, 1055, 1], [2560, 1600, 2], [1100, 700, 2]] as const) {
+      const at = { viewport: { width, height }, dpr };
+      const mac = marklessStyleExport(text, FLUID, undefined, 'system', { ios: at, android: at }, true, undefined, 'mac').exported;
+      const x = mac.targets.ios!;
+      expect(x.planReach).toEqual(PLAN_REACHES.mac.ios);
+      expect(x.plan!.densities.map((d) => d.dpr)).toEqual([1, 2]);
+      expect(mac.targets.android!.planReach).toBeUndefined();
+      expect(mac.targets.android!.plan!.densities.map((d) => d.dpr)).toEqual(PLAN_DENSITIES.android);
+      let compared = 0;
+      x.assignments.forEach((a, k) => {
+        const names = new Map(x.planNames?.[k] ?? []);
+        const out = deviceLayout(x.plan!, k, width, height, dpr);
+        expect(out[0]).toBe('ok');
+        const got = new Map((out[2] as unknown[][]).map((n) => [names.get(n[0] as string) ?? (n[0] as string), decode(n.slice(1))]));
+        for (const n of a.nodes) {
+          if (n.frame === null) continue;
+          expect(got.get(n.id), `ios at ${width} x ${height} and ${dpr}x, assignment ${k} node ${n.id}`).toEqual(exportGeometry(n));
+          compared++;
+        }
+      });
+      expect(compared).toBeGreaterThan(0);
     }
   });
 

@@ -2,27 +2,34 @@
 // (markless.native-style-input/0) to its dragon.native-style-export/1 (or /2 when its states are factored into groups), compiled as the device lanes compile
 // (docs/markless-native-styles.md "From a Markless style input"), and the decoded sfnt of each WOFF or WOFF2 author font beside the
 // (docs/system-fonts.md; `--fonts pinned` for the stated reference's pinned faces); `--plan` adds each target's layout plan, for a
-// phone that lays the page out at its own size (markless-plan.ts). Exits 1 naming every error.
+// phone that lays the page out at its own size (markless-plan.ts); `--plan-reach mac` records it for a Mac window instead of a phone's
+// (PLAN_REACHES). Exits 1 naming every error.
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { dirname, resolve } from 'node:path';
 import { marklessStyleExport } from '../markless-style-input.ts';
+import type { PlanReachName } from '../markless-plan.ts';
+import { PLAN_REACHES } from '../markless-plan.ts';
 import { serializeNativeStyleExport } from '../native-style-export.ts';
 import { traceStage } from '../export-trace.ts';
 
 const given = process.argv.slice(2).filter((a) => a !== '--');
 const plan = given.includes('--plan');
-const all = given.filter((a) => a !== '--plan');
-const at = all.indexOf('--fonts');
-const mode = at < 0 ? 'system' : all[at + 1];
-const args = at < 0 ? all : all.filter((_, i) => i !== at && i !== at + 1);
-if (args.length !== 2 || (mode !== 'system' && mode !== 'pinned')) {
-  console.error('usage: pnpm run markless:style-export -- <native-style-input.json> <native-style.json> [--fonts system|pinned] [--plan]');
+const flagged = given.filter((a) => a !== '--plan');
+const option = (name: string, absent: string): string | undefined => {
+  const i = flagged.indexOf(name);
+  return i < 0 ? absent : flagged.splice(i, 2)[1];
+};
+const mode = option('--fonts', 'system');
+const reach = option('--plan-reach', 'phone') ?? '';
+const args = flagged;
+if (args.length !== 2 || (mode !== 'system' && mode !== 'pinned') || !(reach in PLAN_REACHES) || (reach !== 'phone' && !plan)) {
+  console.error(`usage: pnpm run markless:style-export -- <native-style-input.json> <native-style.json> [--fonts system|pinned] [--plan [--plan-reach ${Object.keys(PLAN_REACHES).join('|')}]]`);
   process.exit(2);
 }
 // pnpm runs a script in the repository root; relative paths are the caller's.
 const [inputPath, outputPath] = args.map((a) => resolve(process.env['INIT_CWD'] ?? process.cwd(), a)) as [string, string];
 try {
-  const { exported, decoded } = marklessStyleExport(readFileSync(inputPath, 'utf8'), args[0] as string, (file) => readFileSync(resolve(dirname(inputPath), file)), mode, undefined, plan);
+  const { exported, decoded } = marklessStyleExport(readFileSync(inputPath, 'utf8'), args[0] as string, (file) => readFileSync(resolve(dirname(inputPath), file)), mode, undefined, plan, undefined, reach as PlanReachName);
   for (const f of decoded) {
     const path = resolve(dirname(inputPath), f.file);
     mkdirSync(dirname(path), { recursive: true });
