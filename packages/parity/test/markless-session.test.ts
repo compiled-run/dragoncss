@@ -10,7 +10,8 @@ import { systemFontsFor } from '../src/system-fonts/provider.ts';
 type Shaper = never;
 type Parsed = { readonly plan: unknown };
 type KeptRowCopy = { texts: Map<string, string> };
-type Session = { readonly json: { now: { boxes: Map<unknown, unknown>; rowCopies: Map<unknown, Map<string, KeptRowCopy>> } } };
+type KeptTextLines = { readonly lines: readonly unknown[]; written: unknown };
+type Session = { readonly json: { now: { boxes: Map<unknown, unknown>; rowCopies: Map<unknown, Map<string, KeptRowCopy>> } }; textMemos: Map<{ readonly id: string }, KeptTextLines> };
 const harness = (await import(new URL('../../translate/harness/harness.ts', import.meta.url).href)) as {
   parseMarklessPlan(text: string): Parsed;
   runMarklessLayoutWithPlan(line: string, sent: Parsed): string;
@@ -293,6 +294,33 @@ describe('a Markless page session', () => {
     expect(want.startsWith('["ok"')).toBe(true);
     expect(harness.runMarklessRowsLayoutInSession(first, session, shaper)).toBe(want);
     const typed = line('Groceries, bread, eggs, milk and a very long list of other things to buy on the way home tonight');
+    const stale = harness.runMarklessRowsLayoutInSession(typed, session, shaper);
+    expect(stale.startsWith('["ok"')).toBe(true);
+    expect(stale).not.toBe(harness.runMarklessRowsLayoutWithPlan(typed, sent, shaper));
+  });
+
+  it("PLANTED: a session whose kept lines of an unchanged row's text are emptied answers that text without its lines", () => {
+    delete process.env['DRAGON_STATE_GROUPS'];
+    const x = exportOf('rows.native-style-input.json').targets.ios!;
+    const sent = harness.parseMarklessPlan(JSON.stringify(x.plan));
+    const shaper = systemFontsFor('ios', x.dpr).shaper as never;
+    const repeat = x.planRepeats![0]!;
+    const session = harness.newMarklessSession(sent);
+    const line = (second: string): string => JSON.stringify({ assignment: 1, dpr: x.dpr, viewport: x.viewport, safeArea: SAFE, rows: [{ parent: repeat.parent, template: repeat.template, rows: [{ key: 'a', assignment: 1, texts: [['h6:text0', 'Groceries']] }, { key: 'b', assignment: 1, texts: [['h6:text0', second]] }] }], sticky: true, textAreas: true });
+    const first = line('Bread');
+    const want = harness.runMarklessRowsLayoutWithPlan(first, sent, shaper);
+    expect(want.startsWith('["ok"')).toBe(true);
+    expect(harness.runMarklessRowsLayoutInSession(first, session, shaper)).toBe(want);
+    // The fault: row a's kept lines are emptied, so a session that reuses them writes row a with no glyph runs.
+    let planted = 0;
+    for (const [leaf, memo] of session.textMemos) {
+      if (leaf.id !== 'h6:text0@a') continue;
+      session.textMemos.set(leaf, { ...memo, lines: [], written: null });
+      planted++;
+    }
+    expect(planted).toBe(1);
+    // Row b's text changes and row a's doesn't, so row a's lines come from the session.
+    const typed = line('Bread and milk');
     const stale = harness.runMarklessRowsLayoutInSession(typed, session, shaper);
     expect(stale.startsWith('["ok"')).toBe(true);
     expect(stale).not.toBe(harness.runMarklessRowsLayoutWithPlan(typed, sent, shaper));

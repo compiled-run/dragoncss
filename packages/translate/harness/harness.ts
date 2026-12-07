@@ -3663,10 +3663,20 @@ function sliceCodePoints(cps: readonly number[], start: number, end: number): nu
 type PlanEllipsis = { readonly x: number; readonly cps: readonly number[]; readonly font: TextFont };
 /** start: the line's first code point in its text. */
 type PlanLine = { readonly start: number; readonly cps: readonly number[]; readonly shifts: readonly number[]; readonly rect: LayoutRect; readonly snappedTop: number; readonly halfLeading: number; readonly ellipsis: PlanEllipsis | null };
-type PlanText = { readonly id: string; readonly textFont: TextFont; readonly lines: readonly PlanLine[] };
+/** memo: the session's kept lines of the text's leaf, which keep their written form too; null outside a session and for a marker. */
+type PlanText = { readonly id: string; readonly textFont: TextFont; readonly lines: readonly PlanLine[]; readonly memo: TextLinesMemo | null };
+/**
+ * A text leaf's lines as a session keeps them: the container box and available width its lines were placed at (placeLines gives
+ * the same lines for the same box object at the same width), the place of the leaf among the container's leaves, each of its line rects' absolute x, y, width, height and snapped top, the lines, and their written form once written.
+ */
+type TextLinesMemo = { readonly box: LayoutBox; readonly available: number; readonly leaf: number; readonly pieces: readonly number[]; readonly lines: readonly PlanLine[]; written: WrittenLines | null };
+/** planLines' result and everything it reads besides the lines and their font, which the memo's leaf and placed lines fix. */
+type WrittenLines = { readonly measured: string; readonly text: string; readonly x: number; readonly y: number; readonly out: string };
+/** Whether a box id is a line rect of its parent (isLineRect), as a session judged it. */
+type LineRectId = { readonly parent: string; readonly line: boolean };
 
 /** Every text node's lines as the device places them (line-breaks.ts engineTextLines). */
-function planTextLines(input: LayoutInput, measurer: TextMeasurer, boxes: readonly LayoutRect[], kept: KeptLayouts | null): PlanText[] {
+function planTextLines(input: LayoutInput, measurer: TextMeasurer, boxes: readonly LayoutRect[], kept: KeptLayouts | null, lineRects: Map<LayoutRect, boolean>, session: MarklessSession | null): PlanText[] {
   const abs = absoluteRects(boxes);
   const snappedList = snapEdges(boxes);
   const snappedTop = new Map<string, number>();
@@ -3707,11 +3717,7 @@ function planTextLines(input: LayoutInput, measurer: TextMeasurer, boxes: readon
   };
   walk(zoomed.root);
   const rects = new Map<string, LayoutRect>();
-  const lineRects = new Map<LayoutRect, boolean>();
-  for (const r of boxes) {
-    if (isLineRect(r)) lineRects.set(r, true);
-    else rects.set(r.id, r);
-  }
+  for (const r of boxes) if (!lineRects.has(r)) rects.set(r.id, r);
   const widths = new Map<string, LU>();
   const contentWidth = (id: string): LU => {
     const hit = widths.get(id);
@@ -3748,7 +3754,7 @@ function planTextLines(input: LayoutInput, measurer: TextMeasurer, boxes: readon
       const box = abs.get(marker.id);
       if (piece === undefined || pieces.length !== 1 || marker.text === null || box === undefined) return fail(`${r.id}: the text marker is not placed`);
       const a = abs.get(piece.id) as LayoutRect;
-      out.push({ id: r.id, textFont: { family: marker.font.family, size: marker.font.size, letterSpacing: 0, wordSpacing: 0, smallCaps: false, variantNumeric: NORMAL_NUMERIC }, lines: [{ start: 0, cps: codePointsOf(marker.text), shifts: [], rect: a, snappedTop: snappedTop.get(piece.id) as number, halfLeading: a.y - box.y, ellipsis: null }] });
+      out.push({ id: r.id, textFont: { family: marker.font.family, size: marker.font.size, letterSpacing: 0, wordSpacing: 0, smallCaps: false, variantNumeric: NORMAL_NUMERIC }, lines: [{ start: 0, cps: codePointsOf(marker.text), shifts: [], rect: a, snappedTop: snappedTop.get(piece.id) as number, halfLeading: a.y - box.y, ellipsis: null }], memo: null });
       continue;
     }
     const pId = textContainer.get(r.id);
@@ -3765,8 +3771,24 @@ function planTextLines(input: LayoutInput, measurer: TextMeasurer, boxes: readon
     });
     if (li < 0) return fail(`no leaf ${r.id}`);
     const leaf = leaves[li] as TextLeaf;
+    const available = contentWidth(pId);
+    const placed = placeLines(ctx, p, available);
+    const pieceNumbers: number[] = [];
+    for (const piece of pieces) {
+      const a = abs.get(piece.id);
+      if (a === undefined) return fail(`${r.id}: line rect ${piece.id} is not placed`);
+      pieceNumbers.push(a.x);
+      pieceNumbers.push(a.y);
+      pieceNumbers.push(a.width);
+      pieceNumbers.push(a.height);
+      pieceNumbers.push(snappedTop.get(piece.id) as number);
+    }
+    const had = session === null ? null : keptTextLines(session, leaf);
+    if (had !== null && had.box === p && had.available === available && had.leaf === li && sameNumbers(had.pieces, pieceNumbers)) {
+      out.push({ id: r.id, textFont: leafFontOf(leaf), lines: had.lines, memo: had });
+      continue;
+    }
     const scalars = codePointsOf(leaf.text);
-    const placed = placeLines(ctx, p, contentWidth(pId));
     const own: PlanLine[] = [];
     let used = 0;
     for (const line of placed) {
@@ -3793,8 +3815,69 @@ function planTextLines(input: LayoutInput, measurer: TextMeasurer, boxes: readon
       own.push({ start: first.start, cps, shifts, rect: a, snappedTop: snappedTop.get(piece.id) as number, halfLeading: first.top - line.top, ellipsis });
     }
     if (used !== pieces.length) return fail(`${r.id}: the engine's breaks give ${used} fragments, its layout ${pieces.length}`);
-    out.push({ id: r.id, textFont: leafFontOf(leaf), lines: own });
+    let memo: TextLinesMemo | null = null;
+    if (session !== null) {
+      memo = { box: p, available, leaf: li, pieces: pieceNumbers, lines: own, written: null };
+      keepTextLines(session, leaf, memo);
+    }
+    out.push({ id: r.id, textFont: leafFontOf(leaf), lines: own, memo });
   }
+  return out;
+}
+
+/** The lines the session keeps for this leaf since its text memos last turned, or before it; null if none. */
+function keptTextLines(session: MarklessSession, leaf: TextLeaf): TextLinesMemo | null {
+  const now = session.textMemos.get(leaf);
+  if (now !== undefined) return now;
+  const before = session.lastTextMemos.get(leaf);
+  if (before === undefined) return null;
+  keepTextLines(session, leaf, before);
+  return before;
+}
+
+function keepTextLines(session: MarklessSession, leaf: TextLeaf, memo: TextLinesMemo): void {
+  if (session.textMemoCount >= SESSION_LINE_TEXTS) {
+    session.lastTextMemos = session.textMemos;
+    session.textMemos = new Map();
+    session.textMemoCount = 0;
+  }
+  session.textMemos.set(leaf, memo);
+  session.textMemoCount++;
+}
+
+/** The boxes among `boxes` that are line rects of their parent (isLineRect), judged once per id and parent in a session. */
+function lineRectsOf(boxes: readonly LayoutRect[], session: MarklessSession | null): Map<LayoutRect, boolean> {
+  const out = new Map<LayoutRect, boolean>();
+  for (const r of boxes) {
+    const parent = r.parent;
+    if (parent === null) continue;
+    let line = false;
+    const had = session === null ? undefined : session.lineRectIds.get(r.id);
+    if (had !== undefined && had.parent === parent) line = had.line;
+    else {
+      line = isLineRect(r);
+      if (session !== null) {
+        if (session.lineRectCount >= SESSION_LINE_TEXTS * 4) {
+          session.lineRectIds = new Map();
+          session.lineRectCount = 0;
+        }
+        session.lineRectIds.set(r.id, { parent, line });
+        session.lineRectCount++;
+      }
+    }
+    if (line) out.set(r, true);
+  }
+  return out;
+}
+
+/** planLines of `t` in a session: the written form its leaf's kept lines hold when it was written from the same inputs. */
+function writtenLines(session: MarklessSession, measured: string, t: PlanText, text: string, at: LayoutRect, m: TextMeasurer): string {
+  const memo = t.memo;
+  if (memo === null) return keptPlanLines(session, measured, t, text, at, m);
+  const w = memo.written;
+  if (w !== null && w.measured === measured && w.text === text && w.x === at.x && w.y === at.y) return w.out;
+  const out = planLines(t, text, at, m);
+  memo.written = { measured, text, x: at.x, y: at.y, out };
   return out;
 }
 
@@ -4688,6 +4771,13 @@ export type MarklessSession = {
   lineTexts: Map<string, string>;
   lastLineTexts: Map<string, string>;
   lineTextCount: number;
+  /** Each text leaf's lines (TextLinesMemo), turned as the line texts are. */
+  textMemos: Map<TextLeaf, TextLinesMemo>;
+  lastTextMemos: Map<TextLeaf, TextLinesMemo>;
+  textMemoCount: number;
+  /** Whether each box id is a line rect of its parent (lineRectsOf). */
+  lineRectIds: Map<string, LineRectId>;
+  lineRectCount: number;
   /** The shaper the kept rows answers and line texts were made with; another drops them. */
   shaper: GlyphShaper | null;
 };
@@ -4703,7 +4793,7 @@ const SESSION_ANSWERS = 64;
 const SESSION_LINE_TEXTS = 16384;
 
 export function newMarklessSession(sent: ParsedMarklessPlan): MarklessSession {
-  return { sent, json: newJsonKeep(), measurers: new Map(), layouts: new Map(), shared: new Map(), calls: 0, laidOut: 0, environments: 0, answers: new Map(), lastAnswers: new Map(), answerCount: 0, lineTexts: new Map(), lastLineTexts: new Map(), lineTextCount: 0, shaper: null };
+  return { sent, json: newJsonKeep(), measurers: new Map(), layouts: new Map(), shared: new Map(), calls: 0, laidOut: 0, environments: 0, answers: new Map(), lastAnswers: new Map(), answerCount: 0, lineTexts: new Map(), lastLineTexts: new Map(), lineTextCount: 0, textMemos: new Map(), lastTextMemos: new Map(), textMemoCount: 0, lineRectIds: new Map(), lineRectCount: 0, shaper: null };
 }
 
 /** runMarklessLayoutWithPlan of `line`, in the page's session. */
@@ -4732,6 +4822,9 @@ export function runMarklessRowsLayoutInSession(line: string, session: MarklessSe
     session.lineTexts = new Map();
     session.lastLineTexts = new Map();
     session.lineTextCount = 0;
+    session.textMemos = new Map();
+    session.lastTextMemos = new Map();
+    session.textMemoCount = 0;
     session.shaper = shaper;
   }
   const had = keptAnswer(session, key);
@@ -5390,7 +5483,7 @@ function followedInlineCheck(loading: LayoutInput, measurer: TextMeasurer, abs: 
     if (now === undefined || now.x !== b.x || now.width !== b.width) fail(`an image that follows its image changes the inline size or position of ${id} (runtime-image-size)`);
   }
   const before = new Map<string, readonly PlanLine[]>();
-  for (const t of planTextLines(loading, measurer, base.boxes, null)) before.set(t.id, t.lines);
+  for (const t of planTextLines(loading, measurer, base.boxes, null, lineRectsOf(base.boxes, null), null)) before.set(t.id, t.lines);
   for (const t of lines) {
     const was = before.get(t.id);
     if (was === undefined || was.length !== t.lines.length) fail(`an image that follows its image changes the lines of ${t.id} (runtime-image-size)`);
@@ -5458,11 +5551,12 @@ function marklessLayout(o: JsonObj, live: GlyphShaper | null, session: MarklessS
     const zoomed = kept === null ? resolvedInput(input, measurer, NO_ENGINE_FAULTS) : resolvedInputKept(input, measurer, kept);
     planDeviceBorders(zoomed.root, zoomed.devicePixelRatio, deviceBorders);
     const lines = new Map<string, string>();
-    const textLines = planTextLines(input, measurer, boxes, kept);
+    const lineRects = lineRectsOf(boxes, session);
+    const textLines = planTextLines(input, measurer, boxes, kept, lineRects, session);
     for (const t of textLines) {
       const text = texts.get(t.id);
       const at = abs.get(t.id);
-      if (text !== undefined && at !== undefined) lines.set(t.id, session === null ? planLines(t, text, at, measurer) : keptPlanLines(session, measurerKey(dpr, live), t, text, at, measurer));
+      if (text !== undefined && at !== undefined) lines.set(t.id, session === null ? planLines(t, text, at, measurer) : writtenLines(session, measurerKey(dpr, live), t, text, at, measurer));
     }
     if (hasNaturals && !faults.runtimeFollowsDeviceCheckSkipped) followedInlineCheck(loading, measurer, abs, textLines);
     // Without planted faults the layout above is the one the scroll ranges and metrics would make again: it is used for both.
@@ -5486,7 +5580,7 @@ function marklessLayout(o: JsonObj, live: GlyphShaper | null, session: MarklessS
     let out = `["ok",${page},[`;
     let first = true;
     for (const b of boxes) {
-      if (isLineRect(b)) continue;
+      if (lineRects.has(b)) continue;
       if (!first) out += ',';
       first = false;
       const s = styles.get(b.id);
