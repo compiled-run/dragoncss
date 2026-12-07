@@ -243,8 +243,22 @@ describe('a Markless page session', () => {
       { ...list, parent: 'body', count: 8, edits: [] },
     ];
     for (const r of refused) expect(harness.runMarklessRowsLayoutInSession(at({ rows: [r], base: 1, token: 3 }), session, shaper), JSON.stringify(r).slice(0, 120)).toMatch(/^\["harness-error"/);
-    expect(harness.runMarklessRowsLayoutInSession(at({ rows: [typed], base: 1 }), session, shaper)).toBe(harness.runMarklessRowsLayoutWithPlan(at({ rows: [{ ...list, rows: rows.map((r, i) => rowEntry(i === 3 ? { ...r, title: 'Typed' } : r)) }] }), sent, shaper));
+    expect(harness.runMarklessRowsLayoutInSession(at({ rows: [{ ...list, count: 8.5, edits: [] }], base: 1, token: 3 }), session, shaper)).toMatch(/^\["harness-error"/);
+    expect(harness.runMarklessRowsLayoutInSession(at({ rows: [typed], token: 3 }), session, shaper)).toMatch(/^\["harness-error"/);
+    expect(harness.runMarklessRowsLayoutInSession(at({ rows: [typed], base: 1, token: 1 }), session, shaper)).toMatch(/^\["harness-error"/);
+    const typedWhole = at({ rows: [{ ...list, rows: rows.map((r, i) => rowEntry(i === 3 ? { ...r, title: 'Typed' } : r)) }] });
+    expect(harness.runMarklessRowsLayoutInSession(at({ rows: [typed], base: 1 }), session, shaper)).toBe(harness.runMarklessRowsLayoutWithPlan(typedWhole, sent, shaper));
     expect(harness.runMarklessRowsLayoutWithPlan(first, sent, shaper)).toMatch(/^\["harness-error"/);
+    // A malformed whole list in a line with a token is refused as the same whole line is.
+    const missing = { rows: [{ parent: repeat.parent, rows: rows.map(rowEntry) }] };
+    expect(harness.runMarklessRowsLayoutInSession(at({ ...missing, token: 4 }), session, shaper)).toBe(harness.runMarklessRowsLayoutWithPlan(at(missing), sent, shaper));
+    // Rows kept under a token turn as answers do: after two generations of other tokens, edits on it ask for the whole line.
+    for (let t = 10; t < 140; t++) {
+      const r = rows.map((row, i) => rowEntry(i === 0 ? { ...row, title: `Row 0, line ${t}` } : row));
+      expect(harness.runMarklessRowsLayoutInSession(at({ rows: [{ ...list, rows: r }], token: t }), session, shaper).startsWith('["ok"')).toBe(true);
+    }
+    expect(harness.runMarklessRowsLayoutInSession(at({ rows: [typed], base: 1, token: 200 }), session, shaper)).toBe('["resend"]');
+    expect(harness.runMarklessRowsLayoutInSession(at({ rows: [typed], base: 139, token: 201 }), session, shaper)).toBe(harness.runMarklessRowsLayoutWithPlan(at({ rows: [{ ...list, rows: rows.map((r, i) => rowEntry(i === 0 ? { ...r, title: 'Row 0, line 139' } : i === 3 ? { ...r, title: 'Typed' } : r)) }] }), sent, shaper));
   });
 
   it('PLANTED: a session that applies edits to the first rows it kept, whatever base the line names, answers a typed title stale', () => {

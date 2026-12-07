@@ -4763,21 +4763,28 @@ export function runMarklessRowsLayoutInSession(line: string, session: MarklessSe
  */
 function sessionRows(session: MarklessSession, parsed: JsonValue): JsonValue | null {
   if (parsed.kind !== 'obj' || (!parsed.values.has('token') && !parsed.values.has('base'))) return parsed;
+  if (parsed.values.has('token')) {
+    const token = h(num(field(parsed, 'token', '$'), '$.token'));
+    if (session.rowTokens.has(token) || session.lastRowTokens.has(token)) fail(`$.token: the session keeps other rows under token ${num(field(parsed, 'token', '$'), '$.token')}`);
+  }
   let base: readonly KeptRowList[] | null = null;
   if (parsed.values.has('base')) {
     base = keptRows(session, h(num(field(parsed, 'base', '$'), '$.base')));
     if (base === null) return null;
   }
-  const lists = arr(field(parsed, 'rows', '$'), '$.rows');
+  const given = parsed.values.get('rows');
+  const lists = given !== undefined && given.kind === 'arr' ? given.items : [];
   const made: JsonValue[] = [];
   const kept: KeptRowList[] = [];
   for (let li = 0; li < lists.length; li++) {
     const at = `$.rows[${li}]`;
     const lv = lists[li] as JsonValue;
     if (lv.kind !== 'obj' || !lv.values.has('edits')) {
-      const lo = obj(lv, ['parent', 'template', 'rows'], at);
+      // A whole list is refused, if it is malformed, where a whole line's is; a later line can't base its edits on it.
       made.push(lv);
-      kept.push({ parent: str(field(lo, 'parent', at), `${at}.parent`), items: arr(field(lo, 'rows', at), `${at}.rows`) });
+      const parent = lv.kind === 'obj' ? lv.values.get('parent') : undefined;
+      const rows = lv.kind === 'obj' ? lv.values.get('rows') : undefined;
+      kept.push({ parent: parent !== undefined && parent.kind === 'str' ? parent.text : '', items: rows !== undefined && rows.kind === 'arr' ? rows.items : [] });
       continue;
     }
     const lo = obj(lv, ['parent', 'template', 'count', 'edits'], at);
@@ -4827,7 +4834,7 @@ function sessionRows(session: MarklessSession, parsed: JsonValue): JsonValue | n
   for (const k of parsed.keys) {
     if (k === 'token' || k === 'base') continue;
     keys.push(k);
-    values.set(k, k === 'rows' ? { kind: 'arr', items: made } : (parsed.values.get(k) as JsonValue));
+    values.set(k, k === 'rows' && given !== undefined && given.kind === 'arr' ? { kind: 'arr', items: made } : (parsed.values.get(k) as JsonValue));
   }
   return { kind: 'obj', keys, values };
 }
