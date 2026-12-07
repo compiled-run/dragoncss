@@ -91,7 +91,7 @@ import type {
 import type { LayoutRect } from '../../layout/src/layout.ts';
 import type { StickyConstraint, TextAreaRow } from '../../layout/src/layout.ts';
 import { absoluteRects, layout, layoutWithFaults, layoutWithInflow, layoutWithInflowKept, resolvedInput, resolvedInputKept, stickyShift } from '../../layout/src/layout.ts';
-import type { Ctx, KeptLayouts } from '../../layout/src/block.ts';
+import type { Ctx, KeptLayouts, SharedLayouts } from '../../layout/src/block.ts';
 import { keptCtx, newCtx, newKeptLayouts, NO_ENGINE_FAULTS } from '../../layout/src/block.ts';
 import { NO_GRID_FAULTS } from '../../layout/src/grid.ts';
 import type { Edges } from '../../layout/src/box.ts';
@@ -4674,6 +4674,8 @@ export type MarklessSession = {
   readonly json: JsonKeep;
   measurers: Map<string, SessionMeasurer>;
   layouts: Map<string, KeptLayouts>;
+  /** What the kept layouts of one measurer and root font size share across viewports and safe areas (block.ts SharedLayouts). */
+  shared: Map<string, SharedLayouts>;
   /** Calls, and boxes laid out with kept layouts, since the session last turned (turnSession). */
   calls: number;
   laidOut: number;
@@ -4701,7 +4703,7 @@ const SESSION_ANSWERS = 64;
 const SESSION_LINE_TEXTS = 16384;
 
 export function newMarklessSession(sent: ParsedMarklessPlan): MarklessSession {
-  return { sent, json: newJsonKeep(), measurers: new Map(), layouts: new Map(), calls: 0, laidOut: 0, environments: 0, answers: new Map(), lastAnswers: new Map(), answerCount: 0, lineTexts: new Map(), lastLineTexts: new Map(), lineTextCount: 0, shaper: null };
+  return { sent, json: newJsonKeep(), measurers: new Map(), layouts: new Map(), shared: new Map(), calls: 0, laidOut: 0, environments: 0, answers: new Map(), lastAnswers: new Map(), answerCount: 0, lineTexts: new Map(), lastLineTexts: new Map(), lineTextCount: 0, shaper: null };
 }
 
 /** runMarklessLayoutWithPlan of `line`, in the page's session. */
@@ -4793,6 +4795,7 @@ function turnSession(session: MarklessSession): void {
 
 function dropLayouts(session: MarklessSession): void {
   session.layouts = new Map();
+  session.shared = new Map();
   session.environments = 0;
 }
 
@@ -4836,8 +4839,15 @@ function sessionLayouts(session: MarklessSession, live: GlyphShaper | null, inpu
   const key = `${measurerKey(input.devicePixelRatio, live)} ${h(input.viewport.width)} ${h(input.viewport.height)} ${h(s.top)} ${h(s.right)} ${h(s.bottom)} ${h(s.left)} ${h(input.rootFontSize)}`;
   const had = session.layouts.get(key);
   if (had !== undefined) return had;
-  if (session.environments >= SESSION_ENVIRONMENTS) dropLayouts(session);
-  const made = newKeptLayouts();
+  // A window resized goes through a new viewport each step: past the bound, each one's layouts go, and what they share stays.
+  if (session.environments >= SESSION_ENVIRONMENTS) {
+    session.layouts = new Map();
+    session.environments = 0;
+  }
+  const sharedKey = `${measurerKey(input.devicePixelRatio, live)} ${h(input.rootFontSize)}`;
+  const shared = session.shared.get(sharedKey);
+  const made = newKeptLayouts(shared === undefined ? null : shared);
+  if (shared === undefined) session.shared.set(sharedKey, made.shared);
   session.layouts.set(key, made);
   session.environments++;
   return made;

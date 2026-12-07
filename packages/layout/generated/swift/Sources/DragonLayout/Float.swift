@@ -88,11 +88,11 @@ public func float_placeFloat(_ floats: JsArray<FloatArea>, _ side: JsString, _ w
   var at: Double = top
   // ts: packages/layout/src/float.ts:99
   do {
-    let _a55 = floats
-    var _i55 = 0
-    while _i55 < _a55.items.count {
-      let f: FloatArea = _a55.items[_i55]
-      _i55 += 1
+    let _a57 = floats
+    var _i57 = 0
+    while _i57 < _a57.items.count {
+      let f: FloatArea = _a57.items[_i57]
+      _i57 += 1
       try at = units_max(at, f.y)
     }
   }
@@ -105,11 +105,11 @@ public func float_placeFloat(_ floats: JsArray<FloatArea>, _ side: JsString, _ w
       var next: Double? = nil
       // ts: packages/layout/src/float.ts:106
       do {
-        let _a56 = floats
-        var _i56 = 0
-        while _i56 < _a56.items.count {
-          let f: FloatArea = _a56.items[_i56]
-          _i56 += 1
+        let _a58 = floats
+        var _i58 = 0
+        while _i58 < _a58.items.count {
+          let f: FloatArea = _a58.items[_i58]
+          _i58 += 1
           let bottom: Double = try units_add(f.y, f.height)
           // ts: packages/layout/src/float.ts:110
           if ((bottom <= at) || (f.width <= 0.0)) {
@@ -145,21 +145,21 @@ public func float_floatsBottom(_ ctx: Ctx, _ box: LayoutBox, _ placed: JsArray<B
   let byId: JsStringMap<Box_Placed> = JsStringMap<Box_Placed>()
   // ts: packages/layout/src/float.ts:134
   do {
-    let _a57 = placed
-    var _i57 = 0
-    while _i57 < _a57.items.count {
-      let x: Box_Placed = _a57.items[_i57]
-      _i57 += 1
+    let _a59 = placed
+    var _i59 = 0
+    while _i59 < _a59.items.count {
+      let x: Box_Placed = _a59.items[_i59]
+      _i59 += 1
       _ = byId.set(x.frag.id, x)
     }
   }
   // ts: packages/layout/src/float.ts:135
   do {
-    let _a58 = box.children
-    var _i58 = 0
-    while _i58 < _a58.items.count {
-      let k: U_ControlBox_InlineBox_LayoutBox_LineBreak_ReplacedLeaf_TextLeaf = _a58.items[_i58]
-      _i58 += 1
+    let _a60 = box.children
+    var _i60 = 0
+    while _i60 < _a60.items.count {
+      let k: U_ControlBox_InlineBox_LayoutBox_LineBreak_ReplacedLeaf_TextLeaf = _a60.items[_i60]
+      _i60 += 1
       // ts: packages/layout/src/float.ts:136
       if ((k.kind != S.s_box) && (k.kind != S.s_replaced)) {
         continue
