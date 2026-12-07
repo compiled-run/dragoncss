@@ -4549,7 +4549,8 @@ export function runMarklessSticky(line: string): string {
  * One Markless layout with the rows of its lists: as runMarklessLayout, with "rows": per list {"parent", "template": the ids of a
  * row's top boxes, in order, "rows": [{"key", "assignment" (whose variant the row's boxes are taken from), "texts": [[leaf id,
  * text]], "slots": one value per plan slot, required when the plan has slots}]}. Each row is a copy of the template named "<id>@<key>";
- * `shaper` shapes the text the build did not record.
+ * `shaper` shapes the text the build did not record. In a session a line may give only the rows that changed ("token", "base":
+ * sessionRows).
  */
 /**
  * A Markless page's transitions and animations on the device: the export's animator tables run over the plan's assignments from
@@ -4688,7 +4689,14 @@ export type MarklessSession = {
   lineTextCount: number;
   /** The shaper the kept rows answers and line texts were made with; another drops them. */
   shaper: GlyphShaper | null;
+  /** The rows each rows line with a "token" left, by its token (sessionRows), turned as the answers are. */
+  rowTokens: Map<string, readonly KeptRowList[]>;
+  lastRowTokens: Map<string, readonly KeptRowList[]>;
+  rowTokenCount: number;
 };
+
+/** A list's rows as a line left them in a session: its parent and its row entries, in order. */
+type KeptRowList = { readonly parent: string; readonly items: readonly JsonValue[] };
 
 /** A ratio's measurer and the shaper it shapes live text with (null: recorded shapes only). */
 type SessionMeasurer = { readonly live: GlyphShaper | null; readonly measurer: TextMeasurer };
@@ -4701,7 +4709,7 @@ const SESSION_ANSWERS = 64;
 const SESSION_LINE_TEXTS = 16384;
 
 export function newMarklessSession(sent: ParsedMarklessPlan): MarklessSession {
-  return { sent, json: newJsonKeep(), measurers: new Map(), layouts: new Map(), calls: 0, laidOut: 0, environments: 0, answers: new Map(), lastAnswers: new Map(), answerCount: 0, lineTexts: new Map(), lastLineTexts: new Map(), lineTextCount: 0, shaper: null };
+  return { sent, json: newJsonKeep(), measurers: new Map(), layouts: new Map(), calls: 0, laidOut: 0, environments: 0, answers: new Map(), lastAnswers: new Map(), answerCount: 0, lineTexts: new Map(), lastLineTexts: new Map(), lineTextCount: 0, shaper: null, rowTokens: new Map(), lastRowTokens: new Map(), rowTokenCount: 0 };
 }
 
 /** runMarklessLayoutWithPlan of `line`, in the page's session. */
@@ -4736,13 +4744,119 @@ export function runMarklessRowsLayoutInSession(line: string, session: MarklessSe
   if (had !== null) return had;
   let out = '';
   try {
-    out = marklessLayout(rowsLayoutObj(withPlan(line, session.sent)), shaper, session);
+    const full = sessionRows(session, withPlan(line, session.sent));
+    out = full === null ? '["resend"]' : marklessLayout(rowsLayoutObj(full), shaper, session);
   } catch (e) {
     out = e instanceof HarnessError ? `["harness-error",${q(e.detail)}]` : '["threw"]';
   }
   turnSession(session);
-  keepAnswer(session, key, out);
+  if (out !== '["resend"]') keepAnswer(session, key, out);
   return out;
+}
+
+/**
+ * A session's rows line as the whole line it stands for. A line may name its rows with a "token", which the session keeps them by;
+ * a host never gives two lines the same token in one session. A line with a "base" gives a list's changed rows only, as "count",
+ * the list's rows now, and "edits", [[index, row]] by ascending index, every index past the base's rows among them; each other
+ * row is the one the line with token "base" left at that index. Null when the session keeps no rows for "base": the host sends
+ * the whole line again.
+ */
+function sessionRows(session: MarklessSession, parsed: JsonValue): JsonValue | null {
+  if (parsed.kind !== 'obj' || (!parsed.values.has('token') && !parsed.values.has('base'))) return parsed;
+  if (parsed.values.has('token')) {
+    const token = h(num(field(parsed, 'token', '$'), '$.token'));
+    if (session.rowTokens.has(token) || session.lastRowTokens.has(token)) fail(`$.token: the session keeps other rows under token ${num(field(parsed, 'token', '$'), '$.token')}`);
+  }
+  let base: readonly KeptRowList[] | null = null;
+  if (parsed.values.has('base')) {
+    base = keptRows(session, h(num(field(parsed, 'base', '$'), '$.base')));
+    if (base === null) return null;
+  }
+  const given = parsed.values.get('rows');
+  const lists = given !== undefined && given.kind === 'arr' ? given.items : [];
+  const made: JsonValue[] = [];
+  const kept: KeptRowList[] = [];
+  for (let li = 0; li < lists.length; li++) {
+    const at = `$.rows[${li}]`;
+    const lv = lists[li] as JsonValue;
+    if (lv.kind !== 'obj' || !lv.values.has('edits')) {
+      // A whole list is refused, if it is malformed, where a whole line's is; a later line can't base its edits on it.
+      made.push(lv);
+      const parent = lv.kind === 'obj' ? lv.values.get('parent') : undefined;
+      const rows = lv.kind === 'obj' ? lv.values.get('rows') : undefined;
+      kept.push({ parent: parent !== undefined && parent.kind === 'str' ? parent.text : '', items: rows !== undefined && rows.kind === 'arr' ? rows.items : [] });
+      continue;
+    }
+    const lo = obj(lv, ['parent', 'template', 'count', 'edits'], at);
+    const parent = str(field(lo, 'parent', at), `${at}.parent`);
+    if (base === null) return fail(`${at}.edits: a line gives a list's edits only with a "base"`);
+    if (li >= base.length || (base[li] as KeptRowList).parent !== parent) fail(`${at}: the base line has no list ${parent} at this place`);
+    const was = (base[li] as KeptRowList).items;
+    const count = numField(lo, 'count', at);
+    if (!Number.isInteger(count) || count < 0) fail(`${at}.count: expected a row count`);
+    const edits = arr(field(lo, 'edits', at), `${at}.edits`);
+    const items: JsonValue[] = [];
+    let ei = 0;
+    let next = -1;
+    let given: JsonValue | null = null;
+    if (edits.length > 0) {
+      const e = arr(edits[0] as JsonValue, `${at}.edits[0]`);
+      if (e.length !== 2) fail(`${at}.edits[0]: expected [index, row]`);
+      next = num(e[0] as JsonValue, `${at}.edits[0][0]`);
+      given = e[1] as JsonValue;
+    }
+    for (let i = 0; i < count; i++) {
+      if (i === next && given !== null) {
+        items.push(given);
+        ei++;
+        next = -1;
+        given = null;
+        if (ei < edits.length) {
+          const e = arr(edits[ei] as JsonValue, `${at}.edits[${ei}]`);
+          if (e.length !== 2) fail(`${at}.edits[${ei}]: expected [index, row]`);
+          next = num(e[0] as JsonValue, `${at}.edits[${ei}][0]`);
+          given = e[1] as JsonValue;
+        }
+      } else if (i < was.length) items.push(was[i] as JsonValue);
+      else fail(`${at}.edits: row ${i} is past the base's ${was.length} rows and is not given`);
+    }
+    if (ei < edits.length) fail(`${at}.edits[${ei}]: not a row below the count, in ascending order`);
+    const values = new Map<string, JsonValue>();
+    values.set('parent', field(lo, 'parent', at));
+    values.set('template', field(lo, 'template', at));
+    values.set('rows', { kind: 'arr', items });
+    made.push({ kind: 'obj', keys: ['parent', 'template', 'rows'], values });
+    kept.push({ parent, items });
+  }
+  if (parsed.values.has('token')) keepRows(session, h(num(field(parsed, 'token', '$'), '$.token')), kept);
+  const keys: string[] = [];
+  const values = new Map<string, JsonValue>();
+  for (const k of parsed.keys) {
+    if (k === 'token' || k === 'base') continue;
+    keys.push(k);
+    values.set(k, k === 'rows' && given !== undefined && given.kind === 'arr' ? { kind: 'arr', items: made } : (parsed.values.get(k) as JsonValue));
+  }
+  return { kind: 'obj', keys, values };
+}
+
+/** The rows the line with this token left since the session's row tokens last turned, or before it; null if none. */
+function keptRows(session: MarklessSession, token: string): readonly KeptRowList[] | null {
+  const now = session.rowTokens.get(token);
+  if (now !== undefined) return now;
+  const before = session.lastRowTokens.get(token);
+  if (before === undefined) return null;
+  keepRows(session, token, before);
+  return before;
+}
+
+function keepRows(session: MarklessSession, token: string, lists: readonly KeptRowList[]): void {
+  if (session.rowTokenCount >= SESSION_ANSWERS) {
+    session.lastRowTokens = session.rowTokens;
+    session.rowTokens = new Map();
+    session.rowTokenCount = 0;
+  }
+  session.rowTokens.set(token, lists);
+  session.rowTokenCount++;
 }
 
 /** The answer the session gave this line since its answers last turned, or before it; null if none. */
