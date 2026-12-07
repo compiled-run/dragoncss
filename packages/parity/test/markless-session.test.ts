@@ -10,7 +10,7 @@ import { systemFontsFor } from '../src/system-fonts/provider.ts';
 type Shaper = never;
 type Parsed = { readonly plan: unknown };
 type KeptRowCopy = { texts: Map<string, string> };
-type Session = { readonly json: { now: { boxes: Map<unknown, unknown>; rowCopies: Map<unknown, Map<string, KeptRowCopy>> } } };
+type Session = { readonly json: { now: { boxes: Map<unknown, unknown>; rowCopies: Map<unknown, Map<string, KeptRowCopy>> } }; rowTokens: Map<string, unknown> };
 const harness = (await import(new URL('../../translate/harness/harness.ts', import.meta.url).href)) as {
   parseMarklessPlan(text: string): Parsed;
   runMarklessLayoutWithPlan(line: string, sent: Parsed): string;
@@ -158,6 +158,122 @@ describe('a Markless page session', () => {
       }
     }
     expect(compared).toBe(36);
+  });
+
+  // A host's rows line in a session: only the rows that changed since the line `base` named, or every row when many changed.
+  const rowEntry = (r: RowsFields): Record<string, unknown> => ({ key: r.key, assignment: r.assignment, texts: [['h6:text0', r.title]] });
+  const sameRow = (a: RowsFields | undefined, b: RowsFields): boolean => a !== undefined && a.key === b.key && a.assignment === b.assignment && a.title === b.title;
+  function hostRows(parent: string, template: readonly string[], before: RowsFields[] | null, rows: RowsFields[], base: number, token: number): { rows: unknown[]; token: number; base?: number; edited: boolean } {
+    const changed = rows.flatMap((r, i) => (before !== null && sameRow(before[i], r) ? [] : [[i, rowEntry(r)]]));
+    if (before === null || changed.length > rows.length / 4) return { rows: [{ parent, template, rows: rows.map(rowEntry) }], token, edited: false };
+    return { rows: [{ parent, template, count: rows.length, edits: changed }], token, base, edited: true };
+  }
+
+  it('lays a long list out from lines that give only the rows that changed, as fresh layouts of the whole line do, at 50 and 500 rows', () => {
+    delete process.env['DRAGON_STATE_GROUPS'];
+    const x0 = exportOf('rows.native-style-input.json');
+    let compared = 0;
+    let edited = 0;
+    for (const t of ['ios', 'android'] as const) {
+      const x = x0.targets[t]!;
+      const sent = harness.parseMarklessPlan(JSON.stringify(x.plan));
+      const shaper = systemFontsFor(t, x.dpr).shaper as never;
+      const repeat = x.planRepeats![0]!;
+      for (const n of [50, 500]) {
+        const session = harness.newMarklessSession(sent);
+        const mid = Math.floor(n / 2);
+        let rows: RowsFields[] = Array.from({ length: n }, (_, i) => ({ key: `k${i}`, assignment: i % 2 === 0 ? 1 : 3, title: `Note number ${i} about the groceries` }));
+        let before: RowsFields[] | null = null;
+        let token = 0;
+        const edit = (i: number, change: Partial<RowsFields>): RowsFields[] => rows.map((r, j) => (j === i ? { ...r, ...change } : r));
+        const steps: [string, () => RowsFields[]][] = [
+          ['first', () => rows],
+          ['typed', () => edit(mid, { title: `${rows[mid]!.title} and bread` })],
+          ['typed until it wraps', () => edit(mid, { title: `${rows[mid]!.title}, eggs, milk and a very long list of other things to buy tonight` })],
+          ['state', () => edit(mid, { assignment: rows[mid]!.assignment === 1 ? 3 : 1 })],
+          ['appended', () => [...rows, { key: 'end', assignment: 1, title: 'A row added at the end' }]],
+          ['last removed', () => rows.slice(0, rows.length - 1)],
+          ['added', () => [...rows.slice(0, mid), { key: 'new', assignment: 1, title: 'A row added in the middle' }, ...rows.slice(mid)]],
+          ['removed', () => rows.filter((r) => r.key !== `k${mid + 1}`)],
+          ['moved', () => [rows[rows.length - 1]!, ...rows.slice(0, rows.length - 1)]],
+          ['two typed', () => edit(mid, { title: '' }).map((r, j) => (j === 1 ? { ...r, title: 'Groceries' } : r))],
+          ['typed again', () => edit(mid, { title: 'Groceries' })],
+          ['the same', () => rows],
+        ];
+        for (const [name, next] of steps) {
+          rows = next();
+          const sentRows = hostRows(repeat.parent, repeat.template, before, rows, token, token + 1);
+          token++;
+          const { edited: wasEdited, ...fields } = sentRows;
+          const line = JSON.stringify({ assignment: 1, dpr: x.dpr, viewport: x.viewport, safeArea: SAFE, ...fields, sticky: true, textAreas: true });
+          const whole = JSON.stringify({ assignment: 1, dpr: x.dpr, viewport: x.viewport, safeArea: SAFE, rows: [{ parent: repeat.parent, template: repeat.template, rows: rows.map(rowEntry) }], sticky: true, textAreas: true });
+          const want = harness.runMarklessRowsLayoutWithPlan(whole, sent, shaper);
+          expect(want.startsWith('["ok"'), `${t} ${n} rows, ${name}: ${want.slice(0, 200)}`).toBe(true);
+          expect(harness.runMarklessRowsLayoutInSession(line, session, shaper), `${t} ${n} rows, ${name}`).toBe(want);
+          before = rows;
+          compared++;
+          if (wasEdited) edited++;
+        }
+      }
+    }
+    expect(compared).toBe(48);
+    // Every step but the first, the middle insertion, removal and the move gives its changed rows only.
+    expect(edited).toBe(32);
+  });
+
+  it("answers [\"resend\"] to edits on a base the session does not keep, and refuses edits that don't name every new row", () => {
+    delete process.env['DRAGON_STATE_GROUPS'];
+    const x = exportOf('rows.native-style-input.json').targets.ios!;
+    const sent = harness.parseMarklessPlan(JSON.stringify(x.plan));
+    const shaper = systemFontsFor('ios', x.dpr).shaper as never;
+    const repeat = x.planRepeats![0]!;
+    const rows: RowsFields[] = Array.from({ length: 8 }, (_, i) => ({ key: `k${i}`, assignment: 1, title: `Row ${i}` }));
+    const at = (fields: Record<string, unknown>): string => JSON.stringify({ assignment: 1, dpr: x.dpr, viewport: x.viewport, safeArea: SAFE, ...fields });
+    const list = { parent: repeat.parent, template: repeat.template };
+    const typed = { ...list, count: 8, edits: [[3, rowEntry({ ...rows[3]!, title: 'Typed' })]] };
+    const session = harness.newMarklessSession(sent);
+    expect(harness.runMarklessRowsLayoutInSession(at({ rows: [typed], base: 1, token: 2 }), session, shaper)).toBe('["resend"]');
+    const first = at({ rows: [{ ...list, rows: rows.map(rowEntry) }], token: 1 });
+    expect(harness.runMarklessRowsLayoutInSession(first, session, shaper)).toBe(harness.runMarklessRowsLayoutWithPlan(at({ rows: [{ ...list, rows: rows.map(rowEntry) }] }), sent, shaper));
+    expect(harness.runMarklessRowsLayoutInSession(at({ rows: [typed], base: 9, token: 2 }), session, shaper)).toBe('["resend"]');
+    const refused = [
+      { ...list, count: 9, edits: [] },
+      { ...list, count: 8, edits: [[8, rowEntry(rows[0]!)]] },
+      { ...list, count: 8, edits: [[4, rowEntry(rows[4]!)], [3, rowEntry(rows[3]!)]] },
+      { ...list, parent: 'body', count: 8, edits: [] },
+    ];
+    for (const r of refused) expect(harness.runMarklessRowsLayoutInSession(at({ rows: [r], base: 1, token: 3 }), session, shaper), JSON.stringify(r).slice(0, 120)).toMatch(/^\["harness-error"/);
+    expect(harness.runMarklessRowsLayoutInSession(at({ rows: [typed], base: 1 }), session, shaper)).toBe(harness.runMarklessRowsLayoutWithPlan(at({ rows: [{ ...list, rows: rows.map((r, i) => rowEntry(i === 3 ? { ...r, title: 'Typed' } : r)) }] }), sent, shaper));
+    expect(harness.runMarklessRowsLayoutWithPlan(first, sent, shaper)).toMatch(/^\["harness-error"/);
+  });
+
+  it('PLANTED: a session that applies edits to the first rows it kept, whatever base the line names, answers a typed title stale', () => {
+    delete process.env['DRAGON_STATE_GROUPS'];
+    const x = exportOf('rows.native-style-input.json').targets.ios!;
+    const sent = harness.parseMarklessPlan(JSON.stringify(x.plan));
+    const shaper = systemFontsFor('ios', x.dpr).shaper as never;
+    const repeat = x.planRepeats![0]!;
+    const session = harness.newMarklessSession(sent);
+    // The fault: every base reads as the rows of the first line kept.
+    let first: unknown;
+    const tokens = session.rowTokens;
+    const get = tokens.get.bind(tokens);
+    const set = tokens.set.bind(tokens);
+    tokens.set = (k: string, v: unknown) => {
+      if (first === undefined) first = v;
+      return set(k, v);
+    };
+    tokens.get = (k: string) => (get(k) === undefined ? undefined : first);
+    const list = { parent: repeat.parent, template: repeat.template };
+    const at = (fields: Record<string, unknown>): string => JSON.stringify({ assignment: 1, dpr: x.dpr, viewport: x.viewport, safeArea: SAFE, ...fields });
+    let rows: RowsFields[] = Array.from({ length: 8 }, (_, i) => ({ key: `k${i}`, assignment: 1, title: `Row ${i}` }));
+    expect(harness.runMarklessRowsLayoutInSession(at({ rows: [{ ...list, rows: rows.map(rowEntry) }], token: 1 }), session, shaper).startsWith('["ok"')).toBe(true);
+    rows = rows.map((r, i) => (i === 2 ? { ...r, title: 'Groceries, bread, eggs, milk and a very long list of things to buy on the way home tonight' } : r));
+    expect(harness.runMarklessRowsLayoutInSession(at({ rows: [{ ...list, count: 8, edits: [[2, rowEntry(rows[2]!)]] }], base: 1, token: 2 }), session, shaper).startsWith('["ok"')).toBe(true);
+    const typed = rows.map((r, i) => (i === 5 ? { ...r, title: 'Typed' } : r));
+    const stale = harness.runMarklessRowsLayoutInSession(at({ rows: [{ ...list, count: 8, edits: [[5, rowEntry(typed[5]!)]] }], base: 2, token: 3 }), session, shaper);
+    expect(stale.startsWith('["ok"')).toBe(true);
+    expect(stale).not.toBe(harness.runMarklessRowsLayoutWithPlan(at({ rows: [{ ...list, rows: typed.map(rowEntry) }] }), sent, shaper));
   });
 
   it("lays a factored page's entries out in every order a host can move between them as fresh layouts do", () => {
