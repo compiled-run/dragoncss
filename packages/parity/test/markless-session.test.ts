@@ -10,7 +10,7 @@ import { systemFontsFor } from '../src/system-fonts/provider.ts';
 type Shaper = never;
 type Parsed = { readonly plan: unknown };
 type KeptRowCopy = { texts: Map<string, string> };
-type KeptTextLines = { readonly lines: readonly unknown[]; written: unknown };
+type KeptTextLines = { readonly measured: string; readonly available: number; readonly lines: readonly unknown[]; written: unknown };
 type Session = { readonly json: { now: { boxes: Map<unknown, unknown>; rowCopies: Map<unknown, Map<string, KeptRowCopy>> } }; textMemos: Map<{ readonly id: string }, KeptTextLines> };
 const harness = (await import(new URL('../../translate/harness/harness.ts', import.meta.url).href)) as {
   parseMarklessPlan(text: string): Parsed;
@@ -324,6 +324,29 @@ describe('a Markless page session', () => {
     const stale = harness.runMarklessRowsLayoutInSession(typed, session, shaper);
     expect(stale.startsWith('["ok"')).toBe(true);
     expect(stale).not.toBe(harness.runMarklessRowsLayoutWithPlan(typed, sent, shaper));
+  });
+
+  it("does not reuse a text's kept lines made by another measurer or at another width", () => {
+    delete process.env['DRAGON_STATE_GROUPS'];
+    const x = exportOf('rows.native-style-input.json').targets.ios!;
+    const sent = harness.parseMarklessPlan(JSON.stringify(x.plan));
+    const shaper = systemFontsFor('ios', x.dpr).shaper as never;
+    const repeat = x.planRepeats![0]!;
+    const line = (second: string): string => JSON.stringify({ assignment: 1, dpr: x.dpr, viewport: x.viewport, safeArea: SAFE, rows: [{ parent: repeat.parent, template: repeat.template, rows: [{ key: 'a', assignment: 1, texts: [['h6:text0', 'Groceries']] }, { key: 'b', assignment: 1, texts: [['h6:text0', second]] }] }], sticky: true, textAreas: true });
+    // Row a's kept lines are emptied but named as made by another measurer, or at another width: a session must lay them out again.
+    for (const stale of [{ measured: 'another measurer' }, { available: -1 }]) {
+      const session = harness.newMarklessSession(sent);
+      expect(harness.runMarklessRowsLayoutInSession(line('Bread'), session, shaper)).toBe(harness.runMarklessRowsLayoutWithPlan(line('Bread'), sent, shaper));
+      let planted = 0;
+      for (const [leaf, memo] of session.textMemos) {
+        if (leaf.id !== 'h6:text0@a') continue;
+        session.textMemos.set(leaf, { ...memo, ...stale, lines: [], written: null });
+        planted++;
+      }
+      expect(planted, JSON.stringify(stale)).toBe(1);
+      const typed = line('Bread and milk');
+      expect(harness.runMarklessRowsLayoutInSession(typed, session, shaper), JSON.stringify(stale)).toBe(harness.runMarklessRowsLayoutWithPlan(typed, sent, shaper));
+    }
   });
 
   it("PLANTED: a session that reuses a row's copy by the row's key without comparing its texts answers a typed title stale", () => {
