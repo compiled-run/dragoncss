@@ -520,11 +520,11 @@ fun paintAa_clampToZero(radii: JsArray<Radius>): ClampedRadii {
   var allSquare: Boolean = true
   // ts: packages/layout/src/paint-aa.ts:406
   run {
-    val _a207 = radii
-    var _i207 = 0
-    while (_i207 < _a207.size) {
-      val r: Radius = _a207[_i207]
-      _i207++
+    val _a208 = radii
+    var _i208 = 0
+    while (_i208 < _a208.size) {
+      val r: Radius = _a208[_i208]
+      _i208++
       // ts: packages/layout/src/paint-aa.ts:407
       if (((r.x <= 0.0) || (r.y <= 0.0))) {
         jsPush(out, Radius(0.0, 0.0))
@@ -769,11 +769,11 @@ fun paintAa_boundsOf(pts: JsArray<Pt>): PaintAa_FRect {
   var b: Double = t
   // ts: packages/layout/src/paint-aa.ts:628
   run {
-    val _a208 = pts
-    var _i208 = 0
-    while (_i208 < _a208.size) {
-      val p: Pt = _a208[_i208]
-      _i208++
+    val _a209 = pts
+    var _i209 = 0
+    while (_i209 < _a209.size) {
+      val p: Pt = _a209[_i209]
+      _i209++
       l = paintAa_minNum(l, p.x)
       t = paintAa_minNum(t, p.y)
       r = paintAa_maxNum(r, p.x)
@@ -802,39 +802,39 @@ fun paintAa_drrectPath(outer: SkRRect, inner: SkRRect): AaPath {
   val weights: JsArray<Double> = jsArrayOf<Double>()
   // ts: packages/layout/src/paint-aa.ts:654
   run {
-    val _a209 = jsArrayOf<SkRRect>(outer, inner)
-    var _i209 = 0
-    while (_i209 < _a209.size) {
-      val rr: SkRRect = _a209[_i209]
-      _i209++
+    val _a210 = jsArrayOf<SkRRect>(outer, inner)
+    var _i210 = 0
+    while (_i210 < _a210.size) {
+      val rr: SkRRect = _a210[_i210]
+      _i210++
       val s: Shape = (if ((jsStrEq(rr.type, "rect") || jsStrEq(rr.type, "empty"))) paintAa_rectPoints(rr.rect, 3.0) else (if (jsStrEq(rr.type, "oval")) paintAa_ovalPoints(rr.rect, 3.0) else paintAa_rrectPoints(rr, 6.0)))
       // ts: packages/layout/src/paint-aa.ts:656
       run {
-        val _a210 = s.pts
-        var _i210 = 0
-        while (_i210 < _a210.size) {
-          val p: Pt = _a210[_i210]
-          _i210++
+        val _a211 = s.pts
+        var _i211 = 0
+        while (_i211 < _a211.size) {
+          val p: Pt = _a211[_i211]
+          _i211++
           jsPush(pts, p)
         }
       }
       // ts: packages/layout/src/paint-aa.ts:657
       run {
-        val _a211 = s.verbs
-        var _i211 = 0
-        while (_i211 < _a211.size) {
-          val v: Double = _a211[_i211]
-          _i211++
+        val _a212 = s.verbs
+        var _i212 = 0
+        while (_i212 < _a212.size) {
+          val v: Double = _a212[_i212]
+          _i212++
           jsPush(verbs, v)
         }
       }
       // ts: packages/layout/src/paint-aa.ts:658
       run {
-        val _a212 = s.weights
-        var _i212 = 0
-        while (_i212 < _a212.size) {
-          val w: Double = _a212[_i212]
-          _i212++
+        val _a213 = s.weights
+        var _i213 = 0
+        while (_i213 < _a213.size) {
+          val w: Double = _a213[_i213]
+          _i213++
           jsPush(weights, w)
         }
       }
@@ -848,11 +848,11 @@ fun paintAa_translatePath(path: AaPath, dx: Double, dy: Double): AaPath {
   val pts: JsArray<Pt> = jsArrayOf<Pt>()
   // ts: packages/layout/src/paint-aa.ts:666
   run {
-    val _a213 = path.pts
-    var _i213 = 0
-    while (_i213 < _a213.size) {
-      val p: Pt = _a213[_i213]
-      _i213++
+    val _a214 = path.pts
+    var _i214 = 0
+    while (_i214 < _a214.size) {
+      val p: Pt = _a214[_i214]
+      _i214++
       jsPush(pts, paintAa_pt(paintAa_f32((p.x + dx)), paintAa_f32((p.y + dy))))
     }
   }
@@ -869,11 +869,11 @@ fun paintAa_scaleTranslatePath(path: AaPath, sx: Double, sy: Double, dx: Double,
   val pts: JsArray<Pt> = jsArrayOf<Pt>()
   // ts: packages/layout/src/paint-aa.ts:675
   run {
-    val _a214 = path.pts
-    var _i214 = 0
-    while (_i214 < _a214.size) {
-      val p: Pt = _a214[_i214]
-      _i214++
+    val _a215 = path.pts
+    var _i215 = 0
+    while (_i215 < _a215.size) {
+      val p: Pt = _a215[_i215]
+      _i215++
       jsPush(pts, paintAa_pt(paintAa_f32((paintAa_f32((p.x * sx)) + dx)), paintAa_f32((paintAa_f32((p.y * sy)) + dy))))
     }
   }
@@ -1719,11 +1719,11 @@ fun paintAa_addSegment(list: EdgeList, seg: JsArray<Pt>, clip: PaintAa_IRect?, c
   paintAa_clipQuad(seg, jsUnwrap(clip), canCullToTheRight, out)
   // ts: packages/layout/src/paint-aa.ts:1380
   run {
-    val _a215 = out
-    var _i215 = 0
-    while (_i215 < _a215.size) {
-      val piece: JsArray<Pt> = _a215[_i215]
-      _i215++
+    val _a216 = out
+    var _i216 = 0
+    while (_i216 < _a216.size) {
+      val piece: JsArray<Pt> = _a216[_i216]
+      _i216++
       // ts: packages/layout/src/paint-aa.ts:1381
       if ((jsLength(piece) == 2.0)) {
         paintAa_addLine(list, jsUnwrap(jsAt(piece, 0.0)), jsUnwrap(jsAt(piece, 1.0)))
@@ -1745,11 +1745,11 @@ fun paintAa_buildEdges(path: AaPath, faults: AaFaults, clip: PaintAa_IRect?): Js
   var needsClose: Boolean = false
   // ts: packages/layout/src/paint-aa.ts:1398
   run {
-    val _a216 = path.verbs
-    var _i216 = 0
-    while (_i216 < _a216.size) {
-      val v: Double = _a216[_i216]
-      _i216++
+    val _a217 = path.verbs
+    var _i217 = 0
+    while (_i217 < _a217.size) {
+      val v: Double = _a217[_i217]
+      _i217++
       // ts: packages/layout/src/paint-aa.ts:1399
       if ((v == paintAa_VERB_MOVE)) {
         // ts: packages/layout/src/paint-aa.ts:1400
@@ -2009,11 +2009,11 @@ fun paintAa_sortEdges(edges: JsArray<Edge>): JsArray<Edge> {
   val xs: JsArray<EdgeCell> = jsArrayOf<EdgeCell>()
   // ts: packages/layout/src/paint-aa.ts:1569
   run {
-    val _a217 = edges
-    var _i217 = 0
-    while (_i217 < _a217.size) {
-      val e: Edge = _a217[_i217]
-      _i217++
+    val _a218 = edges
+    var _i218 = 0
+    while (_i218 < _a218.size) {
+      val e: Edge = _a218[_i218]
+      _i218++
       jsPush(xs, EdgeCell(e))
     }
   }
@@ -2025,11 +2025,11 @@ fun paintAa_sortEdges(edges: JsArray<Edge>): JsArray<Edge> {
   val out: JsArray<Edge> = jsArrayOf<Edge>()
   // ts: packages/layout/src/paint-aa.ts:1573
   run {
-    val _a218 = xs
-    var _i218 = 0
-    while (_i218 < _a218.size) {
-      val c: EdgeCell = _a218[_i218]
-      _i218++
+    val _a219 = xs
+    var _i219 = 0
+    while (_i219 < _a219.size) {
+      val c: EdgeCell = _a219[_i219]
+      _i219++
       jsPush(out, c.e)
     }
   }
@@ -2098,11 +2098,11 @@ fun paintAa_accFlush(acc: Acc): Unit {
     var any: Boolean = false
     // ts: packages/layout/src/paint-aa.ts:1643
     run {
-      val _a219 = acc.row
-      var _i219 = 0
-      while (_i219 < _a219.size) {
-        val c: PaintAa_Cell = _a219[_i219]
-        _i219++
+      val _a220 = acc.row
+      var _i220 = 0
+      while (_i220 < _a220.size) {
+        val c: PaintAa_Cell = _a220[_i220]
+        _i220++
         c.v = paintAa_snapAlpha(c.v)
         // ts: packages/layout/src/paint-aa.ts:1645
         if ((c.v != 0.0)) {
@@ -2122,11 +2122,11 @@ fun paintAa_accFlush(acc: Acc): Unit {
       }
       // ts: packages/layout/src/paint-aa.ts:1649
       run {
-        val _a220 = acc.row
-        var _i220 = 0
-        while (_i220 < _a220.size) {
-          val c: PaintAa_Cell = _a220[_i220]
-          _i220++
+        val _a221 = acc.row
+        var _i221 = 0
+        while (_i221 < _a221.size) {
+          val c: PaintAa_Cell = _a221[_i221]
+          _i221++
           c.v = 0.0
         }
       }
@@ -3183,11 +3183,11 @@ fun paintAa_antiFillPath(dev: Device, path: AaPath, tileClip: PaintAa_IRect, fau
     var curves: Boolean = false
     // ts: packages/layout/src/paint-aa.ts:2384
     run {
-      val _a221 = path.verbs
-      var _i221 = 0
-      while (_i221 < _a221.size) {
-        val v: Double = _a221[_i221]
-        _i221++
+      val _a222 = path.verbs
+      var _i222 = 0
+      while (_i222 < _a222.size) {
+        val v: Double = _a222[_i222]
+        _i222++
         // ts: packages/layout/src/paint-aa.ts:2384
         if (((v == paintAa_VERB_CONIC) || (v == paintAa_VERB_QUAD))) {
           curves = true
@@ -3242,11 +3242,11 @@ fun paintAa_flatten(path: AaPath): JsArray<JsArray<Pt>> {
   var wi: Double = 0.0
   // ts: packages/layout/src/paint-aa.ts:2413
   run {
-    val _a222 = path.verbs
-    var _i222 = 0
-    while (_i222 < _a222.size) {
-      val v: Double = _a222[_i222]
-      _i222++
+    val _a223 = path.verbs
+    var _i223 = 0
+    while (_i223 < _a223.size) {
+      val v: Double = _a223[_i223]
+      _i223++
       // ts: packages/layout/src/paint-aa.ts:2414
       if ((v == paintAa_VERB_MOVE)) {
         // ts: packages/layout/src/paint-aa.ts:2415
@@ -3314,11 +3314,11 @@ fun paintAa_supersampleFill(dev: Device, path: AaPath, ir: PaintAa_IRect, faults
                   var wind: Double = 0.0
                   // ts: packages/layout/src/paint-aa.ts:2450
                   run {
-                    val _a223 = contours
-                    var _i223 = 0
-                    while (_i223 < _a223.size) {
-                      val c: JsArray<Pt> = _a223[_i223]
-                      _i223++
+                    val _a224 = contours
+                    var _i224 = 0
+                    while (_i224 < _a224.size) {
+                      val c: JsArray<Pt> = _a224[_i224]
+                      _i224++
                       // ts: packages/layout/src/paint-aa.ts:2451
                       run {
                         var i: Double = 0.0
@@ -3380,11 +3380,11 @@ fun paintAa_normalizeLimbs(xs: JsArray<Double>): JsArray<Double> {
   var carry: Double = 0.0
   // ts: packages/layout/src/paint-aa.ts:2488
   run {
-    val _a224 = xs
-    var _i224 = 0
-    while (_i224 < _a224.size) {
-      val x: Double = _a224[_i224]
-      _i224++
+    val _a225 = xs
+    var _i225 = 0
+    while (_i225 < _a225.size) {
+      val x: Double = _a225[_i225]
+      _i225++
       val v: Double = (x + carry)
       carry = rtEasing_floorOf((v / paintAa_LIMB))
       jsPush(out, (v - (carry * paintAa_LIMB)))
@@ -3553,11 +3553,11 @@ fun paintAa_devicePixels(dev: Device): JsArray<Double> {
   val out: JsArray<Double> = jsArrayOf<Double>()
   // ts: packages/layout/src/paint-aa.ts:3414
   run {
-    val _a225 = dev.px
-    var _i225 = 0
-    while (_i225 < _a225.size) {
-      val c: PaintAa_Cell = _a225[_i225]
-      _i225++
+    val _a226 = dev.px
+    var _i226 = 0
+    while (_i226 < _a226.size) {
+      val c: PaintAa_Cell = _a226[_i226]
+      _i226++
       jsPush(out, c.v)
     }
   }

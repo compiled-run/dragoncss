@@ -150,11 +150,11 @@ fun rtSelect_indexZoomed(m: JsStringMap<LayoutBox>, b: LayoutBox): Unit {
   m.set(b.id, b)
   // ts: packages/layout/src/rt-select.ts:167
   run {
-    val _a356 = b.children
-    var _i356 = 0
-    while (_i356 < _a356.size) {
-      val c: U_ControlBox_InlineBox_LayoutBox_LineBreak_ReplacedLeaf_TextLeaf = _a356[_i356]
-      _i356++
+    val _a357 = b.children
+    var _i357 = 0
+    while (_i357 < _a357.size) {
+      val c: U_ControlBox_InlineBox_LayoutBox_LineBreak_ReplacedLeaf_TextLeaf = _a357[_i357]
+      _i357++
       // ts: packages/layout/src/rt-select.ts:167
       if (jsStrEq(c.kind, "box")) {
         rtSelect_indexZoomed(m, (c as LayoutBox))
@@ -167,11 +167,11 @@ fun rtSelect_indexZoomed(m: JsStringMap<LayoutBox>, b: LayoutBox): Unit {
 fun rtSelect_listed(ids: JsArray<String>, id: String): Boolean {
   // ts: packages/layout/src/rt-select.ts:171
   run {
-    val _a357 = ids
-    var _i357 = 0
-    while (_i357 < _a357.size) {
-      val p: String = _a357[_i357]
-      _i357++
+    val _a358 = ids
+    var _i358 = 0
+    while (_i358 < _a358.size) {
+      val p: String = _a358[_i358]
+      _i358++
       // ts: packages/layout/src/rt-select.ts:171
       if (jsStrEq(p, id)) {
         return true
@@ -229,11 +229,11 @@ fun rtSelect_lineBlock(s: SelectState, b: LayoutBox, parent: Double): Unit {
   val first: Double = jsLength(s.nodes)
   // ts: packages/layout/src/rt-select.ts:207
   run {
-    val _a358 = zb.children
-    var _i358 = 0
-    while (_i358 < _a358.size) {
-      val c: U_ControlBox_InlineBox_LayoutBox_LineBreak_ReplacedLeaf_TextLeaf = _a358[_i358]
-      _i358++
+    val _a359 = zb.children
+    var _i359 = 0
+    while (_i359 < _a359.size) {
+      val c: U_ControlBox_InlineBox_LayoutBox_LineBreak_ReplacedLeaf_TextLeaf = _a359[_i359]
+      _i359++
       // ts: packages/layout/src/rt-select.ts:208
       if (!jsStrEq(c.kind, "text")) {
         continue
@@ -244,19 +244,19 @@ fun rtSelect_lineBlock(s: SelectState, b: LayoutBox, parent: Double): Unit {
   }
   // ts: packages/layout/src/rt-select.ts:212
   run {
-    val _a359 = inline_placeLines(s.ctx, zb, width)
-    var _i359 = 0
-    while (_i359 < _a359.size) {
-      val line: PlacedLine = _a359[_i359]
-      _i359++
+    val _a360 = inline_placeLines(s.ctx, zb, width)
+    var _i360 = 0
+    while (_i360 < _a360.size) {
+      val line: PlacedLine = _a360[_i360]
+      _i360++
       val pieces: JsArray<SelectPiece> = jsArrayOf<SelectPiece>()
       // ts: packages/layout/src/rt-select.ts:214
       run {
-        val _a360 = line.pieces
-        var _i360 = 0
-        while (_i360 < _a360.size) {
-          val p: LinePiece = _a360[_i360]
-          _i360++
+        val _a361 = line.pieces
+        var _i361 = 0
+        while (_i361 < _a361.size) {
+          val p: LinePiece = _a361[_i361]
+          _i361++
           val leaf: TextLeaf? = jsAt(zLeaves, p.leaf)
           // ts: packages/layout/src/rt-select.ts:216
           if ((leaf == null)) {
@@ -324,11 +324,11 @@ fun rtSelect_blockOf(s: SelectState, b: LayoutBox, parent: Double): Double {
   var leaves: Boolean = false
   // ts: packages/layout/src/rt-select.ts:250
   run {
-    val _a361 = b.children
-    var _i361 = 0
-    while (_i361 < _a361.size) {
-      val c: U_ControlBox_InlineBox_LayoutBox_LineBreak_ReplacedLeaf_TextLeaf = _a361[_i361]
-      _i361++
+    val _a362 = b.children
+    var _i362 = 0
+    while (_i362 < _a362.size) {
+      val c: U_ControlBox_InlineBox_LayoutBox_LineBreak_ReplacedLeaf_TextLeaf = _a362[_i362]
+      _i362++
       // ts: packages/layout/src/rt-select.ts:250
       if (jsStrEq(c.kind, "text")) {
         leaves = true
@@ -343,11 +343,11 @@ fun rtSelect_blockOf(s: SelectState, b: LayoutBox, parent: Double): Double {
   } else {
     // ts: packages/layout/src/rt-select.ts:256
     run {
-      val _a362 = b.children
-      var _i362 = 0
-      while (_i362 < _a362.size) {
-        val c: U_ControlBox_InlineBox_LayoutBox_LineBreak_ReplacedLeaf_TextLeaf = _a362[_i362]
-        _i362++
+      val _a363 = b.children
+      var _i363 = 0
+      while (_i363 < _a363.size) {
+        val c: U_ControlBox_InlineBox_LayoutBox_LineBreak_ReplacedLeaf_TextLeaf = _a363[_i363]
+        _i363++
         // ts: packages/layout/src/rt-select.ts:256
         if (jsStrEq(c.kind, "box")) {
           jsPush(blk.children, rtSelect_blockOf(s, (c as LayoutBox), within))
@@ -398,11 +398,11 @@ fun rtSelect_boxRefusal(b: LayoutBox): String? {
   }
   // ts: packages/layout/src/rt-select.ts:274
   run {
-    val _a363 = b.children
-    var _i363 = 0
-    while (_i363 < _a363.size) {
-      val c: U_ControlBox_InlineBox_LayoutBox_LineBreak_ReplacedLeaf_TextLeaf = _a363[_i363]
-      _i363++
+    val _a364 = b.children
+    var _i364 = 0
+    while (_i364 < _a364.size) {
+      val c: U_ControlBox_InlineBox_LayoutBox_LineBreak_ReplacedLeaf_TextLeaf = _a364[_i364]
+      _i364++
       // ts: packages/layout/src/rt-select.ts:275
       if (jsStrEq(c.kind, "replaced")) {
         return ((c as ReplacedLeaf).id + " is a replaced element, whose selection the model does not measure yet")
@@ -471,22 +471,22 @@ fun rtSelect_selectionTableOf(input: LayoutInput, measurer: TextMeasurer, facts:
   val nodes: JsArray<SelectNode> = jsArrayOf<SelectNode>()
   // ts: packages/layout/src/rt-select.ts:313
   run {
-    val _a364 = s.nodes
-    var _i364 = 0
-    while (_i364 < _a364.size) {
-      val n: NodeDraft = _a364[_i364]
-      _i364++
+    val _a365 = s.nodes
+    var _i365 = 0
+    while (_i365 < _a365.size) {
+      val n: NodeDraft = _a365[_i365]
+      _i365++
       jsPush(nodes, SelectNode(n.kind, n.id, n.parent, n.end, n.block, n.paragraph, n.selectable, n.text, n.from, n.to))
     }
   }
   val blocks: JsArray<SelectBlock> = jsArrayOf<SelectBlock>()
   // ts: packages/layout/src/rt-select.ts:315
   run {
-    val _a365 = s.blocks
-    var _i365 = 0
-    while (_i365 < _a365.size) {
-      val b: BlockDraft = _a365[_i365]
-      _i365++
+    val _a366 = s.blocks
+    var _i366 = 0
+    while (_i366 < _a366.size) {
+      val b: BlockDraft = _a366[_i366]
+      _i366++
       jsPush(blocks, SelectBlock(b.node, b.left, b.right, b.top, b.bottom, b.children, b.firstLine, b.lastLine))
     }
   }
@@ -517,11 +517,11 @@ fun rtSelect_lineEnd(line: SelectLine): Caret {
 fun rtSelect_caretOnLine(line: SelectLine, x: Double): Caret {
   // ts: packages/layout/src/rt-select.ts:336
   run {
-    val _a366 = line.pieces
-    var _i366 = 0
-    while (_i366 < _a366.size) {
-      val p: SelectPiece = _a366[_i366]
-      _i366++
+    val _a367 = line.pieces
+    var _i367 = 0
+    while (_i367 < _a367.size) {
+      val p: SelectPiece = _a367[_i367]
+      _i367++
       // ts: packages/layout/src/rt-select.ts:337
       run {
         var k: Double = 0.0
@@ -579,11 +579,11 @@ fun rtSelect_caretAt(t: SelectTable, x: Double, y: Double): Caret? {
       var next: Double = jsUnwrap(jsAt(blk.children, (jsLength(blk.children) - 1.0)))
       // ts: packages/layout/src/rt-select.ts:363
       run {
-        val _a367 = blk.children
-        var _i367 = 0
-        while (_i367 < _a367.size) {
-          val c: Double = _a367[_i367]
-          _i367++
+        val _a368 = blk.children
+        var _i368 = 0
+        while (_i368 < _a368.size) {
+          val c: Double = _a368[_i368]
+          _i368++
           // ts: packages/layout/src/rt-select.ts:364
           if ((y < jsUnwrap(jsAt(t.blocks, c)).bottom)) {
             next = c
@@ -660,11 +660,11 @@ fun rtSelect_hitElement(t: SelectTable, x: Double, y: Double): Double {
       var next: Double = -1.0
       // ts: packages/layout/src/rt-select.ts:401
       run {
-        val _a368 = jsUnwrap(jsAt(t.blocks, b)).children
-        var _i368 = 0
-        while (_i368 < _a368.size) {
-          val c: Double = _a368[_i368]
-          _i368++
+        val _a369 = jsUnwrap(jsAt(t.blocks, b)).children
+        var _i369 = 0
+        while (_i369 < _a369.size) {
+          val c: Double = _a369[_i369]
+          _i369++
           val k: SelectBlock = jsUnwrap(jsAt(t.blocks, c))
           // ts: packages/layout/src/rt-select.ts:403
           if (((((x >= k.left) && (x < k.right)) && (y >= k.top)) && (y < k.bottom))) {
@@ -731,18 +731,18 @@ fun rtSelect_pxToLu(v: Double): Double {
 fun rtSelect_caretRect(t: SelectTable, c: Caret): CaretRect {
   // ts: packages/layout/src/rt-select.ts:448
   run {
-    val _a369 = t.lines
-    var _i369 = 0
-    while (_i369 < _a369.size) {
-      val line: SelectLine = _a369[_i369]
-      _i369++
+    val _a370 = t.lines
+    var _i370 = 0
+    while (_i370 < _a370.size) {
+      val line: SelectLine = _a370[_i370]
+      _i370++
       // ts: packages/layout/src/rt-select.ts:449
       run {
-        val _a370 = line.pieces
-        var _i370 = 0
-        while (_i370 < _a370.size) {
-          val p: SelectPiece = _a370[_i370]
-          _i370++
+        val _a371 = line.pieces
+        var _i371 = 0
+        while (_i371 < _a371.size) {
+          val p: SelectPiece = _a371[_i371]
+          _i371++
           // ts: packages/layout/src/rt-select.ts:450
           if ((((p.node == c.node) && (c.offset >= p.start)) && (c.offset <= p.end))) {
             return CaretRect(jsUnwrap(jsAt(p.carets, (c.offset - p.start))), p.textTop, p.textHeight)
@@ -765,11 +765,11 @@ fun rtSelect_codePoints(text: String, from: Double, to: Double): String {
   var k: Double = 0.0
   // ts: packages/layout/src/rt-select.ts:464
   run {
-    val _a371 = jsCodePoints(text)
-    var _i371 = 0
-    while (_i371 < _a371.size) {
-      val ch: String = _a371[_i371]
-      _i371++
+    val _a372 = jsCodePoints(text)
+    var _i372 = 0
+    while (_i372 < _a372.size) {
+      val ch: String = _a372[_i372]
+      _i372++
       // ts: packages/layout/src/rt-select.ts:465
       if (((k >= from) && (k < to))) {
         out.append(ch)
@@ -895,11 +895,11 @@ fun rtSelect_codePointCount(text: String): Double {
   var n: Double = 0.0
   // ts: packages/layout/src/rt-select.ts:553
   run {
-    val _a372 = jsCodePoints(text)
-    var _i372 = 0
-    while (_i372 < _a372.size) {
-      val ch: String = _a372[_i372]
-      _i372++
+    val _a373 = jsCodePoints(text)
+    var _i373 = 0
+    while (_i373 < _a373.size) {
+      val ch: String = _a373[_i373]
+      _i373++
       // ts: packages/layout/src/rt-select.ts:553
       if ((jsUnwrap(jsCodePointAt0(ch)) >= 0.0)) {
         n += 1.0

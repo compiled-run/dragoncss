@@ -39,11 +39,11 @@ fun paintMenulist_collectArrowZooms(b: U_ControlBox_LayoutBox, device: Double, o
   }
   // ts: packages/layout/src/paint-menulist.ts:43
   run {
-    val _a243 = b.children
-    var _i243 = 0
-    while (_i243 < _a243.size) {
-      val k: U_ControlBox_InlineBox_LayoutBox_LineBreak_ReplacedLeaf_TextLeaf = _a243[_i243]
-      _i243++
+    val _a244 = b.children
+    var _i244 = 0
+    while (_i244 < _a244.size) {
+      val k: U_ControlBox_InlineBox_LayoutBox_LineBreak_ReplacedLeaf_TextLeaf = _a244[_i244]
+      _i244++
       // ts: packages/layout/src/paint-menulist.ts:44
       if ((jsStrEq(k.kind, "box") || jsStrEq((k as U_ControlBox_InlineBox_LineBreak_ReplacedLeaf_TextLeaf).kind, "control"))) {
         found = (found + paintMenulist_collectArrowZooms((k as U_ControlBox_LayoutBox), device, out))
@@ -74,11 +74,11 @@ fun paintMenulist_collectArrows(b: U_ControlBox_LayoutBox, zoomedRatio: Double, 
   }
   // ts: packages/layout/src/paint-menulist.ts:63
   run {
-    val _a244 = b.children
-    var _i244 = 0
-    while (_i244 < _a244.size) {
-      val k: U_ControlBox_InlineBox_LayoutBox_LineBreak_ReplacedLeaf_TextLeaf = _a244[_i244]
-      _i244++
+    val _a245 = b.children
+    var _i245 = 0
+    while (_i245 < _a245.size) {
+      val k: U_ControlBox_InlineBox_LayoutBox_LineBreak_ReplacedLeaf_TextLeaf = _a245[_i245]
+      _i245++
       // ts: packages/layout/src/paint-menulist.ts:64
       if ((jsStrEq(k.kind, "box") || jsStrEq((k as U_ControlBox_InlineBox_LineBreak_ReplacedLeaf_TextLeaf).kind, "control"))) {
         paintMenulist_collectArrows((k as U_ControlBox_LayoutBox), zoomedRatio, device, zooms, abs, out)

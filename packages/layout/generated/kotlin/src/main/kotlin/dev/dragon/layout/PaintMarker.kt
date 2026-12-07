@@ -38,11 +38,11 @@ fun paintMarker_symbolCoverage(symbol: String, left: Double, top: Double, right:
   paintAa_antiFillPath(dev, paintAa_ovalPath(PaintAa_FRect(left, top, right, bottom)), b, paintAa_NO_AA_FAULTS)
   // ts: packages/layout/src/paint-marker.ts:29
   run {
-    val _a242 = paintAa_devicePixels(dev)
-    var _i242 = 0
-    while (_i242 < _a242.size) {
-      val v: Double = _a242[_i242]
-      _i242++
+    val _a243 = paintAa_devicePixels(dev)
+    var _i243 = 0
+    while (_i243 < _a243.size) {
+      val v: Double = _a243[_i243]
+      _i243++
       jsPush(out, (255.0 - v))
     }
   }

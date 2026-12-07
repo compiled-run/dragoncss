@@ -55,11 +55,11 @@ fun position_isAbsolutelyPositioned(box: U_ControlBox_LayoutBox_ReplacedLeaf): B
 fun position_checkOutOfFlowSiblings(ctx: Ctx, box: LayoutBox): Unit {
   // ts: packages/layout/src/position.ts:45
   run {
-    val _a260 = box.children
-    var _i260 = 0
-    while (_i260 < _a260.size) {
-      val k: U_ControlBox_InlineBox_LayoutBox_LineBreak_ReplacedLeaf_TextLeaf = _a260[_i260]
-      _i260++
+    val _a261 = box.children
+    var _i261 = 0
+    while (_i261 < _a261.size) {
+      val k: U_ControlBox_InlineBox_LayoutBox_LineBreak_ReplacedLeaf_TextLeaf = _a261[_i261]
+      _i261++
       // ts: packages/layout/src/position.ts:46
       if ((jsStrEq(k.kind, "replaced") && position_isOutOfFlow(ctx, (k as ReplacedLeaf)))) {
         unsupported_unsupported("replaced-out-of-flow", (k as ReplacedLeaf).id, "CSS 2.2 \u00a710.3.8, \u00a710.6.5", ("absolutely positioned replaced " + (k as ReplacedLeaf).id + " is not supported"))
@@ -131,11 +131,11 @@ fun position_inset(v: U_Auto_LengthCalc_Percent_Px, basis: Double, faults: Engin
 fun position_checkControlSubtree(ctx: Ctx, box: LayoutBox): Unit {
   // ts: packages/layout/src/position.ts:79
   run {
-    val _a261 = box.children
-    var _i261 = 0
-    while (_i261 < _a261.size) {
-      val k: U_ControlBox_InlineBox_LayoutBox_LineBreak_ReplacedLeaf_TextLeaf = _a261[_i261]
-      _i261++
+    val _a262 = box.children
+    var _i262 = 0
+    while (_i262 < _a262.size) {
+      val k: U_ControlBox_InlineBox_LayoutBox_LineBreak_ReplacedLeaf_TextLeaf = _a262[_i262]
+      _i262++
       // ts: packages/layout/src/position.ts:80
       if ((!jsStrEq(k.kind, "box") && !jsStrEq((k as U_ControlBox_InlineBox_LineBreak_ReplacedLeaf_TextLeaf).kind, "control"))) {
         continue

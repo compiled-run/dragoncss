@@ -430,17 +430,7 @@ public func paintBlur_scanLine(_ plan: PlanGauss, _ src: JsArray<Double>, _ faul
   }
   // ts: packages/layout/src/paint-blur.ts:287
   do {
-    let _a226 = b0.cells
-    var _i226 = 0
-    while _i226 < _a226.items.count {
-      let c: PaintBlur_Cell = _a226.items[_i226]
-      _i226 += 1
-      c.v = 0.0
-    }
-  }
-  // ts: packages/layout/src/paint-blur.ts:288
-  do {
-    let _a227 = b1.cells
+    let _a227 = b0.cells
     var _i227 = 0
     while _i227 < _a227.items.count {
       let c: PaintBlur_Cell = _a227.items[_i227]
@@ -448,13 +438,23 @@ public func paintBlur_scanLine(_ plan: PlanGauss, _ src: JsArray<Double>, _ faul
       c.v = 0.0
     }
   }
-  // ts: packages/layout/src/paint-blur.ts:289
+  // ts: packages/layout/src/paint-blur.ts:288
   do {
-    let _a228 = b2.cells
+    let _a228 = b1.cells
     var _i228 = 0
     while _i228 < _a228.items.count {
       let c: PaintBlur_Cell = _a228.items[_i228]
       _i228 += 1
+      c.v = 0.0
+    }
+  }
+  // ts: packages/layout/src/paint-blur.ts:289
+  do {
+    let _a229 = b2.cells
+    var _i229 = 0
+    while _i229 < _a229.items.count {
+      let c: PaintBlur_Cell = _a229.items[_i229]
+      _i229 += 1
       c.v = 0.0
     }
   }
@@ -620,11 +620,11 @@ public func paintBlur_gaussFactors(_ sigma: Double) throws -> JsArray<Double> {
   let out: JsArray<Double> = JsArray<Double>([])
   // ts: packages/layout/src/paint-blur.ts:407
   do {
-    let _a229 = try paintBlur_gaussFilter(sigma)
-    var _i229 = 0
-    while _i229 < _a229.items.count {
-      let d: Double = _a229.items[_i229]
-      _i229 += 1
+    let _a230 = try paintBlur_gaussFilter(sigma)
+    var _i230 = 0
+    while _i230 < _a230.items.count {
+      let d: Double = _a230.items[_i230]
+      _i230 += 1
       _ = try jsPush(out, paintBlur_wrap16(rtEasing_roundOf((d * paintBlur_TWO_POW_16))))
     }
   }

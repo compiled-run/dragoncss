@@ -12,11 +12,11 @@ public func intrinsic_intrinsicContentInlineSize(_ ctx: Ctx, _ node: U_ControlBo
   if (kept != nil) {
     // ts: packages/layout/src/intrinsic.ts:28
     do {
-      let _a182 = try jsUnwrap(kept)
-      var _i182 = 0
-      while _i182 < _a182.items.count {
-        let m: IntrinsicMemo = _a182.items[_i182]
-        _i182 += 1
+      let _a183 = try jsUnwrap(kept)
+      var _i183 = 0
+      while _i183 < _a183.items.count {
+        let m: IntrinsicMemo = _a183.items[_i183]
+        _i183 += 1
         // ts: packages/layout/src/intrinsic.ts:29
         if try ((m.kind == kind) && block_memoAnswers(ctx, m.sure)) {
           try block_noteAgain(ctx, m.why)
@@ -97,11 +97,11 @@ public func intrinsic_intrinsicContentInlineSizeOnce(_ ctx: Ctx, _ node: U_Contr
   var right: Double = units_ZERO
   // ts: packages/layout/src/intrinsic.ts:74
   do {
-    let _a183 = kids
-    var _i183 = 0
-    while _i183 < _a183.items.count {
-      let k: U_ControlBox_InlineBox_LayoutBox_LineBreak_ReplacedLeaf_TextLeaf = _a183.items[_i183]
-      _i183 += 1
+    let _a184 = kids
+    var _i184 = 0
+    while _i184 < _a184.items.count {
+      let k: U_ControlBox_InlineBox_LayoutBox_LineBreak_ReplacedLeaf_TextLeaf = _a184.items[_i184]
+      _i184 += 1
       // ts: packages/layout/src/intrinsic.ts:75
       if try ((((k.kind != S.s_box) && (k.kind != S.s_control)) && (k.kind != S.s_replaced)) || position_isOutOfFlow(ctx, k)) {
         continue
@@ -133,11 +133,11 @@ public func intrinsic_menuListNaturalInlineSize(_ ctx: Ctx, _ node: ControlBox) 
   var inners: Double = 0.0
   // ts: packages/layout/src/intrinsic.ts:96
   do {
-    let _a184 = node.children
-    var _i184 = 0
-    while _i184 < _a184.items.count {
-      let k: U_ControlBox_InlineBox_LayoutBox_LineBreak_ReplacedLeaf_TextLeaf = _a184.items[_i184]
-      _i184 += 1
+    let _a185 = node.children
+    var _i185 = 0
+    while _i185 < _a185.items.count {
+      let k: U_ControlBox_InlineBox_LayoutBox_LineBreak_ReplacedLeaf_TextLeaf = _a185.items[_i185]
+      _i185 += 1
       // ts: packages/layout/src/intrinsic.ts:97
       if ((k.kind != S.s_control) || ((k as! ControlBox).control.kind != S.s_select_inner)) {
         continue
@@ -153,11 +153,11 @@ public func intrinsic_menuListNaturalInlineSize(_ ctx: Ctx, _ node: ControlBox) 
       }
       // ts: packages/layout/src/intrinsic.ts:101
       do {
-        let _a185 = (k as! ControlBox).children
-        var _i185 = 0
-        while _i185 < _a185.items.count {
-          let t: U_ControlBox_InlineBox_LayoutBox_LineBreak_ReplacedLeaf_TextLeaf = _a185.items[_i185]
-          _i185 += 1
+        let _a186 = (k as! ControlBox).children
+        var _i186 = 0
+        while _i186 < _a186.items.count {
+          let t: U_ControlBox_InlineBox_LayoutBox_LineBreak_ReplacedLeaf_TextLeaf = _a186.items[_i186]
+          _i186 += 1
           // ts: packages/layout/src/intrinsic.ts:102
           if (t.kind == S.s_text) {
             shown = jsConcat(shown, (t as! TextLeaf).text)
@@ -173,11 +173,11 @@ public func intrinsic_menuListNaturalInlineSize(_ ctx: Ctx, _ node: ControlBox) 
   var widest: Double = 0.0
   // ts: packages/layout/src/intrinsic.ts:107
   do {
-    let _a186 = (c as! ControlKind_selectMenulist).options
-    var _i186 = 0
-    while _i186 < _a186.items.count {
-      let o: TextLeaf = _a186.items[_i186]
-      _i186 += 1
+    let _a187 = (c as! ControlKind_selectMenulist).options
+    var _i187 = 0
+    while _i187 < _a187.items.count {
+      let o: TextLeaf = _a187.items[_i187]
+      _i187 += 1
       // ts: packages/layout/src/intrinsic.ts:108
       if (ctx.faults.menuListShownLabelOnly && (o.text != shown)) {
         continue
@@ -294,11 +294,11 @@ public func intrinsic_flexIntrinsicContent(_ ctx: Ctx, _ box: LayoutBox, _ kind:
     var widest: Double = units_ZERO
     // ts: packages/layout/src/intrinsic.ts:181
     do {
-      let _a187 = contributions
-      var _i187 = 0
-      while _i187 < _a187.items.count {
-        let c: Double = _a187.items[_i187]
-        _i187 += 1
+      let _a188 = contributions
+      var _i188 = 0
+      while _i188 < _a188.items.count {
+        let c: Double = _a188.items[_i188]
+        _i188 += 1
         try widest = units_max(widest, c)
       }
     }

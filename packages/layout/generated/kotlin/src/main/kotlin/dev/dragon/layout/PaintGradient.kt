@@ -786,11 +786,11 @@ fun paintGradient_gradientDesc(g: GradientImage, w: Double, h: Double, zoom: Dou
   if ((!normalize)) {
     // ts: packages/layout/src/paint-gradient.ts:517
     run {
-      val _a233 = stops
-      var _i233 = 0
-      while (_i233 < _a233.size) {
-        val s: ResolvedStop = _a233[_i233]
-        _i233++
+      val _a234 = stops
+      var _i234 = 0
+      while (_i234 < _a234.size) {
+        val s: ResolvedStop = _a234[_i234]
+        _i234++
         jsPush(offsets, s.offset)
         jsPush(colors, s.color)
       }
@@ -823,11 +823,11 @@ fun paintGradient_gradientDesc(g: GradientImage, w: Double, h: Double, zoom: Dou
   }
   // ts: packages/layout/src/paint-gradient.ts:543
   run {
-    val _a234 = stops
-    var _i234 = 0
-    while (_i234 < _a234.size) {
-      val s: ResolvedStop = _a234[_i234]
-      _i234++
+    val _a235 = stops
+    var _i235 = 0
+    while (_i235 < _a235.size) {
+      val s: ResolvedStop = _a235[_i235]
+      _i235++
       jsPush(offsets, paintGradient_f32((paintGradient_f32((s.offset - first)) / span)))
       jsPush(colors, s.color)
     }
@@ -978,11 +978,11 @@ fun paintGradient_gradientShader(d: GradientDesc, local: Mat, faults: GradientFa
   var opaque: Boolean = true
   // ts: packages/layout/src/paint-gradient.ts:694
   run {
-    val _a235 = cols
-    var _i235 = 0
-    while (_i235 < _a235.size) {
-      val c: PaintGradient_Color4 = _a235[_i235]
-      _i235++
+    val _a236 = cols
+    var _i236 = 0
+    while (_i236 < _a236.size) {
+      val c: PaintGradient_Color4 = _a236[_i236]
+      _i236++
       // ts: packages/layout/src/paint-gradient.ts:694
       if ((c.a != 1.0)) {
         opaque = false
@@ -992,11 +992,11 @@ fun paintGradient_gradientShader(d: GradientDesc, local: Mat, faults: GradientFa
   val pm: JsArray<PaintGradient_Color4> = jsArrayOf<PaintGradient_Color4>()
   // ts: packages/layout/src/paint-gradient.ts:696
   run {
-    val _a236 = cols
-    var _i236 = 0
-    while (_i236 < _a236.size) {
-      val c: PaintGradient_Color4 = _a236[_i236]
-      _i236++
+    val _a237 = cols
+    var _i237 = 0
+    while (_i237 < _a237.size) {
+      val c: PaintGradient_Color4 = _a237[_i237]
+      _i237++
       jsPush(pm, (if (faults.unpremultiplied) c else paintGradient_premul(c)))
     }
   }
@@ -1447,20 +1447,20 @@ fun paintGradient_backgroundPixelExact(plan: BackgroundPlan, px: Double, py: Dou
   val y: Double = (py - plan.originY)
   // ts: packages/layout/src/paint-gradient.ts:1215
   run {
-    val _a237 = plan.layers
-    var _i237 = 0
-    while (_i237 < _a237.size) {
-      val l: PlannedLayer = _a237[_i237]
-      _i237++
+    val _a238 = plan.layers
+    var _i238 = 0
+    while (_i238 < _a238.size) {
+      val l: PlannedLayer = _a238[_i238]
+      _i238++
       val p: LayerPlacement = l.placement
       val edges: JsArray<Double> = jsArrayOf<Double>(p.destX, (p.destX + p.destWidth))
       // ts: packages/layout/src/paint-gradient.ts:1218
       run {
-        val _a238 = edges
-        var _i238 = 0
-        while (_i238 < _a238.size) {
-          val e: Double = _a238[_i238]
-          _i238++
+        val _a239 = edges
+        var _i239 = 0
+        while (_i239 < _a239.size) {
+          val e: Double = _a239[_i239]
+          _i239++
           // ts: packages/layout/src/paint-gradient.ts:1218
           if ((((((e - (rtEasing_floorOf((e / 64.0)) * 64.0)) != 0.0) && (rtEasing_floorOf((e / 64.0)) == x)) && (y >= p.clipTop)) && (y < p.clipBottom))) {
             return false
@@ -1470,11 +1470,11 @@ fun paintGradient_backgroundPixelExact(plan: BackgroundPlan, px: Double, py: Dou
       val vedges: JsArray<Double> = jsArrayOf<Double>(p.destY, (p.destY + p.destHeight))
       // ts: packages/layout/src/paint-gradient.ts:1220
       run {
-        val _a239 = vedges
-        var _i239 = 0
-        while (_i239 < _a239.size) {
-          val e: Double = _a239[_i239]
-          _i239++
+        val _a240 = vedges
+        var _i240 = 0
+        while (_i240 < _a240.size) {
+          val e: Double = _a240[_i240]
+          _i240++
           // ts: packages/layout/src/paint-gradient.ts:1220
           if ((((((e - (rtEasing_floorOf((e / 64.0)) * 64.0)) != 0.0) && (rtEasing_floorOf((e / 64.0)) == y)) && (x >= p.clipLeft)) && (x < p.clipRight))) {
             return false
@@ -1503,11 +1503,11 @@ fun paintGradient_backgroundRow(plan: BackgroundPlan, py: Double, faults: Gradie
         var any: Boolean = false
         // ts: packages/layout/src/paint-gradient.ts:1240
         run {
-          val _a240 = plan.layers
-          var _i240 = 0
-          while (_i240 < _a240.size) {
-            val l: PlannedLayer = _a240[_i240]
-            _i240++
+          val _a241 = plan.layers
+          var _i241 = 0
+          while (_i241 < _a241.size) {
+            val l: PlannedLayer = _a241[_i241]
+            _i241++
             // ts: packages/layout/src/paint-gradient.ts:1240
             if (paintGradient_inLayer(l.placement, x, y)) {
               any = true
@@ -1530,11 +1530,11 @@ fun paintGradient_backgroundRow(plan: BackgroundPlan, py: Double, faults: Gradie
           valid = jsArrayOf<Boolean>()
           // ts: packages/layout/src/paint-gradient.ts:1253
           run {
-            val _a241 = plan.layers
-            var _i241 = 0
-            while (_i241 < _a241.size) {
-              val l: PlannedLayer = _a241[_i241]
-              _i241++
+            val _a242 = plan.layers
+            var _i242 = 0
+            while (_i242 < _a242.size) {
+              val l: PlannedLayer = _a242[_i242]
+              _i242++
               val m: Mat? = paintGradient_tileMatrix(l.shader, tileX, tileY)
               jsPush(mats, (if ((m == null)) paintGradient_IDENTITY else jsUnwrap(m)))
               jsPush(valid, (m != null))
