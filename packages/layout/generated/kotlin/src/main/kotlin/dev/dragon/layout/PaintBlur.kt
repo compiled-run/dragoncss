@@ -387,31 +387,31 @@ fun paintBlur_scanLine(plan: PlanGauss, src: JsArray<Double>, faults: BlurFaults
   }
   // ts: packages/layout/src/paint-blur.ts:287
   run {
-    val _a227 = b0.cells
-    var _i227 = 0
-    while (_i227 < _a227.size) {
-      val c: PaintBlur_Cell = _a227[_i227]
-      _i227++
+    val _a229 = b0.cells
+    var _i229 = 0
+    while (_i229 < _a229.size) {
+      val c: PaintBlur_Cell = _a229[_i229]
+      _i229++
       c.v = 0.0
     }
   }
   // ts: packages/layout/src/paint-blur.ts:288
   run {
-    val _a228 = b1.cells
-    var _i228 = 0
-    while (_i228 < _a228.size) {
-      val c: PaintBlur_Cell = _a228[_i228]
-      _i228++
+    val _a230 = b1.cells
+    var _i230 = 0
+    while (_i230 < _a230.size) {
+      val c: PaintBlur_Cell = _a230[_i230]
+      _i230++
       c.v = 0.0
     }
   }
   // ts: packages/layout/src/paint-blur.ts:289
   run {
-    val _a229 = b2.cells
-    var _i229 = 0
-    while (_i229 < _a229.size) {
-      val c: PaintBlur_Cell = _a229[_i229]
-      _i229++
+    val _a231 = b2.cells
+    var _i231 = 0
+    while (_i231 < _a231.size) {
+      val c: PaintBlur_Cell = _a231[_i231]
+      _i231++
       c.v = 0.0
     }
   }
@@ -577,11 +577,11 @@ fun paintBlur_gaussFactors(sigma: Double): JsArray<Double> {
   val out: JsArray<Double> = jsArrayOf<Double>()
   // ts: packages/layout/src/paint-blur.ts:407
   run {
-    val _a230 = paintBlur_gaussFilter(sigma)
-    var _i230 = 0
-    while (_i230 < _a230.size) {
-      val d: Double = _a230[_i230]
-      _i230++
+    val _a232 = paintBlur_gaussFilter(sigma)
+    var _i232 = 0
+    while (_i232 < _a232.size) {
+      val d: Double = _a232[_i232]
+      _i232++
       jsPush(out, paintBlur_wrap16(rtEasing_roundOf((d * paintBlur_TWO_POW_16))))
     }
   }

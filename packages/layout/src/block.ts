@@ -357,11 +357,11 @@ export const NO_ENGINE_FAULTS: EngineFaults = {
  */
 export type LineEdges = 'width' | 'shape' | 'trust';
 
-export type Ctx = { readonly measurer: TextMeasurer; readonly devicePixelRatio: number; readonly faults: EngineFaults; readonly gridFaults: GridFaults; readonly ifcs: Map<LayoutBox, Ifc>; readonly widthDependence: string[]; readonly lineEdges: LineEdges; readonly layouts: Map<LayoutBox | ControlBox, ContentsMemo[]>; readonly intrinsics: Map<LayoutBox | ControlBox, IntrinsicMemo[]>; readonly placed: Map<LayoutBox, PlacedLinesMemo[]> };
+export type Ctx = { readonly measurer: TextMeasurer; readonly devicePixelRatio: number; readonly faults: EngineFaults; readonly gridFaults: GridFaults; readonly ifcs: Map<LayoutBox, Ifc>; readonly widthDependence: string[]; readonly lineEdges: LineEdges; readonly layouts: Map<LayoutBox | ControlBox, ContentsMemo[]>; readonly intrinsics: Map<LayoutBox | ControlBox, IntrinsicMemo[]>; readonly placed: Map<LayoutBox, PlacedLinesMemo[]>; readonly shared: SharedLayouts | null };
 
 /** A ctx with nothing made under it yet. */
 export function newCtx(measurer: TextMeasurer, devicePixelRatio: number, faults: EngineFaults, gridFaults: GridFaults, lineEdges: LineEdges): Ctx {
-  return { measurer, devicePixelRatio, faults, gridFaults, ifcs: new Map(), widthDependence: [], lineEdges, layouts: new Map(), intrinsics: new Map(), placed: new Map() };
+  return { measurer, devicePixelRatio, faults, gridFaults, ifcs: new Map(), widthDependence: [], lineEdges, layouts: new Map(), intrinsics: new Map(), placed: new Map(), shared: null };
 }
 
 /**
@@ -385,17 +385,38 @@ export type KeptLayouts = {
   readonly intrinsics: Map<LayoutBox | ControlBox, IntrinsicMemo[]>;
   readonly resolved: Map<LayoutBox | ControlBox, LayoutBox | ControlBox>;
   readonly placed: Map<LayoutBox, PlacedLinesMemo[]>;
+  readonly shared: SharedLayouts;
 };
+
+/**
+ * What the kept layouts of every environment with one measurer, ratio and root font size share, whatever their viewport and safe
+ * area: each input box whose subtree reads neither (environment.ts boxDependencies), resolved once (resolved, by the input box),
+ * and the intrinsic inline sizes of the boxes a layout reads that hold no viewport or safe-area value (free, by the box laid out:
+ * those resolved boxes, and every input box of an input the environment pass leaves as it is). An intrinsic size reads only its
+ * box and the ctx's measurer, ratio, faults and line edges (intrinsic.ts), so such a box measures alike in each of them.
+ */
+export type SharedLayouts = {
+  readonly resolved: Map<LayoutBox | ControlBox, LayoutBox | ControlBox>;
+  /** Whether each input box's subtree reads the viewport or the safe area, by the input box. */
+  readonly readsViewport: Map<LayoutBox | ControlBox, boolean>;
+  readonly free: Map<LayoutBox | ControlBox, boolean>;
+  readonly intrinsics: Map<LayoutBox | ControlBox, IntrinsicMemo[]>;
+};
+
+export function newSharedLayouts(): SharedLayouts {
+  return { resolved: new Map(), readsViewport: new Map(), free: new Map(), intrinsics: new Map() };
+}
 /** The lines placeLines placed in a box at an available width, with its width dependence as ContentsMemo's. */
 export type PlacedLinesMemo = { readonly available: LU; readonly lines: PlacedLine[]; readonly why: string; readonly sure: boolean };
 
-export function newKeptLayouts(): KeptLayouts {
-  return { ifcs: new Map(), layouts: new Map(), intrinsics: new Map(), resolved: new Map(), placed: new Map() };
+/** Kept layouts for one environment, sharing `shared` with the others of its measurer and root font size (null: none yet). */
+export function newKeptLayouts(shared: SharedLayouts | null): KeptLayouts {
+  return { ifcs: new Map(), layouts: new Map(), intrinsics: new Map(), resolved: new Map(), placed: new Map(), shared: shared === null ? newSharedLayouts() : shared };
 }
 
 /** A ctx that reads and adds to what `kept` holds; its width dependence starts empty. */
 export function keptCtx(measurer: TextMeasurer, devicePixelRatio: number, kept: KeptLayouts): Ctx {
-  return { measurer, devicePixelRatio, faults: NO_ENGINE_FAULTS, gridFaults: NO_GRID_FAULTS, ifcs: kept.ifcs, widthDependence: [], lineEdges: 'width', layouts: kept.layouts, intrinsics: kept.intrinsics, placed: kept.placed };
+  return { measurer, devicePixelRatio, faults: NO_ENGINE_FAULTS, gridFaults: NO_GRID_FAULTS, ifcs: kept.ifcs, widthDependence: [], lineEdges: 'width', layouts: kept.layouts, intrinsics: kept.intrinsics, placed: kept.placed, shared: kept.shared };
 }
 
 /** Whether a memo with this width dependence answers under ctx. */

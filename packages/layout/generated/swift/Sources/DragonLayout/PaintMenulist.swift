@@ -41,11 +41,11 @@ public func paintMenulist_collectArrowZooms(_ b: U_ControlBox_LayoutBox, _ devic
   }
   // ts: packages/layout/src/paint-menulist.ts:43
   do {
-    let _a244 = b.shared_children
-    var _i244 = 0
-    while _i244 < _a244.items.count {
-      let k: U_ControlBox_InlineBox_LayoutBox_LineBreak_ReplacedLeaf_TextLeaf = _a244.items[_i244]
-      _i244 += 1
+    let _a246 = b.shared_children
+    var _i246 = 0
+    while _i246 < _a246.items.count {
+      let k: U_ControlBox_InlineBox_LayoutBox_LineBreak_ReplacedLeaf_TextLeaf = _a246.items[_i246]
+      _i246 += 1
       // ts: packages/layout/src/paint-menulist.ts:44
       if ((k.kind == S.s_box) || (k.kind == S.s_control)) {
         try found = (found + paintMenulist_collectArrowZooms(k, device, out))
@@ -76,11 +76,11 @@ public func paintMenulist_collectArrows(_ b: U_ControlBox_LayoutBox, _ zoomedRat
   }
   // ts: packages/layout/src/paint-menulist.ts:63
   do {
-    let _a245 = b.shared_children
-    var _i245 = 0
-    while _i245 < _a245.items.count {
-      let k: U_ControlBox_InlineBox_LayoutBox_LineBreak_ReplacedLeaf_TextLeaf = _a245.items[_i245]
-      _i245 += 1
+    let _a247 = b.shared_children
+    var _i247 = 0
+    while _i247 < _a247.items.count {
+      let k: U_ControlBox_InlineBox_LayoutBox_LineBreak_ReplacedLeaf_TextLeaf = _a247.items[_i247]
+      _i247 += 1
       // ts: packages/layout/src/paint-menulist.ts:64
       if ((k.kind == S.s_box) || (k.kind == S.s_control)) {
         try paintMenulist_collectArrows(k, zoomedRatio, device, zooms, abs, out)

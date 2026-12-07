@@ -159,11 +159,11 @@ fun textDecoration_snap(line: String, y: Double, t: Double, input: DecorationInp
 fun textDecoration_has(lines: JsArray<String>, line: String): Boolean {
   // ts: packages/layout/src/text-decoration.ts:131
   run {
-    val _a424 = lines
-    var _i424 = 0
-    while (_i424 < _a424.size) {
-      val l: String = _a424[_i424]
-      _i424++
+    val _a426 = lines
+    var _i426 = 0
+    while (_i426 < _a426.size) {
+      val l: String = _a426[_i426]
+      _i426++
       // ts: packages/layout/src/text-decoration.ts:131
       if (jsStrEq(l, line)) {
         return true
@@ -211,11 +211,11 @@ fun textDecoration_skipInkClear(rect: DecorationRect, glyphs: JsArray<GlyphExten
   val margin: Double = (1.0 / 64.0)
   // ts: packages/layout/src/text-decoration.ts:170
   run {
-    val _a425 = glyphs
-    var _i425 = 0
-    while (_i425 < _a425.size) {
-      val g: GlyphExtent = _a425[_i425]
-      _i425++
+    val _a427 = glyphs
+    var _i427 = 0
+    while (_i427 < _a427.size) {
+      val g: GlyphExtent = _a427[_i427]
+      _i427++
       // ts: packages/layout/src/text-decoration.ts:171
       if (((g.bottom > (bandTop - margin)) && (g.top < (bandBottom + margin)))) {
         return false
@@ -269,11 +269,11 @@ fun textDecoration_skipInkClips(rect: DecorationRect, glyphs: JsArray<GlyphInk>,
   val out: JsArray<Double> = jsArrayOf<Double>()
   // ts: packages/layout/src/text-decoration.ts:222
   run {
-    val _a426 = glyphs
-    var _i426 = 0
-    while (_i426 < _a426.size) {
-      val g: GlyphInk = _a426[_i426]
-      _i426++
+    val _a428 = glyphs
+    var _i428 = 0
+    while (_i428 < _a428.size) {
+      val g: GlyphInk = _a428[_i428]
+      _i428++
       // ts: packages/layout/src/text-decoration.ts:223
       if (((g.bottom > bandTop) && (g.top < bandBottom))) {
         jsPush(out, rtEasing_floorOf(((g.left - d) + 0.5)))

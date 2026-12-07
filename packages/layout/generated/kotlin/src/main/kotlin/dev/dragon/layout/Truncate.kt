@@ -61,11 +61,11 @@ fun truncate_codePoints(text: String, start: Double, end: Double): String {
   var k: Double = 0.0
   // ts: packages/layout/src/truncate.ts:49
   run {
-    val _a433 = jsCodePoints(text)
-    var _i433 = 0
-    while (_i433 < _a433.size) {
-      val ch: String = _a433[_i433]
-      _i433++
+    val _a435 = jsCodePoints(text)
+    var _i435 = 0
+    while (_i435 < _a435.size) {
+      val ch: String = _a435[_i435]
+      _i435++
       // ts: packages/layout/src/truncate.ts:50
       if (((k >= start) && (k < end))) {
         out.append(ch)
@@ -118,18 +118,18 @@ fun truncate_offsetToFit(ctx: Ctx, nodeId: String, s: TruncSource, shaped: Boole
   var clusterEnd: Double = 0.0
   // ts: packages/layout/src/truncate.ts:85
   run {
-    val _a434 = result.runs
-    var _i434 = 0
-    while (_i434 < _a434.size) {
-      val run: ShapingRun = _a434[_i434]
-      _i434++
+    val _a436 = result.runs
+    var _i436 = 0
+    while (_i436 < _a436.size) {
+      val run: ShapingRun = _a436[_i436]
+      _i436++
       // ts: packages/layout/src/truncate.ts:86
       run {
-        val _a435 = run.glyphs
-        var _i435 = 0
-        while (_i435 < _a435.size) {
-          val g: ShapingGlyph = _a435[_i435]
-          _i435++
+        val _a437 = run.glyphs
+        var _i437 = 0
+        while (_i437 < _a437.size) {
+          val g: ShapingGlyph = _a437[_i437]
+          _i437++
           val at: Double = (run.start + g.ci)
           // ts: packages/layout/src/truncate.ts:88
           if (((at < s.start) || (at >= s.end))) {
