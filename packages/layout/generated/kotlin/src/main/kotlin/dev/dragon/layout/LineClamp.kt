@@ -32,11 +32,11 @@ fun lineClamp_clampedInput(input: LayoutInput, boxes: JsArray<LayoutRect>, measu
   val widths: JsStringMap<Double> = JsStringMap<Double>()
   // ts: packages/layout/src/line-clamp.ts:48
   run {
-    val _a193 = boxes
-    var _i193 = 0
-    while (_i193 < _a193.size) {
-      val r: LayoutRect = _a193[_i193]
-      _i193++
+    val _a194 = boxes
+    var _i194 = 0
+    while (_i194 < _a194.size) {
+      val r: LayoutRect = _a194[_i194]
+      _i194++
       widths.set(r.id, r.width)
     }
   }

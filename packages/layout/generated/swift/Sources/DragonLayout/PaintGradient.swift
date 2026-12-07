@@ -952,11 +952,11 @@ public func paintGradient_gradientDesc(_ g: GradientImage, _ w: Double, _ h: Dou
   if (!normalize) {
     // ts: packages/layout/src/paint-gradient.ts:517
     do {
-      let _a233 = stops
-      var _i233 = 0
-      while _i233 < _a233.items.count {
-        let s: ResolvedStop = _a233.items[_i233]
-        _i233 += 1
+      let _a234 = stops
+      var _i234 = 0
+      while _i234 < _a234.items.count {
+        let s: ResolvedStop = _a234.items[_i234]
+        _i234 += 1
         _ = jsPush(offsets, s.offset)
         _ = jsPush(colors, s.color)
       }
@@ -989,11 +989,11 @@ public func paintGradient_gradientDesc(_ g: GradientImage, _ w: Double, _ h: Dou
   }
   // ts: packages/layout/src/paint-gradient.ts:543
   do {
-    let _a234 = stops
-    var _i234 = 0
-    while _i234 < _a234.items.count {
-      let s: ResolvedStop = _a234.items[_i234]
-      _i234 += 1
+    let _a235 = stops
+    var _i235 = 0
+    while _i235 < _a235.items.count {
+      let s: ResolvedStop = _a235.items[_i235]
+      _i235 += 1
       _ = try jsPush(offsets, paintGradient_f32((paintGradient_f32((s.offset - first)) / span)))
       _ = jsPush(colors, s.color)
     }
@@ -1144,11 +1144,11 @@ public func paintGradient_gradientShader(_ d: GradientDesc, _ local: Mat, _ faul
   var opaque: Bool = true
   // ts: packages/layout/src/paint-gradient.ts:694
   do {
-    let _a235 = cols
-    var _i235 = 0
-    while _i235 < _a235.items.count {
-      let c: PaintGradient_Color4 = _a235.items[_i235]
-      _i235 += 1
+    let _a236 = cols
+    var _i236 = 0
+    while _i236 < _a236.items.count {
+      let c: PaintGradient_Color4 = _a236.items[_i236]
+      _i236 += 1
       // ts: packages/layout/src/paint-gradient.ts:694
       if (c.a != 1.0) {
         opaque = false
@@ -1158,11 +1158,11 @@ public func paintGradient_gradientShader(_ d: GradientDesc, _ local: Mat, _ faul
   let pm: JsArray<PaintGradient_Color4> = JsArray<PaintGradient_Color4>([])
   // ts: packages/layout/src/paint-gradient.ts:696
   do {
-    let _a236 = cols
-    var _i236 = 0
-    while _i236 < _a236.items.count {
-      let c: PaintGradient_Color4 = _a236.items[_i236]
-      _i236 += 1
+    let _a237 = cols
+    var _i237 = 0
+    while _i237 < _a237.items.count {
+      let c: PaintGradient_Color4 = _a237.items[_i237]
+      _i237 += 1
       _ = try jsPush(pm, (faults.unpremultiplied ? c : paintGradient_premul(c)))
     }
   }
@@ -1613,20 +1613,20 @@ public func paintGradient_backgroundPixelExact(_ plan: BackgroundPlan, _ px: Dou
   let y: Double = (py - plan.originY)
   // ts: packages/layout/src/paint-gradient.ts:1215
   do {
-    let _a237 = plan.layers
-    var _i237 = 0
-    while _i237 < _a237.items.count {
-      let l: PlannedLayer = _a237.items[_i237]
-      _i237 += 1
+    let _a238 = plan.layers
+    var _i238 = 0
+    while _i238 < _a238.items.count {
+      let l: PlannedLayer = _a238.items[_i238]
+      _i238 += 1
       let p: LayerPlacement = l.placement
       let edges: JsArray<Double> = JsArray<Double>([p.destX, (p.destX + p.destWidth)])
       // ts: packages/layout/src/paint-gradient.ts:1218
       do {
-        let _a238 = edges
-        var _i238 = 0
-        while _i238 < _a238.items.count {
-          let e: Double = _a238.items[_i238]
-          _i238 += 1
+        let _a239 = edges
+        var _i239 = 0
+        while _i239 < _a239.items.count {
+          let e: Double = _a239.items[_i239]
+          _i239 += 1
           // ts: packages/layout/src/paint-gradient.ts:1218
           if try (((((e - (rtEasing_floorOf((e / 64.0)) * 64.0)) != 0.0) && (rtEasing_floorOf((e / 64.0)) == x)) && (y >= p.clipTop)) && (y < p.clipBottom)) {
             return false
@@ -1636,11 +1636,11 @@ public func paintGradient_backgroundPixelExact(_ plan: BackgroundPlan, _ px: Dou
       let vedges: JsArray<Double> = JsArray<Double>([p.destY, (p.destY + p.destHeight)])
       // ts: packages/layout/src/paint-gradient.ts:1220
       do {
-        let _a239 = vedges
-        var _i239 = 0
-        while _i239 < _a239.items.count {
-          let e: Double = _a239.items[_i239]
-          _i239 += 1
+        let _a240 = vedges
+        var _i240 = 0
+        while _i240 < _a240.items.count {
+          let e: Double = _a240.items[_i240]
+          _i240 += 1
           // ts: packages/layout/src/paint-gradient.ts:1220
           if try (((((e - (rtEasing_floorOf((e / 64.0)) * 64.0)) != 0.0) && (rtEasing_floorOf((e / 64.0)) == y)) && (x >= p.clipLeft)) && (x < p.clipRight)) {
             return false
@@ -1669,11 +1669,11 @@ public func paintGradient_backgroundRow(_ plan: BackgroundPlan, _ py: Double, _ 
         var `any`: Bool = false
         // ts: packages/layout/src/paint-gradient.ts:1240
         do {
-          let _a240 = plan.layers
-          var _i240 = 0
-          while _i240 < _a240.items.count {
-            let l: PlannedLayer = _a240.items[_i240]
-            _i240 += 1
+          let _a241 = plan.layers
+          var _i241 = 0
+          while _i241 < _a241.items.count {
+            let l: PlannedLayer = _a241.items[_i241]
+            _i241 += 1
             // ts: packages/layout/src/paint-gradient.ts:1240
             if try paintGradient_inLayer(l.placement, x, y) {
               `any` = true
@@ -1696,11 +1696,11 @@ public func paintGradient_backgroundRow(_ plan: BackgroundPlan, _ py: Double, _ 
           valid = JsArray<Bool>([])
           // ts: packages/layout/src/paint-gradient.ts:1253
           do {
-            let _a241 = plan.layers
-            var _i241 = 0
-            while _i241 < _a241.items.count {
-              let l: PlannedLayer = _a241.items[_i241]
-              _i241 += 1
+            let _a242 = plan.layers
+            var _i242 = 0
+            while _i242 < _a242.items.count {
+              let l: PlannedLayer = _a242.items[_i242]
+              _i242 += 1
               let m: Mat? = try paintGradient_tileMatrix(l.shader, tileX, tileY)
               _ = try jsPush(mats, ((m == nil) ? paintGradient_IDENTITY : jsUnwrap(m)))
               _ = jsPush(valid, (m != nil))

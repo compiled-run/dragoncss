@@ -15,8 +15,10 @@
 # The summary job merges the shards' JSON reports into full-test-results (every test's state) and fails on any failure.
 # Trigger: workflow_dispatch with a commit sha (the landing driver), or the `fulltest` label on a pull request.
 # runner (workflow_dispatch only): mini (the default), the owner's Mac mini slots (label dragon-mini;
-#   setup in docs/self-hosted-runners.md), where the chrome files run in mini_shards (6, one per slot) shards on the slots and
+#   setup in docs/self-hosted-runners.md), where the chrome files run in mini_shards (4, at most one per slot) shards on the slots and
 #   hosted_shards (4) more on macos-26 at the same time, or hosted, the macos-26 path above, the fallback when no slot is up.
+#   4 rather than 6 because the slots share one Mac: on 87f4f12992a a test took a median 0.67 of its time with 6 (runs 47706864264
+#   vs 47673859293), and 3 gained less (0.84 of 4's, run 47716236956) while the busier hosted shards hit a 120 s timeout.
 #   Batches 57, 59 and 60 ran 12 shards on the 6 slots: the second 6 waited 25-38 min for a slot, and a shard took 2.5-5 times
 #   as long in the full slots as alone, so the hosted runners add capacity rather than queueing behind the slots. Each file is
 #   costed per runner (the hosted record in test-durations.json): compute-heavy files ran 4-31 times slower on a 3-core hosted
@@ -54,7 +56,7 @@ on:
       mini_shards:
         description: With runner mini, the chrome shards on the mini slots (at most one per slot)
         required: false
-        default: 6
+        default: 4
         type: number
       hosted_shards:
         description: With runner mini, the chrome shards on macos-26 beside the slots (0 for none)

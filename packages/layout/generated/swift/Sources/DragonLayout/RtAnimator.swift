@@ -372,11 +372,11 @@ public func rtAnimator_findStyle(_ b: U_ControlBox_LayoutBox, _ id: JsString) th
   }
   // ts: packages/layout/src/rt-animator.ts:211
   do {
-    let _a274 = b.shared_children
-    var _i274 = 0
-    while _i274 < _a274.items.count {
-      let c: U_ControlBox_InlineBox_LayoutBox_LineBreak_ReplacedLeaf_TextLeaf = _a274.items[_i274]
-      _i274 += 1
+    let _a275 = b.shared_children
+    var _i275 = 0
+    while _i275 < _a275.items.count {
+      let c: U_ControlBox_InlineBox_LayoutBox_LineBreak_ReplacedLeaf_TextLeaf = _a275.items[_i275]
+      _i275 += 1
       // ts: packages/layout/src/rt-animator.ts:212
       if ((c.kind == S.s_replaced) && ((c as! ReplacedLeaf).id == id)) {
         return (c as! ReplacedLeaf).style
@@ -515,11 +515,11 @@ public func rtAnimator_lengthBase(_ resolved: LayoutInput, _ node: JsString, _ p
 public func rtAnimator_rendered(_ t: AnimTables, _ node: JsString, _ i: Double) throws -> Bool {
   // ts: packages/layout/src/rt-animator.ts:267
   do {
-    let _a275 = t.rendered
-    var _i275 = 0
-    while _i275 < _a275.items.count {
-      let r: RenderedTable = _a275.items[_i275]
-      _i275 += 1
+    let _a276 = t.rendered
+    var _i276 = 0
+    while _i276 < _a276.items.count {
+      let r: RenderedTable = _a276.items[_i276]
+      _i276 += 1
       // ts: packages/layout/src/rt-animator.ts:268
       if (r.node != node) {
         continue
@@ -576,20 +576,20 @@ public func rtAnimator_rulesFor(_ t: AnimTables, _ property: JsString) throws ->
     let keyframes: JsArray<RuleKeyframe> = JsArray<RuleKeyframe>([])
     // ts: packages/layout/src/rt-animator.ts:300
     do {
-      let _a276 = r.blocks
-      var _i276 = 0
-      while _i276 < _a276.items.count {
-        let bl: KeyframeBlock = _a276.items[_i276]
-        _i276 += 1
+      let _a277 = r.blocks
+      var _i277 = 0
+      while _i277 < _a277.items.count {
+        let bl: KeyframeBlock = _a277.items[_i277]
+        _i277 += 1
         var sets: Bool = false
         var value: AnimatedValue = rtAnimator_EMPTY
         // ts: packages/layout/src/rt-animator.ts:303
         do {
-          let _a277 = bl.values
-          var _i277 = 0
-          while _i277 < _a277.items.count {
-            let v: KeyframeValue = _a277.items[_i277]
-            _i277 += 1
+          let _a278 = bl.values
+          var _i278 = 0
+          while _i278 < _a278.items.count {
+            let v: KeyframeValue = _a278.items[_i278]
+            _i278 += 1
             // ts: packages/layout/src/rt-animator.ts:304
             if (v.property != property) {
               continue
@@ -601,11 +601,11 @@ public func rtAnimator_rulesFor(_ t: AnimTables, _ property: JsString) throws ->
         }
         // ts: packages/layout/src/rt-animator.ts:309
         do {
-          let _a278 = bl.offsets
-          var _i278 = 0
-          while _i278 < _a278.items.count {
-            let offset: Double = _a278.items[_i278]
-            _i278 += 1
+          let _a279 = bl.offsets
+          var _i279 = 0
+          while _i279 < _a279.items.count {
+            let offset: Double = _a279.items[_i279]
+            _i279 += 1
             _ = try jsPush(keyframes, RuleKeyframe(offset, bl.hasEasing, (bl.hasEasing ? rtAnimator_easingOf(bl.easing) : rtEasing_LINEAR), sets, value))
           }
         }
@@ -619,22 +619,22 @@ public func rtAnimator_rulesFor(_ t: AnimTables, _ property: JsString) throws ->
 public func rtAnimator_ruleSetsByName(_ rules: JsArray<KeyframesRule>, _ name: JsString) throws -> Bool {
   // ts: packages/layout/src/rt-animator.ts:317
   do {
-    let _a279 = rules
-    var _i279 = 0
-    while _i279 < _a279.items.count {
-      let r: KeyframesRule = _a279.items[_i279]
-      _i279 += 1
+    let _a280 = rules
+    var _i280 = 0
+    while _i280 < _a280.items.count {
+      let r: KeyframesRule = _a280.items[_i280]
+      _i280 += 1
       // ts: packages/layout/src/rt-animator.ts:318
       if (r.name != name) {
         continue
       }
       // ts: packages/layout/src/rt-animator.ts:319
       do {
-        let _a280 = r.keyframes
-        var _i280 = 0
-        while _i280 < _a280.items.count {
-          let k: RuleKeyframe = _a280.items[_i280]
-          _i280 += 1
+        let _a281 = r.keyframes
+        var _i281 = 0
+        while _i281 < _a281.items.count {
+          let k: RuleKeyframe = _a281.items[_i281]
+          _i281 += 1
           // ts: packages/layout/src/rt-animator.ts:319
           if k.sets {
             return true
@@ -651,11 +651,11 @@ public func rtAnimator_sampleKeys(_ list: JsArray<RunningAnimation>, _ faults: R
   let out: JsArray<Double> = JsArray<Double>([])
   // ts: packages/layout/src/rt-animator.ts:329
   do {
-    let _a281 = list
-    var _i281 = 0
-    while _i281 < _a281.items.count {
-      let a: RunningAnimation = _a281.items[_i281]
-      _i281 += 1
+    let _a282 = list
+    var _i282 = 0
+    while _i282 < _a282.items.count {
+      let a: RunningAnimation = _a282.items[_i282]
+      _i282 += 1
       let c: ComputedTiming = try rtTiming_computeSecondsTiming(a.timing, a.held.seconds, faults)
       _ = try jsPush(out, ((c.currentIteration == nil) ? (0.0 / 0.0) : jsUnwrap(c.currentIteration)))
       _ = try jsPush(out, ((c.progress == nil) ? (0.0 / 0.0) : jsUnwrap(c.progress)))
@@ -868,11 +868,11 @@ public func rtAnimator_animationEvents(_ before: AnimatorState, _ after: Animato
         if (was != nil) {
           // ts: packages/layout/src/rt-animator.ts:481
           do {
-            let _a282 = try jsUnwrap(was)
-            var _i282 = 0
-            while _i282 < _a282.items.count {
-              let b: RunningAnimation = _a282.items[_i282]
-              _i282 += 1
+            let _a283 = try jsUnwrap(was)
+            var _i283 = 0
+            while _i283 < _a283.items.count {
+              let b: RunningAnimation = _a283.items[_i283]
+              _i283 += 1
               // ts: packages/layout/src/rt-animator.ts:482
               if try ((now != nil) && (rtAnimator_sameAnimation(jsUnwrap(now), b, faults) != nil)) {
                 continue
@@ -889,11 +889,11 @@ public func rtAnimator_animationEvents(_ before: AnimatorState, _ after: Animato
         if (now != nil) {
           // ts: packages/layout/src/rt-animator.ts:488
           do {
-            let _a283 = try jsUnwrap(now)
-            var _i283 = 0
-            while _i283 < _a283.items.count {
-              let a: RunningAnimation = _a283.items[_i283]
-              _i283 += 1
+            let _a284 = try jsUnwrap(now)
+            var _i284 = 0
+            while _i284 < _a284.items.count {
+              let a: RunningAnimation = _a284.items[_i284]
+              _i284 += 1
               let norm: NormalizedTiming = try rtTiming_normalizeSeconds(a.timing)
               let start: Double = try rtAnimator_clampInterval((-norm.startDelay), norm.activeDuration)
               let end: Double = try rtAnimator_clampInterval((norm.endTime - norm.startDelay), norm.activeDuration)
@@ -929,11 +929,11 @@ public func rtAnimator_animationEvents(_ before: AnimatorState, _ after: Animato
   }
   // ts: packages/layout/src/rt-animator.ts:514
   do {
-    let _a284 = rest
-    var _i284 = 0
-    while _i284 < _a284.items.count {
-      let e: AnimationEventRecord = _a284.items[_i284]
-      _i284 += 1
+    let _a285 = rest
+    var _i285 = 0
+    while _i285 < _a285.items.count {
+      let e: AnimationEventRecord = _a285.items[_i285]
+      _i285 += 1
       _ = jsPush(out, e)
     }
   }
@@ -944,11 +944,11 @@ public func rtAnimator_animationEvents(_ before: AnimatorState, _ after: Animato
 public func rtAnimator_animatorBusy(_ s: AnimatorState) throws -> Bool {
   // ts: packages/layout/src/rt-animator.ts:520
   do {
-    let _a285 = s.transitions
-    var _i285 = 0
-    while _i285 < _a285.items.count {
-      let r: RunningTransition? = _a285.items[_i285]
-      _i285 += 1
+    let _a286 = s.transitions
+    var _i286 = 0
+    while _i286 < _a286.items.count {
+      let r: RunningTransition? = _a286.items[_i286]
+      _i286 += 1
       // ts: packages/layout/src/rt-animator.ts:520
       if try ((r != nil) && (!rtTransition_transitionFinished(jsUnwrap(r)))) {
         return true
@@ -957,18 +957,18 @@ public func rtAnimator_animatorBusy(_ s: AnimatorState) throws -> Bool {
   }
   // ts: packages/layout/src/rt-animator.ts:521
   do {
-    let _a286 = s.lists
-    var _i286 = 0
-    while _i286 < _a286.items.count {
-      let l: JsArray<RunningAnimation> = _a286.items[_i286]
-      _i286 += 1
+    let _a287 = s.lists
+    var _i287 = 0
+    while _i287 < _a287.items.count {
+      let l: JsArray<RunningAnimation> = _a287.items[_i287]
+      _i287 += 1
       // ts: packages/layout/src/rt-animator.ts:521
       do {
-        let _a287 = l
-        var _i287 = 0
-        while _i287 < _a287.items.count {
-          let a: RunningAnimation = _a287.items[_i287]
-          _i287 += 1
+        let _a288 = l
+        var _i288 = 0
+        while _i288 < _a288.items.count {
+          let a: RunningAnimation = _a288.items[_i288]
+          _i288 += 1
           // ts: packages/layout/src/rt-animator.ts:521
           if try ((!a.paused) && (!rtAnimations_animationFinished(a))) {
             return true
@@ -1015,11 +1015,11 @@ public func rtAnimator_animatorFrame(_ s: AnimatorState, _ t: AnimTables, _ faul
   var k: Double = 0.0
   // ts: packages/layout/src/rt-animator.ts:544
   do {
-    let _a288 = s.transitions
-    var _i288 = 0
-    while _i288 < _a288.items.count {
-      let r: RunningTransition? = _a288.items[_i288]
-      _i288 += 1
+    let _a289 = s.transitions
+    var _i289 = 0
+    while _i289 < _a289.items.count {
+      let r: RunningTransition? = _a289.items[_i289]
+      _i289 += 1
       let sl: SlotTable? = jsAt(t.slots, k)
       k += 1.0
       // ts: packages/layout/src/rt-animator.ts:547
@@ -1061,11 +1061,11 @@ public func rtAnimator_closureFrame(_ frame: JsArray<FrameEntry>, _ t: AnimTable
   }
   // ts: packages/layout/src/rt-animator.ts:567
   do {
-    let _a289 = t.closure
-    var _i289 = 0
-    while _i289 < _a289.items.count {
-      let c: ClosureTable = _a289.items[_i289]
-      _i289 += 1
+    let _a290 = t.closure
+    var _i290 = 0
+    while _i290 < _a290.items.count {
+      let c: ClosureTable = _a290.items[_i290]
+      _i290 += 1
       let i: Double = try rtAnimator_indexOfEntry(frame, c.source.node, c.source.property)
       let src: FrameEntry? = jsAt(frame, i)
       // ts: packages/layout/src/rt-animator.ts:570
@@ -1074,11 +1074,11 @@ public func rtAnimator_closureFrame(_ frame: JsArray<FrameEntry>, _ t: AnimTable
       }
       // ts: packages/layout/src/rt-animator.ts:571
       do {
-        let _a290 = c.writes
-        var _i290 = 0
-        while _i290 < _a290.items.count {
-          let w: TrackRef = _a290.items[_i290]
-          _i290 += 1
+        let _a291 = c.writes
+        var _i291 = 0
+        while _i291 < _a291.items.count {
+          let w: TrackRef = _a291.items[_i291]
+          _i291 += 1
           // ts: packages/layout/src/rt-animator.ts:571
           if try (rtAnimator_indexOfEntry(out, w.node, w.property) < 0.0) {
             try out = jsConcatArrays([out, JsArray<FrameEntry>([FrameEntry(w.node, w.property, jsUnwrap(src).value)])])
@@ -1095,11 +1095,11 @@ public func rtAnimator_frameColors(_ frame: JsArray<FrameEntry>, _ t: AnimTables
   let out: JsArray<ColorWrite> = JsArray<ColorWrite>([])
   // ts: packages/layout/src/rt-animator.ts:579
   do {
-    let _a291 = try rtAnimator_closureFrame(frame, t, anim)
-    var _i291 = 0
-    while _i291 < _a291.items.count {
-      let e: FrameEntry = _a291.items[_i291]
-      _i291 += 1
+    let _a292 = try rtAnimator_closureFrame(frame, t, anim)
+    var _i292 = 0
+    while _i292 < _a292.items.count {
+      let e: FrameEntry = _a292.items[_i292]
+      _i292 += 1
       // ts: packages/layout/src/rt-animator.ts:579
       if (e.value.kind == S.s_color) {
         _ = try jsPush(out, ColorWrite(e.node, e.property, rtInterpolate_colorRgba8(e.value.color)))
@@ -1113,11 +1113,11 @@ public func rtAnimator_frameColors(_ frame: JsArray<FrameEntry>, _ t: AnimTables
 public func rtAnimator_tableValue(_ t: AnimTables, _ node: JsString, _ property: JsString, _ i: Double) throws -> AnimatedValue? {
   // ts: packages/layout/src/rt-animator.ts:585
   do {
-    let _a292 = t.slots
-    var _i292 = 0
-    while _i292 < _a292.items.count {
-      let sl: SlotTable = _a292.items[_i292]
-      _i292 += 1
+    let _a293 = t.slots
+    var _i293 = 0
+    while _i293 < _a293.items.count {
+      let sl: SlotTable = _a293.items[_i293]
+      _i293 += 1
       // ts: packages/layout/src/rt-animator.ts:586
       if ((sl.node != node) || (sl.property != property)) {
         continue
@@ -1128,11 +1128,11 @@ public func rtAnimator_tableValue(_ t: AnimTables, _ node: JsString, _ property:
   }
   // ts: packages/layout/src/rt-animator.ts:590
   do {
-    let _a293 = t.bases
-    var _i293 = 0
-    while _i293 < _a293.items.count {
-      let b: BaseTable = _a293.items[_i293]
-      _i293 += 1
+    let _a294 = t.bases
+    var _i294 = 0
+    while _i294 < _a294.items.count {
+      let b: BaseTable = _a294.items[_i294]
+      _i294 += 1
       // ts: packages/layout/src/rt-animator.ts:591
       if ((b.node != node) || (b.property != property)) {
         continue
@@ -1149,11 +1149,11 @@ public func rtAnimator_frameTransforms(_ s: AnimatorState, _ t: AnimTables, _ fr
   let out: JsArray<TransformWrite> = JsArray<TransformWrite>([])
   // ts: packages/layout/src/rt-animator.ts:605
   do {
-    let _a294 = t.origins
-    var _i294 = 0
-    while _i294 < _a294.items.count {
-      let o: OriginTable = _a294.items[_i294]
-      _i294 += 1
+    let _a295 = t.origins
+    var _i295 = 0
+    while _i295 < _a295.items.count {
+      let o: OriginTable = _a295.items[_i295]
+      _i295 += 1
       let origin: TransformOrigin? = jsAt(o.values, s.current)
       // ts: packages/layout/src/rt-animator.ts:607
       if (origin == nil) {
@@ -1280,11 +1280,11 @@ public func rtAnimator_withLength(_ s: LayoutStyle, _ property: JsString, _ l: L
 public func rtAnimator_rangeOf(_ t: AnimTables, _ node: JsString, _ property: JsString) throws -> JsString {
   // ts: packages/layout/src/rt-animator.ts:652
   do {
-    let _a295 = t.slots
-    var _i295 = 0
-    while _i295 < _a295.items.count {
-      let sl: SlotTable = _a295.items[_i295]
-      _i295 += 1
+    let _a296 = t.slots
+    var _i296 = 0
+    while _i296 < _a296.items.count {
+      let sl: SlotTable = _a296.items[_i296]
+      _i296 += 1
       // ts: packages/layout/src/rt-animator.ts:652
       if ((sl.node == node) && (sl.property == property)) {
         return sl.range
@@ -1293,11 +1293,11 @@ public func rtAnimator_rangeOf(_ t: AnimTables, _ node: JsString, _ property: Js
   }
   // ts: packages/layout/src/rt-animator.ts:653
   do {
-    let _a296 = t.bases
-    var _i296 = 0
-    while _i296 < _a296.items.count {
-      let b: BaseTable = _a296.items[_i296]
-      _i296 += 1
+    let _a297 = t.bases
+    var _i297 = 0
+    while _i297 < _a297.items.count {
+      let b: BaseTable = _a297.items[_i297]
+      _i297 += 1
       // ts: packages/layout/src/rt-animator.ts:653
       if ((b.node == node) && (b.property == property)) {
         return b.range
@@ -1312,11 +1312,11 @@ public func rtAnimator_patchStyle(_ id: JsString, _ s: LayoutStyle, _ frame: JsA
   var style: LayoutStyle = s
   // ts: packages/layout/src/rt-animator.ts:659
   do {
-    let _a297 = frame
-    var _i297 = 0
-    while _i297 < _a297.items.count {
-      let e: FrameEntry = _a297.items[_i297]
-      _i297 += 1
+    let _a298 = frame
+    var _i298 = 0
+    while _i298 < _a298.items.count {
+      let e: FrameEntry = _a298.items[_i298]
+      _i298 += 1
       // ts: packages/layout/src/rt-animator.ts:659
       if ((e.node == id) && (e.value.kind == S.s_length)) {
         try style = rtAnimator_withLength(style, e.property, e.value.length, rtAnimator_rangeOf(t, e.node, e.property))
@@ -1369,11 +1369,11 @@ public func rtAnimator_patchInput(_ input: LayoutInput, _ frame: JsArray<FrameEn
   var `any`: Bool = false
   // ts: packages/layout/src/rt-animator.ts:689
   do {
-    let _a298 = frame
-    var _i298 = 0
-    while _i298 < _a298.items.count {
-      let e: FrameEntry = _a298.items[_i298]
-      _i298 += 1
+    let _a299 = frame
+    var _i299 = 0
+    while _i299 < _a299.items.count {
+      let e: FrameEntry = _a299.items[_i299]
+      _i299 += 1
       // ts: packages/layout/src/rt-animator.ts:689
       if (e.value.kind == S.s_length) {
         `any` = true

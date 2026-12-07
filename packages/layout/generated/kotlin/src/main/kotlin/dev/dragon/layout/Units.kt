@@ -207,11 +207,11 @@ fun units_sum(values: JsArray<Double>): Double {
   var total: Double = units_ZERO
   // ts: packages/layout/src/units.ts:155
   run {
-    val _a435 = values
-    var _i435 = 0
-    while (_i435 < _a435.size) {
-      val v: Double = _a435[_i435]
-      _i435++
+    val _a436 = values
+    var _i436 = 0
+    while (_i436 < _a436.size) {
+      val v: Double = _a436[_i436]
+      _i436++
       total = units_add(total, v)
     }
   }
@@ -796,11 +796,11 @@ fun units_effectiveZoom(deviceZoom: Double, zooms: JsArray<Double>): Double {
   var z: Double = deviceZoom
   // ts: packages/layout/src/units.ts:710
   run {
-    val _a436 = zooms
-    var _i436 = 0
-    while (_i436 < _a436.size) {
-      val own: Double = _a436[_i436]
-      _i436++
+    val _a437 = zooms
+    var _i437 = 0
+    while (_i437 < _a437.size) {
+      val own: Double = _a437[_i437]
+      _i437++
       val zoomed: Double = jsFround((z * jsFround(own)))
       z = (if ((zoomed < 0.000001)) 0.000001 else (if ((zoomed > 1000000.0)) 1000000.0 else zoomed))
     }

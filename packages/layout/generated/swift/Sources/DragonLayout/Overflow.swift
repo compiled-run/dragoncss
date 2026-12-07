@@ -286,11 +286,11 @@ public func overflow_metricsOfPlaced(_ given: LayoutInput, _ measurer: TextMeasu
     let containers: JsArray<ScrollMetrics> = JsArray<ScrollMetrics>([])
     // ts: packages/layout/src/overflow.ts:135
     do {
-      let _a195 = ix.order
-      var _i195 = 0
-      while _i195 < _a195.items.count {
-        let b: U_LayoutBox_ReplacedLeaf = _a195.items[_i195]
-        _i195 += 1
+      let _a196 = ix.order
+      var _i196 = 0
+      while _i196 < _a196.items.count {
+        let b: U_LayoutBox_ReplacedLeaf = _a196.items[_i196]
+        _i196 += 1
         // ts: packages/layout/src/overflow.ts:136
         if try ((!box_isScrollContainer(b.shared_style)) || ix.parts.has(b.shared_id)) {
           continue
@@ -358,11 +358,11 @@ public func overflow_rangesOfPlaced(_ given: LayoutInput, _ measurer: TextMeasur
   let refused: JsArray<ScrollRangeRefusal> = JsArray<ScrollRangeRefusal>([])
   // ts: packages/layout/src/overflow.ts:210
   do {
-    let _a196 = ix.order
-    var _i196 = 0
-    while _i196 < _a196.items.count {
-      let b: U_LayoutBox_ReplacedLeaf = _a196.items[_i196]
-      _i196 += 1
+    let _a197 = ix.order
+    var _i197 = 0
+    while _i197 < _a197.items.count {
+      let b: U_LayoutBox_ReplacedLeaf = _a197.items[_i197]
+      _i197 += 1
       // ts: packages/layout/src/overflow.ts:211
       if try ((!box_isScrollContainer(b.shared_style)) || ix.parts.has(b.shared_id)) {
         continue
@@ -423,11 +423,11 @@ public func overflow_indexOf(_ ctx: Ctx, _ input: LayoutInput, _ abs: JsStringMa
   let ix: Index = Index(ctx, JsStringMap<Node>(), JsArray<U_LayoutBox_ReplacedLeaf>([]), JsStringMap<JsArray<U_LayoutBox_ReplacedLeaf>>(), JsStringMap<Flow>(), JsStringMap<OverflowRect>(), JsStringMap<U_ControlKind_57c5cd1a1bb26daa>(), JsStringMap<Bool>())
   // ts: packages/layout/src/overflow.ts:250
   do {
-    let _a197 = inflow
-    var _i197 = 0
-    while _i197 < _a197.items.count {
-      let f: InflowBounds = _a197.items[_i197]
-      _i197 += 1
+    let _a198 = inflow
+    var _i198 = 0
+    while _i198 < _a198.items.count {
+      let f: InflowBounds = _a198.items[_i198]
+      _i198 += 1
       _ = ix.gridInflow.set(f.id, OverflowRect(f.x, f.y, f.width, f.height))
     }
   }
@@ -457,11 +457,11 @@ public func overflow_indexOf(_ ctx: Ctx, _ input: LayoutInput, _ abs: JsStringMa
     }
     // ts: packages/layout/src/overflow.ts:266
     do {
-      let _a198 = (b as! LayoutBox).children
-      var _i198 = 0
-      while _i198 < _a198.items.count {
-        let k: U_ControlBox_InlineBox_LayoutBox_LineBreak_ReplacedLeaf_TextLeaf = _a198.items[_i198]
-        _i198 += 1
+      let _a199 = (b as! LayoutBox).children
+      var _i199 = 0
+      while _i199 < _a199.items.count {
+        let k: U_ControlBox_InlineBox_LayoutBox_LineBreak_ReplacedLeaf_TextLeaf = _a199.items[_i199]
+        _i199 += 1
         // ts: packages/layout/src/overflow.ts:267
         if (k.kind == S.s_control) {
           // ts: packages/layout/src/overflow.ts:269
@@ -658,11 +658,11 @@ public func overflow_overflowOf(_ ix: Index, _ n: Node) throws -> OverflowRect {
   }
   // ts: packages/layout/src/overflow.ts:453
   do {
-    let _a199 = (b as! LayoutBox).children
-    var _i199 = 0
-    while _i199 < _a199.items.count {
-      let k: U_ControlBox_InlineBox_LayoutBox_LineBreak_ReplacedLeaf_TextLeaf = _a199.items[_i199]
-      _i199 += 1
+    let _a200 = (b as! LayoutBox).children
+    var _i200 = 0
+    while _i200 < _a200.items.count {
+      let k: U_ControlBox_InlineBox_LayoutBox_LineBreak_ReplacedLeaf_TextLeaf = _a200.items[_i200]
+      _i200 += 1
       // ts: packages/layout/src/overflow.ts:454
       if try ((((k.kind != S.s_box) && (k.kind != S.s_replaced)) && (k.kind != S.s_control)) || position_isOutOfFlow(ix.ctx, k)) {
         continue
@@ -697,11 +697,11 @@ public func overflow_overflowOf(_ ix: Index, _ n: Node) throws -> OverflowRect {
   if (oofs != nil) {
     // ts: packages/layout/src/overflow.ts:471
     do {
-      let _a200 = try jsUnwrap(oofs)
-      var _i200 = 0
-      while _i200 < _a200.items.count {
-        let k: U_LayoutBox_ReplacedLeaf = _a200.items[_i200]
-        _i200 += 1
+      let _a201 = try jsUnwrap(oofs)
+      var _i201 = 0
+      while _i201 < _a201.items.count {
+        let k: U_LayoutBox_ReplacedLeaf = _a201.items[_i201]
+        _i201 += 1
         let kn: Node = try overflow_nodeOf(ix, k.shared_id)
         try overflow_addOverflow(c, overflow_shifted(overflow_propagated(ix, kn), units_sub(kn.rect.x, n.rect.x), units_sub(kn.rect.y, n.rect.y)))
       }
@@ -776,11 +776,11 @@ public func overflow_refuseLineLevelBoxes(_ box: LayoutBox) throws -> Void {
   }
   // ts: packages/layout/src/overflow.ts:534
   do {
-    let _a201 = box.children
-    var _i201 = 0
-    while _i201 < _a201.items.count {
-      let k: U_ControlBox_InlineBox_LayoutBox_LineBreak_ReplacedLeaf_TextLeaf = _a201.items[_i201]
-      _i201 += 1
+    let _a202 = box.children
+    var _i202 = 0
+    while _i202 < _a202.items.count {
+      let k: U_ControlBox_InlineBox_LayoutBox_LineBreak_ReplacedLeaf_TextLeaf = _a202.items[_i202]
+      _i202 += 1
       // ts: packages/layout/src/overflow.ts:536
       if (k.kind == S.s_inline) {
         throw try OverflowRefusal((k as! InlineBox).id, jsConcat(S.s640, box.id, S.s303))
@@ -800,11 +800,11 @@ public func overflow_addLines(_ ix: Index, _ n: Node, _ box: LayoutBox, _ c: Cal
   let content: Double = try units_clampNegativeToZero(units_sub(n.rect.width, box_sumEdges(n.border.left, n.border.right, n.padding.left, n.padding.right)))
   // ts: packages/layout/src/overflow.ts:546
   do {
-    let _a202 = try inline_placeLines(ix.ctx, box, content)
-    var _i202 = 0
-    while _i202 < _a202.items.count {
-      let line: PlacedLine = _a202.items[_i202]
-      _i202 += 1
+    let _a203 = try inline_placeLines(ix.ctx, box, content)
+    var _i203 = 0
+    while _i203 < _a203.items.count {
+      let line: PlacedLine = _a203.items[_i203]
+      _i203 += 1
       var first: Bool = true
       var l: Double = units_ZERO
       var r: Double = units_ZERO
@@ -816,11 +816,11 @@ public func overflow_addLines(_ ix: Index, _ n: Node, _ box: LayoutBox, _ c: Cal
       }
       // ts: packages/layout/src/overflow.ts:555
       do {
-        let _a203 = line.pieces
-        var _i203 = 0
-        while _i203 < _a203.items.count {
-          let p: LinePiece = _a203.items[_i203]
-          _i203 += 1
+        let _a204 = line.pieces
+        var _i204 = 0
+        while _i204 < _a204.items.count {
+          let p: LinePiece = _a204.items[_i204]
+          _i204 += 1
           try take(p.x, p.width)
         }
       }
@@ -841,11 +841,11 @@ public func overflow_addLines(_ ix: Index, _ n: Node, _ box: LayoutBox, _ c: Cal
       var hidden: Bool = false
       // ts: packages/layout/src/overflow.ts:564
       do {
-        let _a204 = line.pieces
-        var _i204 = 0
-        while _i204 < _a204.items.count {
-          let p: LinePiece = _a204.items[_i204]
-          _i204 += 1
+        let _a205 = line.pieces
+        var _i205 = 0
+        while _i205 < _a205.items.count {
+          let p: LinePiece = _a205.items[_i205]
+          _i205 += 1
           // ts: packages/layout/src/overflow.ts:565
           if hidden {
             continue
@@ -986,11 +986,11 @@ public func overflow_readFlow(_ ix: Index, _ n: Node) throws -> Flow {
   var escapeTop: Strut = block_EMPTY_STRUT
   // ts: packages/layout/src/overflow.ts:698
   do {
-    let _a205 = (b as! LayoutBox).children
-    var _i205 = 0
-    while _i205 < _a205.items.count {
-      let k: U_ControlBox_InlineBox_LayoutBox_LineBreak_ReplacedLeaf_TextLeaf = _a205.items[_i205]
-      _i205 += 1
+    let _a206 = (b as! LayoutBox).children
+    var _i206 = 0
+    while _i206 < _a206.items.count {
+      let k: U_ControlBox_InlineBox_LayoutBox_LineBreak_ReplacedLeaf_TextLeaf = _a206.items[_i206]
+      _i206 += 1
       // ts: packages/layout/src/overflow.ts:699
       if try ((((k.kind != S.s_box) && (k.kind != S.s_replaced)) && (k.kind != S.s_control)) || position_isOutOfFlow(ix.ctx, k)) {
         continue
@@ -1104,11 +1104,11 @@ public func overflow_viewportMetrics(_ ix: Index, _ input: LayoutInput, _ direct
   if (oofs != nil) {
     // ts: packages/layout/src/overflow.ts:791
     do {
-      let _a206 = try jsUnwrap(oofs)
-      var _i206 = 0
-      while _i206 < _a206.items.count {
-        let k: U_LayoutBox_ReplacedLeaf = _a206.items[_i206]
-        _i206 += 1
+      let _a207 = try jsUnwrap(oofs)
+      var _i207 = 0
+      while _i207 < _a207.items.count {
+        let k: U_LayoutBox_ReplacedLeaf = _a207.items[_i207]
+        _i207 += 1
         let kn: Node = try overflow_nodeOf(ix, k.shared_id)
         try overflow_addOverflow(c, overflow_shifted(overflow_propagated(ix, kn), kn.rect.x, kn.rect.y))
       }

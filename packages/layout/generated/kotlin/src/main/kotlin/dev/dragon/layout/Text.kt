@@ -221,11 +221,11 @@ fun text_spacedSums(data: FontData, text: String, size: Double, spacing16: Doubl
   var total: Double = 0.0
   // ts: packages/layout/src/text.ts:176
   run {
-    val _a426 = jsCodePoints(text)
-    var _i426 = 0
-    while (_i426 < _a426.size) {
-      val ch: String = _a426[_i426]
-      _i426++
+    val _a427 = jsCodePoints(text)
+    var _i427 = 0
+    while (_i427 < _a427.size) {
+      val ch: String = _a427[_i427]
+      _i427++
       val cp: Double = jsUnwrap(jsCodePointAt0(ch))
       val em: Double = text_emAdvance(data, cp)
       // ts: packages/layout/src/text.ts:179
@@ -277,11 +277,11 @@ fun text_smallCapsCodePoint(cp: Double): Double {
 fun text_hasSmallCapsLower(text: String): Boolean {
   // ts: packages/layout/src/text.ts:213
   run {
-    val _a427 = jsCodePoints(text)
-    var _i427 = 0
-    while (_i427 < _a427.size) {
-      val ch: String = _a427[_i427]
-      _i427++
+    val _a428 = jsCodePoints(text)
+    var _i428 = 0
+    while (_i428 < _a428.size) {
+      val ch: String = _a428[_i428]
+      _i428++
       val cp: Double = jsUnwrap(jsCodePointAt0(ch))
       // ts: packages/layout/src/text.ts:215
       if ((text_smallCapsCodePoint(cp) != cp)) {
@@ -303,11 +303,11 @@ fun text_smallCapsSums(data: FontData, text: String, size: Double, small: Double
   var lower: Boolean = false
   // ts: packages/layout/src/text.ts:236
   run {
-    val _a428 = jsCodePoints(text)
-    var _i428 = 0
-    while (_i428 < _a428.size) {
-      val ch: String = _a428[_i428]
-      _i428++
+    val _a429 = jsCodePoints(text)
+    var _i429 = 0
+    while (_i429 < _a429.size) {
+      val ch: String = _a429[_i429]
+      _i429++
       val cp: Double = jsUnwrap(jsCodePointAt0(ch))
       val drawn: Double = text_smallCapsCodePoint(cp)
       val em: Double = (if ((drawn < 0.0)) -1.0 else text_emAdvance(data, drawn))
@@ -361,11 +361,11 @@ fun text_codePointCount(text: String): Double {
   var n: Double = 0.0
   // ts: packages/layout/src/text.ts:267
   run {
-    val _a429 = jsCodePoints(text)
-    var _i429 = 0
-    while (_i429 < _a429.size) {
-      val ch: String = _a429[_i429]
-      _i429++
+    val _a430 = jsCodePoints(text)
+    var _i430 = 0
+    while (_i430 < _a430.size) {
+      val ch: String = _a430[_i430]
+      _i430++
       // ts: packages/layout/src/text.ts:267
       if ((jsUnwrap(jsCodePointAt0(ch)) >= 0.0)) {
         n += 1.0
@@ -420,11 +420,11 @@ fun text_fontDataMeasurer(data: FontData, faults: AhemRuleFaults): TextMeasurer 
     var glyphs: Double = 0.0
     // ts: packages/layout/src/text.ts:306
     run {
-      val _a430 = jsCodePoints(text)
-      var _i430 = 0
-      while (_i430 < _a430.size) {
-        val ch: String = _a430[_i430]
-        _i430++
+      val _a431 = jsCodePoints(text)
+      var _i431 = 0
+      while (_i431 < _a431.size) {
+        val ch: String = _a431[_i431]
+        _i431++
         val cp: Double = jsUnwrap(jsCodePointAt0(ch))
         val advance: Double = text_emAdvance(data, cp)
         // ts: packages/layout/src/text.ts:309
@@ -475,11 +475,11 @@ fun text_fontDataMeasurer(data: FontData, faults: AhemRuleFaults): TextMeasurer 
     var through: Double = 0.0
     // ts: packages/layout/src/text.ts:337
     run {
-      val _a431 = jsCodePoints(text)
-      var _i431 = 0
-      while (_i431 < _a431.size) {
-        val ch: String = _a431[_i431]
-        _i431++
+      val _a432 = jsCodePoints(text)
+      var _i432 = 0
+      while (_i432 < _a432.size) {
+        val ch: String = _a432[_i432]
+        _i432++
         val cp: Double = jsUnwrap(jsCodePointAt0(ch))
         val advance: Double = text_emAdvance(data, cp)
         // ts: packages/layout/src/text.ts:340

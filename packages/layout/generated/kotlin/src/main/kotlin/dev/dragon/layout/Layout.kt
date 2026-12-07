@@ -201,21 +201,21 @@ fun layout_flatten(frag: Frag, parent: String?, inFlowX: Double, inFlowY: Double
   }
   // ts: packages/layout/src/layout.ts:161
   run {
-    val _a188 = frag.outOfFlow
-    var _i188 = 0
-    while (_i188 < _a188.size) {
-      val oof: OutOfFlow = _a188[_i188]
-      _i188++
+    val _a189 = frag.outOfFlow
+    var _i189 = 0
+    while (_i189 < _a189.size) {
+      val oof: OutOfFlow = _a189[_i189]
+      _i189++
       jsPush(out.pending, Pending(oof, frag.id, absX, absY, -1.0))
     }
   }
   // ts: packages/layout/src/layout.ts:162
   run {
-    val _a189 = frag.children
-    var _i189 = 0
-    while (_i189 < _a189.size) {
-      val c: Box_Placed = _a189[_i189]
-      _i189++
+    val _a190 = frag.children
+    var _i190 = 0
+    while (_i190 < _a190.size) {
+      val c: Box_Placed = _a190[_i190]
+      _i190++
       layout_flatten(c.frag, frag.id, c.x, c.y, absX, absY, out)
     }
   }
@@ -225,11 +225,11 @@ fun layout_flatten(frag: Frag, parent: String?, inFlowX: Double, inFlowY: Double
 fun layout_collectSticky(b: LayoutBox, scroller: String?, within: String?, out: JsStringMap<Sticky>): Unit {
   // ts: packages/layout/src/layout.ts:171
   run {
-    val _a190 = b.children
-    var _i190 = 0
-    while (_i190 < _a190.size) {
-      val c: U_ControlBox_InlineBox_LayoutBox_LineBreak_ReplacedLeaf_TextLeaf = _a190[_i190]
-      _i190++
+    val _a191 = b.children
+    var _i191 = 0
+    while (_i191 < _a191.size) {
+      val c: U_ControlBox_InlineBox_LayoutBox_LineBreak_ReplacedLeaf_TextLeaf = _a191[_i191]
+      _i191++
       // ts: packages/layout/src/layout.ts:172
       if ((!jsStrEq(c.kind, "box") && !jsStrEq((c as U_ControlBox_InlineBox_LineBreak_ReplacedLeaf_TextLeaf).kind, "replaced"))) {
         continue
@@ -352,11 +352,11 @@ fun layout_parents(root: LayoutBox): JsStringMap<LayoutBox> {
   fun walk(b: LayoutBox): Unit {
     // ts: packages/layout/src/layout.ts:289
     run {
-      val _a191 = b.children
-      var _i191 = 0
-      while (_i191 < _a191.size) {
-        val c: U_ControlBox_InlineBox_LayoutBox_LineBreak_ReplacedLeaf_TextLeaf = _a191[_i191]
-        _i191++
+      val _a192 = b.children
+      var _i192 = 0
+      while (_i192 < _a192.size) {
+        val c: U_ControlBox_InlineBox_LayoutBox_LineBreak_ReplacedLeaf_TextLeaf = _a192[_i192]
+        _i192++
         // ts: packages/layout/src/layout.ts:290
         if ((!jsStrEq(c.kind, "box") && !jsStrEq((c as U_ControlBox_InlineBox_LineBreak_ReplacedLeaf_TextLeaf).kind, "control"))) {
           continue
@@ -474,11 +474,11 @@ fun layout_absoluteRects(boxes: JsArray<LayoutRect>): JsStringMap<LayoutRect> {
   val abs: JsStringMap<LayoutRect> = JsStringMap<LayoutRect>()
   // ts: packages/layout/src/layout.ts:396
   run {
-    val _a192 = boxes
-    var _i192 = 0
-    while (_i192 < _a192.size) {
-      val b: LayoutRect = _a192[_i192]
-      _i192++
+    val _a193 = boxes
+    var _i193 = 0
+    while (_i193 < _a193.size) {
+      val b: LayoutRect = _a193[_i193]
+      _i193++
       val parent: LayoutRect? = (if ((b.parent == null)) null else abs.get(jsUnwrap(b.parent)))
       val px0: Double = (if ((parent == null)) 0.0 else jsUnwrap(parent).x)
       val py0: Double = (if ((parent == null)) 0.0 else jsUnwrap(parent).y)

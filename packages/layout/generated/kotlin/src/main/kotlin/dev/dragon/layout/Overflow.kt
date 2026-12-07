@@ -185,11 +185,11 @@ fun overflow_metricsOfPlaced(given: LayoutInput, measurer: TextMeasurer, viewpor
     val containers: JsArray<ScrollMetrics> = jsArrayOf<ScrollMetrics>()
     // ts: packages/layout/src/overflow.ts:135
     run {
-      val _a195 = ix.order
-      var _i195 = 0
-      while (_i195 < _a195.size) {
-        val b: U_LayoutBox_ReplacedLeaf = _a195[_i195]
-        _i195++
+      val _a196 = ix.order
+      var _i196 = 0
+      while (_i196 < _a196.size) {
+        val b: U_LayoutBox_ReplacedLeaf = _a196[_i196]
+        _i196++
         // ts: packages/layout/src/overflow.ts:136
         if (((!box_isScrollContainer(b.style)) || ix.parts.has(b.id))) {
           continue
@@ -257,11 +257,11 @@ fun overflow_rangesOfPlaced(given: LayoutInput, measurer: TextMeasurer, faults: 
   val refused: JsArray<ScrollRangeRefusal> = jsArrayOf<ScrollRangeRefusal>()
   // ts: packages/layout/src/overflow.ts:210
   run {
-    val _a196 = ix.order
-    var _i196 = 0
-    while (_i196 < _a196.size) {
-      val b: U_LayoutBox_ReplacedLeaf = _a196[_i196]
-      _i196++
+    val _a197 = ix.order
+    var _i197 = 0
+    while (_i197 < _a197.size) {
+      val b: U_LayoutBox_ReplacedLeaf = _a197[_i197]
+      _i197++
       // ts: packages/layout/src/overflow.ts:211
       if (((!box_isScrollContainer(b.style)) || ix.parts.has(b.id))) {
         continue
@@ -322,11 +322,11 @@ fun overflow_indexOf(ctx: Ctx, input: LayoutInput, abs: JsStringMap<LayoutRect>,
   val ix: Index = Index(ctx, JsStringMap<Node>(), jsArrayOf<U_LayoutBox_ReplacedLeaf>(), JsStringMap<JsArray<U_LayoutBox_ReplacedLeaf>>(), JsStringMap<Flow>(), JsStringMap<OverflowRect>(), JsStringMap<U_ControlKind_57c5cd1a1bb26daa>(), JsStringMap<Boolean>())
   // ts: packages/layout/src/overflow.ts:250
   run {
-    val _a197 = inflow
-    var _i197 = 0
-    while (_i197 < _a197.size) {
-      val f: InflowBounds = _a197[_i197]
-      _i197++
+    val _a198 = inflow
+    var _i198 = 0
+    while (_i198 < _a198.size) {
+      val f: InflowBounds = _a198[_i198]
+      _i198++
       ix.gridInflow.set(f.id, OverflowRect(f.x, f.y, f.width, f.height))
     }
   }
@@ -356,11 +356,11 @@ fun overflow_indexOf(ctx: Ctx, input: LayoutInput, abs: JsStringMap<LayoutRect>,
     }
     // ts: packages/layout/src/overflow.ts:266
     run {
-      val _a198 = (b as LayoutBox).children
-      var _i198 = 0
-      while (_i198 < _a198.size) {
-        val k: U_ControlBox_InlineBox_LayoutBox_LineBreak_ReplacedLeaf_TextLeaf = _a198[_i198]
-        _i198++
+      val _a199 = (b as LayoutBox).children
+      var _i199 = 0
+      while (_i199 < _a199.size) {
+        val k: U_ControlBox_InlineBox_LayoutBox_LineBreak_ReplacedLeaf_TextLeaf = _a199[_i199]
+        _i199++
         // ts: packages/layout/src/overflow.ts:267
         if (jsStrEq(k.kind, "control")) {
           // ts: packages/layout/src/overflow.ts:269
@@ -557,11 +557,11 @@ fun overflow_overflowOf(ix: Index, n: Node): OverflowRect {
   }
   // ts: packages/layout/src/overflow.ts:453
   run {
-    val _a199 = (b as LayoutBox).children
-    var _i199 = 0
-    while (_i199 < _a199.size) {
-      val k: U_ControlBox_InlineBox_LayoutBox_LineBreak_ReplacedLeaf_TextLeaf = _a199[_i199]
-      _i199++
+    val _a200 = (b as LayoutBox).children
+    var _i200 = 0
+    while (_i200 < _a200.size) {
+      val k: U_ControlBox_InlineBox_LayoutBox_LineBreak_ReplacedLeaf_TextLeaf = _a200[_i200]
+      _i200++
       // ts: packages/layout/src/overflow.ts:454
       if ((((!jsStrEq(k.kind, "box") && !jsStrEq((k as U_ControlBox_InlineBox_LineBreak_ReplacedLeaf_TextLeaf).kind, "replaced")) && !jsStrEq((k as U_ControlBox_InlineBox_LineBreak_TextLeaf).kind, "control")) || position_isOutOfFlow(ix.ctx, (k as U_ControlBox_LayoutBox_ReplacedLeaf)))) {
         continue
@@ -596,11 +596,11 @@ fun overflow_overflowOf(ix: Index, n: Node): OverflowRect {
   if ((oofs != null)) {
     // ts: packages/layout/src/overflow.ts:471
     run {
-      val _a200 = jsUnwrap(oofs)
-      var _i200 = 0
-      while (_i200 < _a200.size) {
-        val k: U_LayoutBox_ReplacedLeaf = _a200[_i200]
-        _i200++
+      val _a201 = jsUnwrap(oofs)
+      var _i201 = 0
+      while (_i201 < _a201.size) {
+        val k: U_LayoutBox_ReplacedLeaf = _a201[_i201]
+        _i201++
         val kn: Node = overflow_nodeOf(ix, k.id)
         overflow_addOverflow(c, overflow_shifted(overflow_propagated(ix, kn), units_sub(kn.rect.x, n.rect.x), units_sub(kn.rect.y, n.rect.y)))
       }
@@ -675,11 +675,11 @@ fun overflow_refuseLineLevelBoxes(box: LayoutBox): Unit {
   }
   // ts: packages/layout/src/overflow.ts:534
   run {
-    val _a201 = box.children
-    var _i201 = 0
-    while (_i201 < _a201.size) {
-      val k: U_ControlBox_InlineBox_LayoutBox_LineBreak_ReplacedLeaf_TextLeaf = _a201[_i201]
-      _i201++
+    val _a202 = box.children
+    var _i202 = 0
+    while (_i202 < _a202.size) {
+      val k: U_ControlBox_InlineBox_LayoutBox_LineBreak_ReplacedLeaf_TextLeaf = _a202[_i202]
+      _i202++
       // ts: packages/layout/src/overflow.ts:536
       if (jsStrEq(k.kind, "inline")) {
         throw OverflowRefusal((k as InlineBox).id, ("an inline box in the inline formatting context of " + box.id + ": its scrollable overflow is not decided here (R16, INL1a)"))
@@ -699,11 +699,11 @@ fun overflow_addLines(ix: Index, n: Node, box: LayoutBox, c: Calc): Unit {
   val content: Double = units_clampNegativeToZero(units_sub(n.rect.width, box_sumEdges(n.border.left, n.border.right, n.padding.left, n.padding.right)))
   // ts: packages/layout/src/overflow.ts:546
   run {
-    val _a202 = inline_placeLines(ix.ctx, box, content)
-    var _i202 = 0
-    while (_i202 < _a202.size) {
-      val line: PlacedLine = _a202[_i202]
-      _i202++
+    val _a203 = inline_placeLines(ix.ctx, box, content)
+    var _i203 = 0
+    while (_i203 < _a203.size) {
+      val line: PlacedLine = _a203[_i203]
+      _i203++
       var first: Boolean = true
       var l: Double = units_ZERO
       var r: Double = units_ZERO
@@ -715,11 +715,11 @@ fun overflow_addLines(ix: Index, n: Node, box: LayoutBox, c: Calc): Unit {
       }
       // ts: packages/layout/src/overflow.ts:555
       run {
-        val _a203 = line.pieces
-        var _i203 = 0
-        while (_i203 < _a203.size) {
-          val p: LinePiece = _a203[_i203]
-          _i203++
+        val _a204 = line.pieces
+        var _i204 = 0
+        while (_i204 < _a204.size) {
+          val p: LinePiece = _a204[_i204]
+          _i204++
           take(p.x, p.width)
         }
       }
@@ -740,11 +740,11 @@ fun overflow_addLines(ix: Index, n: Node, box: LayoutBox, c: Calc): Unit {
       var hidden: Boolean = false
       // ts: packages/layout/src/overflow.ts:564
       run {
-        val _a204 = line.pieces
-        var _i204 = 0
-        while (_i204 < _a204.size) {
-          val p: LinePiece = _a204[_i204]
-          _i204++
+        val _a205 = line.pieces
+        var _i205 = 0
+        while (_i205 < _a205.size) {
+          val p: LinePiece = _a205[_i205]
+          _i205++
           // ts: packages/layout/src/overflow.ts:565
           if (hidden) {
             continue
@@ -885,11 +885,11 @@ fun overflow_readFlow(ix: Index, n: Node): Flow {
   var escapeTop: Strut = block_EMPTY_STRUT
   // ts: packages/layout/src/overflow.ts:698
   run {
-    val _a205 = (b as LayoutBox).children
-    var _i205 = 0
-    while (_i205 < _a205.size) {
-      val k: U_ControlBox_InlineBox_LayoutBox_LineBreak_ReplacedLeaf_TextLeaf = _a205[_i205]
-      _i205++
+    val _a206 = (b as LayoutBox).children
+    var _i206 = 0
+    while (_i206 < _a206.size) {
+      val k: U_ControlBox_InlineBox_LayoutBox_LineBreak_ReplacedLeaf_TextLeaf = _a206[_i206]
+      _i206++
       // ts: packages/layout/src/overflow.ts:699
       if ((((!jsStrEq(k.kind, "box") && !jsStrEq((k as U_ControlBox_InlineBox_LineBreak_ReplacedLeaf_TextLeaf).kind, "replaced")) && !jsStrEq((k as U_ControlBox_InlineBox_LineBreak_TextLeaf).kind, "control")) || position_isOutOfFlow(ix.ctx, (k as U_ControlBox_LayoutBox_ReplacedLeaf)))) {
         continue
@@ -1003,11 +1003,11 @@ fun overflow_viewportMetrics(ix: Index, input: LayoutInput, direction: String): 
   if ((oofs != null)) {
     // ts: packages/layout/src/overflow.ts:791
     run {
-      val _a206 = jsUnwrap(oofs)
-      var _i206 = 0
-      while (_i206 < _a206.size) {
-        val k: U_LayoutBox_ReplacedLeaf = _a206[_i206]
-        _i206++
+      val _a207 = jsUnwrap(oofs)
+      var _i207 = 0
+      while (_i207 < _a207.size) {
+        val k: U_LayoutBox_ReplacedLeaf = _a207[_i207]
+        _i207++
         val kn: Node = overflow_nodeOf(ix, k.id)
         overflow_addOverflow(c, overflow_shifted(overflow_propagated(ix, kn), kn.rect.x, kn.rect.y))
       }

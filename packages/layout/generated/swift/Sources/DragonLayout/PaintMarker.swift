@@ -43,11 +43,11 @@ public func paintMarker_symbolCoverage(_ symbol: JsString, _ left: Double, _ top
   try paintAa_antiFillPath(dev, paintAa_ovalPath(PaintAa_FRect(left, top, right, bottom)), b, paintAa_NO_AA_FAULTS)
   // ts: packages/layout/src/paint-marker.ts:29
   do {
-    let _a242 = try paintAa_devicePixels(dev)
-    var _i242 = 0
-    while _i242 < _a242.items.count {
-      let v: Double = _a242.items[_i242]
-      _i242 += 1
+    let _a243 = try paintAa_devicePixels(dev)
+    var _i243 = 0
+    while _i243 < _a243.items.count {
+      let v: Double = _a243.items[_i243]
+      _i243 += 1
       _ = jsPush(out, (255.0 - v))
     }
   }

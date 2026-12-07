@@ -161,11 +161,11 @@ public func scriptData_isExtendedPictographic(_ cp: Double) throws -> Bool {
 public func scriptData_isLatinText(_ text: JsString) throws -> Bool {
   // ts: packages/layout/src/script-data.ts:552
   do {
-    let _a374 = jsCodePoints(text)
-    var _i374 = 0
-    while _i374 < _a374.items.count {
-      let ch: JsString = _a374.items[_i374]
-      _i374 += 1
+    let _a375 = jsCodePoints(text)
+    var _i375 = 0
+    while _i375 < _a375.items.count {
+      let ch: JsString = _a375.items[_i375]
+      _i375 += 1
       let s: Double = try scriptData_scriptCode(jsUnwrap(jsCodePointAt0(ch)))
       // ts: packages/layout/src/script-data.ts:554
       if (((s != scriptData_USCRIPT_LATIN) && (s != scriptData_USCRIPT_COMMON)) && (s != scriptData_USCRIPT_INHERITED)) {

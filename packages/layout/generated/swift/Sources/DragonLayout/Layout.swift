@@ -277,21 +277,21 @@ public func layout_flatten(_ frag: Frag, _ parent: JsString?, _ inFlowX: Double,
   }
   // ts: packages/layout/src/layout.ts:161
   do {
-    let _a188 = frag.outOfFlow
-    var _i188 = 0
-    while _i188 < _a188.items.count {
-      let oof: OutOfFlow = _a188.items[_i188]
-      _i188 += 1
+    let _a189 = frag.outOfFlow
+    var _i189 = 0
+    while _i189 < _a189.items.count {
+      let oof: OutOfFlow = _a189.items[_i189]
+      _i189 += 1
       _ = jsPush(out.pending, Pending(oof, frag.id, absX, absY, -1.0))
     }
   }
   // ts: packages/layout/src/layout.ts:162
   do {
-    let _a189 = frag.children
-    var _i189 = 0
-    while _i189 < _a189.items.count {
-      let c: Box_Placed = _a189.items[_i189]
-      _i189 += 1
+    let _a190 = frag.children
+    var _i190 = 0
+    while _i190 < _a190.items.count {
+      let c: Box_Placed = _a190.items[_i190]
+      _i190 += 1
       try layout_flatten(c.frag, frag.id, c.x, c.y, absX, absY, out)
     }
   }
@@ -301,11 +301,11 @@ public func layout_flatten(_ frag: Frag, _ parent: JsString?, _ inFlowX: Double,
 public func layout_collectSticky(_ b: LayoutBox, _ scroller: JsString?, _ within: JsString?, _ out: JsStringMap<Sticky>) throws -> Void {
   // ts: packages/layout/src/layout.ts:171
   do {
-    let _a190 = b.children
-    var _i190 = 0
-    while _i190 < _a190.items.count {
-      let c: U_ControlBox_InlineBox_LayoutBox_LineBreak_ReplacedLeaf_TextLeaf = _a190.items[_i190]
-      _i190 += 1
+    let _a191 = b.children
+    var _i191 = 0
+    while _i191 < _a191.items.count {
+      let c: U_ControlBox_InlineBox_LayoutBox_LineBreak_ReplacedLeaf_TextLeaf = _a191.items[_i191]
+      _i191 += 1
       // ts: packages/layout/src/layout.ts:172
       if ((c.kind != S.s_box) && (c.kind != S.s_replaced)) {
         continue
@@ -428,11 +428,11 @@ public func layout_parents(_ root: LayoutBox) throws -> JsStringMap<LayoutBox> {
   func walk(_ b: LayoutBox) throws -> Void {
     // ts: packages/layout/src/layout.ts:289
     do {
-      let _a191 = b.children
-      var _i191 = 0
-      while _i191 < _a191.items.count {
-        let c: U_ControlBox_InlineBox_LayoutBox_LineBreak_ReplacedLeaf_TextLeaf = _a191.items[_i191]
-        _i191 += 1
+      let _a192 = b.children
+      var _i192 = 0
+      while _i192 < _a192.items.count {
+        let c: U_ControlBox_InlineBox_LayoutBox_LineBreak_ReplacedLeaf_TextLeaf = _a192.items[_i192]
+        _i192 += 1
         // ts: packages/layout/src/layout.ts:290
         if ((c.kind != S.s_box) && (c.kind != S.s_control)) {
           continue
@@ -550,11 +550,11 @@ public func layout_absoluteRects(_ boxes: JsArray<LayoutRect>) throws -> JsStrin
   let abs: JsStringMap<LayoutRect> = JsStringMap<LayoutRect>()
   // ts: packages/layout/src/layout.ts:396
   do {
-    let _a192 = boxes
-    var _i192 = 0
-    while _i192 < _a192.items.count {
-      let b: LayoutRect = _a192.items[_i192]
-      _i192 += 1
+    let _a193 = boxes
+    var _i193 = 0
+    while _i193 < _a193.items.count {
+      let b: LayoutRect = _a193.items[_i193]
+      _i193 += 1
       let parent: LayoutRect? = try ((b.parent == nil) ? (nil as LayoutRect?) : (abs.get(jsUnwrap(b.parent)) as LayoutRect?))
       let px0: Double = try ((parent == nil) ? 0.0 : jsUnwrap(parent).x)
       let py0: Double = try ((parent == nil) ? 0.0 : jsUnwrap(parent).y)

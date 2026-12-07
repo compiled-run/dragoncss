@@ -14,11 +14,11 @@ fun intrinsic_intrinsicContentInlineSize(ctx: Ctx, node: U_ControlBox_LayoutBox,
   if ((kept != null)) {
     // ts: packages/layout/src/intrinsic.ts:28
     run {
-      val _a182 = jsUnwrap(kept)
-      var _i182 = 0
-      while (_i182 < _a182.size) {
-        val m: IntrinsicMemo = _a182[_i182]
-        _i182++
+      val _a183 = jsUnwrap(kept)
+      var _i183 = 0
+      while (_i183 < _a183.size) {
+        val m: IntrinsicMemo = _a183[_i183]
+        _i183++
         // ts: packages/layout/src/intrinsic.ts:29
         if ((jsStrEq(m.kind, kind) && block_memoAnswers(ctx, m.sure))) {
           block_noteAgain(ctx, m.why)
@@ -99,11 +99,11 @@ fun intrinsic_intrinsicContentInlineSizeOnce(ctx: Ctx, node: U_ControlBox_Layout
   var right: Double = units_ZERO
   // ts: packages/layout/src/intrinsic.ts:74
   run {
-    val _a183 = kids
-    var _i183 = 0
-    while (_i183 < _a183.size) {
-      val k: U_ControlBox_InlineBox_LayoutBox_LineBreak_ReplacedLeaf_TextLeaf = _a183[_i183]
-      _i183++
+    val _a184 = kids
+    var _i184 = 0
+    while (_i184 < _a184.size) {
+      val k: U_ControlBox_InlineBox_LayoutBox_LineBreak_ReplacedLeaf_TextLeaf = _a184[_i184]
+      _i184++
       // ts: packages/layout/src/intrinsic.ts:75
       if ((((!jsStrEq(k.kind, "box") && !jsStrEq((k as U_ControlBox_InlineBox_LineBreak_ReplacedLeaf_TextLeaf).kind, "control")) && !jsStrEq((k as U_InlineBox_LineBreak_ReplacedLeaf_TextLeaf).kind, "replaced")) || position_isOutOfFlow(ctx, (k as U_ControlBox_LayoutBox_ReplacedLeaf)))) {
         continue
@@ -135,11 +135,11 @@ fun intrinsic_menuListNaturalInlineSize(ctx: Ctx, node: ControlBox): Double {
   var inners: Double = 0.0
   // ts: packages/layout/src/intrinsic.ts:96
   run {
-    val _a184 = node.children
-    var _i184 = 0
-    while (_i184 < _a184.size) {
-      val k: U_ControlBox_InlineBox_LayoutBox_LineBreak_ReplacedLeaf_TextLeaf = _a184[_i184]
-      _i184++
+    val _a185 = node.children
+    var _i185 = 0
+    while (_i185 < _a185.size) {
+      val k: U_ControlBox_InlineBox_LayoutBox_LineBreak_ReplacedLeaf_TextLeaf = _a185[_i185]
+      _i185++
       // ts: packages/layout/src/intrinsic.ts:97
       if ((!jsStrEq(k.kind, "control") || !jsStrEq((k as ControlBox).control.kind, "select-inner"))) {
         continue
@@ -155,11 +155,11 @@ fun intrinsic_menuListNaturalInlineSize(ctx: Ctx, node: ControlBox): Double {
       }
       // ts: packages/layout/src/intrinsic.ts:101
       run {
-        val _a185 = (k as ControlBox).children
-        var _i185 = 0
-        while (_i185 < _a185.size) {
-          val t: U_ControlBox_InlineBox_LayoutBox_LineBreak_ReplacedLeaf_TextLeaf = _a185[_i185]
-          _i185++
+        val _a186 = (k as ControlBox).children
+        var _i186 = 0
+        while (_i186 < _a186.size) {
+          val t: U_ControlBox_InlineBox_LayoutBox_LineBreak_ReplacedLeaf_TextLeaf = _a186[_i186]
+          _i186++
           // ts: packages/layout/src/intrinsic.ts:102
           if (jsStrEq(t.kind, "text")) {
             shown = (shown + (t as TextLeaf).text)
@@ -175,11 +175,11 @@ fun intrinsic_menuListNaturalInlineSize(ctx: Ctx, node: ControlBox): Double {
   var widest: Double = 0.0
   // ts: packages/layout/src/intrinsic.ts:107
   run {
-    val _a186 = (c as ControlKind_selectMenulist).options
-    var _i186 = 0
-    while (_i186 < _a186.size) {
-      val o: TextLeaf = _a186[_i186]
-      _i186++
+    val _a187 = (c as ControlKind_selectMenulist).options
+    var _i187 = 0
+    while (_i187 < _a187.size) {
+      val o: TextLeaf = _a187[_i187]
+      _i187++
       // ts: packages/layout/src/intrinsic.ts:108
       if ((ctx.faults.menuListShownLabelOnly && !jsStrEq(o.text, shown))) {
         continue
@@ -296,11 +296,11 @@ fun intrinsic_flexIntrinsicContent(ctx: Ctx, box: LayoutBox, kind: String): Doub
     var widest: Double = units_ZERO
     // ts: packages/layout/src/intrinsic.ts:181
     run {
-      val _a187 = contributions
-      var _i187 = 0
-      while (_i187 < _a187.size) {
-        val c: Double = _a187[_i187]
-        _i187++
+      val _a188 = contributions
+      var _i188 = 0
+      while (_i188 < _a188.size) {
+        val c: Double = _a188[_i188]
+        _i188++
         widest = units_max(widest, c)
       }
     }
