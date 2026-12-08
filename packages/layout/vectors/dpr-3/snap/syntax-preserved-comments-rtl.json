@@ -1,0 +1,144 @@
+{
+ "platform": "darwin-arm64",
+ "devicePixelRatio": 3,
+ "input": [
+  {
+   "id": "html",
+   "parent": null,
+   "x": 0,
+   "y": 0,
+   "width": 76800,
+   "height": 3840
+  },
+  {
+   "id": "body",
+   "parent": "html",
+   "x": 0,
+   "y": 0,
+   "width": 76800,
+   "height": 3840
+  },
+  {
+   "id": "a",
+   "parent": "body",
+   "x": 73920,
+   "y": 0,
+   "width": 2880,
+   "height": 768
+  },
+  {
+   "id": "b",
+   "parent": "body",
+   "x": 72768,
+   "y": 768,
+   "width": 4032,
+   "height": 768
+  },
+  {
+   "id": "c",
+   "parent": "body",
+   "x": 72576,
+   "y": 1536,
+   "width": 4224,
+   "height": 768
+  },
+  {
+   "id": "d",
+   "parent": "body",
+   "x": 72384,
+   "y": 2304,
+   "width": 4416,
+   "height": 768
+  },
+  {
+   "id": "e",
+   "parent": "body",
+   "x": 72192,
+   "y": 3072,
+   "width": 4608,
+   "height": 768
+  },
+  {
+   "id": "f",
+   "parent": "e",
+   "x": -192,
+   "y": 0,
+   "width": 4800,
+   "height": 768
+  }
+ ],
+ "output": [
+  {
+   "id": "html",
+   "left": 0,
+   "top": 0,
+   "right": 1200,
+   "bottom": 60,
+   "width": 1200,
+   "height": 60
+  },
+  {
+   "id": "body",
+   "left": 0,
+   "top": 0,
+   "right": 1200,
+   "bottom": 60,
+   "width": 1200,
+   "height": 60
+  },
+  {
+   "id": "a",
+   "left": 1155,
+   "top": 0,
+   "right": 1200,
+   "bottom": 12,
+   "width": 45,
+   "height": 12
+  },
+  {
+   "id": "b",
+   "left": 1137,
+   "top": 12,
+   "right": 1200,
+   "bottom": 24,
+   "width": 63,
+   "height": 12
+  },
+  {
+   "id": "c",
+   "left": 1134,
+   "top": 24,
+   "right": 1200,
+   "bottom": 36,
+   "width": 66,
+   "height": 12
+  },
+  {
+   "id": "d",
+   "left": 1131,
+   "top": 36,
+   "right": 1200,
+   "bottom": 48,
+   "width": 69,
+   "height": 12
+  },
+  {
+   "id": "e",
+   "left": 1128,
+   "top": 48,
+   "right": 1200,
+   "bottom": 60,
+   "width": 72,
+   "height": 12
+  },
+  {
+   "id": "f",
+   "left": 1125,
+   "top": 48,
+   "right": 1200,
+   "bottom": 60,
+   "width": 75,
+   "height": 12
+  }
+ ]
+}

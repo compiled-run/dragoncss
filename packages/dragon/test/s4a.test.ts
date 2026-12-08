@@ -266,6 +266,11 @@ describe('C6: nested rules and every other non-declaration child of a rule block
     const c = project('ltr').compile(inputFor(`<!-- ${FONT} .a { width: 1px; ; } -->`, (r) => [div(r, 'a', ['a'])]));
     expect(c.diagnostics).toEqual([]);
   });
+  it('a preserved /*! */ comment (Tailwind\'s banner) produces no diagnostic, at the top level, in a block or between declarations', () => {
+    const css = `/*! tailwindcss v4.3.3 | MIT License */ ${FONT} @layer base { /*! a */ .a { /*! b */ width: 1px; /*! c */ } } @media (min-width: 1px) { /*! d */ .a { height: 1px; } } /*! e */`;
+    const c = project('ltr').compile(inputFor(css, (r) => [div(r, 'a', ['a'])]));
+    expect(c.diagnostics).toEqual([]);
+  });
   it('the parser has no silent skip left: every non-Rule and non-Declaration node goes through refuseNode', () => {
     const src = readFileSync(new URL('../src/css/stylesheet.ts', import.meta.url), 'utf8');
     expect(src).not.toMatch(/type !== 'Declaration'\) continue|type !== 'Rule'\) continue/);
