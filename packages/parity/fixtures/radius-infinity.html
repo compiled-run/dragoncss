@@ -1,0 +1,24 @@
+<!DOCTYPE html>
+<html data-dragon-id="html">
+<head>
+<style>
+body { margin: 0; }
+.t { margin: 2px; background-color: #3366cc; border: 1px solid #222222; }
+.full { border-radius: calc(infinity * 1px); }
+.wide { width: 40px; height: 10px; }
+.tall { width: 10px; height: 40px; }
+.square { width: 20px; height: 20px; }
+.corner { width: 30px; height: 16px; border-top-left-radius: calc(1px * infinity); border-bottom-right-radius: calc(-infinity * 1px); }
+.sum { width: 30px; height: 16px; border-radius: calc(5px + 3px); }
+.max { width: 30px; height: 16px; border-radius: calc(1e9px); }
+</style>
+</head>
+<body data-dragon-id="body">
+<div data-dragon-id="wide" class="t full wide"></div>
+<div data-dragon-id="tall" class="t full tall"></div>
+<div data-dragon-id="square" class="t full square"></div>
+<div data-dragon-id="corner" class="t corner"></div>
+<div data-dragon-id="sum" class="t sum"></div>
+<div data-dragon-id="max" class="t max"></div>
+</body>
+</html>

@@ -438,9 +438,12 @@ class Parser {
   private readonly toks: Token[];
   /** The refusal a percentage meets, or null where the property takes one. */
   private readonly percentRefusal: PercentRefusal | null;
-  constructor(toks: Token[], percentRefusal: PercentRefusal | null) {
+  /** Whether infinity and -infinity read as numbers (css-values-4 §10.7.1), for a caller that folds and clamps the result itself. */
+  private readonly infinity: boolean;
+  constructor(toks: Token[], percentRefusal: PercentRefusal | null, infinity = false) {
     this.toks = toks;
     this.percentRefusal = percentRefusal;
+    this.infinity = infinity;
   }
   private peek(): Token | undefined {
     return this.toks[this.i];
@@ -532,7 +535,9 @@ class Parser {
       node.nested = true;
     } else if (t.k === 'func') node = this.function(t.name, depth + 1);
     else if (t.k === 'num') node = this.value(t.value, t.unit);
-    else if (t.k === 'ident') {
+    else if (t.k === 'ident' && this.infinity && (t.name === 'infinity' || t.name === '-infinity')) {
+      node = lit(t.name === 'infinity' ? Infinity : -Infinity, '');
+    } else if (t.k === 'ident') {
       return refuse(['e', 'pi', 'infinity', '-infinity', 'nan'].includes(t.name) ? `the calculation constant ${t.name} is not supported in V1 of the value model` : `${t.name} is not a value in a calculation`);
     } else return this.invalid();
     return { node, ws: this.skipWs() };
@@ -630,7 +635,7 @@ function finite(n: MathNode): boolean {
 }
 
 /** Parses one math function's text (as css-tree generates it) for a property context. */
-export function parseMath(text: string, context: MathContext): ParsedMath {
+export function parseMath(text: string, context: MathContext, options: { readonly infinity?: boolean } = {}): ParsedMath {
   // What Chrome rejects is invalid whatever V1 supports, so the validity check (the one stylesheet parsing drops declarations by) runs first.
   const grammar: MathGrammar = context.type === 'number' ? 'number' : context.percent === LINE_WIDTH_PERCENT ? 'length' : 'length-percentage';
   const invalidity = mathInvalidity(text, grammar);
@@ -639,13 +644,14 @@ export function parseMath(text: string, context: MathContext): ParsedMath {
     const toks = tokenize(text.trim());
     const head = toks[0];
     if (head === undefined || head.k !== 'func') return refuse('it does not parse as a css-values-4 calculation');
-    const p = new Parser(toks.slice(1), context.type === 'number' ? NUMBER_PERCENT : context.percent === true ? null : context.percent);
+    const p = new Parser(toks.slice(1), context.type === 'number' ? NUMBER_PERCENT : context.percent === true ? null : context.percent, options.infinity === true);
     const node = p.function(head.name, 0);
     if (!p.atEnd()) return refuse('it does not parse as a css-values-4 calculation');
     const c = category(node);
     if (context.type === 'number' && c !== 'number') return refuse(`it resolves to a ${c}, not a number`);
     if (context.type === 'length' && c === 'number') return refuse('it resolves to a number, not a length', 'Give the calculation a length unit, for example calc(2 * 10px).');
-    if (!finite(node)) return refuse('it divides by zero or produces an infinite or NaN value', 'Write a finite calculation.');
+    // A caller reading infinity folds the value and clamps it to the CSS length range itself, as Chrome does.
+    if (options.infinity !== true && !finite(node)) return refuse('it divides by zero or produces an infinite or NaN value', 'Write a finite calculation.');
     return { ok: true, node };
   } catch (e) {
     if (e instanceof MathRefusal) return { ok: false, reason: e.reason, fix: e.fix };

@@ -73,6 +73,11 @@ describe('border-radius: parse and computed values (Chrome 145 getComputedStyle)
     ['-webkit-border-radius: 1em 50%', ['20px 50%', '20px 50%', '20px 50%', '20px 50%']],
     ['-webkit-border-radius: 30px; border-radius: 4px', ['4px', '4px', '4px', '4px']],
     ['border-radius: 4px; -webkit-border-radius: 6px 2px', ['6px 2px', '6px 2px', '6px 2px', '6px 2px']],
+    // A calculation of absolute lengths folds as Blink folds it: infinity is the largest CSS length (Chrome computes 3.35544e+07px,
+    // ClampToCSSLengthRange) and -infinity clamps to the radius range's 0. Tailwind's rounded-full is calc(infinity * 1px).
+    ['border-radius: calc(infinity * 1px)', ['33554429px', '33554429px', '33554429px', '33554429px']],
+    ['border-radius: calc(-infinity * 1px)', ['0px', '0px', '0px', '0px']],
+    ['border-radius: calc(5px + 3px) calc(1e9px)', ['8px', '33554429px', '8px', '33554429px']],
   ];
   for (const [decl, want] of cases) {
     it(`${decl} computes to ${want.join(' | ')}`, () => {
@@ -81,6 +86,17 @@ describe('border-radius: parse and computed values (Chrome 145 getComputedStyle)
       expect(CORNERS.map((p) => explainOne(c, 'ios', 'a', p).value)).toEqual(want);
     });
   }
+
+  it('a calculation in a radius that does not fold to one absolute length is refused: a percentage, a relative unit, NaN, e', () => {
+    for (const v of ['calc(10px + 5%)', 'calc(2 * 1em)', 'calc(infinity * 1px - infinity * 1px)', 'calc(e * 1px)']) {
+      const { declaration, diagnostics } = declare('border-radius', v);
+      expect(declaration, v).toBeNull();
+      expect(diagnostics.map((d) => d.code), v).toEqual(['DRAGON_UNSUPPORTED_VALUE']);
+      expectCatalogued(diagnostics);
+    }
+    // calc(infinity) is a number, which Chrome drops for a radius.
+    expect(declare('border-radius', 'calc(infinity)').diagnostics.map((d) => d.code)).toEqual(['DRAGON_CSS_INVALID_VALUE']);
+  });
 
   it('a corner longhand with "/" or three values, a negative radius and a unitless non-zero radius are invalid, as in Chrome', () => {
     for (const [p, v] of [['border-top-left-radius', '10px / 20px'], ['border-top-left-radius', '10px 20px 30px'], ['border-radius', '-1px'], ['border-radius', '1px / 2px / 3px'], ['border-top-right-radius', '5']]) {
