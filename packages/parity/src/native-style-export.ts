@@ -132,8 +132,11 @@ export type ExportTarget = {
   readonly groups?: readonly ExportGroup[];
   /** Factored states, from a Markless input: every combination of the tables' entries as one state machine (state-groups.ts GroupProduct). */
   readonly product?: GroupProduct;
-  /** With a plan: each list's parent box and the ids of a row's top boxes, which a phone copies once per row. */
-  readonly planRepeats?: readonly { readonly id: string; readonly parent: string; readonly template: readonly string[] }[];
+  /**
+   * With a plan: each list's parent box and the ids of a row's top boxes, which a phone copies once per row. `in`: for a list inside
+   * another list's row, that list; its parent is a box of that row's template, and a phone copies the list into each copy of the row.
+   */
+  readonly planRepeats?: readonly { readonly id: string; readonly parent: string; readonly template: readonly string[]; readonly in?: string }[];
 };
 /** One assignment's interaction states: the runtime's tables, the node per table index, and per state its laid-out assignment. */
 export type ExportInteractionMatch = {

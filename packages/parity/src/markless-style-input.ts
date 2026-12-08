@@ -300,6 +300,16 @@ export function parseMarklessStyleInput(text: string): MarklessStyleInput {
   if (!Array.isArray(o['nodes'])) fail('nodes is not a list');
   const ids = new Set<string>();
   const nodeRow = new Map<string, string | undefined>();
+  // A list, and each list whose row holds it, innermost first.
+  const rowsAround = (row: string | undefined): string[] => {
+    const out: string[] = [];
+    for (let at = row; at !== undefined && !out.includes(at); ) {
+      out.push(at);
+      const p = repeats.get(at)?.parent ?? null;
+      at = p === null ? undefined : nodeRow.get(p);
+    }
+    return out;
+  };
   for (const n of o['nodes'] as unknown[]) {
     if (!isRecord(n) || !isString(n['id']) || n['id'] === '') fail(`bad node ${JSON.stringify(n)}`);
     const node = n as Record<string, unknown>;
@@ -308,10 +318,14 @@ export function parseMarklessStyleInput(text: string): MarklessStyleInput {
     if (DOCUMENT_NODES.includes(id)) fail(`${id}: html and body are the export's own document nodes`);
     const row = node['row'];
     if (row !== undefined && !(isString(row) && repeats.has(row))) fail(`${id}: row ${JSON.stringify(row)} is not a repeat`);
-    // A row's template hangs from its list's parent; inside it, every node is the same row's.
+    // A row's template hangs from its list's parent, which may sit in a row of another list; inside it, every node is the same row's.
     const parentRow = isString(node['parent']) ? nodeRow.get(node['parent']) : undefined;
-    if (parentRow !== undefined && parentRow !== row) fail(`${id}: its parent ${String(node['parent'])} is in a row of ${parentRow}, and it is not`);
-    if (row !== undefined && parentRow === undefined && (node['parent'] ?? null) !== (repeats.get(row as string)?.parent ?? null)) fail(`${id}: a row of ${String(row)} hangs from its list's parent, not ${String(node['parent'])}`);
+    const listParent = isString(row) ? (repeats.get(row)?.parent ?? null) : null;
+    const top = isString(row) && (node['parent'] ?? null) === listParent;
+    if (!top && parentRow !== row) {
+      if (parentRow !== undefined) fail(`${id}: its parent ${String(node['parent'])} is in a row of ${parentRow}, and it is not`);
+      fail(`${id}: a row of ${String(row)} hangs from its list's parent, not ${String(node['parent'])}`);
+    }
     nodeRow.set(id, row as string | undefined);
     if (node['arm'] !== undefined) checkArm(id, node['arm']);
     // A row's node sits in the arm its list sits in, unless an arm inside the row holds it.
@@ -326,10 +340,10 @@ export function parseMarklessStyleInput(text: string): MarklessStyleInput {
         onlyKeys(`${id}: a ${what} entry`, e as Record<string, unknown>, ['when', field]);
         const when = (e as Record<string, unknown>)['when'] as Record<string, unknown>;
         for (const [cell, value] of Object.entries(when)) if (!(cells.get(cell) ?? []).includes(value as StateValue)) fail(`${id}: ${what} names ${cell}=${JSON.stringify(value)}, which is not a state and one of its values`);
-        // A row's own state reaches only that row's nodes: it differs from row to row.
+        // A row's own state reaches only that row's nodes, and the rows of lists inside it: it differs from row to row.
         for (const cell of Object.keys(when)) {
           const own = rowOfState.get(cell);
-          if (own !== undefined && own !== row && byStateVaries(byState as unknown[], cell)) fail(`${id}: ${what} follows ${cell}, a state of each row of ${own}, outside those rows`);
+          if (own !== undefined && !rowsAround(row as string | undefined).includes(own) && byStateVaries(byState as unknown[], cell)) fail(`${id}: ${what} follows ${cell}, a state of each row of ${own}, outside those rows`);
         }
       }
     };
@@ -411,49 +425,65 @@ function byStateVaries(entries: readonly unknown[], cell: string): boolean {
 /** One row of a list written out: its key, the value of each of its own states, and its texts by the template's text id. */
 export type MarklessRow = { readonly key: string; readonly states: Readonly<Record<string, StateValue>>; readonly texts: ReadonlyMap<string, string> };
 
+/** The list whose row holds each list of the input (its parent's row), absent for a list outside every row. */
+export function outerLists(input: MarklessStyleInput): ReadonlyMap<string, string> {
+  const rowOf = new Map(input.nodes.flatMap((n) => (n.row === undefined ? [] : [[n.id, n.row] as const])));
+  return new Map((input.repeats ?? []).flatMap((r) => {
+    const outer = r.parent === null ? undefined : rowOf.get(r.parent);
+    return outer === undefined ? [] : [[r.id, outer] as const];
+  }));
+}
+
 /**
  * The input as the web renders it with these rows: each row a copy of its list's template named "<id>@<key>", in the list's arm,
- * with its classes and attributes at its own states' values and its own texts; the lists and the rows' states are gone.
+ * with its classes and attributes at its own states' values and its own texts; the lists and the rows' states are gone. A list inside
+ * a row is copied into each copy of that row: its rows are `rows`' entry "<list>@<outer key>", and named "<id>@<outer key>@<key>".
  */
 export function marklessWithRows(input: MarklessStyleInput, rows: ReadonlyMap<string, readonly MarklessRow[]>): MarklessStyleInput {
   const nodes: MarklessStyleInput['nodes'][number][] = [];
-  const placed = new Set<string>();
   // A node outside the lists may list a row's state as a key it ignores; with the rows written out, that key goes.
   const rowCells = new Set(input.states.filter((st) => st.row !== undefined).map((st) => st.cell));
-  for (const n of input.nodes) {
-    if (n.row === undefined) {
-      nodes.push(rowCells.size === 0 ? n : withoutRowCells(n, rowCells));
-      continue;
-    }
-    if (placed.has(n.row)) continue;
-    placed.add(n.row);
-    const repeat = (input.repeats ?? []).find((r) => r.id === n.row);
-    if (repeat === undefined) fail(`${n.id}: row ${n.row} is not a repeat`);
-    const list = repeat as NonNullable<typeof repeat>;
-    for (const row of rows.get(list.id) ?? []) {
-      for (const t of input.nodes.filter((x) => x.row === list.id)) {
-        const parent = t.parent === list.parent ? t.parent : `${t.parent}@${row.key}`;
-        const arm = t.arm ?? list.arm;
-        const place = arm === undefined ? {} : { arm };
-        if (t.kind === 'text') {
-          nodes.push({ kind: 'text', id: `${t.id}@${row.key}`, parent: parent as string, text: row.texts.get(t.id) ?? shownText(t, row.states), ...place });
-          continue;
-        }
-        const attributes: Record<string, string> = { ...t.attributes };
-        const byState: Record<string, readonly { readonly when: When; readonly value: string | null }[]> = {};
-        let classByState: readonly { readonly when: When; readonly value: string | null }[] | undefined;
-        const cls = t.classByState === undefined ? undefined : underRow(t.classByState, row.states, rowCells, t.id);
-        if (Array.isArray(cls)) classByState = cls;
-        else if (cls !== undefined && cls !== null) attributes['class'] = cls as string;
-        for (const [name, entries] of Object.entries(t.attributesByState ?? {})) {
-          const v = underRow(entries, row.states, rowCells, t.id);
-          if (Array.isArray(v)) byState[name] = v;
-          else if (v !== null) attributes[name] = v as string;
-        }
-        nodes.push({ kind: 'element', id: `${t.id}@${row.key}`, element: t.element, parent, attributes, ...(classByState === undefined ? {} : { classByState }), ...(Object.keys(byState).length === 0 ? {} : { attributesByState: byState }), ...(t.boxless === true ? { boxless: true as const } : {}), ...(t.runtimeSrc === undefined ? {} : { runtimeSrc: t.runtimeSrc }), ...(t.styleTemplate === undefined ? {} : { styleTemplate: t.styleTemplate }), ...place });
+  const outer = outerLists(input);
+  const listOf = new Map((input.repeats ?? []).map((r) => [r.id, r] as const));
+  // The nodes of `within`'s template (the page's nodes outside every row when undefined) in copy `suffix` ("" on the page) at the
+  // states of the rows around it, each list inside written out, in order, where its template first sits; `texts`: the row's own.
+  const write = (within: string | undefined, suffix: string, states: Readonly<Record<string, StateValue>>, texts: ReadonlyMap<string, string>): void => {
+    const placed = new Set<string>();
+    for (const n of input.nodes) {
+      if (n.row === within) {
+        nodes.push(within === undefined ? (rowCells.size === 0 ? n : withoutRowCells(n, rowCells)) : copied(n, suffix, states, texts, listOf.get(within) as NonNullable<ReturnType<typeof listOf.get>>));
+        continue;
+      }
+      if (n.row === undefined || outer.get(n.row) !== within || placed.has(n.row)) continue;
+      placed.add(n.row);
+      const list = listOf.get(n.row) ?? fail(`${n.id}: row ${n.row} is not a repeat`);
+      for (const row of rows.get(`${list.id}${suffix}`) ?? []) {
+        if (row.key.includes('@')) fail(`${list.id}${suffix}: row key ${row.key} holds an @, which names the rows of a list inside a row`);
+        write(list.id, `${suffix}@${row.key}`, { ...states, ...row.states }, row.texts);
       }
     }
-  }
+  };
+  const copied = (t: MarklessStyleInput['nodes'][number], copy: string, states: Readonly<Record<string, StateValue>>, texts: ReadonlyMap<string, string>, list: NonNullable<MarklessStyleInput['repeats']>[number]): MarklessStyleInput['nodes'][number] => {
+    // The copy of a row's top node hangs from the copy its list's parent is in: the page's own box, or the outer row's copy of it.
+    const own = copy.slice(0, copy.lastIndexOf('@'));
+    const parent = t.parent === list.parent ? (list.parent === null || own === '' ? list.parent : `${list.parent}${own}`) : `${t.parent}${copy}`;
+    const arm = t.arm ?? list.arm;
+    const place = arm === undefined ? {} : { arm };
+    if (t.kind === 'text') return { kind: 'text', id: `${t.id}${copy}`, parent: parent as string, text: texts.get(t.id) ?? shownText(t, states), ...place };
+    const attributes: Record<string, string> = { ...t.attributes };
+    const byState: Record<string, readonly { readonly when: When; readonly value: string | null }[]> = {};
+    let classByState: readonly { readonly when: When; readonly value: string | null }[] | undefined;
+    const cls = t.classByState === undefined ? undefined : underRow(t.classByState, states, rowCells, t.id);
+    if (Array.isArray(cls)) classByState = cls;
+    else if (cls !== undefined && cls !== null) attributes['class'] = cls as string;
+    for (const [name, entries] of Object.entries(t.attributesByState ?? {})) {
+      const v = underRow(entries, states, rowCells, t.id);
+      if (Array.isArray(v)) byState[name] = v;
+      else if (v !== null) attributes[name] = v as string;
+    }
+    return { kind: 'element', id: `${t.id}${copy}`, element: t.element, parent, attributes, ...(classByState === undefined ? {} : { classByState }), ...(Object.keys(byState).length === 0 ? {} : { attributesByState: byState }), ...(t.boxless === true ? { boxless: true as const } : {}), ...(t.runtimeSrc === undefined ? {} : { runtimeSrc: t.runtimeSrc }), ...(t.styleTemplate === undefined ? {} : { styleTemplate: t.styleTemplate }), ...place };
+  };
+  write(undefined, '', {}, new Map());
   const { repeats: _, ...rest } = input;
   return { ...rest, nodes, states: input.states.filter((st) => st.row === undefined) };
 }
@@ -1237,15 +1267,24 @@ function exportMarkless(parsed: MarklessStyleInput, inputText: string, inputPath
  * one row's top boxes in order, as the plan names them. A row is elements at its top; text right in a row has no box to copy. A list
  * of a select's options has no rows to lay out: the closed control draws only the shown label.
  */
-function planRepeats(parsed: MarklessStyleInput, dragonIds: ReadonlyMap<string, string>): { readonly id: string; readonly parent: string; readonly template: readonly string[] }[] {
+function planRepeats(parsed: MarklessStyleInput, dragonIds: ReadonlyMap<string, string>): { readonly id: string; readonly parent: string; readonly template: readonly string[]; readonly in?: string }[] {
   const byId = new Map(parsed.nodes.map((n) => [n.id, n] as const));
-  return (parsed.repeats ?? []).flatMap((r) => {
+  const outer = outerLists(parsed);
+  const depth = (id: string): number => {
+    let d = 0;
+    for (let at = outer.get(id); at !== undefined; at = outer.get(at)) d++;
+    return d;
+  };
+  // Outer lists first: a host copies an inner list into each copy of the row around it.
+  const lists = [...(parsed.repeats ?? [])].sort((a, b) => depth(a.id) - depth(b.id));
+  return lists.flatMap((r) => {
     const top = parsed.nodes.filter((n) => n.row === r.id && n.parent === r.parent);
     if (top.length > 0 && top.every((n) => inSelectOptions(byId, n))) return [];
     const text = top.find((n) => n.kind === 'text');
     if (text !== undefined) fail(`${text.id}: text right inside a row of ${r.id} has no box a phone can copy per row; wrap it in an element`);
     if (top.length === 0) fail(`${r.id}: its rows hold no node`);
-    return [{ id: r.id, parent: r.parent === null ? 'body' : (dragonIds.get(r.parent) as string), template: top.map((n) => dragonIds.get(n.id) as string) }];
+    const around = outer.get(r.id);
+    return [{ id: r.id, parent: r.parent === null ? 'body' : (dragonIds.get(r.parent) as string), template: top.map((n) => dragonIds.get(n.id) as string), ...(around === undefined ? {} : { in: around }) }];
   });
 }
 
@@ -1390,10 +1429,25 @@ function checkRows(parsed: MarklessStyleInput, inputPath: string, exported: Nati
     }
   }
   const rowStates = new Set(parsed.states.filter((st) => st.row !== undefined).map((st) => st.cell));
-  const rowsOf = new Map((parsed.repeats ?? []).map((r) => {
-    const combos = rowStateCombinations(parsed, r.id);
-    return [r.id, [...combos, ...combos].map((states, k): MarklessRow => ({ key: `r${k}`, states, texts: new Map() }))] as const;
-  }));
+  // Each list written out at each combination of its rows' own states, each twice, in every copy of the row around it.
+  const rowsOf = new Map<string, MarklessRow[]>();
+  // Each row copy written: its list, its suffix ("@<key>", "@<outer key>@<key>", …) and its states with those of the rows around it.
+  const copies: { readonly list: string; readonly suffix: string; readonly states: Readonly<Record<string, StateValue>> }[] = [];
+  const outer = outerLists(parsed);
+  const writeOut = (within: string | undefined, suffix: string, states: Readonly<Record<string, StateValue>>): void => {
+    for (const r of parsed.repeats ?? []) {
+      if (outer.get(r.id) !== within) continue;
+      const combos = rowStateCombinations(parsed, r.id);
+      const rows = [...combos, ...combos].map((own, k): MarklessRow => ({ key: `r${k}`, states: own, texts: new Map() }));
+      rowsOf.set(`${r.id}${suffix}`, rows);
+      for (const row of rows) {
+        const at = { ...states, ...row.states };
+        copies.push({ list: r.id, suffix: `${suffix}@${row.key}`, states: at });
+        writeOut(r.id, `${suffix}@${row.key}`, at);
+      }
+    }
+  };
+  writeOut(undefined, '', {});
   const written = marklessWithRows(parsed, rowsOf);
   const writtenStyles = compileMarkless(written, JSON.stringify(written), inputPath, fonts, mode, at, images).styles;
   const writtenIds = dragonNodeIds(written);
@@ -1449,16 +1503,14 @@ function checkRows(parsed: MarklessStyleInput, inputPath: string, exported: Nati
     for (const a of o.program.assignments) {
       const values = Object.fromEntries(Object.entries(valuesOf(a.assignment)).map(([k, v]) => [mainKey(k), v]));
       const template = lookOf(mainStyles, t, mainKey, values);
-      const copies = lookOf(writtenStyles, t, writtenKey, Object.fromEntries(Object.entries(values).filter(([k]) => !rowStates.has(k))));
-      if (template === null || copies === null) continue;
-      for (const [list, rows] of rowsOf) {
-        for (const row of rows.filter((r) => Object.entries(r.states).every(([k, v]) => values[k] === v))) {
-          for (const n of parsed.nodes) {
-            if (n.row !== list || n.kind !== 'element') continue;
-            const own = template.get(mainIds.get(n.id) as string);
-            const copy = copies.get(writtenIds.get(`${n.id}@${row.key}`) as string);
-            if (own !== undefined && copy !== undefined && copy !== own) fail(`${t}: ${n.id} is styled differently in row ${row.key} of the ${rows.length} written out than alone at its states ${JSON.stringify(row.states)}; a style that depends on a row's position or on another row (:first-child, :nth-child, +, ~, :has() across rows) is not supported yet`);
-          }
+      const looks = lookOf(writtenStyles, t, writtenKey, Object.fromEntries(Object.entries(values).filter(([k]) => !rowStates.has(k))));
+      if (template === null || looks === null) continue;
+      for (const row of copies.filter((r) => Object.entries(r.states).every(([k, v]) => values[k] === v))) {
+        for (const n of parsed.nodes) {
+          if (n.row !== row.list || n.kind !== 'element') continue;
+          const own = template.get(mainIds.get(n.id) as string);
+          const copy = looks.get(writtenIds.get(`${n.id}${row.suffix}`) as string);
+          if (own !== undefined && copy !== undefined && copy !== own) fail(`${t}: ${n.id} is styled differently in row ${row.suffix.slice(1)} of the rows written out than alone at its states ${JSON.stringify(row.states)}; a style that depends on a row's position or on another row (:first-child, :nth-child, +, ~, :has() across rows) is not supported yet`);
         }
       }
     }
