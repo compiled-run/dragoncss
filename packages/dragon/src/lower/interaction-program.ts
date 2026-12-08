@@ -72,7 +72,7 @@ export function interactionTables(p: InteractionPartition, touchConsumesTap: (ad
 }
 
 /** The delta of a program over the state program's base, its engine input found in (or appended to) variants. */
-function deltaOver(sp: StateProgram, p: NativeProgram, variants: LayoutVariant[], keys: string[], what: string): StateDelta {
+function deltaOver(sp: StateProgram, p: NativeProgram, variants: LayoutVariant[], keys: string[], what: string, canon: (value: object) => string, shapes: WeakMap<object, string>): StateDelta {
   if (p.version !== sp.base.version) throw new StateProgramError(`${what}: program version ${p.version} differs from the base's ${sp.base.version}`);
   if (p.backend !== sp.backend) throw new StateProgramError(`${what}: a ${p.backend} program in a ${sp.backend} interaction program`);
   const baseNodes = new Map(sp.base.nodes.map((n) => [n.id, n]));
@@ -82,20 +82,20 @@ function deltaOver(sp: StateProgram, p: NativeProgram, variants: LayoutVariant[]
   const removed = baseOrder.filter((id) => !ids.has(id));
   const changed = p.nodes.filter((n) => {
     const b = baseNodes.get(n.id);
-    return b === undefined || canonicalJson(b) !== canonicalJson(n);
+    return b === undefined || (b !== n && canon(b) !== canon(n));
   });
   const kept = baseOrder.filter((id) => ids.has(id));
   const order = p.nodes.map((n) => n.id);
   const sameOrder = kept.length === order.length && kept.every((id, i) => id === order[i]);
   const own: LayoutVariant = { root: p.root, rootFontSize: p.rootFontSize };
-  const key = canonicalJson(own);
+  const key = canon(p.root) + '|' + JSON.stringify(p.rootFontSize);
   let variant = keys.indexOf(key);
   if (variant < 0) {
     variant = variants.length;
     variants.push(own);
     keys.push(key);
   }
-  const shape = (b: LayoutVariant['root']): string => canonicalJson(shapeOf(b));
+  const shape = (b: LayoutVariant['root']): string => shapes.get(b) ?? shapes.set(b, canonicalJson(shapeOf(b))).get(b) as string;
   const layout = variant === 0 ? 'none' : shape(p.root) === shape(sp.base.root) ? 'styles' : 'tree';
   return { removed, changed, order: sameOrder ? null : order, variant, layout };
 }
@@ -108,14 +108,22 @@ function shapeOf(b: LayoutVariant['root']): unknown {
 export function deriveInteractionProgram(sp: StateProgram, inputs: readonly InteractionLevelInput[]): InteractionProgram {
   if (inputs.length !== sp.assignments.length) throw new StateProgramError(`${inputs.length} interaction levels for ${sp.assignments.length} app assignments`);
   const variants = [...sp.variants];
-  const keys = variants.map((v) => canonicalJson(v));
+  // Each state's program shares the nodes and trees it does not change (shared-boxes.ts): each is written once.
+  const texts = new WeakMap<object, string>();
+  const canon = (value: object): string => {
+    let t = texts.get(value);
+    if (t === undefined) texts.set(value, (t = canonicalJson(value)));
+    return t;
+  };
+  const keys = variants.map((v) => canon(v.root) + '|' + JSON.stringify(v.rootFontSize));
+  const shapes = new WeakMap<object, string>();
   const levels = inputs.map((input, app): InteractionLevel => {
     const p = input.partition;
     if (input.programs.length !== p.states.length) throw new StateProgramError(`app assignment ${app}: ${input.programs.length} programs for ${p.states.length} interaction states`);
     return {
       tables: interactionTables(p, input.touchConsumesTap, input.keyboardInput),
       addresses: p.elements.map((e) => e.address),
-      deltas: input.programs.map((prog, k) => deltaOver(sp, prog, variants, keys, `app assignment ${app}, interaction state ${k}`)),
+      deltas: input.programs.map((prog, k) => deltaOver(sp, prog, variants, keys, `app assignment ${app}, interaction state ${k}`, canon, shapes)),
     };
   });
   return { version: INTERACTION_PROGRAM_VERSION, backend: sp.backend, program: sp, variants, levels };
