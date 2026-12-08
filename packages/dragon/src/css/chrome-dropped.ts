@@ -4,9 +4,10 @@
 // pinned against Chrome: CSS.supports is false and the declaration changes nothing.
 // - -webkit-hyphens (TXT2-i): css_properties.json5 lists no alias for hyphens (packages/parity/test/hyphens-chrome.test.ts, and
 //   and packages/parity/test/text-hyphens-webkit.test.ts, against the same text without it).
-// - -webkit-text-decoration, -webkit-backdrop-filter, -moz-osx-font-smoothing, -moz-orient: Safari's and Firefox's, which Tailwind
-//   writes beside the standard property (preflight's abbr and a rules, backdrop-blur-*, antialiased, its @supports probes); Chrome
-//   145 knows none of them (packages/parity/test/chrome-dropped.test.ts).
+// - -webkit-text-decoration, -webkit-backdrop-filter, -moz-osx-font-smoothing: Safari's and Firefox's, which Tailwind writes beside the
+//   standard property (preflight's abbr and a rules, backdrop-blur-*, antialiased); -moz-orient, which Tailwind writes only inside an
+//   @supports condition. Chrome 145 knows none of them (packages/parity/test/chrome-dropped.test.ts). Web output does not write them
+//   back for other browsers, as it does -webkit-hyphens.
 export const CHROME_DROPPED_PROPERTIES: ReadonlySet<string> = new Set([
   '-webkit-hyphens',
   '-webkit-text-decoration',

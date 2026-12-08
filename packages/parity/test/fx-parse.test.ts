@@ -24,6 +24,14 @@ function item(name: string, v: string): Item {
   return { name, v, kept: true, value: valueToString((longhands[0] as (typeof longhands)[number]).value) };
 }
 
+/** A -webkit- name with the value none: whether Dragon keeps a declaration, and the codes it reports. */
+function prefixed(name: string): { readonly kept: boolean; readonly codes: readonly string[] } {
+  const css = `.a { ${name}: none; }`;
+  const diagnostics: Diagnostic[] = [];
+  const rules = parseStylesheet(css, { source: SOURCE, start: 0, end: css.length }, { id: 's', owner: 'doc', scope: 'document' }, 0, diagnostics);
+  return { kept: (rules[0]?.declarations.length ?? 0) > 0, codes: diagnostics.map((d) => d.code) };
+}
+
 const BACKDROP = [
   'none', 'NONE', 'blur(10px)', 'blur()', 'blur(0)', 'BLUR(1PX)', 'blur(1px) blur(2px)', 'blur(1px)blur(2px)', 'blur(2em)', 'blur(calc(1px + 1em))',
   'blur(1Q)', 'brightness(1.5)', 'brightness(50%)', 'contrast(0)', 'grayscale(2)', 'grayscale(200%)', 'hue-rotate(0)', 'hue-rotate(1turn)',
@@ -61,7 +69,10 @@ describe('backdrop-filter and mix-blend-mode: Chrome 145 parsing', () => {
       { name: 'plusLighterDropped', items: [{ name: 'mix-blend-mode', v: 'plus-lighter', kept: false, value: null }] },
       { name: 'modeReadAsNormal', items: [{ name: 'mix-blend-mode', v: 'multiply', kept: true, value: 'normal' }] },
     ];
-    for (const alias of ['-webkit-backdrop-filter', '-webkit-mix-blend-mode']) expect(item(alias, 'none').kept, alias).toBe(false);
+    // Neither -webkit- name is a property in Chrome 145 (CSS.supports below). Dragon drops -webkit-backdrop-filter as Chrome does,
+    // since Tailwind writes it beside backdrop-filter (css/chrome-dropped.ts); -webkit-mix-blend-mode, which nothing writes, is refused.
+    expect(prefixed('-webkit-backdrop-filter')).toEqual({ kept: false, codes: ['DRAGON_PROPERTY_DROPPED'] });
+    expect(prefixed('-webkit-mix-blend-mode')).toEqual({ kept: false, codes: ['DRAGON_UNSUPPORTED_PROPERTY'] });
     const sets = [real, ...planted.map((p) => p.items)];
     const { launchChrome } = (await import(new URL('../src/chrome.ts', import.meta.url).href)) as { launchChrome: () => Promise<Browser> };
     const browser = await launchChrome();
