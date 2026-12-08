@@ -11,6 +11,8 @@ export const LIST_ITEMS: readonly FixtureSpec[] = [
   both('list-items-flex'),
   both('content-on-elements'),
   both('list-style-values'),
+  // html.css's nested-list rules: a list inside lists at any depth, through li and div, loses its block margins.
+  both('lists-nested'),
   reject('reject-list-item-decimal', 'DRAGON_UNSUPPORTED_VALUE', '<li data-dragon-id="li" class="a"></li>', 'display: list-item on <li> li generates a decimal marker'),
   reject('reject-list-style-image', 'DRAGON_UNSUPPORTED_VALUE', 'url(x.png)', 'list-style-image: url(x.png) is not supported yet: images in generated content and list-style-image (GEN-d4)'),
   reject('reject-content-element-counter', 'DRAGON_UNSUPPORTED_VALUE', 'counter(x)', 'content: counter(x) is not supported yet: counters and their scopes (GEN-d1)'),

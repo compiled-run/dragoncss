@@ -136,6 +136,8 @@ export type MarklessPlan = {
   readonly slots?: readonly (readonly [id: string, type: 'number' | 'integer'])[];
   /** The text leaves the build lays out with a text-transform; the phone refuses a page text for one (harness.ts withPageTexts). */
   readonly transformed?: readonly string[];
+  /** Of `transformed`, the leaves the build lays out uppercase in every state and band; the phone uppercases a row's text for them (harness.ts rowUppercase). */
+  readonly uppercase?: readonly string[];
   /**
    * Factored states: per group, where its table's entries start in assignments and the layout boxes it owns. The phone lays out
    * the page entry's variant with each owned box (and the boxes only its group shows) taken from its group's current entry.

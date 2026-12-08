@@ -1018,30 +1018,41 @@ type PlanNode = { readonly id: string; readonly kind: string; readonly children?
  * `transformed`, which the phone refuses to replace with a page text, as it would lay out that text as typed.
  */
 function withTransformed(plan: MarklessPlan, compiled: object): MarklessPlan {
-  const on = new Set<string>();
-  const elements = new Set<string>();
+  const kinds = textTransformsByElement(compiled);
+  const leaves = new Set<string>();
+  const upper = new Set<string>();
+  const walk = (n: PlanNode, element: string | null): void => {
+    const own = kinds.has(n.id) ? n.id : element;
+    const at = own === null ? undefined : kinds.get(own);
+    if (n.kind === 'text' && at !== undefined && [...at].some((t) => t !== 'none')) leaves.add(n.id);
+    if (n.kind === 'text' && at !== undefined && at.size === 1 && at.has('uppercase')) upper.add(n.id);
+    for (const child of n.children ?? []) walk(child, own);
+  };
+  for (const v of plan.variants) walk(v.root as unknown as PlanNode, null);
+  if (leaves.size === 0) return plan;
+  // A phone uppercases a row's text for a leaf the build lays out uppercase in every state and band (harness.ts rowUppercase).
+  return { ...plan, transformed: [...leaves].sort(), ...(upper.size === 0 ? {} : { uppercase: [...upper].sort() }) };
+}
+
+/** Each element's text-transforms over every case, band and interaction state of the compile, by Dragon address. */
+function textTransformsByElement(compiled: object, component = 'the page'): Map<string, Set<string>> {
+  const kinds = new Map<string, Set<string>>();
   const bands = nativeBands(compiled);
   for (let band = 0; band < (bands === null ? 1 : bands.table.bands.length); band++) {
     for (const c of compiledCases(compiled)) {
       const transforms = resolvedTextTransforms(compiled, c.assignment, band);
-      if (transforms === null) return fail(`a case did not resolve in band ${band}`);
+      if (transforms === null) return fail(`a case of ${component} did not resolve in band ${band}`);
       // An interaction state's own text-transform counts too: the phone lays that state's text out as the plan recorded it.
       for (const map of [transforms, ...(resolvedInteractionTextTransforms(compiled, c.assignment, band) ?? [])]) {
         for (const [address, transform] of map) {
-          elements.add(address);
-          if (transform !== 'none') on.add(address);
+          const set = kinds.get(address) ?? new Set<string>();
+          set.add(transform);
+          kinds.set(address, set);
         }
       }
     }
   }
-  const leaves = new Set<string>();
-  const walk = (n: PlanNode, element: string | null): void => {
-    const own = elements.has(n.id) ? n.id : element;
-    if (n.kind === 'text' && own !== null && on.has(own)) leaves.add(n.id);
-    for (const child of n.children ?? []) walk(child, own);
-  };
-  for (const v of plan.variants) walk(v.root as unknown as PlanNode, null);
-  return leaves.size === 0 ? plan : { ...plan, transformed: [...leaves].sort() };
+  return kinds;
 }
 
 
@@ -1415,18 +1426,15 @@ function checkRows(parsed: MarklessStyleInput, inputPath: string, exported: Nati
   const rules = inputRules(parsed);
   checkRowPositions(parsed, rules);
   const mainIds = dragonNodeIds(parsed);
-  // The build lays out a text transformed (resolve.ts transformRun); a phone gets a row's text as typed.
-  const bands = nativeBands(compiled);
-  for (let band = 0; band < (bands === null ? 1 : bands.table.bands.length); band++) {
-    for (const c of compiledCases(compiled)) {
-      const transforms = resolvedTextTransforms(compiled, c.assignment, band);
-      if (transforms === null) return fail(`a case of ${parsed.component} did not resolve in band ${band}`);
-      for (const n of parsed.nodes) {
-        if (n.kind !== 'text' || n.row === undefined) continue;
-        const transform = transforms.get(mainIds.get(n.parent) as string);
-        if (transform !== undefined && transform !== 'none') fail(`${n.id}: a row's text with text-transform: ${transform}${bands === null ? '' : ` (under ${bands.conditions[band] ?? `band ${band}`})`} is not supported yet; a phone lays out the text it is given`);
-      }
-    }
+  // The build lays out a text transformed (resolve.ts transformRun); a phone gets a row's text as typed, and uppercases it when the
+  // build lays it out uppercase in every case, band and interaction state (harness.ts rowUppercase).
+  const kinds = textTransformsByElement(compiled, parsed.component);
+  for (const n of parsed.nodes) {
+    if (n.kind !== 'text' || n.row === undefined) continue;
+    const at = kinds.get(mainIds.get(n.parent) as string);
+    if (at === undefined || (at.size === 1 && (at.has('none') || at.has('uppercase')))) continue;
+    const other = [...at].filter((t) => t !== 'none' && t !== 'uppercase');
+    fail(`${n.id}: a row's text with text-transform: ${other.length > 0 ? other.join(', ') : 'uppercase in some states or bands and none in others'} is not supported yet; a phone lays out the text it is given${other.length > 0 ? '' : ', uppercased only when every state does'}`);
   }
   const rowStates = new Set(parsed.states.filter((st) => st.row !== undefined).map((st) => st.cell));
   // Each list written out at each combination of its rows' own states, each twice, in every copy of the row around it.

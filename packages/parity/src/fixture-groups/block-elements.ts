@@ -13,7 +13,8 @@ export const BLOCK_ELEMENTS: readonly FixtureSpec[] = [
   both('block-elements-form'),
   both('center-block'),
   reject('reject-ua-li-marker', 'DRAGON_UNSUPPORTED_VALUE', '<li data-dragon-id="li" class="a"></li>', 'display: list-item on <li> li'),
-  reject('reject-ua-nested-list', 'DRAGON_UNSUPPORTED_ELEMENT', '<ul data-dragon-id="inner" class="a"></ul>', '<ul> inner inside <ol> outer'),
+  // html.css: a list inside a list (through a div) has no block margins.
+  both('ua-nested-list'),
   reject('reject-ua-hr-inset', 'DRAGON_UNSUPPORTED_VALUE', '<hr data-dragon-id="hr"></hr>', 'border-top-style, border-right-style, border-bottom-style, border-left-style: inset'),
   reject('reject-ua-min-font-size', 'DRAGON_UNSUPPORTED_VALUE', '<h6 data-dragon-id="i" class="a"></h6>', 'font-size: 4.812208000000001px on <h6> i'),
   reject('reject-element-pre', 'DRAGON_UNSUPPORTED_ELEMENT', '<pre data-dragon-id="pre" class="a"></pre>', '<pre> pre is not supported'),
