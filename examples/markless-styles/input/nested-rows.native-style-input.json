@@ -1,0 +1,48 @@
+{
+  "version": "markless.native-style-input/0",
+  "component": "Projects",
+  "nodes": [
+    { "kind": "element", "id": "h0", "element": "main", "parent": null, "attributes": { "class": "page" } },
+    { "kind": "element", "id": "h1", "element": "h1", "parent": "h0", "attributes": { "class": "heading" } },
+    { "kind": "text", "id": "h1:text0", "parent": "h1", "text": "Projects" },
+    { "kind": "element", "id": "h2", "element": "ul", "parent": "h0", "attributes": { "class": "projects" } },
+    {
+      "kind": "element", "id": "h3", "element": "li", "parent": "h2", "attributes": {},
+      "classByState": [
+        { "when": { "h3#class": "0", "h6#class": "0" }, "value": "project open" },
+        { "when": { "h3#class": "0", "h6#class": "1" }, "value": "project open" },
+        { "when": { "h3#class": "1", "h6#class": "0" }, "value": "project" },
+        { "when": { "h3#class": "1", "h6#class": "1" }, "value": "project" }
+      ],
+      "row": "repeat:0"
+    },
+    { "kind": "element", "id": "h4", "element": "span", "parent": "h3", "attributes": { "class": "name" }, "row": "repeat:0" },
+    { "kind": "text", "id": "h4:text0", "parent": "h4", "text": "Garden", "row": "repeat:0" },
+    { "kind": "element", "id": "h5", "element": "div", "parent": "h3", "attributes": { "class": "tasks" }, "row": "repeat:0" },
+    {
+      "kind": "element", "id": "h6", "element": "div", "parent": "h5", "attributes": {},
+      "classByState": [
+        { "when": { "h3#class": "0", "h6#class": "0" }, "value": "task done" },
+        { "when": { "h3#class": "0", "h6#class": "1" }, "value": "task" },
+        { "when": { "h3#class": "1", "h6#class": "0" }, "value": "task done" },
+        { "when": { "h3#class": "1", "h6#class": "1" }, "value": "task" }
+      ],
+      "row": "repeat:1"
+    },
+    { "kind": "element", "id": "h7", "element": "span", "parent": "h6", "attributes": { "class": "label" }, "row": "repeat:1" },
+    { "kind": "text", "id": "h7:text0", "parent": "h7", "text": "Water the plants", "row": "repeat:1" },
+    { "kind": "element", "id": "h8", "element": "span", "parent": "h3", "attributes": { "class": "count" }, "row": "repeat:0" },
+    { "kind": "text", "id": "h8:text0", "parent": "h8", "text": "3 tasks", "row": "repeat:0" },
+    { "kind": "element", "id": "h9", "element": "footer", "parent": "h0", "attributes": { "class": "footer" } },
+    { "kind": "text", "id": "h9:text0", "parent": "h9", "text": "End of projects" }
+  ],
+  "css": ".page { display: flex; flex-direction: column; gap: 12px; padding: 16px; font-family: system-ui; }\n.heading { margin: 0; font-size: 24px; }\n.projects { display: flex; flex-direction: column; gap: 10px; margin: 0; padding: 0; list-style: none; }\n.project { display: flex; flex-direction: column; gap: 6px; padding: 10px; border: 1px solid #d0d0d0; border-radius: 8px; }\n.project.open { background-color: #f4f7ff; border-color: #4060c0; }\n.name { font-size: 18px; font-weight: 600; }\n.tasks { display: flex; flex-direction: column; gap: 4px; margin: 0; padding: 0 0 0 12px; list-style: none; }\n.task { display: flex; align-items: center; gap: 8px; padding: 4px 6px; }\n.task.done { color: #808080; padding-left: 18px; }\n.label { font-size: 15px; }\n.count { font-size: 13px; color: #606060; }\n.footer { font-size: 13px; color: #606060; }\n",
+  "states": [
+    { "cell": "h3#class", "domain": ["0", "1"], "initial": "0", "row": "repeat:0" },
+    { "cell": "h6#class", "domain": ["0", "1"], "initial": "1", "row": "repeat:1" }
+  ],
+  "repeats": [
+    { "id": "repeat:0", "parent": "h2" },
+    { "id": "repeat:1", "parent": "h5" }
+  ]
+}

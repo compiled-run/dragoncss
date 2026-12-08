@@ -89,7 +89,14 @@ export function planAnswers(plan: MarklessPlan, dpr: number, slots: readonly num
  * has holding one row laid out from the entry itself, as a host lays the rows of the assignment an entry shows; a list whose box
  * an arm hides gets no rows, as on the host.
  */
-export function planRowsAnswers(plan: MarklessPlan, dpr: number, slots: readonly number[], repeats: readonly { readonly parent: string; readonly template: readonly string[] }[], shaper: GlyphShaper): (assignment: number, viewport: { readonly width: number; readonly height: number }) => string {
+export function planRowsAnswers(plan: MarklessPlan, dpr: number, slots: readonly number[], repeats: readonly { readonly id?: string; readonly parent: string; readonly template: readonly string[]; readonly in?: string }[], shaper: GlyphShaper): (assignment: number, viewport: { readonly width: number; readonly height: number }) => string {
+  // A list inside another list's row hangs from the copy of its parent in that row's one row ("a"), and so on outwards.
+  const inOf = new Map(repeats.flatMap((r) => (r.id === undefined || r.in === undefined ? [] : [[r.id, r.in] as const])));
+  const copyOf = (r: (typeof repeats)[number]): string => {
+    let suffix = '';
+    for (let at = r.in; at !== undefined; at = inOf.get(at)) suffix += '@a';
+    return `${r.parent}${suffix}`;
+  };
   const planJson = JSON.stringify(plan);
   const hex = slots.map((v) => host.bitsHex(v));
   const slotsJson = plan.slots === undefined ? '' : `,"slots":${JSON.stringify(hex)}`;
@@ -113,7 +120,8 @@ export function planRowsAnswers(plan: MarklessPlan, dpr: number, slots: readonly
   return (assignment, viewport) => {
     const shown = idsOf((plan.assignments[assignment] as { readonly variant: number }).variant);
     const row = { key: 'a', assignment, texts: [], ...(plan.slots === undefined ? {} : { slots: hex }) };
-    const rows = repeats.map((r) => ({ parent: r.parent, template: r.template, rows: shown.has(r.parent) ? [row] : [] }));
+    const held = (r: (typeof repeats)[number] | undefined): boolean => r === undefined || (shown.has(r.parent) && held(r.in === undefined ? undefined : repeats.find((o) => o.id === r.in)));
+    const rows = repeats.map((r) => ({ parent: copyOf(r), template: r.template, rows: held(r) ? [row] : [] }));
     return harness.runMarklessRowsLayout(`{"assignment":${assignment},"dpr":${dpr},"viewport":${JSON.stringify(viewport)},"safeArea":{"top":0,"right":0,"bottom":0,"left":0},"plan":${planJson}${slotsJson},"rows":${JSON.stringify(rows)}}`, shaper);
   };
 }
