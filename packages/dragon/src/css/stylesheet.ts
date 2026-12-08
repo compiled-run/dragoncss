@@ -369,7 +369,7 @@ function preludeText(node: CssNode, span: Span, st: { readonly base: Span; reado
   });
   const block = node['block'] as CssNode | null | undefined;
   const end = block === null || block === undefined ? source.length : spanOf(block, st.base).start - span.start;
-  return source.slice(keywordEnd, end).replace(/;\s*$/, '');
+  return source.slice(keywordEnd, end).replace(/;\s*$/, '').trim();
 }
 
 function nestedCondition(node: CssNode, st: ParseState): RuleCondition | 'holds' | 'dropped' | null {
