@@ -310,3 +310,24 @@ describe('a length measured in a font whose size reads the viewport makes the la
     expect(textReadsViewport(select(ahemFont(16), { kind: 'px', value: 0 }))).toBe(false);
   });
 });
+
+describe('viewport sizes (T012-v2 ruling 3): each viewport unit reads its own viewport', () => {
+  // Chrome's oracle has sv = lv = dv = v, so only distinct sizes here prove that a length reads the one it names.
+  it('small, large and dynamic lengths, alone and in a sum, resolve against their own viewport', () => {
+    const vp = (size: 'small' | 'large' | 'dynamic', axis: 'width' | 'height' | 'min' | 'max', value: number): CalcExpr => ({ kind: 'viewport', value, axis, size });
+    const w = (expr: CalcExpr) => ({ width: { kind: 'calc', expr, range: 'non-negative' }, height: { kind: 'px', value: 1 } }) as Partial<LayoutStyle>;
+    const root = box('html', {}, [box('body', { marginTop: { kind: 'px', value: 0 }, marginLeft: { kind: 'px', value: 0 } }, [
+      box('s', w(vp('small', 'width', 50))),
+      box('l', w(vp('large', 'width', 50))),
+      box('d', w(vp('dynamic', 'width', 50))),
+      box('h', w(vp('small', 'height', 10))),
+      box('m', w(vp('dynamic', 'min', 10))),
+      box('sum', w({ kind: 'sum', terms: [vp('small', 'width', 10), vp('dynamic', 'height', 10)] })),
+    ])]);
+    const viewportUnits = { small: { width: 300, height: 400 }, large: { width: 500, height: 700 }, dynamic: { width: 400, height: 600 } };
+    const r = layoutWithFaults({ viewport: { width: 500, height: 700 }, devicePixelRatio: 1, ...neutralEnvironment({ width: 500, height: 700 }), viewportUnits, root }, ahemMeasurer, NO_ENGINE_FAULTS);
+    if (r.kind !== 'ok') throw new Error(JSON.stringify(r.unsupported));
+    const widths = Object.fromEntries(['s', 'l', 'd', 'h', 'm', 'sum'].map((id) => [id, (absoluteRects(r.boxes).get(id)?.width ?? NaN) / 64]));
+    expect(widths).toEqual({ s: 150, l: 250, d: 200, h: 40, m: 40, sum: 90 });
+  });
+});

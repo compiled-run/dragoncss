@@ -12,6 +12,7 @@ import { decodeName, serializeIdentifier } from '../css/escapes.ts';
 import type { Longhand } from '../css/properties.ts';
 import type { CssValue } from '../css/stylesheet.ts';
 import { valueToString } from '../analysis/resolve.ts';
+import { viewportOf } from '../css/units.ts';
 
 /** Blink kGridMaxTracks (core/style/grid_area.h). */
 const GRID_MAX_TRACKS = 10000000;
@@ -48,7 +49,6 @@ const refuse = (p: Longhand, v: CssValue | string, why: string): never => {
   throw new GridLoweringError(p, `${p}: ${typeof v === 'string' ? v : valueToString(v)} has no grid layout mapping: ${why}`);
 };
 
-const VIEWPORT_AXIS: { readonly [unit: string]: 'width' | 'height' | 'min' | 'max' } = { vw: 'width', vi: 'width', vh: 'height', vb: 'height', vmin: 'min', vmax: 'max' };
 
 /**
  * A track size's math function or viewport length as a non-negative calculation (Blink parses a <track-breadth> with
@@ -56,8 +56,8 @@ const VIEWPORT_AXIS: { readonly [unit: string]: 'width' | 'height' | 'min' | 'ma
  */
 function trackCalc(p: Longhand, n: CssNode): LengthCalc | null {
   if (n.type === 'Dimension') {
-    const axis = VIEWPORT_AXIS[String(n['unit']).toLowerCase()];
-    return axis === undefined ? null : { kind: 'calc', expr: { kind: 'viewport', value: Number(n['value']), axis, size: 'large' }, range: 'non-negative' };
+    const viewport = viewportOf(String(n['unit']).toLowerCase());
+    return viewport === null ? null : { kind: 'calc', expr: { kind: 'viewport', value: Number(n['value']), ...viewport }, range: 'non-negative' };
   }
   if (n.type !== 'Function' || !V1_MATH_FUNCTIONS.has(String(n['name']).toLowerCase())) return null;
   const context = mathContextFor(p);
