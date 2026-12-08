@@ -105,6 +105,26 @@ describe('@supports in a stylesheet', () => {
     }
   });
 
+  it('a comment in a prelude is white space: @layer and @supports read as without it (#895 review)', () => {
+    for (const css of [
+      '@layer base /* x */ { .a { width: 20px; } }',
+      '@layer /* x */ base { .a { width: 20px; } }',
+      '@layer a, b /* t; */ ; @layer b { .a { width: 20px; } }',
+      '@layer components /* utilities */ { .a { width: 20px; } }',
+      '@supports /* c */ (display: flex) /* d */ { .a { width: 20px; } }',
+      '@supports (not (-webkit-appearance: -apple-pay-button)) /* or */ or (contain-intrinsic-size: 1px) { .a { width: 20px; } }',
+    ]) {
+      const { c } = compile(css);
+      expect(c.diagnostics.filter((d) => d.severity !== 'info'), css).toEqual([]);
+      expect(value(c, 'width'), css).toBe('20px');
+    }
+  });
+
+  it('"/*" inside a string in a prelude is not a comment', () => {
+    const { c } = compile('@supports (content: "/*") { .a { width: 20px; } }');
+    expect(c.diagnostics.filter((d) => d.severity !== 'info')).toEqual([]);
+  });
+
   it('a value whose grammar names a type it does not define is refused in a style rule, not a crash', () => {
     const { c } = compile('.a { width: calc-size(auto, size); }', { profiles: 'enforce' });
     expect(c.diagnostics.map((d) => [d.code, /names a type it does not define/.test(d.message)])).toEqual([['DRAGON_UNSUPPORTED_VALUE', true]]);

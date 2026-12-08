@@ -354,24 +354,32 @@ function splitBlock(text: string): BlockItem[] {
 }
 
 /**
- * A conditional at-rule nested in a style rule (css-nesting-1 §3.3): @media gives its condition, a true @supports 'holds' and a false
- * one 'dropped' (decided at build time, at-rules/supports.ts); any other at-rule, or one the handlers refuse, is null.
- */
-/**
  * An at-rule's prelude as written: after its at-keyword, up to its block (or its end). css-tree's prelude location is wrong where
  * its own prelude grammar fails: for `@supports (not (a: b)) or (c: d)` it starts after the first "(" and ends before the last ")".
  */
 function preludeText(node: CssNode, span: Span, st: { readonly base: Span; readonly text: string }): string {
   const source = st.text.slice(span.start - st.base.start, span.end - st.base.start);
-  let keywordEnd = -1;
-  tokenize(source, (_type, _start, end) => {
-    if (keywordEnd < 0) keywordEnd = end;
-  });
   const block = node['block'] as CssNode | null | undefined;
   const end = block === null || block === undefined ? source.length : spanOf(block, st.base).start - span.start;
-  return source.slice(keywordEnd, end).replace(/;\s*$/, '').trim();
+  // css-syntax-3 §4.3.2: a comment is consumed with no token, so it is read as white space, as @container's prelude is
+  // (at-rules.ts); a statement's closing ";" is not prelude.
+  let out = '';
+  let first = true;
+  tokenize(source.slice(0, end), (type, start, stop) => {
+    if (first) {
+      first = false; // the at-keyword
+      return;
+    }
+    if (type === tokenTypes.Comment) out += ' ';
+    else if (!(type === tokenTypes.Semicolon && stop === end)) out += source.slice(start, stop);
+  });
+  return out.trim();
 }
 
+/**
+ * A conditional at-rule nested in a style rule (css-nesting-1 §3.3): @media gives its condition, a true @supports 'holds' and a false
+ * one 'dropped' (decided at build time, at-rules/supports.ts); any other at-rule, or one the handlers refuse, is null.
+ */
 function nestedCondition(node: CssNode, st: ParseState): RuleCondition | 'holds' | 'dropped' | null {
   const name = asciiLower(decodeName(String(node['name'])));
   if (name !== 'media' && name !== 'supports') return null;
