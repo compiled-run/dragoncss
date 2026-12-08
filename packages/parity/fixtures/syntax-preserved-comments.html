@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html data-dragon-id="html">
+<head>
+<style>
+/*! tailwindcss v4.3.3 | MIT License | https://tailwindcss.com */
+@layer theme, base, components, utilities;
+body { margin: 0; }
+.t { height: 4px; width: 10px; background-color: #888888; }
+@layer base {
+  /*! a preserved comment first in a layer block */
+  .a { padding-left: 5px; }
+  /*! and between its rules */
+}
+@media (min-width: 1px) {
+  /*! in a media block */
+  .b { width: 21px; }
+}
+@supports (display: flex) {
+  /*! in a supports block */
+  .c { width: 22px; }
+}
+.d {
+  /*! before a declaration */
+  width: 23px;
+  /*! after a declaration */
+}
+.e {
+  width: 24px;
+  & .f {
+    /*! in a nested rule */
+    width: 25px;
+  }
+}
+/*! last in the stylesheet */
+</style>
+</head>
+<body data-dragon-id="body">
+<div data-dragon-id="a" class="t a"></div>
+<div data-dragon-id="b" class="t b"></div>
+<div data-dragon-id="c" class="t c"></div>
+<div data-dragon-id="d" class="t d"></div>
+<div data-dragon-id="e" class="t e"><div data-dragon-id="f" class="t f"></div></div>
+</body>
+</html>

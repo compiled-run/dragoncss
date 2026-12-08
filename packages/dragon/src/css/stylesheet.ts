@@ -555,6 +555,8 @@ function refuseNode(node: CssNode, st: ParseState, at: Where, diagnostics: Diagn
   const where = at.label;
   const span = spanOf(node, base);
   if (where === 'the stylesheet' && (node.type === 'CDO' || node.type === 'CDC')) return;
+  // css-syntax-3 §4.3.2: the tokenizer consumes comments, so Chrome never sees one; css-tree keeps a `/*! */` comment as a node.
+  if (node.type === 'Comment') return;
   if (node.type === 'Raw' && EMPTY_RAW.test(String(node['value']))) return;
   if (node.type === 'Atrule') {
     const prelude = node['prelude'] as CssNode | null | undefined;
