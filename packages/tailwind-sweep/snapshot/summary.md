@@ -4,11 +4,11 @@
 
 | target | supported | refused | invalid | mismatch | not applicable on native |
 |---|---:|---:|---:|---:|---:|
-| web | 6539 (28.1%) | 16742 (71.9%) | 4 | 1 | 0 |
-| ios | 6473 (27.8%) | 16184 (69.5%) | 4 | 1 | 624 |
-| android | 6473 (27.8%) | 16184 (69.5%) | 4 | 1 | 624 |
+| web | 6550 (28.1%) | 16732 (71.9%) | 4 | 0 | 0 |
+| ios | 6484 (27.8%) | 16174 (69.5%) | 4 | 0 | 624 |
+| android | 6484 (27.8%) | 16174 (69.5%) | 4 | 0 | 624 |
 
-As published (before the shell pre-pass), the sheet compiles for web 5978, ios 6020 and android 6020 of 23286 utilities.
+As published (before the shell pre-pass), the sheet compiles for web 5988, ios 6030 and android 6030 of 23286 utilities.
 
 ## By category (supported / refused / invalid / mismatch / not applicable on native)
 
@@ -17,7 +17,7 @@ As published (before the shell pre-pass), the sheet compiles for web 5978, ios 6
 | layout | 1551 | 1490 / 59 / 2 / 0 / 0 | 1490 / 59 / 2 / 0 / 0 | 1490 / 59 / 2 / 0 / 0 |
 | flexbox-grid | 513 | 366 / 146 / 1 / 0 / 0 | 366 / 146 / 1 / 0 / 0 | 366 / 146 / 1 / 0 / 0 |
 | spacing | 1308 | 1308 / 0 / 0 / 0 / 0 | 1308 / 0 / 0 / 0 / 0 | 1308 / 0 / 0 / 0 / 0 |
-| sizing | 1015 | 926 / 89 / 0 / 0 / 0 | 926 / 89 / 0 / 0 / 0 | 926 / 89 / 0 / 0 / 0 |
+| sizing | 1015 | 936 / 79 / 0 / 0 / 0 | 936 / 79 / 0 / 0 / 0 | 936 / 79 / 0 / 0 / 0 |
 | typography | 261 | 235 / 26 / 0 / 0 / 0 | 235 / 24 / 0 / 0 / 2 | 235 / 24 / 0 / 0 / 2 |
 | colours | 14842 | 1261 / 13581 / 0 / 0 / 0 | 1261 / 12999 / 0 / 0 / 582 | 1261 / 12999 / 0 / 0 / 582 |
 | backgrounds | 151 | 51 / 100 / 0 / 0 / 0 | 51 / 100 / 0 / 0 / 0 | 51 / 100 / 0 / 0 / 0 |
@@ -25,7 +25,7 @@ As published (before the shell pre-pass), the sheet compiles for web 5978, ios 6
 | effects | 1178 | 68 / 1109 / 1 / 0 / 0 | 68 / 1109 / 1 / 0 / 0 | 68 / 1109 / 1 / 0 / 0 |
 | filters | 134 | 115 / 19 / 0 / 0 / 0 | 49 / 85 / 0 / 0 / 0 | 49 / 85 / 0 / 0 / 0 |
 | tables | 111 | 45 / 66 / 0 / 0 / 0 | 45 / 66 / 0 / 0 / 0 | 45 / 66 / 0 / 0 / 0 |
-| transitions-animation | 36 | 31 / 4 / 0 / 1 / 0 | 31 / 4 / 0 / 1 / 0 | 31 / 4 / 0 / 1 / 0 |
+| transitions-animation | 36 | 32 / 4 / 0 / 0 / 0 | 32 / 4 / 0 / 0 / 0 | 32 / 4 / 0 / 0 / 0 |
 | transforms | 680 | 102 / 578 / 0 / 0 / 0 | 102 / 578 / 0 / 0 / 0 | 102 / 578 / 0 / 0 / 0 |
 | interactivity | 1246 | 307 / 939 / 0 / 0 / 0 | 307 / 901 / 0 / 0 / 38 | 307 / 901 / 0 / 0 / 38 |
 | svg | 6 | 6 / 0 / 0 / 0 / 0 | 6 / 0 / 0 / 0 / 0 | 6 / 0 / 0 / 0 / 0 |
@@ -74,4 +74,4 @@ As published (before the shell pre-pass), the sheet compiles for web 5978, ios 6
 | `profile height:max-content` | 3 | 3 | 3 | 3 |
 | `profile height:min-content` | 3 | 3 | 3 | 3 |
 | `profile scroll-padding-right:<length-rem>` | 3 | 3 | 3 | 3 |
-| `value border-top-left-radius: calc(infinity*1px) is unsupported: a calculation in a bo` | 3 | 3 | 3 | 3 |
+| `profile width:100dvw` | 3 | 3 | 3 | 3 |
