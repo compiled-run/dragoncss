@@ -4,11 +4,11 @@
 
 | target | supported | refused | invalid | mismatch | not applicable on native |
 |---|---:|---:|---:|---:|---:|
-| web | 6465 (27.8%) | 16816 (72.2%) | 4 | 1 | 0 |
-| ios | 6465 (27.8%) | 16194 (69.5%) | 4 | 1 | 622 |
-| android | 6465 (27.8%) | 16194 (69.5%) | 4 | 1 | 622 |
+| web | 6539 (28.1%) | 16742 (71.9%) | 4 | 1 | 0 |
+| ios | 6473 (27.8%) | 16184 (69.5%) | 4 | 1 | 624 |
+| android | 6473 (27.8%) | 16184 (69.5%) | 4 | 1 | 624 |
 
-As published (before the shell pre-pass), the sheet compiles for web 5978, ios 6018 and android 6018 of 23286 utilities.
+As published (before the shell pre-pass), the sheet compiles for web 5978, ios 6020 and android 6020 of 23286 utilities.
 
 ## By category (supported / refused / invalid / mismatch / not applicable on native)
 
@@ -18,12 +18,12 @@ As published (before the shell pre-pass), the sheet compiles for web 5978, ios 6
 | flexbox-grid | 513 | 366 / 146 / 1 / 0 / 0 | 366 / 146 / 1 / 0 / 0 | 366 / 146 / 1 / 0 / 0 |
 | spacing | 1308 | 1308 / 0 / 0 / 0 / 0 | 1308 / 0 / 0 / 0 / 0 | 1308 / 0 / 0 / 0 / 0 |
 | sizing | 1015 | 926 / 89 / 0 / 0 / 0 | 926 / 89 / 0 / 0 / 0 | 926 / 89 / 0 / 0 / 0 |
-| typography | 261 | 235 / 26 / 0 / 0 / 0 | 235 / 26 / 0 / 0 / 0 | 235 / 26 / 0 / 0 / 0 |
+| typography | 261 | 235 / 26 / 0 / 0 / 0 | 235 / 24 / 0 / 0 / 2 | 235 / 24 / 0 / 0 / 2 |
 | colours | 14842 | 1261 / 13581 / 0 / 0 / 0 | 1261 / 12999 / 0 / 0 / 582 | 1261 / 12999 / 0 / 0 / 582 |
 | backgrounds | 151 | 51 / 100 / 0 / 0 / 0 | 51 / 100 / 0 / 0 / 0 | 51 / 100 / 0 / 0 / 0 |
 | borders | 250 | 226 / 24 / 0 / 0 / 0 | 226 / 24 / 0 / 0 / 0 | 226 / 24 / 0 / 0 / 0 |
 | effects | 1178 | 68 / 1109 / 1 / 0 / 0 | 68 / 1109 / 1 / 0 / 0 | 68 / 1109 / 1 / 0 / 0 |
-| filters | 134 | 41 / 93 / 0 / 0 / 0 | 41 / 93 / 0 / 0 / 0 | 41 / 93 / 0 / 0 / 0 |
+| filters | 134 | 115 / 19 / 0 / 0 / 0 | 49 / 85 / 0 / 0 / 0 | 49 / 85 / 0 / 0 / 0 |
 | tables | 111 | 45 / 66 / 0 / 0 / 0 | 45 / 66 / 0 / 0 / 0 | 45 / 66 / 0 / 0 / 0 |
 | transitions-animation | 36 | 31 / 4 / 0 / 1 / 0 | 31 / 4 / 0 / 1 / 0 | 31 / 4 / 0 / 1 / 0 |
 | transforms | 680 | 102 / 578 / 0 / 0 / 0 | 102 / 578 / 0 / 0 / 0 | 102 / 578 / 0 / 0 / 0 |
@@ -58,7 +58,6 @@ As published (before the shell pre-pass), the sheet compiles for web 5978, ios 6
 | `profile scroll-padding-top:<calc()>` | 128 | 128 | 128 | 4 |
 | `unproven context scroll-padding-left:<calc()>` | 96 | 96 | 96 | 3 |
 | `value transform: var(--tw-rotate-x,) var(--tw-rotate-y,) var(--tw-rotate-z,) var(--tw-` | 90 | 90 | 90 | 12 |
-| `property -webkit-backdrop-filter` | 74 | 74 | 74 | 9 |
 | `profile -webkit-border-vertical-spacing:<calc()>` | 64 | 64 | 64 | 2 |
 | `profile scroll-padding-bottom:<calc()>` | 64 | 64 | 64 | 2 |
 | `property cursor` | 36 | 0 | 0 | 36 |
@@ -75,3 +74,4 @@ As published (before the shell pre-pass), the sheet compiles for web 5978, ios 6
 | `profile height:max-content` | 3 | 3 | 3 | 3 |
 | `profile height:min-content` | 3 | 3 | 3 | 3 |
 | `profile scroll-padding-right:<length-rem>` | 3 | 3 | 3 | 3 |
+| `value border-top-left-radius: calc(infinity*1px) is unsupported: a calculation in a bo` | 3 | 3 | 3 | 3 |
