@@ -389,8 +389,10 @@ function resolveTreeWith(root: LinkedElement, rules: readonly Rule[], faults: Co
     const { winners, matched, scope } = cascadeElement(applying(pseudo === null ? rules : (rulesOf.get(pseudo) as readonly Rule[]), chain, pseudo === null && part === null ? el : null, selects), here, faults, directionContext(parent, faults, environment), parent === null ? new Map() : (customsOf.get(parent) as CustomProperties), interaction, environment.registered, cascadePseudo, cascadePart, pseudo === null && part === null ? attachedDeclarations(el) : undefined);
     // Every input of the longhands below; generated boxes and pages with ::-webkit-scrollbar rules are not shared.
     const partHost = chain[chain.length - 1];
+    // html.css's nested-list rules read every ancestor, not only the parent the key below names.
+    const listContext = pseudo === null && part === null ? nestedListContext(el.tag, chain) : '';
     const key = memo === null || pseudo !== null || scrollbarRules ? null : [
-      part ?? '', el.address, identity(el.node), el.tag, JSON.stringify([...el.attributes]), JSON.stringify(el.classes),
+      part ?? '', el.address, identity(el.node), el.tag, listContext, JSON.stringify([...el.attributes]), JSON.stringify(el.classes),
       part === null ? String(isDisabled(here)) : `${JSON.stringify(el.children.map((c) => (c.kind === 'text' ? c.text : '')))}|${partHost === undefined ? '' : identity(partHost.node)}|${textAreaParts.has(el)}|${part === 'inner' && partHost !== undefined ? identity(shownOptions.get(partHost)?.props ?? {}) : 0}`,
       parent === null ? '' : `${identity(parent.props)}|${parent.element.tag}|${JSON.stringify([...parent.element.attributes])}`,
       resolvedRoot === null ? '' : JSON.stringify((resolvedRoot.props.get('font-size') as ResolvedValue).value),
@@ -491,6 +493,7 @@ function resolveTreeWith(root: LinkedElement, rules: readonly Rule[], faults: Co
     computeLengths(fontSize, parentFontSize, rootFontSize, faults);
     props.set('font-size', fontSize.get('font-size') as ResolvedValue);
     applyDeclaredUserAgent(tag, props, defaulted, parent, environment.ua, fromParent, revertedProps);
+    if (pseudo === null && part === null) applyNestedLists(el.tag, listContext, props, defaulted, revertedProps);
     // A replaced key's forced values (iframe overflow: clip) hold whatever the cascade says (ELB-2 userAgentForced).
     applyForcedUserAgent(tag, props, environment.ua);
     // FORM-b: html.css select[disabled] > option shares the disabled select's colour rule.
@@ -1019,6 +1022,43 @@ function applyDeclaredUserAgent(tag: UaKey, props: Map<Longhand, ResolvedValue>,
     // computed), so the root keeps a captured UA value.
     else if (was.origin === 'user-agent' && parent !== null) props.set(p, INHERITED.has(p) && parent !== null ? { ...fromParent(p), ...none } : { value: initialValue(p, ua), origin: 'initial', ...none });
   }
+}
+
+/** The list tags html.css keys its nested-list rules on. */
+const NESTING_LISTS: ReadonlySet<string> = new Set(['dir', 'dl', 'menu', 'ol', 'ul']);
+const MARKED_LISTS: ReadonlySet<string> = new Set(['dir', 'menu', 'ol', 'ul']);
+
+/**
+ * Where a list sits among lists, for html.css's nested-list rules: "" for an element they do not reach, else whether a list of
+ * NESTING_LISTS is among its ancestors and how many of MARKED_LISTS are (0, 1, or 2 for two and more).
+ */
+export function nestedListContext(tag: string, ancestors: readonly { readonly tag: string }[]): string {
+  if (!NESTING_LISTS.has(tag)) return '';
+  let nested = false;
+  let marked = 0;
+  for (const a of ancestors) {
+    if (NESTING_LISTS.has(a.tag)) nested = true;
+    if (MARKED_LISTS.has(a.tag)) marked = Math.min(2, marked + 1);
+  }
+  return nested ? `${marked}` : '';
+}
+
+/**
+ * Chromium 145 html.css, for a list inside other lists at any depth (Dragon lays out horizontal-tb only, so margin-block is top and bottom):
+ * `:is(dir, dl, menu, ol, ul) :is(dir, menu, ol, ul)` and `dl` in them { margin-block: 0 }; `:is(dir, menu, ol, ul) :is(dir, menu, ul)`
+ * { list-style-type: circle }; and with two such lists around it, square. Each applies to a longhand no author declaration set.
+ */
+export function applyNestedLists(tag: string, context: string, props: Map<Longhand, ResolvedValue>, defaulted: ReadonlySet<Longhand>, reverted: ReadonlySet<Longhand>): void {
+  if (context === '') return;
+  const set = (p: Longhand, text: string): void => {
+    if (!defaulted.has(p)) return;
+    const was = props.get(p) as ResolvedValue;
+    const none = reverted.has(p) ? { span: was.span, declaration: was.declaration, declared: was.declared, losing: was.losing, ...(was.substitution === undefined ? {} : { substitution: was.substitution }), ...(was.unchanged === true ? { unchanged: true as const } : {}) } : { span: null, declaration: null, declared: null, losing: [] };
+    props.set(p, { value: parseValueText(p, text), origin: 'user-agent', ...none });
+  };
+  set('margin-top', '0px');
+  set('margin-bottom', '0px');
+  if (tag !== 'ol' && tag !== 'dl' && context !== '0') set('list-style-type', context === '1' ? 'circle' : 'square');
 }
 
 /**

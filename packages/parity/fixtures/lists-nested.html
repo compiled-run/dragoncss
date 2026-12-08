@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<html data-dragon-id="html">
+<head>
+<style>
+body { margin: 0; }
+p { margin: 0; }
+.none, .none li { list-style: none; }
+.pad { padding: 4px; }
+.box { border: 1px solid #000; }
+.own { margin: 6px 0; }
+</style>
+</head>
+<body data-dragon-id="body">
+<ul data-dragon-id="top" class="none box">
+  <li data-dragon-id="top-a"><p data-dragon-id="top-a-p">XX X</p>
+    <ul data-dragon-id="mid" class="none box">
+      <li data-dragon-id="mid-a">XXX</li>
+      <li data-dragon-id="mid-b"><div data-dragon-id="mid-b-div">
+        <ul data-dragon-id="deep" class="none box"><li data-dragon-id="deep-a">X XX</li></ul>
+      </div></li>
+    </ul>
+  </li>
+  <li data-dragon-id="top-b">
+    <ol data-dragon-id="in-ol" class="none pad"><li data-dragon-id="in-ol-a">XX</li></ol>
+    <dl data-dragon-id="in-dl" class="pad"><dt data-dragon-id="in-dl-t">X</dt><dd data-dragon-id="in-dl-d">XX</dd></dl>
+    <ul data-dragon-id="own" class="none own"><li data-dragon-id="own-a">X</li></ul>
+  </li>
+</ul>
+<ol data-dragon-id="ol-top" class="none">
+  <li data-dragon-id="ol-top-a"><div data-dragon-id="ol-top-div"><ul data-dragon-id="ol-ul" class="none pad"><li data-dragon-id="ol-ul-a">XXX</li></ul></div></li>
+</ol>
+<dl data-dragon-id="dl-top">
+  <dd data-dragon-id="dl-top-d"><ul data-dragon-id="dl-ul" class="none"><li data-dragon-id="dl-ul-a">XX</li></ul></dd>
+</dl>
+<div data-dragon-id="after">XX</div>
+</body>
+</html>

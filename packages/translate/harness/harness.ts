@@ -4239,10 +4239,12 @@ function planObj(v: JsonValue): JsonObj {
   const keys: string[] = ['version', 'faces', 'densities', 'variants', 'assignments'];
   if (v.kind === 'obj' && v.values.has('slots')) keys.push('slots');
   if (v.kind === 'obj' && v.values.has('transformed')) keys.push('transformed');
+  if (v.kind === 'obj' && v.values.has('uppercase')) keys.push('uppercase');
   if (v.kind === 'obj' && v.values.has('groups')) keys.push('groups');
   const plan = obj(v, keys, '$.plan');
   if (str(field(plan, 'version', '$.plan'), '$.plan.version') !== 'dragon.markless-plan/1') fail('$.plan.version: not dragon.markless-plan/1');
   planTransformed(plan);
+  planUppercase(plan);
   return plan;
 }
 
@@ -4252,6 +4254,31 @@ function planTransformed(plan: JsonObj): Map<string, boolean> {
   if (!plan.values.has('transformed')) return out;
   for (const leaf of arr(field(plan, 'transformed', '$.plan'), '$.plan.transformed')) out.set(str(leaf, '$.plan.transformed'), true);
   return out;
+}
+
+/** The row text leaves the build lays out uppercase in every state and band ($.plan.uppercase): a phone uppercases a row's text for them. */
+function planUppercase(plan: JsonObj): Map<string, boolean> {
+  const out = new Map<string, boolean>();
+  if (!plan.values.has('uppercase')) return out;
+  const transformed = planTransformed(plan);
+  for (const leaf of arr(field(plan, 'uppercase', '$.plan'), '$.plan.uppercase')) {
+    const id = str(leaf, '$.plan.uppercase');
+    if (!transformed.has(id)) fail(`$.plan.uppercase: ${id} is not in $.plan.transformed`);
+    out.set(id, true);
+  }
+  return out;
+}
+
+/**
+ * css-text-3 §2.1 text-transform: uppercase of a row's text as the build applies it (full case mapping, no language). Georgian is
+ * refused, as the build refuses it: Chrome maps it back from the Mtavruli capitals.
+ */
+function rowUppercase(text: string, at: string): string {
+  for (const c of text) {
+    const cp = c.codePointAt(0) as number;
+    if ((cp >= 0x10a0 && cp <= 0x10ff) || (cp >= 0x1c90 && cp <= 0x1cbf) || (cp >= 0x2d00 && cp <= 0x2d2f)) fail(`${at}: a row's text with text-transform: uppercase that holds Georgian is not supported`);
+  }
+  return text.toUpperCase();
 }
 
 function planFaces(plan: JsonObj): Map<string, FontData> {
@@ -5023,7 +5050,8 @@ function boxJson(v: JsonValue, id: string): JsonObj | null {
 }
 
 /** What the row copies take from their rows' assignments (each copy's dashed borders and scrolling), and the lists placed. */
-type RowSink = { readonly dashed: Map<string, PlanDashed>; readonly scrollers: Map<string, boolean>; readonly placed: Map<string, boolean> };
+/** `upper`: the row text leaves a phone uppercases ($.plan.uppercase). */
+type RowSink = { readonly dashed: Map<string, PlanDashed>; readonly scrollers: Map<string, boolean>; readonly placed: Map<string, boolean>; readonly upper: Map<string, boolean> };
 
 /** Whether `v` is a text leaf whose text is empty. */
 function emptyLeaf(v: JsonValue): boolean {
@@ -5062,7 +5090,10 @@ function rowCopy(v: JsonValue, row: RowEntry, sink: RowSink, used: Map<string, b
     } else if (k === 'text' && kind !== undefined && kind.kind === 'str' && kind.text === 'text' && id !== undefined && id.kind === 'str' && row.texts.has(id.text)) {
       const mode = v.values.get('whiteSpaceCollapse');
       used.set(id.text, true);
-      values.set(k, { kind: 'str', text: rowText(row.texts.get(id.text) as string, mode !== undefined && mode.kind === 'str' ? mode.text : '', `${row.at}.texts: ${id.text}`, alone) });
+      const given = row.texts.get(id.text) as string;
+      // Chrome transforms a text node's string before its white space is processed.
+      const typed = sink.upper.has(id.text) ? rowUppercase(given, `${row.at}.texts: ${id.text}`) : given;
+      values.set(k, { kind: 'str', text: rowText(typed, mode !== undefined && mode.kind === 'str' ? mode.text : '', `${row.at}.texts: ${id.text}`, alone) });
     } else values.set(k, rowCopy(value, row, sink, used, k === 'children' && kind !== undefined && kind.kind === 'str' && kind.text === 'box' && value.kind === 'arr' && value.items.length === 1, keep));
   }
   return keptJson(keep, `row@${row.key}`, v, { kind: 'obj', keys: v.keys, values });
@@ -5097,7 +5128,7 @@ function keptRowCopy(source: JsonValue, row: RowEntry, sink: RowSink, used: Map<
     for (const [id, _on] of had.used) used.set(id, true);
     return had.copy;
   }
-  const own: RowSink = { dashed: new Map<string, PlanDashed>(), scrollers: new Map<string, boolean>(), placed: sink.placed };
+  const own: RowSink = { dashed: new Map<string, PlanDashed>(), scrollers: new Map<string, boolean>(), placed: sink.placed, upper: sink.upper };
   const ownUsed = new Map<string, boolean>();
   const copy = rowCopy(source, row, own, ownUsed, false, keep);
   for (const [id, d] of own.dashed) sink.dashed.set(id, d);
@@ -5812,7 +5843,7 @@ function rowsVariant(plan: JsonObj, parts: PlanAssignmentParts, rowsValue: JsonV
   const variants = arr(field(plan, 'variants', '$.plan'), '$.plan.variants');
   const at = `$.plan.variants[${vi}]`;
   const vo = obj(variants[vi] as JsonValue, ['rootFontSize', 'root'], at);
-  const sink: RowSink = { dashed: new Map<string, PlanDashed>(), scrollers: new Map<string, boolean>(), placed: new Map<string, boolean>() };
+  const sink: RowSink = { dashed: new Map<string, PlanDashed>(), scrollers: new Map<string, boolean>(), placed: new Map<string, boolean>(), upper: planUppercase(plan) };
   for (const [id, d] of parts.dashed) sink.dashed.set(id, d);
   for (const [id, on] of parts.scrollers) if (on) sink.scrollers.set(id, true);
   // Factored states: the page's texts are laid out in the tree every table's entry gives (groupedRootJson).
