@@ -37,7 +37,7 @@ export { AHEM_FONT_DATA, ahemMeasurerWith, coveredCodePoints, coveredIndex, ELLI
 export { resolvedInput, zoomInput } from './layout.ts';
 export type { Edges } from './box.ts';
 export { containsAbsolute, resolveBorder } from './box.ts';
-export { cssLengthFixed, effectiveZoom, platformFontSize, snapEdge, textRunLayoutUnit, zoomFontSize } from './units.ts';
+export { effectiveZoom, platformFontSize, snapEdge, textRunLayoutUnit, zoomFontSize } from './units.ts';
 export type { LinePiece, PlacedLine } from './inline.ts';
 export { inlineBoxes, inlineBreaks, inlineLeaves, leafFontOf, placeLines } from './inline.ts';
 export { clampedInput } from './line-clamp.ts';

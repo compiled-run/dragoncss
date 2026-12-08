@@ -11,6 +11,7 @@ import { parseStylesheet } from '../src/css/stylesheet.ts';
 import { BORDER_EMITTER } from '../src/emit/paint/border.ts';
 import { IMAGE_EMITTER } from '../src/emit/paint/image.ts';
 import { RADIUS_EMITTER } from '../src/emit/paint/radius.ts';
+import { radiusPx } from '../src/css/properties/radius.ts';
 import { SCROLL_EMITTER } from '../src/emit/paint/scroll.ts';
 import type { DraftTree, FrontEndResult } from '../src/index.ts';
 import { div, DOC, eq, expectCatalogued, explainOne, inputFor, not, spanTextOf } from './helpers.ts';
@@ -86,6 +87,16 @@ describe('border-radius: parse and computed values (Chrome 145 getComputedStyle)
       expect(CORNERS.map((p) => explainOne(c, 'ios', 'a', p).value)).toEqual(want);
     });
   }
+
+  it('a folded radius clamps as @dragon/layout\'s cssLengthFixed (ClampToCSSLengthRange) does, then at 0', async () => {
+    const { cssLengthFixed } = (await import('../../layout/src/units.ts')) as { cssLengthFixed: (v: number) => number };
+    // The clamp itself is exact: both give the largest CSS length unrounded.
+    expect([radiusPx(Infinity), cssLengthFixed(Infinity)]).toEqual([33554429, 33554429]);
+    for (const v of [Infinity, -Infinity, NaN, 1e9, 33554429, 33554428.6, 33554430, 8, 0.3, 1 / 3, -5, 0]) {
+      // Equal as Blink stores it (float), which cssLengthFixed returns; radiusPx keeps the double, as a written radius does.
+      expect(Math.fround(radiusPx(v)), String(v)).toBe(Math.fround(Math.max(0, cssLengthFixed(v))));
+    }
+  });
 
   it('a calculation in a radius that does not fold to one absolute length is refused: a percentage, a relative unit, NaN, e', () => {
     for (const v of ['calc(10px + 5%)', 'calc(2 * 1em)', 'calc(infinity * 1px - infinity * 1px)', 'calc(e * 1px)']) {

@@ -10,7 +10,6 @@ import { spanOf } from '../ast.ts';
 import type { PropertyAspect } from '../properties.ts';
 import type { LonghandValue, ParsedValue } from '../stylesheet.ts';
 import { normalizeUnit, unitEntry } from '../units.ts';
-import { cssLengthFixed } from '@dragon/layout';
 import { foldableUnits, foldLength, mathInvalidity, parseMath } from '../math.ts';
 import type { MathNode } from '../math.ts';
 import type { CssValue } from '../values.ts';
@@ -128,9 +127,20 @@ export function radiusToken(property: string, t: CssNode, base: Span): TokenResu
     if (!absoluteLengths(parsed.node)) return refuse(`${property}: ${text} is unsupported: a calculation in a border radius is not supported unless it folds to one absolute length (PNT1 takes one length or percentage per component)`);
     const px = foldLength(parsed.node, { em: 0, rem: 0, percent: 0 });
     if (Number.isNaN(px)) return refuse(`${property}: ${text} is unsupported: it evaluates to NaN`);
-    return { ok: { kind: 'length', value: Math.max(0, cssLengthFixed(px)), unit: 'px' } };
+    return { ok: { kind: 'length', value: radiusPx(px), unit: 'px' } };
   }
   return { invalid: `${generate(t)} is not a length or percentage` };
+}
+
+/** Chrome's largest CSS length, INT_MAX / 64 - 2 (css_primitive_value.cc); the core imports no layout code, so test/paint-radius.test.ts
+ * pins radiusPx equal to @dragon/layout's cssLengthFixed (ClampToCSSLengthRange) clamped at 0. */
+const CSS_LENGTH_MAX = 33554429;
+
+/** A folded radius in px as Blink keeps it: NaN is 0, then the CSS length range, then the radius range's 0. Like a written radius,
+ * the value is kept as a double; Blink's float store changes no value a radius can draw differently. */
+export function radiusPx(v: number): number {
+  if (Number.isNaN(v) || v <= 0) return 0;
+  return v >= CSS_LENGTH_MAX ? CSS_LENGTH_MAX : v;
 }
 
 /** Whether every value in a calculation is a number or an absolute length (px, cm, in...), with no percentage or relative unit. */
