@@ -2322,11 +2322,12 @@ function bandClasses(group: readonly number[], bandCases: readonly { readonly ca
     };
     const atInitial = statePrints(b.cases[group[0] as number] as CaseResult);
     for (const i of group.slice(1)) {
-      for (const [address, prints] of statePrints(b.cases[i] as CaseResult)) {
+      const here = statePrints(b.cases[i] as CaseResult);
+      for (const [address, prints] of here) {
         const was = atInitial.get(address);
         if (was === undefined || was.size !== prints.size || [...prints].some((x) => !was.has(x))) touched.add(address);
       }
-      for (const address of atInitial.keys()) if (!statePrints(b.cases[i] as CaseResult).has(address)) touched.add(address);
+      for (const address of atInitial.keys()) if (!here.has(address)) touched.add(address);
     }
   }
   const treesOf = (c: CaseResult): Map<string, string>[] => [byAddress(c.resolved, touched), ...c.interaction.map((i) => byAddress(i.resolved, touched))];

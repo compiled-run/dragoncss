@@ -386,9 +386,15 @@ export type NativePrograms =
  * animations come from the fold band's analysis: native refuses those that differ between bands.
  */
 function movingOf(record: NonNullable<ReturnType<typeof internalRecord>>): ReadonlySet<string> {
+  // Every case and state lowering asks; the answer reads only the record, so it is walked once per compile.
+  const had = movingByRecord.get(record);
+  if (had !== undefined) return had;
   const resolved = record.bands === null ? record.cases.map((x) => x.resolved) : record.bands.cases.flat().map((x) => x.resolved);
-  return movingTransforms(resolved, record.animation);
+  const moving = movingTransforms(resolved, record.animation);
+  movingByRecord.set(record, moving);
+  return moving;
 }
+const movingByRecord = new WeakMap<object, ReadonlySet<string>>();
 
 /**
  * Both native backends' lowered programs of one case (docs/research/native-strategy.md 1.1): from the one nativeLowered tree and
