@@ -125,9 +125,8 @@ export function radiusToken(property: string, t: CssNode, base: Span): TokenResu
     const parsed = parseMath(text, { type: 'length', percent: true }, { infinity: true });
     if (!parsed.ok) return refuse(`${property}: ${text} is unsupported: ${parsed.reason}`);
     if (!absoluteLengths(parsed.node)) return refuse(`${property}: ${text} is unsupported: a calculation in a border radius is not supported unless it folds to one absolute length (PNT1 takes one length or percentage per component)`);
-    const px = foldLength(parsed.node, { em: 0, rem: 0, percent: 0 });
-    if (Number.isNaN(px)) return refuse(`${property}: ${text} is unsupported: it evaluates to NaN`);
-    return { ok: { kind: 'length', value: radiusPx(px), unit: 'px' } };
+    // NaN (infinity - infinity) is 0, as Chrome computes it (ClampToCSSLengthRange).
+    return { ok: { kind: 'length', value: radiusPx(foldLength(parsed.node, { em: 0, rem: 0, percent: 0 })), unit: 'px' } };
   }
   return { invalid: `${generate(t)} is not a length or percentage` };
 }

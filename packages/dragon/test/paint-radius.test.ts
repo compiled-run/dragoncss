@@ -79,6 +79,13 @@ describe('border-radius: parse and computed values (Chrome 145 getComputedStyle)
     ['border-radius: calc(infinity * 1px)', ['33554429px', '33554429px', '33554429px', '33554429px']],
     ['border-radius: calc(-infinity * 1px)', ['0px', '0px', '0px', '0px']],
     ['border-radius: calc(5px + 3px) calc(1e9px)', ['8px', '33554429px', '8px', '33554429px']],
+    // Chrome 145: NaN is 0px, a division by zero is infinite, absolute units fold exactly, and a calculation after "/" or in one
+    // corner longhand folds the same way.
+    ['border-radius: calc(infinity * 1px - infinity * 1px)', ['0px', '0px', '0px', '0px']],
+    ['border-radius: calc(1px / 0)', ['33554429px', '33554429px', '33554429px', '33554429px']],
+    ['border-radius: calc(1in + 1px)', ['97px', '97px', '97px', '97px']],
+    ['border-radius: 10px / calc(infinity * 1px)', ['10px 33554429px', '10px 33554429px', '10px 33554429px', '10px 33554429px']],
+    ['border-top-left-radius: calc(infinity * 1px)', ['33554429px', '0px', '0px', '0px']],
   ];
   for (const [decl, want] of cases) {
     it(`${decl} computes to ${want.join(' | ')}`, () => {
@@ -98,8 +105,8 @@ describe('border-radius: parse and computed values (Chrome 145 getComputedStyle)
     }
   });
 
-  it('a calculation in a radius that does not fold to one absolute length is refused: a percentage, a relative unit, NaN, e', () => {
-    for (const v of ['calc(10px + 5%)', 'calc(2 * 1em)', 'calc(infinity * 1px - infinity * 1px)', 'calc(e * 1px)']) {
+  it('a calculation in a radius that does not fold to one absolute length is refused: a percentage, a relative unit, e', () => {
+    for (const v of ['calc(10px + 5%)', 'calc(2 * 1em)', 'calc(e * 1px)']) {
       const { declaration, diagnostics } = declare('border-radius', v);
       expect(declaration, v).toBeNull();
       expect(diagnostics.map((d) => d.code), v).toEqual(['DRAGON_UNSUPPORTED_VALUE']);
