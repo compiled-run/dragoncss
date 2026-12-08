@@ -10,6 +10,8 @@ import { spanOf } from '../ast.ts';
 import type { PropertyAspect } from '../properties.ts';
 import type { LonghandValue, ParsedValue } from '../stylesheet.ts';
 import { normalizeUnit, unitEntry } from '../units.ts';
+import { foldableUnits, foldLength, mathInvalidity, parseMath } from '../math.ts';
+import type { MathNode } from '../math.ts';
 import type { CssValue } from '../values.ts';
 
 export const RADIUS_LONGHANDS = ['border-top-left-radius', 'border-top-right-radius', 'border-bottom-right-radius', 'border-bottom-left-radius'] as const;
@@ -114,8 +116,36 @@ export function radiusToken(property: string, t: CssNode, base: Span): TokenResu
     if (c.kind === 'viewport') return refuse(`${property}: ${generate(t)} is unsupported: a border radius in a viewport unit would need the device viewport on the native side (PNT1 takes px and percentages)`);
     return { ok: { kind: 'length', value, unit } };
   }
-  if (t.type === 'Function') return refuse(`${property}: ${generate(t)} is unsupported: a calculation in a border radius is not supported (PNT1 takes one length or percentage per component)`);
+  if (t.type === 'Function') {
+    // A calculation of absolute lengths folds to one px length now, as Blink folds it (in double, then ClampToCSSLengthRange, where
+    // infinity is the largest CSS length), clamped at 0 by the radius range: Tailwind's rounded-full is calc(infinity * 1px).
+    const text = generate(t);
+    const invalidity = mathInvalidity(text, 'length-percentage');
+    if (invalidity !== null) return { invalid: invalidity };
+    const parsed = parseMath(text, { type: 'length', percent: true }, { infinity: true });
+    if (!parsed.ok) return refuse(`${property}: ${text} is unsupported: ${parsed.reason}`);
+    if (!absoluteLengths(parsed.node)) return refuse(`${property}: ${text} is unsupported: a calculation in a border radius is not supported unless it folds to one absolute length (PNT1 takes one length or percentage per component)`);
+    // NaN (infinity - infinity) is 0, as Chrome computes it (ClampToCSSLengthRange).
+    return { ok: { kind: 'length', value: radiusPx(foldLength(parsed.node, { em: 0, rem: 0, percent: 0 })), unit: 'px' } };
+  }
   return { invalid: `${generate(t)} is not a length or percentage` };
+}
+
+/** Chrome's largest CSS length, INT_MAX / 64 - 2 (css_primitive_value.cc); the core imports no layout code, so test/paint-radius.test.ts
+ * pins radiusPx equal to @dragon/layout's cssLengthFixed (ClampToCSSLengthRange) clamped at 0. */
+const CSS_LENGTH_MAX = 33554429;
+
+/** A folded radius in px as Blink keeps it: NaN is 0, then the CSS length range, then the radius range's 0. Like a written radius,
+ * the value is kept as a double; Blink's float store changes no value a radius can draw differently. */
+export function radiusPx(v: number): number {
+  if (Number.isNaN(v) || v <= 0) return 0;
+  return v >= CSS_LENGTH_MAX ? CSS_LENGTH_MAX : v;
+}
+
+/** Whether every value in a calculation is a number or an absolute length (px, cm, in...), with no percentage or relative unit. */
+function absoluteLengths(n: MathNode): boolean {
+  if (n.t !== 'lit') return n.args.every(absoluteLengths);
+  return n.unit === '' || (n.unit !== '%' && n.unit !== 'em' && n.unit !== 'rem' && foldableUnits(n));
 }
 
 /** css-backgrounds-3 §5.1: a corner is one or two components; one component sets both. property names it in a refusal. */

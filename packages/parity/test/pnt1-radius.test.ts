@@ -22,8 +22,8 @@ const ROUNDED_SCROLL_IDS = ['overflow-rounded', 'overflow-rounded-background', '
 const ROUNDED_SCROLL_FIXTURES = ROUNDED_SCROLL_IDS.map((id) => FIXTURE_GROUPS.flatMap((g) => g.fixtures).find((f) => f.id === id && f.kind === 'layout'));
 
 describe('PNT1 radius: the paint model at every sample point equals the committed Chrome pixels', () => {
-  it('covers the ten radius fixtures in both directions', () => {
-    expect(RADIUS_FIXTURES.map((f) => f.id)).toEqual(['radius-basic', 'radius-borders', 'radius-clip', 'radius-clamp', 'radius-cascade', 'radius-longhands', 'radius-logical', 'radius-replaced', 'radius-double', 'radius-double-web']);
+  it('covers the eleven radius fixtures in both directions', () => {
+    expect(RADIUS_FIXTURES.map((f) => f.id)).toEqual(['radius-basic', 'radius-borders', 'radius-clip', 'radius-clamp', 'radius-cascade', 'radius-longhands', 'radius-logical', 'radius-replaced', 'radius-double', 'radius-double-web', 'radius-infinity']);
   });
   it('covers the three rounded scroll fixtures', () => {
     expect(ROUNDED_SCROLL_FIXTURES.map((f) => f?.id)).toEqual(ROUNDED_SCROLL_IDS);
