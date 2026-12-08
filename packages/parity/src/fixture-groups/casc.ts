@@ -5,6 +5,9 @@ import { both, reject } from './define.ts';
 
 export const CASC: readonly FixtureSpec[] = [
   both('casc-supports'),
+  // Tailwind 4.3.3's @supports preludes: (not (a)) or (b) at the top level, in @layer and nested, an operand that settles and/or
+  // whatever an undecided one is, and a property Chrome does not know (-webkit-hyphens), which is not supported.
+  both('casc-supports-tailwind'),
   both('casc-css-wide'),
   // all (css-cascade-5 §3.2): each CSS-wide keyword on every property but direction, unicode-bidi and the custom properties; text
   // under all: unset joins its parent's line, and a declaration after all wins over it.
