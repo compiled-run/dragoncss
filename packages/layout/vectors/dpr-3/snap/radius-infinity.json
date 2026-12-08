@@ -8,63 +8,95 @@
    "x": 0,
    "y": 0,
    "width": 76800,
-   "height": 27648
+   "height": 21888
   },
   {
    "id": "body",
    "parent": "html",
    "x": 0,
-   "y": 384,
+   "y": 0,
    "width": 76800,
-   "height": 26880
+   "height": 21888
+  },
+  {
+   "id": "row",
+   "parent": "body",
+   "x": 0,
+   "y": 0,
+   "width": 76800,
+   "height": 21888
   },
   {
    "id": "wide",
-   "parent": "body",
-   "x": 384,
-   "y": 0,
-   "width": 8064,
-   "height": 2304
+   "parent": "row",
+   "x": 768,
+   "y": 768,
+   "width": 11520,
+   "height": 7680
   },
   {
    "id": "tall",
-   "parent": "body",
-   "x": 384,
-   "y": 2688,
-   "width": 2304,
-   "height": 8064
+   "parent": "row",
+   "x": 13440,
+   "y": 768,
+   "width": 4608,
+   "height": 11520
   },
   {
    "id": "square",
-   "parent": "body",
-   "x": 384,
-   "y": 11136,
-   "width": 4224,
-   "height": 4224
+   "parent": "row",
+   "x": 19200,
+   "y": 768,
+   "width": 8448,
+   "height": 8448
+  },
+  {
+   "id": "bordered",
+   "parent": "row",
+   "x": 28800,
+   "y": 768,
+   "width": 12672,
+   "height": 8832
   },
   {
    "id": "corner",
-   "parent": "body",
-   "x": 384,
-   "y": 15744,
-   "width": 6144,
-   "height": 3456
+   "parent": "row",
+   "x": 42624,
+   "y": 768,
+   "width": 11520,
+   "height": 7680
   },
   {
    "id": "sum",
-   "parent": "body",
-   "x": 384,
-   "y": 19584,
-   "width": 6144,
-   "height": 3456
+   "parent": "row",
+   "x": 55296,
+   "y": 768,
+   "width": 11520,
+   "height": 7680
   },
   {
-   "id": "max",
-   "parent": "body",
-   "x": 384,
-   "y": 23424,
-   "width": 6144,
-   "height": 3456
+   "id": "units",
+   "parent": "row",
+   "x": 768,
+   "y": 13440,
+   "width": 11520,
+   "height": 7680
+  },
+  {
+   "id": "slash",
+   "parent": "row",
+   "x": 13440,
+   "y": 13440,
+   "width": 11520,
+   "height": 7680
+  },
+  {
+   "id": "nan",
+   "parent": "row",
+   "x": 26112,
+   "y": 13440,
+   "width": 11520,
+   "height": 7680
   }
  ],
  "output": [
@@ -73,72 +105,108 @@
    "left": 0,
    "top": 0,
    "right": 1200,
-   "bottom": 432,
+   "bottom": 342,
    "width": 1200,
-   "height": 432
+   "height": 342
   },
   {
    "id": "body",
    "left": 0,
-   "top": 6,
+   "top": 0,
    "right": 1200,
-   "bottom": 426,
+   "bottom": 342,
    "width": 1200,
-   "height": 420
+   "height": 342
+  },
+  {
+   "id": "row",
+   "left": 0,
+   "top": 0,
+   "right": 1200,
+   "bottom": 342,
+   "width": 1200,
+   "height": 342
   },
   {
    "id": "wide",
-   "left": 6,
-   "top": 6,
-   "right": 132,
-   "bottom": 42,
-   "width": 126,
-   "height": 36
+   "left": 12,
+   "top": 12,
+   "right": 192,
+   "bottom": 132,
+   "width": 180,
+   "height": 120
   },
   {
    "id": "tall",
-   "left": 6,
-   "top": 48,
-   "right": 42,
-   "bottom": 174,
-   "width": 36,
-   "height": 126
+   "left": 210,
+   "top": 12,
+   "right": 282,
+   "bottom": 192,
+   "width": 72,
+   "height": 180
   },
   {
    "id": "square",
-   "left": 6,
-   "top": 180,
-   "right": 72,
-   "bottom": 246,
-   "width": 66,
-   "height": 66
+   "left": 300,
+   "top": 12,
+   "right": 432,
+   "bottom": 144,
+   "width": 132,
+   "height": 132
+  },
+  {
+   "id": "bordered",
+   "left": 450,
+   "top": 12,
+   "right": 648,
+   "bottom": 150,
+   "width": 198,
+   "height": 138
   },
   {
    "id": "corner",
-   "left": 6,
-   "top": 252,
-   "right": 102,
-   "bottom": 306,
-   "width": 96,
-   "height": 54
+   "left": 666,
+   "top": 12,
+   "right": 846,
+   "bottom": 132,
+   "width": 180,
+   "height": 120
   },
   {
    "id": "sum",
-   "left": 6,
-   "top": 312,
-   "right": 102,
-   "bottom": 366,
-   "width": 96,
-   "height": 54
+   "left": 864,
+   "top": 12,
+   "right": 1044,
+   "bottom": 132,
+   "width": 180,
+   "height": 120
   },
   {
-   "id": "max",
-   "left": 6,
-   "top": 372,
-   "right": 102,
-   "bottom": 426,
-   "width": 96,
-   "height": 54
+   "id": "units",
+   "left": 12,
+   "top": 210,
+   "right": 192,
+   "bottom": 330,
+   "width": 180,
+   "height": 120
+  },
+  {
+   "id": "slash",
+   "left": 210,
+   "top": 210,
+   "right": 390,
+   "bottom": 330,
+   "width": 180,
+   "height": 120
+  },
+  {
+   "id": "nan",
+   "left": 408,
+   "top": 210,
+   "right": 588,
+   "bottom": 330,
+   "width": 180,
+   "height": 120
   }
  ]
 }
