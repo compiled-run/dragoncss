@@ -1,0 +1,144 @@
+{
+ "platform": "darwin-arm64",
+ "devicePixelRatio": 3,
+ "input": [
+  {
+   "id": "html",
+   "parent": null,
+   "x": 0,
+   "y": 0,
+   "width": 76800,
+   "height": 27648
+  },
+  {
+   "id": "body",
+   "parent": "html",
+   "x": 0,
+   "y": 384,
+   "width": 76800,
+   "height": 26880
+  },
+  {
+   "id": "wide",
+   "parent": "body",
+   "x": 68352,
+   "y": 0,
+   "width": 8064,
+   "height": 2304
+  },
+  {
+   "id": "tall",
+   "parent": "body",
+   "x": 74112,
+   "y": 2688,
+   "width": 2304,
+   "height": 8064
+  },
+  {
+   "id": "square",
+   "parent": "body",
+   "x": 72192,
+   "y": 11136,
+   "width": 4224,
+   "height": 4224
+  },
+  {
+   "id": "corner",
+   "parent": "body",
+   "x": 70272,
+   "y": 15744,
+   "width": 6144,
+   "height": 3456
+  },
+  {
+   "id": "sum",
+   "parent": "body",
+   "x": 70272,
+   "y": 19584,
+   "width": 6144,
+   "height": 3456
+  },
+  {
+   "id": "max",
+   "parent": "body",
+   "x": 70272,
+   "y": 23424,
+   "width": 6144,
+   "height": 3456
+  }
+ ],
+ "output": [
+  {
+   "id": "html",
+   "left": 0,
+   "top": 0,
+   "right": 1200,
+   "bottom": 432,
+   "width": 1200,
+   "height": 432
+  },
+  {
+   "id": "body",
+   "left": 0,
+   "top": 6,
+   "right": 1200,
+   "bottom": 426,
+   "width": 1200,
+   "height": 420
+  },
+  {
+   "id": "wide",
+   "left": 1068,
+   "top": 6,
+   "right": 1194,
+   "bottom": 42,
+   "width": 126,
+   "height": 36
+  },
+  {
+   "id": "tall",
+   "left": 1158,
+   "top": 48,
+   "right": 1194,
+   "bottom": 174,
+   "width": 36,
+   "height": 126
+  },
+  {
+   "id": "square",
+   "left": 1128,
+   "top": 180,
+   "right": 1194,
+   "bottom": 246,
+   "width": 66,
+   "height": 66
+  },
+  {
+   "id": "corner",
+   "left": 1098,
+   "top": 252,
+   "right": 1194,
+   "bottom": 306,
+   "width": 96,
+   "height": 54
+  },
+  {
+   "id": "sum",
+   "left": 1098,
+   "top": 312,
+   "right": 1194,
+   "bottom": 366,
+   "width": 96,
+   "height": 54
+  },
+  {
+   "id": "max",
+   "left": 1098,
+   "top": 372,
+   "right": 1194,
+   "bottom": 426,
+   "width": 96,
+   "height": 54
+  }
+ ]
+}

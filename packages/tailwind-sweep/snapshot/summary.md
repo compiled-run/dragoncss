@@ -4,11 +4,11 @@
 
 | target | supported | refused | invalid | mismatch | not applicable on native |
 |---|---:|---:|---:|---:|---:|
-| web | 6465 (27.8%) | 16816 (72.2%) | 4 | 1 | 0 |
-| ios | 6465 (27.8%) | 16194 (69.5%) | 4 | 1 | 622 |
-| android | 6465 (27.8%) | 16194 (69.5%) | 4 | 1 | 622 |
+| web | 6480 (27.8%) | 16801 (72.2%) | 4 | 1 | 0 |
+| ios | 6480 (27.8%) | 16179 (69.5%) | 4 | 1 | 622 |
+| android | 6480 (27.8%) | 16179 (69.5%) | 4 | 1 | 622 |
 
-As published (before the shell pre-pass), the sheet compiles for web 5978, ios 6018 and android 6018 of 23286 utilities.
+As published (before the shell pre-pass), the sheet compiles for web 5993, ios 6033 and android 6033 of 23286 utilities.
 
 ## By category (supported / refused / invalid / mismatch / not applicable on native)
 
@@ -21,7 +21,7 @@ As published (before the shell pre-pass), the sheet compiles for web 5978, ios 6
 | typography | 261 | 235 / 26 / 0 / 0 / 0 | 235 / 26 / 0 / 0 / 0 | 235 / 26 / 0 / 0 / 0 |
 | colours | 14842 | 1261 / 13581 / 0 / 0 / 0 | 1261 / 12999 / 0 / 0 / 582 | 1261 / 12999 / 0 / 0 / 582 |
 | backgrounds | 151 | 51 / 100 / 0 / 0 / 0 | 51 / 100 / 0 / 0 / 0 | 51 / 100 / 0 / 0 / 0 |
-| borders | 250 | 226 / 24 / 0 / 0 / 0 | 226 / 24 / 0 / 0 / 0 | 226 / 24 / 0 / 0 / 0 |
+| borders | 250 | 241 / 9 / 0 / 0 / 0 | 241 / 9 / 0 / 0 / 0 | 241 / 9 / 0 / 0 / 0 |
 | effects | 1178 | 68 / 1109 / 1 / 0 / 0 | 68 / 1109 / 1 / 0 / 0 | 68 / 1109 / 1 / 0 / 0 |
 | filters | 134 | 41 / 93 / 0 / 0 / 0 | 41 / 93 / 0 / 0 / 0 | 41 / 93 / 0 / 0 / 0 |
 | tables | 111 | 45 / 66 / 0 / 0 / 0 | 45 / 66 / 0 / 0 / 0 | 45 / 66 / 0 / 0 / 0 |
