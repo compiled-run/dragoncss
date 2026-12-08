@@ -163,9 +163,9 @@ function mathValue(node: CssNode, name: string, property: string): CssValue {
   if (!parsed.ok) return refused(parsed.reason);
   // CALC-2: a font-size or line-height calculation folds to px at build time (analysis/computed.ts computeLengths), so it holds
   // only lengths that do not change on the device.
-  // A font-size calculation may also read the large viewport (vw, vh, vi, vb, vmin, vmax), which the engine resolves on the device.
+  // A font-size calculation may also read a viewport (vw, svh, dvmin...), which the engine resolves on the device.
   if (property === 'font-size' && !fontSizeUnits(parsed.node)) {
-    return refused('a calculation in font-size is supported with px, %, em, rem, absolute and large viewport lengths (vw, vh, vi, vb, vmin, vmax) only; a safe-area, container, small or dynamic viewport or font-metric unit there is not resolved yet');
+    return refused('a calculation in font-size is supported with px, %, em, rem, absolute and viewport lengths only; a safe-area, container or font-metric unit there is not resolved yet');
   }
   if (property === 'line-height' && !foldableUnits(parsed.node)) {
     return refused('a calculation in line-height is supported with px, %, em, rem and absolute lengths only; a viewport, safe-area, container or font-metric unit there changes the text on the device, which Dragon does not resolve yet');

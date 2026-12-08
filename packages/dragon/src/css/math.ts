@@ -37,7 +37,7 @@ export class MathRefusal extends Error {
   }
 }
 
-const refuse = (reason: string, fix = 'Write a calculation of px, %, em, rem, absolute and viewport lengths (vw, vh, vi, vb, vmin, vmax) with +, -, * and / by a number, min(), max() and clamp().'): never => {
+const refuse = (reason: string, fix = 'Write a calculation of px, %, em, rem, absolute and viewport lengths (vw, vh, svh, dvh...) with +, -, * and / by a number, min(), max() and clamp().'): never => {
   throw new MathRefusal(reason, fix);
 };
 
@@ -1249,7 +1249,7 @@ export function foldableUnits(n: MathNode): boolean {
 
 const VIEWPORT_UNITS: ReadonlySet<string> = new Set(UNITS.filter((u) => u.conversion.kind === 'viewport').map((u) => u.unit));
 
-/** Whether a calculation reads the large viewport (vw, vh, vi, vb, vmin or vmax). */
+/** Whether a calculation reads a viewport: a plain, small, large or dynamic viewport unit (units.ts). */
 export function mathHasViewport(n: MathNode): boolean {
   return isLit(n) ? VIEWPORT_UNITS.has(n.unit) : n.args.some(mathHasViewport);
 }

@@ -12,6 +12,8 @@
 // from its parent's is refused when a length it holds comes from inherit (or unset or revert on an inherited longhand).
 import { authored, diagnostic } from '../diagnostics/catalogue.ts';
 import { zoomOf } from '../css/properties/zoom.ts';
+import { normalizeUnit, unitEntry } from '../css/units.ts';
+import { tokenize } from '../media/tokens.ts';
 import type { Longhand } from '../css/properties.ts';
 import type { CssValue } from '../css/values.ts';
 import type { Diagnostic } from '../types.ts';
@@ -60,14 +62,12 @@ export function zoomChain(el: ResolvedElement, parentZooms: readonly number[]): 
 /** The effective zoom of a zoom chain at device scale 1, as effectiveZoom multiplies it. */
 export const zoomProduct = (zooms: readonly number[]): number => zooms.reduce((z, own) => z * own, 1);
 
-// An absolute or font-relative length that is not zero, inside any value's text.
-const NONZERO_LENGTH = /(?:^|[^\w.-])[+-]?(?:\d*\.)?\d*[1-9]\d*(?:\.\d*)?(?:e[+-]?\d+)?(?:px|em|rem|ex|rex|ch|rch|cap|rcap|ic|ric|lh|rlh|vw|vh|vi|vb|vmin|vmax|svw|svh|lvw|lvh|dvw|dvh|cqw|cqh|cqi|cqb|cqmin|cqmax|cm|mm|q|in|pt|pc)\b/i;
-
-/** Whether a computed value holds a length other than zero (a math function of percentages and numbers alone holds none). */
+/** Whether a computed value holds a length other than zero (a math function of percentages and numbers alone holds none): a
+ * dimension token of the value whose unit the unit registry names a length, so every length unit counts, the viewport ones included. */
 export function holdsLength(v: CssValue): boolean {
   if (v.kind === 'length') return v.value !== 0;
   if (v.kind === 'position') return (v.x.unit === 'px' && v.x.value !== 0) || (v.y.unit === 'px' && v.y.value !== 0);
-  return v.kind === 'other' && NONZERO_LENGTH.test(` ${v.text}`);
+  return v.kind === 'other' && tokenize(v.text).some((t) => t.type === 'dimension' && t.value !== 0 && unitEntry(normalizeUnit(t.unit))?.dimension === 'length');
 }
 
 /** Why native cannot lay out el at effective zoom z (not 1), or null. */
