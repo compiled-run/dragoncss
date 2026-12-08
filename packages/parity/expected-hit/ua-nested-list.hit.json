@@ -1,0 +1,18 @@
+{
+  "case": "ua-nested-list",
+  "chrome": "145.0.7632.6",
+  "version": "dragon.hit-capture/2",
+  "viewport": {
+    "width": 400,
+    "height": 300
+  },
+  "direction": "ltr",
+  "points": 200,
+  "gridSha256": "eb5d24fbf51896098158765eff7d828b3659b4862d94f38f62dd19837051deb9",
+  "ids": [
+    "html",
+    "inner",
+    "outer"
+  ],
+  "runs": [[0,38],[2,5],[1,7],[0,5],[2,5],[1,7],[0,5],[2,5],[1,7],[0,6],[2,5],[1,7],[0,5],[2,5],[1,7],[0,5],[2,5],[1,7],[0,64]]
+}

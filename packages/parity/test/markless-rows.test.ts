@@ -256,13 +256,69 @@ describe('styled @for rows', () => {
     expect(() => marklessStyleExport(withCss(`${appear}.heading.mk-1gmxfth { animation: appear 1s; }`), PATH, undefined, 'system', undefined, true)).not.toThrow();
   });
 
-  it('refuses a row\'s text the build transforms, from the computed text-transform', () => {
-    expect(() => marklessStyleExport(withCss('.title.mk-1gmxfth { text-transform: uppercase; }'), PATH, undefined, 'system', undefined, true)).toThrow('text-transform: uppercase is not supported yet');
+  it('refuses a row\'s text the build transforms other than uppercase in every state, from the computed text-transform', () => {
     expect(() => marklessStyleExport(withCss('.notes.mk-1gmxfth { text-transform: lowercase; }'), PATH, undefined, 'system', undefined, true)).toThrow('text-transform: lowercase is not supported yet');
+    expect(() => marklessStyleExport(withCss('.title.mk-1gmxfth { text-transform: capitalize; }'), PATH, undefined, 'system', undefined, true)).toThrow('text-transform: capitalize is not supported yet');
+    expect(() => marklessStyleExport(withCss('.pinned .title.mk-1gmxfth { text-transform: uppercase; }'), PATH, undefined, 'system', undefined, true)).toThrow('uppercase in some states or bands and none in others');
     expect(() => marklessStyleExport(withCss('.heading.mk-1gmxfth { text-transform: uppercase; }'), PATH, undefined, 'system', undefined, true)).not.toThrow();
     // Only in an @media band the phone switches to at run time, not the one the build lays out in.
     for (const css of ['@media (prefers-color-scheme: dark) { .title.mk-1gmxfth { text-transform: uppercase; } }', '@media (min-width: 600px) { .title.mk-1gmxfth { text-transform: uppercase; } }']) {
       expect(() => marklessStyleExport(withCss(css), PATH, undefined, 'system', undefined, true), css).toThrow('text-transform: uppercase');
+    }
+  });
+
+  // A row's title uppercase in every state: the build lays the template out uppercase, and the phone uppercases each row's title.
+  const UPPER = '.title.mk-1gmxfth { text-transform: uppercase; }';
+  const UPPER_ROWS: readonly Row[] = [
+    { key: 'a', title: 'Groceries and straße', pinned: false },
+    { key: 'b', title: 'Call the plumber about the kitchen tap before Friday', pinned: true },
+    { key: 'c', title: 'ﬁx the  sign', pinned: false },
+  ];
+
+  it('lists an uppercase row title in the plan\'s uppercase leaves, and lays its rows out on both devices exactly as the build lays out the page written out uppercase', () => {
+    const x = marklessStyleExport(withCss(UPPER), PATH, undefined, 'system', undefined, true).exported.targets.ios!;
+    const page = x.assignments.findIndex((a) => a.values[branch.id] === '1' && a.values[rowState.cell] === rowState.initial);
+    const leaf = new Map((x.planNames?.[page] ?? []).map(([d, m]) => [m, d])).get(titleText) ?? titleText;
+    expect(x.plan!.uppercase).toContain(leaf);
+    for (const t of ['ios', 'android'] as const) expectAsBuilt(t, UPPER_ROWS, UPPER);
+    // PLANTED: without the plan's uppercase leaves the phone lays out the titles as typed, so its answer (the titles' glyph runs) differs.
+    const { uppercase: _, ...typed } = x.plan!;
+    const answer = (plan: unknown): string => JSON.stringify({ assignment: page, dpr: x.dpr, viewport: x.viewport, safeArea: { top: 0, right: 0, bottom: 0, left: 0 }, plan, rows: x.planRepeats!.map((r) => ({ parent: r.parent, template: r.template, rows: [{ key: 'a', assignment: page, texts: [[leaf, 'Groceries and straße']] }] })) });
+    const run = (plan: unknown): string => runMarklessRowsLayout(answer(plan), systemFontsFor('ios', x.dpr).shaper as never);
+    expect(run(x.plan).startsWith('["ok"')).toBe(true);
+    expect(run(typed)).not.toBe(run(x.plan));
+  });
+
+  it('refuses an uppercase row title that holds Georgian, as the build refuses it', () => {
+    const x = marklessStyleExport(withCss(UPPER), PATH, undefined, 'system', undefined, true).exported.targets.android!;
+    const page = x.assignments.findIndex((a) => a.values[branch.id] === '1' && a.values[rowState.cell] === rowState.initial);
+    const leaf = new Map((x.planNames?.[page] ?? []).map(([d, m]) => [m, d])).get(titleText) ?? titleText;
+    const out = JSON.parse(rowsLine(x, rowState.initial as string, [{ key: 'a', option: pinnedOption(false), texts: [[leaf, 'ქართული']] }])) as unknown[];
+    expect(out).toEqual(['harness-error', `$.rows[0].rows[0].texts: ${leaf}: a row's text with text-transform: uppercase that holds Georgian is not supported`]);
+  });
+
+  it('lays uppercase row titles out on the device where Chrome does, within 1 device px (Android)', async () => {
+    const x = marklessStyleExport(withCss(UPPER), PATH, undefined, 'system', undefined, true).exported.targets.android!;
+    const device = deviceBoxes('android', UPPER_ROWS, x);
+    const written = writtenOut(UPPER_ROWS, `\n${UPPER}`);
+    const browser: Browser = await launchChrome(x.dpr);
+    try {
+      const capture = await captureMarklessAssignment(browser, written, x, { [branch.id]: '1' }, 'light', { mode: 'system', files: new Map(), prepare: systemFontReference('android', exported.systemFonts ?? []) });
+      const elements = written.nodes.filter((n) => n.kind === 'element').map((n) => n.id);
+      const off: string[] = [];
+      let seen = 0;
+      for (const c of capture.nodes) {
+        if (c.kind !== 'element' || !c.hasBox || !elements.includes(c.id)) continue;
+        seen++;
+        const d = device.abs(device.names.get(c.id) ?? c.id);
+        const chrome = [c.x, c.y, c.width, c.height].map((v) => v * x.dpr);
+        const delta = Math.max(...chrome.map((v, i) => Math.abs(v - d[i]!)));
+        if (delta > GATE_DEVICE_PX) off.push(`${c.id}: Chrome ${JSON.stringify(chrome.map((v) => Math.round(v * 100) / 100))}, device ${JSON.stringify(d)}`);
+      }
+      expect(off).toEqual([]);
+      expect(seen).toBeGreaterThan(10);
+    } finally {
+      await browser.close();
     }
   });
 

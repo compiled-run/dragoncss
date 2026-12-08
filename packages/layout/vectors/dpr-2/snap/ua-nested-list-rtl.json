@@ -1,0 +1,93 @@
+{
+ "platform": "darwin-arm64",
+ "devicePixelRatio": 2,
+ "input": [
+  {
+   "id": "html",
+   "parent": null,
+   "x": 0,
+   "y": 0,
+   "width": 51200,
+   "height": 5376
+  },
+  {
+   "id": "body",
+   "parent": "html",
+   "x": 1024,
+   "y": 2048,
+   "width": 49152,
+   "height": 1280
+  },
+  {
+   "id": "outer",
+   "parent": "body",
+   "x": 0,
+   "y": 0,
+   "width": 49152,
+   "height": 1280
+  },
+  {
+   "id": "mid",
+   "parent": "outer",
+   "x": 0,
+   "y": 0,
+   "width": 44032,
+   "height": 1280
+  },
+  {
+   "id": "inner",
+   "parent": "mid",
+   "x": 0,
+   "y": 0,
+   "width": 44032,
+   "height": 1280
+  }
+ ],
+ "output": [
+  {
+   "id": "html",
+   "left": 0,
+   "top": 0,
+   "right": 800,
+   "bottom": 84,
+   "width": 800,
+   "height": 84
+  },
+  {
+   "id": "body",
+   "left": 16,
+   "top": 32,
+   "right": 784,
+   "bottom": 52,
+   "width": 768,
+   "height": 20
+  },
+  {
+   "id": "outer",
+   "left": 16,
+   "top": 32,
+   "right": 784,
+   "bottom": 52,
+   "width": 768,
+   "height": 20
+  },
+  {
+   "id": "mid",
+   "left": 16,
+   "top": 32,
+   "right": 704,
+   "bottom": 52,
+   "width": 688,
+   "height": 20
+  },
+  {
+   "id": "inner",
+   "left": 16,
+   "top": 32,
+   "right": 704,
+   "bottom": 52,
+   "width": 688,
+   "height": 20
+  }
+ ]
+}

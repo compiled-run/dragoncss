@@ -130,9 +130,9 @@ describe('refusals of UA defaults Dragon does not model', () => {
     expect(codes(inputFor(FONT, (r) => [el(r, 'hr', 'hr')]))).toEqual(['DRAGON_UNSUPPORTED_VALUE ios', 'DRAGON_UNSUPPORTED_VALUE web']);
     expect(codes(inputFor(`${FONT} .s { border-style: solid; }`, (r) => [el(r, 'hr', 'hr', ['s'])]))).toEqual([]);
   });
-  it('a list inside a list or dl is refused at any depth, with no target', () => {
+  it('a list inside a list or dl is no longer refused at any depth: html.css\'s nested-list rules are modelled (lists-nested.test.ts)', () => {
     const c = project().compile(inputFor(FONT, (r) => [el(r, 'dl', 'dl', [], [el(r, 'd', 'div', [], [el(r, 'ol', 'ol')])])]));
-    expect(c.diagnostics.map((d) => [d.code, d.target, d.message])).toEqual([['DRAGON_UNSUPPORTED_ELEMENT', null, expect.stringMatching(/^<ol> ol inside <dl> dl: /)]]);
+    expect(c.diagnostics.map((d) => [d.code, d.target, d.message])).toEqual([]);
   });
   it('a UA font size below the minimum logical font size is refused only when no authored px size is in the chain', () => {
     const nest = (r: SourceRef, cls: string[]) => [el(r, 'a', 'h6', cls, [el(r, 'ad', 'div', [], [el(r, 'b', 'h6', [], [el(r, 'bd', 'div', [], [el(r, 'c', 'h6')])])])])];

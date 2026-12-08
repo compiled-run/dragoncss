@@ -215,8 +215,10 @@ const digest = (value: unknown): string => createHash('sha256').update(canonical
 // reject-background-important: casc-logical supports !important and replaced it with the layout fixture background-important.
 // reject-overflow-body, reject-overflow-scroll, reject-context-root-overflow: OVFL supports overflow on body and html (viewport
 // propagation) and overflow: scroll; they became the layout fixtures viewport-prop-body-hidden, overflow-scroll-basic and
-// viewport-prop-html-x-hidden.
+// viewport-prop-html-x-hidden. reject-ua-nested-list: html.css's nested-list rules are modelled (resolve.ts applyNestedLists), so it
+// became the layout fixture ua-nested-list.
 const REMOVED_AFTER_BASE: Readonly<Record<string, string>> = {
+  'reject-ua-nested-list': '<!DOCTYPE html>\n<html data-dragon-id="html">\n<head>\n<style>\n.a { height: 10px; }\n</style>\n</head>\n<body data-dragon-id="body">\n<ol data-dragon-id="outer"><div data-dragon-id="mid"><ul data-dragon-id="inner" class="a"></ul></div></ol>\n</body>\n</html>\n',
   'reject-background-important': '<!DOCTYPE html>\n<html data-dragon-id="html">\n<head>\n<style>\nbody { margin: 0; }\n.swatch { width: 20px; height: 20px; background: red !important; }\n</style>\n</head>\n<body data-dragon-id="body">\n<div data-dragon-id="swatch" class="swatch"></div>\n</body>\n</html>\n',
   'reject-overflow-body': "<!DOCTYPE html>\n<html data-dragon-id=\"html\">\n<head>\n<style>\nbody { margin: 0; font-family: Ahem; font-size: 10px; }\n.b { overflow: hidden; }\n</style>\n</head>\n<body data-dragon-id=\"body\" class=\"b\">\n<div data-dragon-id=\"a\">XX</div>\n</body>\n</html>\n",
   'reject-overflow-scroll': "<!DOCTYPE html>\n<html data-dragon-id=\"html\">\n<head>\n<style>\nbody { margin: 0; font-family: Ahem; font-size: 10px; }\n.a { width: 20px; height: 10px; overflow: scroll; }\n</style>\n</head>\n<body data-dragon-id=\"body\">\n<div data-dragon-id=\"a\" class=\"a\">XX</div>\n</body>\n</html>\n",
