@@ -5,7 +5,7 @@
 import { createHash } from 'node:crypto';
 import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
-import type { TreeNode } from '../src/index.ts';
+import type { ElementNode, TreeNode } from '../src/index.ts';
 import { createProjectWith, NO_FAULTS, nativePrograms } from '../src/internal.ts';
 import type { CompilerFaults } from '../src/faults.ts';
 import type { Txt2eFaults } from '../src/faults/txt2-e.ts';
@@ -13,7 +13,7 @@ import { TXT2_E_FAULTS } from '../src/faults/txt2-e.ts';
 import { applyTextTransform, capitalize, lowerCase, upperCase } from '../src/analysis/text-transform.ts';
 import { wordBoundaries } from '../src/analysis/word-break.ts';
 import { CASE_UNICODE_VERSION } from '../src/analysis/case-data.generated.ts';
-import { div, inputFor, text } from './helpers.ts';
+import { always, div, inputFor, text } from './helpers.ts';
 
 const F = TXT2_E_FAULTS;
 const WORD_BREAK_TEST = new URL('../../../vendor/unicode/16.0.0/WordBreakTest.txt', import.meta.url);
@@ -204,6 +204,10 @@ describe('native refusals (R7, TXT2-e2)', () => {
   });
   it('capitalize after an atomic inline is refused', () => {
     expect(refusals('.a { text-transform: capitalize; } .ib { display: inline-block; }', (r) => [div(r, 'a', ['a'], [span(r, 'ib', ['ib'], [text(r, 'it', 'xy')]), text(r, 'at', 'cd')])])).toEqual(NATIVE);
+  });
+  it('a lang attribute, whose language Chrome tailors case mapping by (tr, az, lt, el), is refused, so a transform never meets one', () => {
+    const withLang = (r: Parameters<typeof div>[0], lang: string, tree: TreeNode): TreeNode => ({ ...(div(r, 'l', [], [tree]) as ElementNode), attributes: [{ name: 'lang', value: [{ when: always, value: lang }], origin: { kind: 'unlocated', reason: 'test' } as const }] });
+    for (const lang of ['tr', 'el', 'en']) expect(refusals('.a { text-transform: uppercase; }', (r) => [withLang(r, lang, div(r, 'a', ['a'], [text(r, 'at', 'istanbul')]))]), lang).toEqual(['DRAGON_UNSUPPORTED_ATTRIBUTE null']);
   });
   it('capitalize over Complex_Context text is refused', () => {
     expect(refusals('.a { text-transform: capitalize; }', (r) => [div(r, 'a', ['a'], [text(r, 'at', 'ไทยabc')])])).toEqual(NATIVE);

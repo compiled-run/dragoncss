@@ -4271,12 +4271,15 @@ function planUppercase(plan: JsonObj): Map<string, boolean> {
 
 /**
  * css-text-3 §2.1 text-transform: uppercase of a row's text as the build applies it (full case mapping, no language). Georgian is
- * refused, as the build refuses it: Chrome maps it back from the Mtavruli capitals.
+ * refused, as the build refuses it: Chrome maps it back from the Mtavruli capitals. So are the blocks where Unicode 14 to 16 added
+ * case pairs (Glagolitic, Latin Extended-D from U+A7C0, Vithkuqi, Garay): the build maps them with Unicode 16, and an older phone's
+ * case data leaves them as typed.
  */
 function rowUppercase(text: string, at: string): string {
   for (const c of text) {
     const cp = c.codePointAt(0) as number;
     if ((cp >= 0x10a0 && cp <= 0x10ff) || (cp >= 0x1c90 && cp <= 0x1cbf) || (cp >= 0x2d00 && cp <= 0x2d2f)) fail(`${at}: a row's text with text-transform: uppercase that holds Georgian is not supported`);
+    if ((cp >= 0x2c00 && cp <= 0x2c5f) || (cp >= 0xa7c0 && cp <= 0xa7ff) || (cp >= 0x10570 && cp <= 0x105bf) || (cp >= 0x10d40 && cp <= 0x10d8f)) fail(`${at}: a row's text with text-transform: uppercase that holds U+${cp.toString(16).toUpperCase()}, whose case pair a phone's Unicode data may not hold yet, is not supported`);
   }
   return text.toUpperCase();
 }

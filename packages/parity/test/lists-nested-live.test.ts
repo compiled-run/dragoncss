@@ -1,7 +1,7 @@
-// lists-nested (fixture-groups/list-items.ts) and ua-nested-list (block-elements.ts) against live Chrome 145: html.css's nested-list
-// rules, a list inside lists at any depth (through li and div) with no block margins, pass chrome-dual and linux-dragon-layout in
-// both directions, and the engine equals Chrome at every DPR. Chrome is captured live and the support profiles are derived from the
-// run, as the regen does, since the fixtures are new: the committed captures and profiles come with their first regen.
+// lists-nested-markers (fixture-groups/list-items.ts) against live Chrome 145: html.css's nested-list rules with the markers drawn, a
+// ul two lists deep with square markers and a dl inside a dl with no block margins, pass chrome-dual and linux-dragon-layout in both
+// directions, and the engine equals Chrome at every DPR. Chrome is captured live and the support profiles are derived from the run,
+// as the regen does, since the fixture is new: the committed captures and profiles come with its first regen.
 import type { Browser } from 'playwright';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { NO_ENGINE_FAULTS } from '@dragon/layout';
@@ -30,7 +30,8 @@ const specOf = (id: string) => {
   if (f === undefined) throw new Error(`no fixture ${id}`);
   return f;
 };
-const IDS = ['lists-nested', 'ua-nested-list'];
+// lists-nested and ua-nested-list have committed captures since batch 76; the regen's lanes compare them.
+const IDS = ['lists-nested-markers'];
 const live = () => ({ authored: liveAuthored(browser), faults: NO_FAULTS, engineFaults: NO_ENGINE_FAULTS, profiles: 'derive' as const });
 
 describe('lists inside lists against live Chrome', () => {
