@@ -1,0 +1,17 @@
+{
+  "case": "lists-nested",
+  "chrome": "145.0.7632.6",
+  "dpr": 3,
+  "texts": [
+    {"id":"top-a-p:text0","data":"XX X","lines":1,"units":[0,0,0,0],"blank":[]},
+    {"id":"mid-a:text0","data":"XXX","lines":1,"units":[0,0,0],"blank":[]},
+    {"id":"deep-a:text0","data":"X XX","lines":1,"units":[0,0,0,0],"blank":[]},
+    {"id":"in-ol-a:text0","data":"XX","lines":1,"units":[0,0],"blank":[]},
+    {"id":"in-dl-t:text0","data":"X","lines":1,"units":[0],"blank":[]},
+    {"id":"in-dl-d:text0","data":"XX","lines":1,"units":[0,0],"blank":[]},
+    {"id":"own-a:text0","data":"X","lines":1,"units":[0],"blank":[]},
+    {"id":"ol-ul-a:text0","data":"XXX","lines":1,"units":[0,0,0],"blank":[]},
+    {"id":"dl-ul-a:text0","data":"XX","lines":1,"units":[0,0],"blank":[]},
+    {"id":"after:text0","data":"XX","lines":1,"units":[0,0],"blank":[]}
+  ]
+}

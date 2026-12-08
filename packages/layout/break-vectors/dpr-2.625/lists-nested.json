@@ -1,0 +1,16 @@
+{
+  "case": "lists-nested",
+  "dpr": 2.625,
+  "texts": [
+    {"id":"top-a-p:text0","lines":[[0,4]]},
+    {"id":"mid-a:text0","lines":[[0,3]]},
+    {"id":"deep-a:text0","lines":[[0,4]]},
+    {"id":"in-ol-a:text0","lines":[[0,2]]},
+    {"id":"in-dl-t:text0","lines":[[0,1]]},
+    {"id":"in-dl-d:text0","lines":[[0,2]]},
+    {"id":"own-a:text0","lines":[[0,1]]},
+    {"id":"ol-ul-a:text0","lines":[[0,3]]},
+    {"id":"dl-ul-a:text0","lines":[[0,2]]},
+    {"id":"after:text0","lines":[[0,2]]}
+  ]
+}
