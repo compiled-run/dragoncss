@@ -69,8 +69,16 @@ describe('@supports conditions', () => {
     // which web rows prove for height, so Chrome keeps it.
     expect(decide('not (height: -webkit-fill-available)')).toBe(false);
     expect(decide('(foo: bar)')).toMatch(/^Dragon cannot tell whether Chrome keeps \(foo: bar\) \(foo is not supported/);
-    // An undecidable operand refuses the condition even where the decided one settles it.
-    expect(decide('(width: 1px 2px) and (foo: bar)')).toMatch(/^Dragon cannot tell whether Chrome keeps \(foo: bar\)/);
+    // A decided operand settles the condition whatever an undecided one is: a false one an "and", a true one an "or" (Chrome's
+    // answer cannot change). Tailwind's preflight relies on it: (not (-webkit-appearance: -apple-pay-button)) or (contain-intrinsic-size: 1px).
+    expect(decide('(width: 1px 2px) and (foo: bar)')).toBe(false);
+    expect(decide('(display: flex) or (foo: bar)')).toBe(true);
+    expect(decide('not ((width: 1px 2px) and (foo: bar))')).toBe(true);
+    expect(decide('(not (-webkit-appearance: -apple-pay-button)) or (contain-intrinsic-size: 1px)')).toBe(true);
+    // Otherwise an undecided operand still refuses it.
+    expect(decide('(display: flex) and (foo: bar)')).toMatch(/^Dragon cannot tell whether Chrome keeps \(foo: bar\)/);
+    expect(decide('(width: 1px 2px) or (foo: bar)')).toMatch(/^Dragon cannot tell whether Chrome keeps \(foo: bar\)/);
+    expect(decide('not ((display: flex) and (foo: bar))')).toMatch(/^Dragon cannot tell whether Chrome keeps \(foo: bar\)/);
   });
 });
 
@@ -80,6 +88,21 @@ describe('@supports in a stylesheet', () => {
     expect(c.diagnostics.filter((d) => d.severity !== 'info')).toEqual([]);
     expect(value(c, 'width')).toBe('20px');
     expect(value(c, 'height')).toBe('auto');
+  });
+
+  it('a prelude css-tree cannot parse is read as written: (not (a)) or (b) at the top level, in @layer and nested in a rule', () => {
+    // css-tree's prelude location drops the outer parentheses of such a prelude, which made it "not one condition after not".
+    const tw = '(not (-webkit-appearance: -apple-pay-button)) or (contain-intrinsic-size: 1px)';
+    for (const css of [
+      `.a { width: 10px; } @supports ${tw} { .a { width: 20px; } }`,
+      `@layer base { .a { width: 10px; } @supports ${tw} { .a { width: 20px; } } }`,
+      `.a { width: 10px; @supports ${tw} { width: 20px; } }`,
+      `.a { width: 10px; } @supports ((display: block)) or (width: 1px 2px) { .a { width: 20px; } }`,
+    ]) {
+      const { c } = compile(css);
+      expect(c.diagnostics.filter((d) => d.severity !== 'info'), css).toEqual([]);
+      expect(value(c, 'width'), css).toBe('20px');
+    }
   });
 
   it('a value whose grammar names a type it does not define is refused in a style rule, not a crash', () => {
