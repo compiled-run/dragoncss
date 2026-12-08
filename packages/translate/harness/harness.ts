@@ -4633,7 +4633,8 @@ export function runMarklessSticky(line: string): string {
  * One Markless layout with the rows of its lists: as runMarklessLayout, with "rows": per list {"parent", "template": the ids of a
  * row's top boxes, in order, "rows": [{"key", "assignment" (whose variant the row's boxes are taken from), "texts": [[leaf id,
  * text]], "slots": one value per plan slot, required when the plan has slots}]}. Each row is a copy of the template named "<id>@<key>";
- * `shaper` shapes the text the build did not record.
+ * a list inside another list's row names that row's copy of its parent ("<parent>@<outer key>"), and its rows are "<id>@<outer
+ * key>@<key>". `shaper` shapes the text the build did not record.
  */
 /**
  * A Markless page's transitions and animations on the device: the export's animator tables run over the plan's assignments from
@@ -5107,14 +5108,40 @@ function keptRowCopy(source: JsonValue, row: RowEntry, sink: RowSink, used: Map<
 }
 
 type RowEntry = { readonly key: string; readonly at: string; readonly parts: PlanAssignmentParts; readonly variant: JsonValue; readonly texts: Map<string, string>; readonly leaves: readonly string[]; readonly values: readonly number[] };
-type RowList = { readonly parent: string; readonly template: readonly string[]; readonly rows: readonly RowEntry[] };
+/** `copied`: the template's ids as they sit in `parent`, which for a list inside another list's row is that row's copy (`<id>@<outer key>`). */
+type RowList = { readonly parent: string; readonly template: readonly string[]; readonly copied: readonly string[]; readonly rows: readonly RowEntry[] };
 
-/** The variant's tree with each list's template children replaced by one copy per row, in row order. */
-function withRows(v: JsonValue, lists: ReadonlyMap<string, RowList>, sink: RowSink, keep: JsonKeep | null): JsonValue {
-  if (!mayHoldList(keep, v, lists)) return v;
+/** The template id a row copy's id starts with, before its first "@"; a box outside every row's own id. */
+function templateId(id: string): string {
+  let out = '';
+  for (const ch of id) {
+    if (ch === '@') return out;
+    out += ch;
+  }
+  return out;
+}
+
+/** The keys of the row a row copy's id names, after its template id and its first "@" ("<outer key>…"), or "" for a box outside every row. */
+function copyKeys(id: string): string {
+  let out = '';
+  let after = false;
+  for (const ch of id) {
+    if (after) out += ch;
+    else if (ch === '@') after = true;
+  }
+  return out;
+}
+
+/**
+ * The variant's tree with each list's template children replaced by one copy per row, in row order. With `nested`, each row's copy is
+ * walked again for the lists inside it (a list whose parent is a row's copy), and every box is visited, so a row's copy of a box in
+ * `inner` (the template ids of those lists' parents) that the line gives no rows for is refused in and out of a session alike.
+ */
+function withRows(v: JsonValue, lists: ReadonlyMap<string, RowList>, sink: RowSink, keep: JsonKeep | null, nested: boolean, inner: ReadonlyMap<string, boolean>): JsonValue {
+  if (!nested && !mayHoldList(keep, v, lists)) return v;
   if (v.kind === 'arr') {
     const items: JsonValue[] = [];
-    for (const item of v.items) items.push(withRows(item, lists, sink, keep));
+    for (const item of v.items) items.push(withRows(item, lists, sink, keep, nested, inner));
     return keptJson(keep, 'rows', v, { kind: 'arr', items });
   }
   if (v.kind !== 'obj') return v;
@@ -5123,12 +5150,14 @@ function withRows(v: JsonValue, lists: ReadonlyMap<string, RowList>, sink: RowSi
   if (id !== undefined && id.kind === 'str') {
     const l = lists.get(id.text);
     if (l !== undefined) list = l;
+    // A row's copy of a box that holds a list inside the row would otherwise keep the template's one row.
+    else if (inner.has(templateId(id.text)) && copyKeys(id.text) !== '') fail(`$.rows: ${id.text} holds a list inside a row, and the line gives no rows for it`);
   }
   const values = new Map<string, JsonValue>();
   for (const k of v.keys) {
     const value = v.values.get(k) as JsonValue;
     if (k !== 'children' || list === null || value.kind !== 'arr') {
-      values.set(k, withRows(value, lists, sink, keep));
+      values.set(k, withRows(value, lists, sink, keep, nested, inner));
       continue;
     }
     const items: JsonValue[] = [];
@@ -5137,29 +5166,30 @@ function withRows(v: JsonValue, lists: ReadonlyMap<string, RowList>, sink: RowSi
     while (at < value.items.length) {
       const child = value.items[at] as JsonValue;
       const cid = child.kind === 'obj' ? child.values.get('id') : undefined;
-      if (cid !== undefined && cid.kind === 'str' && cid.text === (list.template[0] as string)) {
-        for (let t = 0; t < list.template.length; t++) {
+      if (cid !== undefined && cid.kind === 'str' && cid.text === (list.copied[0] as string)) {
+        for (let t = 0; t < list.copied.length; t++) {
           const next = value.items[at + t];
           const nid = next !== undefined && next.kind === 'obj' ? next.values.get('id') : undefined;
-          if (nid === undefined || nid.kind !== 'str' || nid.text !== (list.template[t] as string)) fail(`$.rows: the template of ${list.parent} is not its children in order`);
+          if (nid === undefined || nid.kind !== 'str' || nid.text !== (list.copied[t] as string)) fail(`$.rows: the template of ${list.parent} is not its children in order`);
         }
         for (const row of list.rows) {
           const used = new Map<string, boolean>();
           for (const tid of list.template) {
             const source = keptBoxJson(keep, row.variant, tid);
             if (source === null) return fail(`$.rows: the variant of row ${row.key} has no box ${tid}`);
-            items.push(keptRowCopy(source, row, sink, used, keep));
+            const copy = keptRowCopy(source, row, sink, used, keep);
+            items.push(nested ? withRows(copy, lists, sink, keep, nested, inner) : copy);
           }
           for (const leaf of row.leaves) if (!used.has(leaf)) fail(`${row.at}.texts: ${leaf} is no text leaf of the row's template`);
         }
-        at += list.template.length;
+        at += list.copied.length;
         placed = true;
       } else {
-        items.push(withRows(child, lists, sink, keep));
+        items.push(withRows(child, lists, sink, keep, nested, inner));
         at += 1;
       }
     }
-    if (!placed) fail(`$.rows: ${list.parent} has no child ${list.template[0] as string}`);
+    if (!placed) fail(`$.rows: ${list.parent} has no child ${list.copied[0] as string}`);
     sink.placed.set(list.parent, true);
     values.set(k, keptJson(keep, 'rows', value, { kind: 'arr', items }));
   }
@@ -5723,6 +5753,8 @@ function rowsVariant(plan: JsonObj, parts: PlanAssignmentParts, rowsValue: JsonV
   const lists = new Map<string, RowList>();
   const parents: string[] = [];
   const all: RowEntry[] = [];
+  let nested = false;
+  const inner = new Map<string, boolean>();
   const given = arr(rowsValue, '$.rows');
   for (let li = 0; li < given.length; li++) {
     const at = `$.rows[${li}]`;
@@ -5731,6 +5763,11 @@ function rowsVariant(plan: JsonObj, parts: PlanAssignmentParts, rowsValue: JsonV
     const ids = arr(field(lo, 'template', at), `${at}.template`);
     for (let ti = 0; ti < ids.length; ti++) template.push(str(ids[ti] as JsonValue, `${at}.template[${ti}]`));
     if (template.length === 0) fail(`${at}.template: a row has at least one box`);
+    // A list inside another list's row hangs from that row's copy of its parent: its rows are named by both keys.
+    const parent = str(field(lo, 'parent', at), `${at}.parent`);
+    const outerKeys = copyKeys(parent);
+    const copied: string[] = [];
+    for (const tid of template) copied.push(outerKeys === '' ? tid : `${tid}@${outerKeys}`);
     const rows: RowEntry[] = [];
     const keys = new Map<string, boolean>();
     const entries = arr(field(lo, 'rows', at), `${at}.rows`);
@@ -5760,13 +5797,16 @@ function rowsVariant(plan: JsonObj, parts: PlanAssignmentParts, rowsValue: JsonV
       const own = keptAssignment(keep, plan, k);
       const rowValues = withSlots ? slotList(field(ro, 'slots', rat), slots, `${rat}.slots`) : [];
       const variant = slotted(plan) ? slottedRoot(variantRootJson(plan, own.variant), own.fields, own.refusals, rowValues, `${rat}.slots`, keep) : variantRootJson(plan, own.variant);
-      const entry: RowEntry = { key, at: rat, parts: own, variant, texts, leaves, values: rowValues };
+      const entry: RowEntry = { key: outerKeys === '' ? key : `${outerKeys}@${key}`, at: rat, parts: own, variant, texts, leaves, values: rowValues };
       rows.push(entry);
       all.push(entry);
     }
-    const parent = str(field(lo, 'parent', at), `${at}.parent`);
     if (lists.has(parent)) fail(`${at}.parent: ${parent} holds two lists, which is not supported`);
-    lists.set(parent, { parent, template, rows });
+    if (outerKeys !== '') {
+      nested = true;
+      inner.set(templateId(parent), true);
+    }
+    lists.set(parent, { parent, template, copied, rows });
     parents.push(parent);
   }
   const variants = arr(field(plan, 'variants', '$.plan'), '$.plan.variants');
@@ -5781,7 +5821,7 @@ function rowsVariant(plan: JsonObj, parts: PlanAssignmentParts, rowsValue: JsonV
   const transformed = planTransformed(plan);
   for (const [leaf, _text] of texts) if (transformed.has(leaf)) fail(`$.texts: ${leaf} is laid out with a text-transform, which a phone does not apply to the text it is given`);
   const usedTexts = new Map<string, boolean>();
-  const root = withRows(withPageTexts(page, texts, usedTexts, false, keep), lists, sink, keep);
+  const root = withRows(withPageTexts(page, texts, usedTexts, false, keep), lists, sink, keep, nested, inner);
   let kept = new Map<string, boolean>();
   if (keep === null) textLeafIds(root, kept);
   else kept = keptIds(keep, root, true);
