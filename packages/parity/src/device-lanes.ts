@@ -830,12 +830,15 @@ export async function runEnv(h: DeviceHandle, artifact: string, target: NativeTa
       runFile: runFileText(ids.map((id) => ({ id, points: [] })), false),
       caseCount: ids.length,
       outDir,
-      onHold: (id) => {
-        const scale = motionScaleOf(id);
-        const scheme = schemeOf(id);
-        if (scale !== null) setReducedMotion(h, scale === 0);
-        else if (scheme !== null) setColorScheme(h, scheme === 'dark');
-        else throw new Error(`the host held device-env case ${id}, which has no OS setting to change`);
+      hold: {
+        ids: new Set(ids),
+        on: (id) => {
+          const scale = motionScaleOf(id);
+          const scheme = schemeOf(id);
+          if (scale !== null) setReducedMotion(h, scale === 0);
+          else if (scheme !== null) setColorScheme(h, scheme === 'dark');
+          else throw new Error(`the host held device-env case ${id}, which has no OS setting to change`);
+        },
       },
     });
   } finally {
@@ -964,7 +967,7 @@ export async function runOneDevice(t: TargetConfig, spec: DeviceSpec, host: Host
         return { id, points: casePoints(tc.programs[backend], tc.case.environment.viewport, dpr), size: rasterSize(tc.case.environment.viewport, dpr) };
       });
       const tr0 = Date.now();
-      const tr = await runApp(h, artifact, { runFile: runFileText(trustCases, true), caseCount: trustCases.length, outDir: trustDir, onHold: async (_id, shot) => void (await shot()) });
+      const tr = await runApp(h, artifact, { runFile: runFileText(trustCases, true), caseCount: trustCases.length, outDir: trustDir, hold: { ids: new Set(trustCases.map((c) => c.id)), on: async (_id, shot) => void (await shot()) } });
       const rows = captureTrust(trustDir, trustCases, dpr, tr.record.rootOriginPx);
       // Trust mismatches are device-pixels failures of the set, so the failure lists and counts hold them.
       const trustFailures = trustFailuresOf(rows, dpr, spec.name, tr.error);
