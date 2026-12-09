@@ -241,6 +241,13 @@ describe('animation analysis', () => {
     expect(between(compile('.a { background-color: hsl(0 100% 50%); transition: background-color 1s; } .a.on { background-color: black; }'))).toBe(0);
   });
 
+  it('refuses a colour Chrome mixes in oklab or in float on ios only: the web output writes the transition, and Chrome mixes it (COL4)', () => {
+    const mixes = (ds: readonly Diagnostic[]): string[] => ds.filter((d) => d.message.includes('mixes in oklab') || d.message.includes('between 8-bit steps')).map((d) => d.target ?? 'all');
+    expect(mixes(compile('.a { background-color: oklch(62.3% 0.214 259.815); transition: background-color 1s; } .a.on { background-color: oklch(79.5% 0.184 86.047); }'))).toEqual(['ios']);
+    expect(mixes(compile('.a { animation: k 1s infinite; } @keyframes k { to { color: oklch(70% 0.1 200) } }'))).toEqual(['ios']);
+    expect(mixes(compile('.a { background-color: hwb(10 20% 30%); transition: background-color 1s; } .a.on { background-color: black; }'))).toEqual(['ios']);
+  });
+
   it('refuses a finite animation whose timing changes between states (R11, ANIM-t), and not an infinite one', () => {
     expect(packages(compile('.a { animation: k 1s 2; } .a.on { animation-duration: 2s; } @keyframes k { to { width: 5px } }'))).toEqual(['ANIM-t']);
     expect(compile('.a { animation: k 1s infinite; } .a.on { animation-duration: 2s; } @keyframes k { to { width: 5px } }')).toEqual([]);
