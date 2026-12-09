@@ -1,0 +1,246 @@
+{
+ "platform": "darwin-arm64",
+ "devicePixelRatio": 2,
+ "input": [
+  {
+   "id": "html",
+   "parent": null,
+   "x": 0,
+   "y": 0,
+   "width": 51200,
+   "height": 6400
+  },
+  {
+   "id": "body",
+   "parent": "html",
+   "x": 0,
+   "y": 0,
+   "width": 51200,
+   "height": 6400
+  },
+  {
+   "id": "card",
+   "parent": "body",
+   "x": 34816,
+   "y": 0,
+   "width": 16384,
+   "height": 4096
+  },
+  {
+   "id": "first",
+   "parent": "card",
+   "x": 10752,
+   "y": 512,
+   "width": 5120,
+   "height": 1280
+  },
+  {
+   "id": "first:text0",
+   "parent": "first",
+   "x": 3840,
+   "y": 0,
+   "width": 1280,
+   "height": 1280
+  },
+  {
+   "id": "first:text0:line0",
+   "parent": "first:text0",
+   "x": 0,
+   "y": 0,
+   "width": 1280,
+   "height": 1280
+  },
+  {
+   "id": "row",
+   "parent": "card",
+   "x": 512,
+   "y": 2048,
+   "width": 15360,
+   "height": 1536
+  },
+  {
+   "id": "deep",
+   "parent": "row",
+   "x": 10240,
+   "y": 0,
+   "width": 5120,
+   "height": 1280
+  },
+  {
+   "id": "deep:text0",
+   "parent": "deep",
+   "x": 3840,
+   "y": 0,
+   "width": 1280,
+   "height": 1280
+  },
+  {
+   "id": "deep:text0:line0",
+   "parent": "deep:text0",
+   "x": 0,
+   "y": 0,
+   "width": 1280,
+   "height": 1280
+  },
+  {
+   "id": "other",
+   "parent": "body",
+   "x": 34816,
+   "y": 4096,
+   "width": 16384,
+   "height": 2304
+  },
+  {
+   "id": "other-in",
+   "parent": "other",
+   "x": 512,
+   "y": 512,
+   "width": 15360,
+   "height": 1280
+  },
+  {
+   "id": "other-in:text0",
+   "parent": "other-in",
+   "x": 14080,
+   "y": 0,
+   "width": 1280,
+   "height": 1280
+  },
+  {
+   "id": "other-in:text0:line0",
+   "parent": "other-in:text0",
+   "x": 0,
+   "y": 0,
+   "width": 1280,
+   "height": 1280
+  }
+ ],
+ "output": [
+  {
+   "id": "html",
+   "left": 0,
+   "top": 0,
+   "right": 800,
+   "bottom": 100,
+   "width": 800,
+   "height": 100
+  },
+  {
+   "id": "body",
+   "left": 0,
+   "top": 0,
+   "right": 800,
+   "bottom": 100,
+   "width": 800,
+   "height": 100
+  },
+  {
+   "id": "card",
+   "left": 544,
+   "top": 0,
+   "right": 800,
+   "bottom": 64,
+   "width": 256,
+   "height": 64
+  },
+  {
+   "id": "first",
+   "left": 712,
+   "top": 8,
+   "right": 792,
+   "bottom": 28,
+   "width": 80,
+   "height": 20
+  },
+  {
+   "id": "first:text0",
+   "left": 772,
+   "top": 8,
+   "right": 792,
+   "bottom": 28,
+   "width": 20,
+   "height": 20
+  },
+  {
+   "id": "first:text0:line0",
+   "left": 772,
+   "top": 8,
+   "right": 792,
+   "bottom": 28,
+   "width": 20,
+   "height": 20
+  },
+  {
+   "id": "row",
+   "left": 552,
+   "top": 32,
+   "right": 792,
+   "bottom": 56,
+   "width": 240,
+   "height": 24
+  },
+  {
+   "id": "deep",
+   "left": 712,
+   "top": 32,
+   "right": 792,
+   "bottom": 52,
+   "width": 80,
+   "height": 20
+  },
+  {
+   "id": "deep:text0",
+   "left": 772,
+   "top": 32,
+   "right": 792,
+   "bottom": 52,
+   "width": 20,
+   "height": 20
+  },
+  {
+   "id": "deep:text0:line0",
+   "left": 772,
+   "top": 32,
+   "right": 792,
+   "bottom": 52,
+   "width": 20,
+   "height": 20
+  },
+  {
+   "id": "other",
+   "left": 544,
+   "top": 64,
+   "right": 800,
+   "bottom": 100,
+   "width": 256,
+   "height": 36
+  },
+  {
+   "id": "other-in",
+   "left": 552,
+   "top": 72,
+   "right": 792,
+   "bottom": 92,
+   "width": 240,
+   "height": 20
+  },
+  {
+   "id": "other-in:text0",
+   "left": 772,
+   "top": 72,
+   "right": 792,
+   "bottom": 92,
+   "width": 20,
+   "height": 20
+  },
+  {
+   "id": "other-in:text0:line0",
+   "left": 772,
+   "top": 72,
+   "right": 792,
+   "bottom": 92,
+   "width": 20,
+   "height": 20
+  }
+ ]
+}
