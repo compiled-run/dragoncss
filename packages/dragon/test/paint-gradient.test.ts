@@ -93,6 +93,7 @@ describe('gradient syntax (css-images-3 §3)', () => {
     expect(effectiveInterpolation(g('linear-gradient(red, color-mix(in oklab, #fff 0%, transparent))'))).toBe('oklab');
     expect(effectiveInterpolation(g('linear-gradient(red, rgb(0 0 255))'))).toBeNull();
     expect(effectiveInterpolation(g('linear-gradient(in lab, oklch(70% 0.1 200), red)'))).toBe('lab');
+    for (const v of ['linear-gradient(rgb(none 0 0), red)', 'linear-gradient(hwb(none 0% 0%), red)', 'linear-gradient(oklch(70% 0.1 none), red)', 'linear-gradient(oklch(70% 0.1 200 / none), red)']) expect(reason(imageItem(tokens(v))), v).toContain('neighbouring stop');
   });
   it('refuses what Dragon does not draw on any target, naming the package that lifts it', () => {
     expect(reason(imageItem(tokens('conic-gradient(red, blue)')))).toContain('BG2-c');
@@ -206,6 +207,13 @@ describe('the native element check (R3, R6, R8) and the targets each refusal blo
   it('draws in oklab on every target, and refuses any other interpolation method on ios and android only (BG2b)', () => {
     expect(compile('background: linear-gradient(110deg in oklab, red, blue);')).toEqual([]);
     expect(compile('background: linear-gradient(110deg, oklch(62.3% 0.214 259.815 / 0.5), lab(50% 40 -20)) #fff;')).toEqual([]);
+    // A currentcolor stop that is a non-legacy colour: Chrome interpolates it in oklab from its floats, which currentcolor does not carry.
+    for (const g of ['linear-gradient(110deg, currentcolor, #fff)', 'linear-gradient(110deg in oklab, currentcolor, #fff)']) {
+      const out = compile(`color: oklch(62% 0.2 260); background: ${g};`);
+      expect(out.map((o) => o.split(' ').slice(0, 2).join(' ')), g).toEqual(['DRAGON_UNSUPPORTED_VALUE android', 'DRAGON_UNSUPPORTED_VALUE ios']);
+      expect(compile(`color: oklch(62% 0.2 260); background: ${g};`, { web: {} }), g).toEqual([]);
+    }
+    expect(compile('color: #336699; background: linear-gradient(110deg, currentcolor, #fff);')).toEqual([]);
     for (const m of ['lab', 'srgb', 'oklch longer hue']) {
       const out = compile(`background: linear-gradient(110deg in ${m}, red, blue);`);
       expect(out.map((o) => o.split(' ').slice(0, 2).join(' ')), m).toEqual(['DRAGON_UNSUPPORTED_VALUE android', 'DRAGON_UNSUPPORTED_VALUE ios']);

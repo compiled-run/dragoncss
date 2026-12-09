@@ -236,7 +236,9 @@ function stops(groups: readonly CssNode[][], fn: CssNode): Item<StopSpec[]> {
     if (c === undefined) return no(fn, 'an empty colour stop');
     if (extra !== undefined) return no(extra, 'a colour stop takes a colour and at most two positions');
     const color = parseColorValue(c, true);
-    if (color.ok && color.kind === 'rgba' && color.oklab === true && color.model === undefined) return no(c, `a legacy colour with a none component as a gradient stop is not supported (${BG2B})`);
+    // gradient.cc ResolveStopColorWithMissingParams fills a none component from the neighbouring stop, which Dragon does not model.
+    const hasNone = color.ok && color.kind === 'rgba' && ((color.oklab === true && color.model === undefined) || (color.model !== undefined && (color.model.none.some((n) => n) || color.model.alphaNone)));
+    if (hasNone) return no(c, `a gradient stop with a none component takes it from the neighbouring stop, which Dragon does not model (${BG2B})`);
     if (!color.ok) {
       if (c.type === 'Percentage' || c.type === 'Dimension' || c.type === 'Number') return no(c, `colour hints (a position without a colour) are not supported: Blink turns them into stops with double pow and log (${BG2B}, after COL4)`);
       return no(c, `${color.reason}`);
@@ -888,6 +890,11 @@ const checkBackgroundLayers: PaintCheck = (el, targets, diagnostics, reported, p
   for (const l of layers) {
     if (l.image.kind !== 'gradient') continue;
     const g = l.image.gradient;
+    const color = (el.props.get('color') as ResolvedValue).value;
+    if (g.stops.some((s) => s.color.kind === 'currentcolor') && color.kind === 'color' && color.oklab === true) {
+      refuse(el, image, native, 'background-layers-interpolation', `background-image on ${el.element.address}: a currentcolor stop is ${color.css ?? 'a colour'}, which Chrome interpolates in oklab from its float parts, and the native targets carry currentcolor as 8-bit sRGB (${BG2B})`, 'Write the stop colour out, or give the element a legacy color.', diagnostics, reported);
+      return;
+    }
     const method = effectiveInterpolation(g);
     if (method !== null && method !== 'oklab') {
       refuse(el, image, native, 'background-layers-interpolation', `background-image on ${el.element.address}: a gradient interpolated in ${method} has no port of Chrome's raster stages on the native targets, which draw the default and in oklab (${BG2B})`, 'Interpolate the gradient in oklab, or leave the default.', diagnostics, reported);
