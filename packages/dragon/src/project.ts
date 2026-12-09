@@ -15,6 +15,7 @@ import { CanonicalText, canonicalJson, sha256Hex, sha256HexBytes } from './diges
 import { authored, diagnostic, unlocated } from './diagnostics/catalogue.ts';
 import { webrefVersion } from './css/grammar.generated.ts';
 import type { Longhand } from './css/properties.ts';
+import type { SeldR2Faults } from './faults/seld-r2.ts';
 import { PROPERTY_ROLE } from './css/properties.ts';
 import type { ContainerCondition, Declaration, EnclosedRules, LonghandValue, Rule, RuleCondition } from './css/stylesheet.ts';
 import { featureOf, parseStylesheet } from './css/stylesheet.ts';
@@ -61,7 +62,7 @@ import type { PropertySource, Registrations } from './css/at-rules/property.ts';
 import { NO_REGISTRATIONS } from './css/at-rules/property.ts';
 import { registrationsOf } from './analysis/registered.ts';
 import { rankLayers, revertLayerInAtRules } from './analysis/layers.ts';
-import { environmentOf, newResolveMemo, resolveTree, SUPPORTED_TAGS, valueToString } from './analysis/resolve.ts';
+import { environmentOf, hiddenPlaceholderOf, markerOf, newResolveMemo, refusedGenerationOf, resolveTree, selectOptionLabelsOf, selectOptionsOf, SUPPORTED_TAGS, valueToString } from './analysis/resolve.ts';
 import { usedColorScheme } from './css/properties/color-scheme.ts';
 import type { ContainerBand, ContainerRefusals, ContainerUnitRefusals } from './analysis/container-rules.ts';
 import { containerAtoms, containerBand, containerConditionsOf, resolveWithContainers } from './analysis/container-rules.ts';
@@ -1080,6 +1081,68 @@ function checkTextFieldLineGap(root: ResolvedElement, fonts: ProjectFonts | null
   walk(root);
 }
 
+const sameText = (a: ResolvedText, b: ResolvedText): boolean =>
+  a.node === b.node && a.text === b.text && a.props === b.props && a.transformRefusal === b.transformRefusal && a.smallCaps === b.smallCaps;
+
+const sameProps = (a: readonly (ResolvedElement | undefined)[], b: readonly (ResolvedElement | undefined)[]): boolean => a.length === b.length && a.every((x, i) => x?.props === b[i]?.props);
+
+// What resolveTree keeps beside an element rather than in the tree: a ::marker is never shared, so a host with one always differs.
+const sameSideTables = (a: ResolvedElement, b: ResolvedElement): boolean => {
+  const ra = refusedGenerationOf(a);
+  const rb = refusedGenerationOf(b);
+  return sameProps([markerOf(a), hiddenPlaceholderOf(a), ...selectOptionsOf(a), ...selectOptionLabelsOf(a)], [markerOf(b), hiddenPlaceholderOf(b), ...selectOptionsOf(b), ...selectOptionLabelsOf(b)])
+    && ra.length === rb.length
+    && ra.every((r, i) => {
+      const o = rb[i] as (typeof rb)[number];
+      return r.pseudo === o.pseudo && r.reason === o.reason && r.content.span === o.content.span && valueToString(r.content.value) === valueToString(o.content.value);
+    });
+};
+
+/**
+ * The elements of an interaction state's tree whose own checks can differ from its case's: the root, and each element whose props,
+ * text children or side tables (sameSideTables) are not the case's, with its descendants and ancestors. Props are the same object
+ * only when every input of the element's longhands is, its parent's props among them (resolve.ts ResolveMemo). null: the trees
+ * differ in shape.
+ */
+function stateRegion(base: ResolvedElement, state: ResolvedElement, faults: Pick<SeldR2Faults, 'stateRegionAncestorsDropped' | 'stateRegionSideTablesIgnored'>): Set<ResolvedElement> | null {
+  const ancestors = !faults.stateRegionAncestorsDropped;
+  const region = new Set<ResolvedElement>();
+  const all = (el: ResolvedElement): void => {
+    region.add(el);
+    for (const c of el.children) if (c.kind === 'element') all(c);
+  };
+  // Whether el or anything under it is in the region.
+  const visit = (b: ResolvedElement, s: ResolvedElement): boolean | null => {
+    if (b.children.length !== s.children.length) return null;
+    let own = b.props !== s.props || (!faults.stateRegionSideTablesIgnored && !sameSideTables(b, s));
+    for (let i = 0; i < b.children.length; i++) {
+      const bc = b.children[i] as ResolvedElement | ResolvedText;
+      const sc = s.children[i] as ResolvedElement | ResolvedText;
+      if (bc.kind !== sc.kind) return null;
+      if (bc.kind === 'text') own ||= !sameText(bc, sc as ResolvedText);
+      else if (bc.element.address !== (sc as ResolvedElement).element.address) return null;
+    }
+    if (own) {
+      for (let i = 0; i < b.children.length; i++) if ((b.children[i] as ResolvedElement | ResolvedText).kind === 'element' && visit(b.children[i] as ResolvedElement, s.children[i] as ResolvedElement) === null) return null;
+      all(s);
+      return true;
+    }
+    let below = false;
+    for (let i = 0; i < b.children.length; i++) {
+      const bc = b.children[i] as ResolvedElement | ResolvedText;
+      if (bc.kind !== 'element') continue;
+      const under = visit(bc, s.children[i] as ResolvedElement);
+      if (under === null) return null;
+      below ||= under;
+    }
+    if (below && ancestors) region.add(s);
+    return below;
+  };
+  if (visit(base, state) === null) return null;
+  region.add(state);
+  return region;
+}
+
 /** A case's used keys with those of every interaction state, for the value checks' context lists. */
 const allUsed = (c: CaseResult, native = false): UsedKey[] => [...c.used, ...c.interaction.flatMap((i) => (native ? i.nativeUsed : i.used))];
 
@@ -1129,13 +1192,14 @@ function checkCases(linked: Linked, rules: readonly Rule[], targets: readonly Kn
   // only, against a copy, so an id it records cannot hide a later tree's native refusal.
   let scope: readonly KnownTarget[] = targets;
   let dedupe: Set<string> = refused;
-  const check = (resolved: ResolvedElement): UsedKey[] => {
+  // region: an interaction state's stateRegion against its case, whose other elements report only what the case already did.
+  const check = (resolved: ResolvedElement, region: ReadonlySet<ResolvedElement> | null = null): UsedKey[] => {
     const computedAt = diagnostics.length;
     const realFaces = realFacesOf(resolved, projectFonts, options.ua, options.systemFonts);
     // On by default (InternalOptions.nativeRealFaces); turned off, native targets refuse real faces, and the engine lane lowers them
     // in engine mode (TXT1a-1's deferred font refusal).
     const realFaceAt = (address: string): boolean => options.nativeRealFaces && realFaces.has(address);
-    checkComputed(resolved, scope, diagnostics, dedupe, options.profiles === 'derive' ? null : (t) => profileFor(options.supportProfiles, t as KnownTarget), keys, realFaceAt, (address) => realFaces.has(address), options.faults);
+    checkComputed(resolved, scope, diagnostics, dedupe, options.profiles === 'derive' ? null : (t) => profileFor(options.supportProfiles, t as KnownTarget), keys, realFaceAt, (address) => realFaces.has(address), options.faults, region, options.faults);
     // BG2-t: a no-repeat gradient layer away from the start edge, refused natively unless its tile provably starts inside the box.
     checkGradientPhase(resolved, scope, diagnostics, dedupe, options.faults);
     // (The second predicate is INL2a's: an atomic inline is proven only beside Ahem text, on every target.)
@@ -1159,7 +1223,7 @@ function checkCases(linked: Linked, rules: readonly Rule[], targets: readonly Kn
     if (options.nativeRealFaces) checkTextFieldLineGap(resolved, projectFonts, realFaces, scope, diagnostics, dedupe);
     if (projectFonts !== null) for (const t of NATIVE_TARGETS) if (scope.includes(t)) checkSyntheticStyles(resolved, projectFonts, t, diagnostics, fonts);
     if (projectFonts !== null) checkCaseFonts(resolved, projectFonts, options.faults, diagnostics, fenced);
-    const used = usedKeys(resolved, keys);
+    const used = usedKeys(resolved, keys, region);
     if (options.profiles !== 'derive') checkContexts(used);
     return used;
   };
@@ -1269,14 +1333,15 @@ function checkCases(linked: Linked, rules: readonly Rule[], targets: readonly Kn
     });
     const interaction = partition.states.map((value, k): InteractionResult => {
       const r = built.resolved[k] as ResolvedElement;
+      const region = stateRegion(resolved, r, options.faults);
       // The parity lanes force every candidate to prove the forced-only rows, so only a host that never forces skips them.
       if (!options.hostUnforced || !forcedOnlyFocus(value, partition, [resolved, r])) {
-        const used = check(r);
+        const used = check(r, region);
         return { value, resolved: r, used: fresh(given, used), native: r, nativeUsed: fresh(givenNative, used) };
       }
       scope = targets.filter((t) => t === 'web');
       dedupe = new Set(refused);
-      const used = check(r);
+      const used = check(r, region);
       scope = targets;
       dedupe = refused;
       return { value, resolved: r, used: fresh(given, used), native: resolved, nativeUsed: [] };
