@@ -499,13 +499,24 @@ function interactionChanges(ip: InteractionProgram, i: number, j: number): Set<s
   const comboIn = (t: InteractionLevel['tables'], h: number, a: number, f: number): number => t.combos[(h * t.activeValues + a) * t.focusValues + f] as number;
   const pairs = new Set<string>();
   for (const [hi, hj] of hovers) for (const [ai, aj] of actives) for (const [fi, fj] of focuses) pairs.add(`${comboIn(li.tables, hi, ai, fi)},${comboIn(lj.tables, hj, aj, fj)}`);
-  const shown = (at: number, k: number): NativeProgram => (k < 0 ? programAt(ip.program, at) : interactionProgramAt(ip, at, k));
+  // One object per program shown, so changedIds writes each one's records once over all the pairs it is in.
+  const made = new Map<string, NativeProgram>();
+  const shown = (at: number, k: number): NativeProgram => {
+    const key = `${at},${k}`;
+    let p = made.get(key);
+    if (p === undefined) made.set(key, (p = k < 0 ? programAt(ip.program, at) : interactionProgramAt(ip, at, k)));
+    return p;
+  };
   for (const pair of pairs) {
     const [ki, kj] = pair.split(',').map(Number) as [number, number];
     for (const id of changedIds(shown(i, ki), shown(j, kj))) out.add(id);
   }
   return out;
 }
+
+/** Each record changedIds wrote that reads nothing but its node, or its box and parent id; programs never change once made. */
+const NODE_RECORDS = new WeakMap<object, string>();
+const BOX_RECORDS = new WeakMap<object, { readonly parent: string; readonly text: string }>();
 
 /** The node and layout box ids whose record (a box's without its child boxes) differs, or that one program has and the other not. */
 function changedIds(a: NativeProgram, b: NativeProgram): Set<string> {
@@ -526,16 +537,33 @@ function changedIds(a: NativeProgram, b: NativeProgram): Set<string> {
   const records = (p: NativeProgram): Map<string, string> => {
     const out = new Map<string, string>();
     // A node's analysis facts (its rank in the page's paint order) are not exported; its writes, which a host applies, are.
-    for (const { facts: _facts, ...n } of p.nodes) out.set(`node:${n.id}`, canonicalJson({ ...n, writes: relative(n as NativeProgram['nodes'][number]) }));
+    for (const node of p.nodes) {
+      const { facts: _facts, ...n } = node;
+      // Without a paint-order write, a node's record is the same in every pair: written once per node.
+      const kept = node.writes.some((w) => w.kind === 'paint-order') ? undefined : NODE_RECORDS.get(node);
+      const text = kept ?? canonicalJson({ ...n, writes: relative(node) });
+      if (kept === undefined && !node.writes.some((w) => w.kind === 'paint-order')) NODE_RECORDS.set(node, text);
+      out.set(`node:${n.id}`, text);
+    }
     const hasId = (c: LayoutBox['children'][number]): c is LayoutBox['children'][number] & { readonly id: string } => 'id' in c && typeof c.id === 'string';
     // A box's child list is its children's presence, which each child's own group decides; children without an id are its own. Its
     // parent is part of it: a leaf an anonymous box wraps moves.
+    // Programs share the boxes they do not change (shared-boxes.ts): a box's record is written once per box and parent.
+    const recordOf = (of: object, parent: string, make: () => string): string => {
+      const kept = BOX_RECORDS.get(of);
+      if (kept !== undefined && kept.parent === parent) return kept.text;
+      const text = make();
+      BOX_RECORDS.set(of, { parent, text });
+      return text;
+    };
     const walk = (box: LayoutBox, parent: string): void => {
-      const { children, ...own } = box;
-      out.set(`box:${box.id}`, canonicalJson({ own, parent, leaves: children.filter((c) => !hasId(c)) }));
-      for (const c of children) {
+      out.set(`box:${box.id}`, recordOf(box, parent, () => {
+        const { children, ...own } = box;
+        return canonicalJson({ own, parent, leaves: children.filter((c) => !hasId(c)) });
+      }));
+      for (const c of box.children) {
         if (c.kind === 'box') walk(c, box.id);
-        else if (hasId(c)) out.set(`box:${c.id}`, canonicalJson({ leaf: c, parent: box.id }));
+        else if (hasId(c)) out.set(`box:${c.id}`, recordOf(c, box.id, () => canonicalJson({ leaf: c, parent: box.id })));
       }
     };
     walk(p.root, '');
