@@ -24,6 +24,7 @@ import { attachedDeclarations } from './style-attribute.ts';
 import type { ResolveEnvironment, ResolvedValue } from './computed.ts';
 import { valueToString } from './computed.ts';
 import type { VarScope } from './variables.ts';
+import { resolveCurrentColor } from './variables.ts';
 import { appearanceDisplay, blockifyRoot, computeFontStyleLonghands, computeGridLengths, computeInheritedMathLengths, computeJustifyItems, computeLengths, computeLetterSpacing, computeLists, computeOverflowPair, computeWordSpacing, declaredUserAgentValue, initialValue, pxOf, parseValueText, substituteVariables, synthesizesSmallCaps, userAgentValue } from './computed.ts';
 import { BACKDROP_TAG, MARKER_TAG, uaTagOf } from './elements.ts';
 import { generatedElement, generatedText, generatedTextNode, hostRefusal } from './generated.ts';
@@ -420,7 +421,7 @@ function resolveTreeWith(root: LinkedElement, rules: readonly Rule[], faults: Co
       const rootValue = environment.ua.computed.html[p];
       if (parent === null) return { value: rootValue === undefined ? initialValue(p, environment.ua) : parseValueText(p, rootValue), origin: 'initial', span: null, ...none };
       const pv = parent.props.get(p) as ResolvedValue;
-      return { value: pv.value, origin: 'inherited', span: pv.span, ...none };
+      return { value: pv.value, origin: 'inherited', span: pv.span, ...none, ...(pv.currentColorSource === undefined || p === 'color' ? {} : { currentColorSource: pv.currentColorSource }) };
     };
     const defaultFor = (p: Longhand): ResolvedValue => {
       const ua = userAgentValue(tag, p, environment.ua);
@@ -448,9 +449,7 @@ function resolveTreeWith(root: LinkedElement, rules: readonly Rule[], faults: Co
       ...scope,
       currentColor: (p) => {
         if (p !== 'color') resolveLonghand('color');
-        const v = (p === 'color' ? fromParent('color') : (props.get('color') as ResolvedValue)).value;
-        // Chrome mixes from its float colour, not the six-digit computed string; nine digits carry a float32 exactly.
-        return v.kind === 'color' && v.web !== undefined ? v.web : valueToString(v);
+        return colorText((p === 'color' ? fromParent('color') : (props.get('color') as ResolvedValue)).value);
       },
     };
     function resolveLonghand(p: Longhand): void {
@@ -475,7 +474,8 @@ function resolveTreeWith(root: LinkedElement, rules: readonly Rule[], faults: Co
       // revert-layer with no author layer below rolls back to the presentational hints, which sit below every layer (Chrome 145).
       const toHint = reverted && w.value.kind === 'keyword' && w.value.value === 'revert-layer' && hints.has(p);
       if (w !== undefined && !currentColorOnColor && !reverted && !(w.value.kind === 'keyword' && ['inherit', 'initial', 'unset', 'revert', 'revert-layer'].includes(w.value.value))) {
-        props.set(p, { value: w.value, origin: 'author', span: w.declaration.span, ...author });
+        const source = p !== 'color' && raw?.declaration.pending?.currentColor === true ? { currentColorSource: { declaration: raw.declaration, customs: scope.customs } } : {};
+        props.set(p, { value: w.value, origin: 'author', span: w.declaration.span, ...author, ...source });
       } else if (w !== undefined && !reverted && w.value.kind === 'keyword') {
         const kw = w.value.value;
         const useInherit = kw === 'inherit' || currentColorOnColor || ((kw === 'unset' || kw === 'revert' || kw === 'revert-layer') && inherited);
@@ -535,6 +535,14 @@ function resolveTreeWith(root: LinkedElement, rules: readonly Rule[], faults: Co
     // FORM-b: LayoutThemeDefault::AdjustMenuListStyle resets a themed or devolved select's line height (layout_theme_default.cc:222-227).
     if (pseudo === null && part === null && el.tag === 'select' && selectAppearance(props) === 'menulist-button') props.set('line-height', { value: parseValueText('line-height', 'normal'), origin: 'user-agent', span: null, declaration: null, declared: null, losing: [] });
     applyHidden(el, props, defaulted);
+    // The element's color is final only here, after the link, option and text-field defaults above.
+    const ownColor = colorText((props.get('color') as ResolvedValue).value);
+    for (const p of LONGHANDS) {
+      const set = props.get(p) as ResolvedValue;
+      if (set.currentColorSource === undefined) continue;
+      const r = resolveCurrentColor(set.currentColorSource, p, ownColor);
+      if (r !== null) props.set(p, { ...set, value: r.value, ...(set.origin === 'author' ? { declaration: r.declaration, declared: r.value, substitution: r.substitution } : {}) });
+    }
     for (const p of LONGHANDS) {
       const set = props.get(p) as ResolvedValue;
       if (faults.colourOnly && set.origin !== 'inherited' && set.value.kind === 'color') {
@@ -976,6 +984,11 @@ const STYLE_OF_WIDTH: ReadonlyMap<Longhand, Longhand> = new Map<Longhand, Longha
   ...(['top', 'right', 'bottom', 'left'] as const).map((s): [Longhand, Longhand] => [`border-${s}-width` as Longhand, `border-${s}-style` as Longhand]),
   ['outline-width' as Longhand, 'outline-style' as Longhand],
 ]);
+/** Chrome mixes from its float colour, not the six-digit computed string; nine digits carry a float32 exactly. */
+function colorText(v: CssValue): string {
+  return v.kind === 'color' && v.web !== undefined ? v.web : valueToString(v);
+}
+
 function inheritComputed(p: Longhand, fromParent: (p: Longhand) => ResolvedValue): ResolvedValue {
   const r = fromParent(p);
   const style = STYLE_OF_WIDTH.get(p);

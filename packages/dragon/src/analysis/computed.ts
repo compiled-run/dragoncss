@@ -23,7 +23,7 @@ import { computeFontStyle, computeTextFont, fontStyleCssValue, INITIAL_TEXT_FONT
 import type { Span } from '../types.ts';
 import type { Candidate } from './cascade.ts';
 import type { LinkedElement } from './link.ts';
-import type { Substitution, VarScope } from './variables.ts';
+import type { CurrentColorSource, Substitution, VarScope } from './variables.ts';
 import { substituteWinner } from './variables.ts';
 import { computePaintValues } from './paint-values/index.ts';
 import { lineHeightPercentPx } from '../fonts/line-height-percent.ts';
@@ -73,6 +73,8 @@ export type ResolvedValue = {
   readonly forcedOver?: Declaration;
   /** CASC: the declared value is a CSS-wide keyword that leaves the value the element takes with no author declaration of this longhand. */
   readonly unchanged?: true;
+  /** css-color-5 §2: a colour function holding currentcolor computes unresolved, so every element taking it resolves it against its own color. */
+  readonly currentColorSource?: CurrentColorSource;
 };
 
 const valueCache = new Map<string, CssValue>();

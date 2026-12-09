@@ -51,3 +51,22 @@ describe('currentcolor inside a colour function, resolved on each element', () =
     expect([at('r', 'color'), at('m', 'color')]).toEqual(['color(srgb 0.2 0.4 0.6)', 'color(srgb 0.1 0.2 0.8)']);
   });
 });
+
+describe('currentcolor inside a colour function, inherited', () => {
+  const css = '.p { color: #336699; caret-color: color-mix(in srgb, currentcolor 50%, white); } .c { color: red; } .i { color: red; caret-color: inherit; }';
+  const get = resolve(css, [el('p', ['p'], [el('c', ['c']), el('i', ['i'])])]);
+
+  it('an inheriting element resolves it against its own color', () => {
+    expect([get('p', 'caret-color'), get('c', 'caret-color')]).toEqual(['color(srgb 0.6 0.7 0.8)', 'color(srgb 1 0.5 0.5)']);
+  });
+
+  it('so does the inherit keyword', () => {
+    expect(get('i', 'caret-color')).toBe('color(srgb 1 0.5 0.5)');
+  });
+
+  it("a link's own UA colour is the color it reads", () => {
+    const link: LinkedElement = { ...el('l', ['l'], [], 'a'), attributes: new Map([['href', '#']]) };
+    const at = resolve('.q { color: #336699; } .l { border-bottom: 1px solid color-mix(in srgb, currentcolor 50%, transparent); }', [el('q', ['q'], [link])]);
+    expect([at('l', 'color'), at('l', 'border-bottom-color')]).toEqual(['rgb(0, 0, 238)', 'color(srgb 0 0 0.933333 / 0.5)']);
+  });
+});

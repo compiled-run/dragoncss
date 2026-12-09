@@ -5,7 +5,7 @@
 import { generate } from 'css-tree';
 import type { CssNode } from 'css-tree';
 import type { Longhand, Shorthand } from '../css/properties.ts';
-import type { Declaration, LonghandValue } from '../css/stylesheet.ts';
+import type { CssValue, Declaration, LonghandValue } from '../css/stylesheet.ts';
 import { parseSubstitutedValue } from '../css/stylesheet.ts';
 import type { Registration, Registrations } from '../css/at-rules/property.ts';
 import { computeRegistered, NO_REGISTRATIONS } from '../css/at-rules/property.ts';
@@ -31,6 +31,16 @@ export type VarScope = {
   /** The colour currentcolor stands for in a colour function of property p on this element (resolve.ts): its color, its parent's in color. */
   readonly currentColor?: (property: Longhand) => string;
 };
+
+/** A declaration whose colour function holds currentcolor, with the custom properties of the element that declared it. */
+export type CurrentColorSource = { readonly declaration: Declaration; readonly customs: CustomProperties };
+
+/** A source's value for property with currentcolor standing for color, or null where substitution leaves no valid value. */
+export function resolveCurrentColor(source: CurrentColorSource, property: Longhand, color: string): { readonly value: CssValue; readonly declaration: Declaration; readonly substitution: Substitution } | null {
+  const sub = substituteDeclaration(source.declaration, source.customs, color);
+  const lh = sub.declaration.longhands.find((l) => l.property === property);
+  return lh === undefined || sub.substitution.invalid || sub.substitution.refusal !== null ? null : { value: lh.value, declaration: sub.declaration, substitution: sub.substitution };
+}
 
 /** A declaration as its longhands compute after substitution on one element (explicit flags as a literal value would set them). */
 export type SubstitutedDeclaration = { readonly declaration: Declaration; readonly substitution: Substitution };
