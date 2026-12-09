@@ -4,11 +4,11 @@
 
 | target | supported | refused | invalid | mismatch | not applicable on native |
 |---|---:|---:|---:|---:|---:|
-| web | 6554 (28.1%) | 16727 (71.8%) | 4 | 1 | 0 |
-| ios | 6488 (27.9%) | 16169 (69.4%) | 4 | 1 | 624 |
-| android | 6488 (27.9%) | 16169 (69.4%) | 4 | 1 | 624 |
+| web | 6564 (28.2%) | 16717 (71.8%) | 4 | 1 | 0 |
+| ios | 6498 (27.9%) | 16159 (69.4%) | 4 | 1 | 624 |
+| android | 6498 (27.9%) | 16159 (69.4%) | 4 | 1 | 624 |
 
-As published (before the shell pre-pass), the sheet compiles for web 5993, ios 6035 and android 6035 of 23286 utilities.
+As published (before the shell pre-pass), the sheet compiles for web 6532, ios 6512 and android 6512 of 23286 utilities.
 
 ## By category (supported / refused / invalid / mismatch / not applicable on native)
 
@@ -17,7 +17,7 @@ As published (before the shell pre-pass), the sheet compiles for web 5993, ios 6
 | layout | 1551 | 1490 / 59 / 2 / 0 / 0 | 1490 / 59 / 2 / 0 / 0 | 1490 / 59 / 2 / 0 / 0 |
 | flexbox-grid | 513 | 366 / 146 / 1 / 0 / 0 | 366 / 146 / 1 / 0 / 0 | 366 / 146 / 1 / 0 / 0 |
 | spacing | 1308 | 1308 / 0 / 0 / 0 / 0 | 1308 / 0 / 0 / 0 / 0 | 1308 / 0 / 0 / 0 / 0 |
-| sizing | 1015 | 926 / 89 / 0 / 0 / 0 | 926 / 89 / 0 / 0 / 0 | 926 / 89 / 0 / 0 / 0 |
+| sizing | 1015 | 936 / 79 / 0 / 0 / 0 | 936 / 79 / 0 / 0 / 0 | 936 / 79 / 0 / 0 / 0 |
 | typography | 261 | 235 / 26 / 0 / 0 / 0 | 235 / 24 / 0 / 0 / 2 | 235 / 24 / 0 / 0 / 2 |
 | colours | 14842 | 1261 / 13581 / 0 / 0 / 0 | 1261 / 12999 / 0 / 0 / 582 | 1261 / 12999 / 0 / 0 / 582 |
 | backgrounds | 151 | 51 / 100 / 0 / 0 / 0 | 51 / 100 / 0 / 0 / 0 | 51 / 100 / 0 / 0 / 0 |
@@ -74,4 +74,4 @@ As published (before the shell pre-pass), the sheet compiles for web 5993, ios 6
 | `profile height:max-content` | 3 | 3 | 3 | 3 |
 | `profile height:min-content` | 3 | 3 | 3 | 3 |
 | `profile scroll-padding-right:<length-rem>` | 3 | 3 | 3 | 3 |
-| `value translate: var(--tw-translate-x) var(--tw-translate-y) var(--tw-translate-z) sub` | 3 | 3 | 3 | 3 |
+| `profile width:100dvw` | 3 | 3 | 3 | 3 |
