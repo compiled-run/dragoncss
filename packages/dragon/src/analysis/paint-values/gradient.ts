@@ -302,7 +302,7 @@ function isHeadGroup(base: string, head: readonly CssNode[]): boolean {
 }
 
 /**
- * The method a gradient interpolates in: the one written, else (gradient.cc PaintGradient's default) oklab when a stop is a colour
+ * The method a gradient interpolates in: the one written, else (gradient.cc Gradient::CreateShaderInternal's default) oklab when a stop is a colour
  * Chrome interpolates in oklab (a non-legacy colour), else null for sRGB.
  */
 export function effectiveInterpolation(g: GradientSpec): string | null {

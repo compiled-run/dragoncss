@@ -3225,11 +3225,15 @@
       "fileSha256": "8f6b3277b64d87a6829b7af8915413875cb76192efc0059f243a589913587325",
       "headerSha256": "12138dbd32a7ef8a0bd350a50805aafd04ea8af4ac6d7486df82790f33b68759",
       "ranges": [
-        { "lines": "129-211", "symbol": "FillSkiaStops", "source": "located" }
+        { "lines": "94-122", "symbol": "ResolveStopColorWithMissingParams", "source": "located" },
+        { "lines": "129-211", "symbol": "FillSkiaStops", "source": "located" },
+        { "lines": "294-344", "symbol": "Gradient::CreateShaderInternal", "source": "located" }
       ],
       "dragon": [
         { "file": "packages/layout/src/paint-dither.ts", "symbol": null, "use": "port" },
-        { "file": "packages/dragon/src/css/color-space.ts", "symbol": "BlinkColor", "use": "port" }
+        { "file": "packages/dragon/src/css/color-space.ts", "symbol": "BlinkColor", "use": "port" },
+        { "file": "packages/dragon/src/analysis/paint-values/gradient.ts", "symbol": "effectiveInterpolation", "use": "port" },
+        { "file": "packages/dragon/src/analysis/paint-values/gradient.ts", "symbol": "stops", "use": "reference" }
       ]
     },
     {
