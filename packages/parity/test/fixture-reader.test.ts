@@ -227,7 +227,7 @@ const REMOVED_AFTER_BASE: Readonly<Record<string, string>> = {
 };
 
 // BASE fixtures a later package retargeted on purpose (V1 of the value model supports vw and calc(), so its rejects moved to
-// svw and round(); SELD-R2a compiles :hover, so reject-selector-hover moved to :focus-within; CTX-PROOF proves margin-top: auto
+// svw and round(); SELD-R2a compiles :hover, so reject-selector-hover moved to :focus-within, and :focus-within compiles too, so on to :target; CTX-PROOF proves margin-top: auto
 // in block flow, so reject-unproven-context moved it to an absolute box in a flex column; GRID G1a proves display: grid in block
 // flow, so reject-display-grid puts the grid in a column flex container), with their BASE text: the reader is still checked on
 // that text, and each file must now differ from it. reject-overflow-single-axis: OVFL supports overflow-x: hidden alone (overflow-y

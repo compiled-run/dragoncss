@@ -68,9 +68,9 @@ describe('the forced-only interaction rows', () => {
 
 describe('the forced device cases (forced-device.ts)', () => {
   const forced = forcedDeviceCases();
-  it('force :focus or :focus-visible in a case with no focusable element, of interaction-focus and interaction-combo, in both directions', () => {
+  it('force :focus or :focus-visible in a case with no focusable element, of interaction-focus, interaction-focus-within and interaction-combo, in both directions', () => {
     expect(forced.length).toBeGreaterThan(0);
-    expect([...new Set(forced.map((f) => f.spec.id))].sort()).toEqual(['interaction-combo', 'interaction-focus']);
+    expect([...new Set(forced.map((f) => f.spec.id))].sort()).toEqual(['interaction-combo', 'interaction-focus', 'interaction-focus-within']);
     expect(forced.some((f) => f.case.environment.direction === 'rtl')).toBe(true);
     for (const f of forced) {
       // The device id carries a digest of the state key; the host id (chrome-dual, device-traces) its state index.
