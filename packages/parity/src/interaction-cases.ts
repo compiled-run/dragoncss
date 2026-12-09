@@ -14,7 +14,9 @@ import { hitAt, prepareHit } from '../../layout/src/rt-hit.ts';
 import { isForcedCaseId } from './cases.ts';
 import { programHitTable } from './hit-capture.ts';
 import type { NativeCase } from './native-host.ts';
-import { BACKEND_OF, nativeCases } from './native-host.ts';
+import { BACKEND_OF, builtNativeCases, nativeCases, nativeCasesOf } from './native-host.ts';
+import { compilesReadOnce, hasInteractionStates } from './native-compile.ts';
+import { layoutCases } from './dpr.ts';
 import { canonicalJsonText, pathBetween } from './state-cases.ts';
 import type { FixtureSpec } from './fixtures.ts';
 import { directionSuffix } from './fixtures.ts';
@@ -30,7 +32,7 @@ let groups: readonly InteractionGroup[] | null = null;
 export function interactionGroups(): readonly InteractionGroup[] {
   if (groups !== null) return groups;
   const out: { spec: FixtureSpec; direction: 'ltr' | 'rtl'; id: string; cases: NativeCase[] }[] = [];
-  for (const n of nativeCases()) {
+  for (const n of builtNativeCases() ?? (compilesReadOnce() ? interactionCandidates() : nativeCases())) {
     if (isForcedCaseId(n.case.id)) continue;
     const id = `${n.spec.id}${directionSuffix(n.case.environment.direction)}`;
     let g = out.find((x) => x.id === id);
@@ -42,6 +44,22 @@ export function interactionGroups(): readonly InteractionGroup[] {
   }
   groups = out.filter((g) => g.cases.some((n) => (interactionPartitionOf(n.compiled, n.case.assignment)?.states.length ?? 0) > 0));
   return groups;
+}
+
+/**
+ * The device cases, in nativeCases order, of each fixture whose compile in some case has an interaction state: the interaction
+ * groups of a process that reads compiles once (readCompilesOnce), where every layout case's native programs would hold 1.4 GB.
+ */
+export function interactionCandidates(): NativeCase[] {
+  const out: NativeCase[] = [];
+  for (const f of layoutCases()) {
+    const withStates = new Set<string>();
+    for (const d of new Set(f.cases.map((c) => c.environment.direction))) {
+      if (hasInteractionStates(f.spec, d, f.cases.filter((c) => c.environment.direction === d).map((c) => c.assignment))) withStates.add(d);
+    }
+    if (withStates.size > 0) out.push(...nativeCasesOf(f.spec.id).filter((n) => withStates.has(n.case.environment.direction)));
+  }
+  return out;
 }
 
 /** The level inputs of a group for a backend, one per case. */

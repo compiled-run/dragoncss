@@ -70,6 +70,9 @@ export function nativeCases(): readonly NativeCase[] {
   return records;
 }
 
+/** nativeCases when a caller in this process has built it, else null. */
+export const builtNativeCases = (): readonly NativeCase[] | null => records;
+
 /** One fixture's device cases with their native programs, built for it alone: a test of one fixture does not pay for every fixture. */
 export function nativeCasesOf(specId: string): readonly NativeCase[] {
   return nativeCasesFor(layoutCases().filter((f) => f.spec.id === specId));

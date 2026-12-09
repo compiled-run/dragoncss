@@ -239,11 +239,16 @@ export const rowKey = (feature: string, context: string): string => `${feature}@
 /**
  * Every author declaration that won the cascade on an element of this case, with its row key. A text property is keyed at each
  * text node its value reaches by inheritance, in that text node's context, with the declaration it was inherited from. fonts: the
- * project's font context, which keys a font-family value by how it resolves (css/values.ts featureOf).
+ * project's font context, which keys a font-family value by how it resolves (css/values.ts featureOf). region: when given, only
+ * its elements and their text are keyed.
  */
-export function usedKeys(root: ResolvedElement, fonts?: FamilyKeyContext): UsedKey[] {
+export function usedKeys(root: ResolvedElement, fonts?: FamilyKeyContext, region: ReadonlySet<ResolvedElement> | null = null): UsedKey[] {
   const out: UsedKey[] = [];
   const walk = (el: ResolvedElement, chain: readonly ResolvedElement[]): void => {
+    if (region !== null && !region.has(el)) {
+      for (const c of el.children) if (c.kind === 'element') walk(c, [...chain, el]);
+      return;
+    }
     const parent = chain[chain.length - 1];
     for (const p of LONGHANDS) {
       if (PROPERTY_ROLE[p] === 'text') continue;

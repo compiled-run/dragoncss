@@ -27,7 +27,7 @@ import { platformFonts } from './font-reference.ts';
 import type { BreakVector, ChromeBreaks } from './line-breaks.ts';
 import { breakVector, captureBreakTexts, compareVectorWithChrome, engineTextLines, leafTexts } from './line-breaks.ts';
 import { repoPath } from './paths.ts';
-import { nativeCompileOnce } from './native-compile.ts';
+import { nativeCompileShared } from './native-compile.ts';
 import { REFERENCE_PLATFORM } from './platform.ts';
 import { hostShaper, REFERENCE_LANGUAGE, referenceShapedMeasurer, shapedFaceOf } from './text-shaper-host.ts';
 
@@ -245,9 +245,13 @@ export function shapedCaseIds(): ReadonlySet<string> {
   if (shapedIds !== null) return shapedIds;
   const out = new Set<string>();
   for (const f of layoutCases()) {
+    // The native derive compile nativeCases lays the case out from, shared with it (the same set as a web-target derive compile),
+    // one per direction (nativeCompileShared).
+    const compiled = new Map<string, ReturnType<typeof nativeCompileShared>>();
     for (const c of f.cases) {
-      // The native derive compile nativeCases lays the case out from, shared with it (the same set as a web-target derive compile).
-      const p = engineLayoutProjection(nativeCompileOnce(f.spec, c.environment.direction), c.environment, c.assignment);
+      const d = c.environment.direction;
+      if (!compiled.has(d)) compiled.set(d, nativeCompileShared(f.spec, d, f.cases.filter((x) => x.environment.direction === d).map((x) => x.assignment)));
+      const p = engineLayoutProjection(compiled.get(d) as ReturnType<typeof nativeCompileShared>, c.environment, c.assignment);
       if (p.kind === 'ready' && isShapedInput(p.input)) out.add(c.id);
     }
   }

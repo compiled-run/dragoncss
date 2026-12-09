@@ -7,6 +7,7 @@
 import { isBlockInInline } from './block-in-inline.ts';
 import { authored, diagnostic } from '../diagnostics/catalogue.ts';
 import type { KeyframesRule } from '../css/at-rules/keyframes.ts';
+import type { Registrations } from '../css/at-rules/property.ts';
 import type { AnimationKind } from '../css/animation-kinds.ts';
 import { resolveAlias } from '../css/aliases.ts';
 import { admitted, animationKind } from '../css/animation-kinds.ts';
@@ -77,6 +78,8 @@ export type ElementAnimation = {
   readonly declared: boolean;
   readonly otherwise: 'unlisted' | 'initial';
   readonly listings: ReadonlyMap<Longhand, Listing>;
+  /** Its transition-property entries that may name a custom property (a --name, or all), in order with their timing: the last one naming it wins. */
+  readonly customEntries: readonly { readonly name: string; readonly timing: Listing }[];
   readonly animations: readonly AnimationEntry[];
   /** The computed list of every animation longhand (the web output writes them). */
   readonly lists: ReadonlyMap<AnimLonghand, readonly AnimItem[]>;
@@ -174,6 +177,68 @@ function longhandsNamed(written: string): readonly Longhand[] | null {
   return null;
 }
 
+/** The typed registered custom properties (css-properties-values-api-1 §2) a transition of ea covers with a positive duration or delay. */
+function coveredRegistered(ea: ElementAnimation, registered: Registrations): string[] {
+  if (ea.customEntries.length === 0) return [];
+  return [...registered.values()].filter((r) => {
+    if (r.syntax === '*') return false;
+    const entry = [...ea.customEntries].reverse().find((e) => e.name === 'all' || e.name === r.name);
+    return entry !== undefined && entry.timing.delay + entry.timing.duration > 0;
+  }).map((r) => r.name).sort();
+}
+
+/**
+ * A transition of a typed registered property: Chrome interpolates it, and neither output writes one (the web output writes resolved
+ * longhands, no custom property). Refused on every target for an element whose transition covers one that takes more than one computed
+ * value over every tree it is laid out in: every reachable case of every @media band, and every interaction state of each.
+ */
+export function refuseRegisteredTransitions(bands: readonly { readonly analysis: AnimationAnalysis; readonly trees: readonly ResolvedElement[] }[], registered: Registrations, diagnostics: Diagnostic[]): void {
+  if ([...registered.values()].every((r) => r.syntax === '*')) return;
+  const covered = new Map<string, { names: Set<string>; span: Span }>();
+  for (const { analysis } of bands) {
+    for (const c of analysis.cases) {
+      for (const ea of c.elements.values()) {
+        const names = coveredRegistered(ea, registered);
+        if (names.length === 0) continue;
+        const d = ea.declarations.find((x) => x.animation?.longhands.has('transition-property') === true) ?? ea.declarations[0];
+        if (d === undefined) continue;
+        const at = covered.get(ea.address) ?? { names: new Set<string>(), span: d.valueSpan };
+        for (const n of names) at.names.add(n);
+        covered.set(ea.address, at);
+      }
+    }
+  }
+  if (covered.size === 0) return;
+  const values = new Map<string, Set<string | undefined>>();
+  for (const { trees } of bands) {
+    for (const root of trees) {
+      const walk = (el: ResolvedElement): void => {
+        const at = covered.get(el.element.address);
+        if (at !== undefined) {
+          const customs = resolvedCustoms(el);
+          for (const n of at.names) {
+            const key = `${el.element.address}|${n}`;
+            const set = values.get(key) ?? new Set<string | undefined>();
+            set.add(customs.get(n));
+            values.set(key, set);
+          }
+        }
+        for (const c of el.children) if (c.kind === 'element') walk(c);
+      };
+      walk(root);
+    }
+  }
+  for (const [address, at] of covered) {
+    const changed = [...at.names].filter((n) => (values.get(`${address}|${n}`)?.size ?? 0) > 1);
+    if (changed.length === 0) continue;
+    diagnostics.push(diagnostic('DRAGON_UNSUPPORTED_VALUE', {
+      origin: authored(at.span),
+      message: `transition-property on ${address} transitions ${changed.join(', ')}, registered with a typed syntax, whose value changes between the states or @media bands it is laid out in: Chrome interpolates it, and Dragon has no writer for it yet`,
+      manual: `Keep ${changed.join(', ')} on ${address} the same in every state, or leave it out of the element's transition.`,
+    }));
+  }
+}
+
 /** Chrome 145's property names that Dragon does not model; a transition naming one of them does nothing here either. */
 export type KnownProperty = (name: string) => boolean;
 
@@ -181,12 +246,15 @@ function elementAnimation(address: string, lists: ReadonlyMap<AnimLonghand, read
   const list = (p: AnimLonghand): readonly AnimItem[] => lists.get(p) as readonly AnimItem[];
   const declared = [...winners.keys()].some((p) => p.startsWith('transition-'));
   const listings = new Map<Longhand, Listing>();
+  const customEntries: { name: string; timing: Listing }[] = [];
   const properties = list('transition-property');
   // The initial `all 0s` lists nothing: with no transition longhand declared, every property takes the 'initial' mode.
   if (declared) properties.forEach((item, i) => {
-    const named = item.kind === 'keyword' && item.value === 'none' ? [] : longhandsNamed(keywordOf(item));
-    if (named === null) return;
     const timing: Listing = { mode: 'listed', delay: seconds(repeated(list('transition-delay'), i)), duration: seconds(repeated(list('transition-duration'), i)), easing: easingOf(repeated(list('transition-timing-function'), i)) };
+    const written = keywordOf(item);
+    if (written === 'all' || written.startsWith('--')) customEntries.push({ name: written, timing });
+    const named = item.kind === 'keyword' && item.value === 'none' ? [] : longhandsNamed(written);
+    if (named === null) return;
     // T065 R5.9: of repeated entries for one property, the last wins.
     for (const p of named) listings.set(p, timing);
   });
@@ -208,7 +276,7 @@ function elementAnimation(address: string, lists: ReadonlyMap<AnimLonghand, read
       easing: easingOf(repeated(list('animation-timing-function'), i)),
     };
   });
-  return { address, declared, otherwise: declared ? 'unlisted' : 'initial', listings, animations, lists, declarations: [...new Set([...winners.values()].map((w) => w.declaration))], substitutions };
+  return { address, declared, otherwise: declared ? 'unlisted' : 'initial', listings, customEntries, animations, lists, declarations: [...new Set([...winners.values()].map((w) => w.declaration))], substitutions };
 }
 
 /** One case's element animations, walking the resolved tree with the linked chain the selectors match against. */

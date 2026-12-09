@@ -224,6 +224,28 @@ describe('interaction states: compile', () => {
     expect(errors(bad.diagnostics).some((m) => m.includes('position: absolute on the root element html'))).toBe(true);
   });
 
+  it('checks in a state every box whose own checks read what the state changes: its ancestors, its descendants, and the fields and absolute boxes that read beyond them', () => {
+    type Body = Parameters<Parameters<typeof inputFor>[1]>[0];
+    const refused = (faults: Partial<CompilerFaults>, css: string, body: (r: Body) => ElementNode[], what: string): boolean => errors(compile(faults, `${BODY}${css}`, body).diagnostics).some((m) => m.includes(what));
+    // The parent reads whether it holds inline content; only the child's hover makes it inline.
+    const parent = (r: Body): ElementNode[] => [div(r, 'p', ['p'], [div(r, 'c', ['c'], [text(r, 'ct', 'XX')])])];
+    const parentCss = '.p { text-align-last: right; } .c:hover { display: inline; }';
+    expect(refused({}, parentCss, parent, 'text-align-last: right on p,')).toBe(true);
+    expect(refused({ stateRegionAncestorsDropped: true }, parentCss, parent, 'text-align-last: right on p,')).toBe(false);
+    // The child inherits what the parent's hover sets.
+    expect(refused({}, '.p:hover { text-align-last: right; }', parent, 'text-align-last: right on c,')).toBe(true);
+    // An absolute box reads its fieldset's legend, beside it; only the legend's hover renders it.
+    const fieldset = (r: Body): ElementNode[] => [{ ...div(r, 'fs', ['fs'], [{ ...div(r, 'l', ['l'], [text(r, 'lt', 'XX')]), tag: 'legend' } as ElementNode, div(r, 'ab', ['ab'])]), tag: 'fieldset' } as ElementNode];
+    const fieldsetCss = '.fs { position: relative; } .ab { position: absolute; top: 5px; width: 10px; height: 10px; } .l { float: left; } .l:hover { float: none; }';
+    expect(refused({}, fieldsetCss, fieldset, 'top on the absolutely positioned ab')).toBe(true);
+    expect(refused({ stateRegionReadsIgnored: true }, fieldsetCss, fieldset, 'top on the absolutely positioned ab')).toBe(false);
+    // An img keeps its refused ::after beside the tree, so a sibling's hover changes that and leaves the img's own props the case's.
+    const img = (r: Body): ElementNode[] => [div(r, 'a', ['a']), { ...div(r, 'i', ['i']), tag: 'img' } as ElementNode];
+    const imgCss = '.a:hover { padding-left: 1px; } .a:hover + .i::after { content: "x"; }';
+    expect(refused({}, imgCss, img, 'content: "x" on i::after')).toBe(true);
+    expect(refused({ stateRegionSideTablesIgnored: true }, imgCss, img, 'content: "x" on i::after')).toBe(false);
+  });
+
   it('refuses direction in an interaction rule; :active and :focus-within compile, and :target stays refused', () => {
     expect(errors(compile({}, `${BODY}.a:hover { direction: rtl; }`).diagnostics)).toEqual(['DRAGON_UNSUPPORTED_SELECTOR direction in a rule that tests :hover, :active, :focus or :focus-visible is not supported: direction is resolved before the interaction states']);
     expect(errors(compile({}, `${BODY}.a:active { width: 1px; }`).diagnostics)).toEqual([]);

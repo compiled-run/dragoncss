@@ -14,7 +14,7 @@
 // the Chrome steps and lanes-host on different machines.
 // A skipped step's outputs are not judged, so only the whole split reaches a fixed point.
 // Device lanes are never run: lanes-host rewrites only the host rows of lanes.json and keeps device records that are still current.
-import { execFileSync, spawn, spawnSync } from 'node:child_process';
+import { execFile, execFileSync, spawn, spawnSync } from 'node:child_process';
 import { createHash } from 'node:crypto';
 import { createWriteStream, existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, realpathSync, renameSync, rmSync, statSync, unlinkSync, writeFileSync, copyFileSync } from 'node:fs';
 import { tmpdir, totalmem } from 'node:os';
@@ -472,15 +472,29 @@ export function checkTrace(step: Step, inputs: Inputs, tree: Tree, lines: readon
  * A recorded run: the outputs it left, and whether they may be restored without running (it wrote all of them, read none). ms is
  * how long the run took, which orders the next run's steps (longest first); entries recorded before it have none.
  */
-/** ms: the run's time; peak: the bytes its Node processes held at their peaks, added up (tracePeak). */
-export type Entry = { readonly outputs: Readonly<Record<string, string>>; readonly restorable: boolean; readonly inputs: Readonly<Record<string, string>>; readonly ms?: number; readonly peak?: number };
+/**
+ * ms: the run's time; peak: the bytes its Node processes held at their peaks, added up (tracePeak); treePeak: the most its whole
+ * process tree (Chrome too) held at once, sampled (RunResult.treePeak).
+ */
+export type Entry = { readonly outputs: Readonly<Record<string, string>>; readonly restorable: boolean; readonly inputs: Readonly<Record<string, string>>; readonly ms?: number; readonly peak?: number; readonly treePeak?: number };
 
 export type Store = {
   readonly get: (step: string, key: string) => Entry | null;
   readonly put: (step: string, key: string, entry: Entry) => void;
   /** The most recently recorded entry of the step, to name what changed. */
   readonly latest: (step: string) => Entry | null;
+  /** The step's most recently recorded entries, newest first, at most n. */
+  readonly recent: (step: string, n: number) => readonly Entry[];
 };
+
+/** How many of a step's recorded runs its memory need is the highest of: one step's peak varied 2.5 to 3.3 GiB (tw-sweep, batch 81). */
+export const PEAK_RUNS = 5;
+
+/** A step's memory need: the highest whole-tree peak of its recent runs, or null when none recorded one (it runs alone). */
+export function memoryNeed(store: Store, step: string): number | null {
+  const peaks = store.recent(step, PEAK_RUNS).flatMap((e) => (e.treePeak === undefined ? [] : [e.treePeak]));
+  return peaks.length === 0 ? null : Math.max(...peaks);
+}
 
 /** An entry file that is not in the expected shape is no entry: the step runs. */
 export function parseEntry(text: string): Entry | null {
@@ -491,11 +505,29 @@ export function parseEntry(text: string): Entry | null {
     return null;
   }
   if (typeof v !== 'object' || v === null) return null;
-  const e = v as { version?: unknown; outputs?: unknown; restorable?: unknown; inputs?: unknown; ms?: unknown; peak?: unknown };
+  const e = v as { version?: unknown; outputs?: unknown; restorable?: unknown; inputs?: unknown; ms?: unknown; peak?: unknown; treePeak?: unknown };
   const isMap = (m: unknown): m is Record<string, string> => typeof m === 'object' && m !== null && !Array.isArray(m) && Object.values(m).every((b) => typeof b === 'string' && /^[0-9a-f]{40,64}$/.test(b));
   if (e.version !== 2 || !isMap(e.outputs) || !isMap(e.inputs) || typeof e.restorable !== 'boolean') return null;
   const count = (n: unknown): n is number => typeof n === 'number' && Number.isFinite(n) && n >= 0;
-  return { outputs: e.outputs, restorable: e.restorable, inputs: e.inputs, ...(count(e.ms) ? { ms: e.ms } : {}), ...(count(e.peak) ? { peak: e.peak } : {}) };
+  return { outputs: e.outputs, restorable: e.restorable, inputs: e.inputs, ...(count(e.ms) ? { ms: e.ms } : {}), ...(count(e.peak) ? { peak: e.peak } : {}), ...(count(e.treePeak) ? { treePeak: e.treePeak } : {}) };
+}
+
+/** The resident bytes of root and every process under it, from `ps -A -o pid=,ppid=,rss=` (rss in KiB); 0 when root is gone. */
+export function treeRss(table: string, root: number): number {
+  const rows = table.split('\n').map((l) => l.trim().split(/\s+/).map(Number)).filter((r) => r.length === 3 && r.every(Number.isFinite)) as [number, number, number][];
+  const kids = new Map<number, number[]>();
+  for (const [pid, ppid] of rows) kids.set(ppid, [...(kids.get(ppid) ?? []), pid]);
+  const rss = new Map(rows.map(([pid, , kib]) => [pid, kib * 1024]));
+  let total = 0;
+  const seen = new Set<number>();
+  const visit = (pid: number): void => {
+    if (seen.has(pid)) return;
+    seen.add(pid);
+    total += rss.get(pid) ?? 0;
+    for (const k of kids.get(pid) ?? []) visit(k);
+  };
+  if (rss.has(root)) visit(root);
+  return total;
 }
 
 /** A step's peak memory from its trace: the M lines of its Node processes added up (an upper bound), or null without one. */
@@ -519,13 +551,15 @@ export function fileStore(dir: string): Store {
         rmSync(tmp, { force: true });
       }
     },
-    latest: (step) => {
-      const d = join(dir, step);
-      if (!existsSync(d)) return null;
-      const files = readdirSync(d).filter((f) => f.endsWith('.json')).map((f) => ({ f, t: statSync(join(d, f)).mtimeMs })).sort((a, b) => b.t - a.t);
-      return files.length === 0 ? null : parseEntry(readFileSync(join(d, files[0]!.f), 'utf8'));
-    },
+    latest: (step) => newest(step, 1)[0] ?? null,
+    recent: (step, n) => newest(step, n),
   };
+  function newest(step: string, n: number): Entry[] {
+    const d = join(dir, step);
+    if (!existsSync(d)) return [];
+    const files = readdirSync(d).filter((f) => f.endsWith('.json')).map((f) => ({ f, t: statSync(join(d, f)).mtimeMs })).sort((a, b) => b.t - a.t);
+    return files.slice(0, n).flatMap(({ f }) => parseEntry(readFileSync(join(d, f), 'utf8')) ?? []);
+  }
 }
 
 /** Deletes entries older than maxAgeDays (their blobs may have been pruned by git gc by then). */
@@ -557,6 +591,8 @@ export type RunResult = {
   readonly trace: readonly string[];
   /** Of the given output paths, the ones written or created since the run started. */
   readonly touched: (paths: readonly string[]) => ReadonlySet<string>;
+  /** The most the step's whole process tree, Chrome too, held at once; undefined when it was not sampled. */
+  readonly treePeak?: number;
 };
 
 export type Io = {
@@ -580,8 +616,8 @@ export type Options = { readonly force: boolean; readonly check: boolean; readon
 
 const GIB = 1024 ** 3;
 /**
- * Memory a run leaves beside its steps' recorded peaks: the system's, and each step's Chrome, which the tracer does not see
- * (pixel-capture's three pages held 0.65 GiB, measured 2026-11-30). On the 7 GiB macOS runner the steps get 5 GiB: one of
+ * Memory a run leaves beside its steps' needs (memoryNeed, whose whole-tree peaks count each step's Chrome since batch 81, when
+ * tw-sweep's 3.3 GiB and two Chrome steps beside it made vectors miss a 30 s page load). On the 7 GiB macOS runner the steps get 5 GiB: one of
  * pixel-capture, glyph-b3 or tw-sweep (2.9 to 4.4 GiB each at 3 cores) at a time. Run together they made the runner swap,
  * and a page that loads in 30 ms missed pixel-capture's 30 s load (batch 48, run 46531190583).
  */
@@ -630,9 +666,9 @@ export async function regen(steps: readonly Step[], opts: Options, io: Io, maxPa
   // Each step's last recorded run time: of the steps free to start, the longest starts first, so a long step near the end of the
   // list (tw-sweep) does not start last and run on alone after the rest have finished. No record counts as 0 (list order).
   const cost = new Map(steps.map((s) => [s.name, io.store.latest(s.name)?.ms ?? 0]));
-  // Each step's last recorded peak memory, kept current as steps run: with opts.memory a step starts beside running ones only
-  // when the peaks fit, and a step with no recorded peak runs alone.
-  const peaks = new Map(steps.map((s) => [s.name, io.store.latest(s.name)?.peak ?? null]));
+  // Each step's memory need (memoryNeed), raised as steps run: with opts.memory a step starts beside running ones only when the
+  // needs fit, and a step with no recorded whole-tree peak runs alone.
+  const peaks = new Map(steps.map((s) => [s.name, memoryNeed(io.store, s.name)]));
   // Recorded entries (step and key) whose restore found a blob missing: the step runs instead.
   const unrestorable = new Set<string>();
   const start = io.snapshot();
@@ -688,7 +724,9 @@ export async function regen(steps: readonly Step[], opts: Options, io: Io, maxPa
       for (const p of changed) touched.add(p);
       const outputs = outputsOf(s, tree);
       const peak = r === null ? null : tracePeak(r.trace);
-      if (peak !== null) peaks.set(s.name, peak);
+      // Samples can miss a spike between them that the Node processes' own maxima record.
+      const treePeak = r?.treePeak === undefined ? null : Math.max(r.treePeak, peak ?? 0);
+      if (treePeak !== null) peaks.set(s.name, Math.max(treePeak, peaks.get(s.name) ?? 0));
       if (r !== null) {
         const check = checkTrace(s, before, tree, r.trace, io.roots);
         if (check.problems.length > 0) return `${s.name} read files its cache key does not cover; add them to its reads (or packages) in scripts/regen.ts:\n  ${check.problems.slice(0, 40).join('\n  ')}`;
@@ -696,14 +734,14 @@ export async function regen(steps: readonly Step[], opts: Options, io: Io, maxPa
         const afterInputs = inputsOf(s, tree);
         if (afterInputs.key !== before.key) io.log(`${s.name}: its inputs changed while it ran; not recorded, it runs again next pass`);
         else {
-          const entry: Entry = { outputs, restorable: !check.readOwn && untouched.length === 0, inputs: before.blobs, ms: io.now() - ts, ...(peak === null ? {} : { peak }) };
+          const entry: Entry = { outputs, restorable: !check.readOwn && untouched.length === 0, inputs: before.blobs, ms: io.now() - ts, ...(peak === null ? {} : { peak }), ...(treePeak === null ? {} : { treePeak }) };
           io.store.put(s.name, before.key, entry);
           session.set(`${s.name}\0${before.key}`, entry);
         }
       }
       const ms = io.now() - ts;
       records.push({ pass, step: s.name, action, ms, changed: changed.length, why: reason });
-      io.log(`pass ${pass} ${s.name}: ${action} in ${secs(ms)}${peak === null ? '' : `, peak ${gib(peak)}`}, ${changed.length} files changed (${reason})`);
+      io.log(`pass ${pass} ${s.name}: ${action} in ${secs(ms)}${peak === null ? '' : `, peak ${gib(peak)}`}${treePeak === null ? '' : `, with its processes ${gib(treePeak)}`}, ${changed.length} files changed (${reason})`);
       return null;
     };
     const waited = new Set<string>();
@@ -716,7 +754,7 @@ export async function regen(steps: readonly Step[], opts: Options, io: Io, maxPa
       if (need !== null && sum !== null && sum + need <= opts.memory) return true;
       if (!waited.has(s.name)) {
         waited.add(s.name);
-        const state = need === null ? 'no recorded peak, so it runs alone' : sum === null ? `a running step has no recorded peak (${[...running.keys()].join(', ')})` : `its ${gib(need)} and the ${gib(sum)} of ${[...running.keys()].join(', ')} exceed ${gib(opts.memory)}`;
+        const state = need === null ? 'no recorded whole-tree peak, so it runs alone' : sum === null ? `a running step has no recorded whole-tree peak (${[...running.keys()].join(', ')})` : `its ${gib(need)} and the ${gib(sum)} of ${[...running.keys()].join(', ')} exceed ${gib(opts.memory)}`;
         io.log(`pass ${pass} ${s.name}: waits for memory: ${state}`);
       }
       return false;
@@ -963,9 +1001,18 @@ export function localIo(root: string, storeDir: string, logDir: string, machine:
         const out = createWriteStream(logFile);
         const started = Date.now();
         let settled = false;
+        // The step's whole process tree, Chrome too, sampled twice a second: the trace's M lines see its Node processes only.
+        let treePeak = 0;
+        const sample = (): void => {
+          execFile('ps', ['-A', '-o', 'pid=,ppid=,rss='], (err, table) => {
+            if (err === null && child.pid !== undefined) treePeak = Math.max(treePeak, treeRss(table, child.pid));
+          });
+        };
+        const sampler = setInterval(sample, 500);
         const finish = (code: number, note: string): void => {
           if (settled) return;
           settled = true;
+          clearInterval(sampler);
           out.end(note, () => {
             let trace: string[];
             try {
@@ -975,7 +1022,7 @@ export function localIo(root: string, storeDir: string, logDir: string, machine:
             }
             rmSync(traceDir, { recursive: true, force: true });
             const touched = (paths: readonly string[]): Set<string> => new Set(paths.filter((p) => existsSync(join(root, p)) && statSync(join(root, p)).mtimeMs >= started - 1));
-            done({ code, log: readFileSync(logFile, 'utf8'), trace, touched });
+            done({ code, log: readFileSync(logFile, 'utf8'), trace, touched, ...(treePeak > 0 ? { treePeak } : {}) });
           });
         };
         // Steps reuse Chrome's output for pages they rendered before (packages/parity/src/chrome-memo.ts) unless told not to.

@@ -22,6 +22,9 @@ import { adjustLineClampDisplay } from './line-clamp.ts';
 import { cascadeElement } from './cascade.ts';
 import { attachedDeclarations } from './style-attribute.ts';
 import type { ResolveEnvironment, ResolvedValue } from './computed.ts';
+import { valueToString } from './computed.ts';
+import type { VarScope } from './variables.ts';
+import { resolveCurrentColor } from './variables.ts';
 import { appearanceDisplay, blockifyRoot, computeFontStyleLonghands, computeGridLengths, computeInheritedMathLengths, computeJustifyItems, computeLengths, computeLetterSpacing, computeLists, computeOverflowPair, computeWordSpacing, declaredUserAgentValue, initialValue, pxOf, parseValueText, substituteVariables, synthesizesSmallCaps, userAgentValue } from './computed.ts';
 import { BACKDROP_TAG, MARKER_TAG, uaTagOf } from './elements.ts';
 import { generatedElement, generatedText, generatedTextNode, hostRefusal } from './generated.ts';
@@ -294,6 +297,14 @@ export function blockInInlineChild(k: ResolvedElement | { readonly kind: 'text';
 /** css-variables-1 §2: every resolved element's computed custom properties (ANIM-v substitutes transition and animation values with them). */
 const RESOLVED_CUSTOMS = new WeakMap<ResolvedElement, CustomProperties>();
 
+/** Each resolved element's registered custom property values Dragon refuses to compute after substitution, by declaration. */
+const RESOLVED_CUSTOM_REFUSALS = new WeakMap<ResolvedElement, ReadonlyMap<Declaration, string>>();
+
+/** The registered custom property values an element resolveTree returned refuses to compute; none for any other element. */
+export function customRefusalsOf(el: ResolvedElement): ReadonlyMap<Declaration, string> {
+  return RESOLVED_CUSTOM_REFUSALS.get(el) ?? new Map();
+}
+
 /** The computed custom properties of an element resolveTree returned; a compiler error for any other element. */
 export function resolvedCustoms(el: ResolvedElement): CustomProperties {
   const c = RESOLVED_CUSTOMS.get(el);
@@ -386,7 +397,7 @@ function resolveTreeWith(root: LinkedElement, rules: readonly Rule[], faults: Co
     const selects = (r: Rule): boolean => r.selectors.some((sel) => (pseudo !== null ? pseudoSelectorMatches(r, sel, here, pseudo, faults, interaction) : part !== null ? partName !== null && partSelectorMatches(r, sel, here, partName, faults, interaction) : selectorMatches(r, sel, here, here.length - 1, 0, faults, interaction)));
     const cascadePseudo = pseudo === null ? null : { name: pseudo, direction: keywordDirection((parent as ResolvedElement).props.get('direction') as ResolvedValue) };
     const cascadePart = part === null ? null : { name: PART_PSEUDO[part], direction: keywordDirection((parent as ResolvedElement).props.get('direction') as ResolvedValue) };
-    const { winners, matched, scope } = cascadeElement(applying(pseudo === null ? rules : (rulesOf.get(pseudo) as readonly Rule[]), chain, pseudo === null && part === null ? el : null, selects), here, faults, directionContext(parent, faults, environment), parent === null ? new Map() : (customsOf.get(parent) as CustomProperties), interaction, environment.registered, cascadePseudo, cascadePart, pseudo === null && part === null ? attachedDeclarations(el) : undefined);
+    const { winners, matched, scope, customRefusals } = cascadeElement(applying(pseudo === null ? rules : (rulesOf.get(pseudo) as readonly Rule[]), chain, pseudo === null && part === null ? el : null, selects), here, faults, directionContext(parent, faults, environment), parent === null ? new Map() : (customsOf.get(parent) as CustomProperties), interaction, environment.registered, cascadePseudo, cascadePart, pseudo === null && part === null ? attachedDeclarations(el) : undefined);
     // Every input of the longhands below; generated boxes and pages with ::-webkit-scrollbar rules are not shared.
     const partHost = chain[chain.length - 1];
     // html.css's nested-list rules read every ancestor, not only the parent the key below names.
@@ -410,7 +421,7 @@ function resolveTreeWith(root: LinkedElement, rules: readonly Rule[], faults: Co
       const rootValue = environment.ua.computed.html[p];
       if (parent === null) return { value: rootValue === undefined ? initialValue(p, environment.ua) : parseValueText(p, rootValue), origin: 'initial', span: null, ...none };
       const pv = parent.props.get(p) as ResolvedValue;
-      return { value: pv.value, origin: 'inherited', span: pv.span, ...none };
+      return { value: pv.value, origin: 'inherited', span: pv.span, ...none, ...(pv.currentColorSource === undefined || p === 'color' ? {} : { currentColorSource: pv.currentColorSource }) };
     };
     const defaultFor = (p: Longhand): ResolvedValue => {
       const ua = userAgentValue(tag, p, environment.ua);
@@ -431,9 +442,21 @@ function resolveTreeWith(root: LinkedElement, rules: readonly Rule[], faults: Co
     if (pseudo === null && part === null && el.tag === 'option' && parent !== null && parent.element.tag === 'select' && parent.element.attributes.has('disabled')) shadowSet.add('color');
     const laterUserAgent = (p: Longhand): boolean =>
       ((p === 'font-weight' || p === 'font-style') && textFontsOf(environment.ua, el.tag)[p] !== undefined) || ((p === 'color' || p === 'text-decoration-line') && isAnyLink(el)) || shadowSet.has(p);
-    for (const p of LONGHANDS) {
+    // css-color-5 §2: a colour function holding currentcolor reads the element's color, its parent's in color itself; the element's
+    // own color is resolved first when a property before it in LONGHANDS (a border colour) needs it.
+    const resolvedHere = new Set<Longhand>();
+    const colorScope: VarScope = {
+      ...scope,
+      currentColor: (p) => {
+        if (p !== 'color') resolveLonghand('color');
+        return colorText((p === 'color' ? fromParent('color') : (props.get('color') as ResolvedValue)).value);
+      },
+    };
+    function resolveLonghand(p: Longhand): void {
+      if (resolvedHere.has(p)) return;
+      resolvedHere.add(p);
       const raw = winners.get(p);
-      const w = raw === undefined ? undefined : substituteVariables(raw, p, el, scope);
+      const w = raw === undefined ? undefined : substituteVariables(raw, p, el, colorScope);
       const inherited = INHERITED.has(p);
       // A refused substitution already blocks every target (computed-checks.ts); it keys no profile row.
       const declared = w === undefined || (w.substitution !== undefined && w.substitution.refusal !== null) ? null : w.value;
@@ -451,7 +474,8 @@ function resolveTreeWith(root: LinkedElement, rules: readonly Rule[], faults: Co
       // revert-layer with no author layer below rolls back to the presentational hints, which sit below every layer (Chrome 145).
       const toHint = reverted && w.value.kind === 'keyword' && w.value.value === 'revert-layer' && hints.has(p);
       if (w !== undefined && !currentColorOnColor && !reverted && !(w.value.kind === 'keyword' && ['inherit', 'initial', 'unset', 'revert', 'revert-layer'].includes(w.value.value))) {
-        props.set(p, { value: w.value, origin: 'author', span: w.declaration.span, ...author });
+        const source = p !== 'color' && w.value.kind === 'color' && raw?.declaration.pending?.currentColor === true ? { currentColorSource: { declaration: raw.declaration, customs: scope.customs } } : {};
+        props.set(p, { value: w.value, origin: 'author', span: w.declaration.span, ...author, ...source });
       } else if (w !== undefined && !reverted && w.value.kind === 'keyword') {
         const kw = w.value.value;
         const useInherit = kw === 'inherit' || currentColorOnColor || ((kw === 'unset' || kw === 'revert' || kw === 'revert-layer') && inherited);
@@ -485,7 +509,8 @@ function resolveTreeWith(root: LinkedElement, rules: readonly Rule[], faults: Co
         props.set(p, { ...(props.get(p) as ResolvedValue), span: w.declaration.span, ...author, ...(hints.has(p) ? {} : { unchanged: true as const }) });
         revertedProps.add(p);
       }
-    }
+        }
+    for (const p of LONGHANDS) resolveLonghand(p);
     const parentFontSize = parent === null ? pxOf(parseValueText('font-size', environment.ua.computed.html['font-size'] as string)) : pxOf((parent.props.get('font-size') as ResolvedValue).value);
     const rootFontSize = resolvedRoot === null ? null : pxOf((resolvedRoot.props.get('font-size') as ResolvedValue).value);
     // The UA em defaults below read the element's computed font-size, so an author em or rem font-size is made px first.
@@ -510,6 +535,14 @@ function resolveTreeWith(root: LinkedElement, rules: readonly Rule[], faults: Co
     // FORM-b: LayoutThemeDefault::AdjustMenuListStyle resets a themed or devolved select's line height (layout_theme_default.cc:222-227).
     if (pseudo === null && part === null && el.tag === 'select' && selectAppearance(props) === 'menulist-button') props.set('line-height', { value: parseValueText('line-height', 'normal'), origin: 'user-agent', span: null, declaration: null, declared: null, losing: [] });
     applyHidden(el, props, defaulted);
+    // The element's color is final only here, after the link, option and text-field defaults above.
+    const ownColor = colorText((props.get('color') as ResolvedValue).value);
+    for (const p of LONGHANDS) {
+      const set = props.get(p) as ResolvedValue;
+      if (set.currentColorSource === undefined) continue;
+      const r = resolveCurrentColor(set.currentColorSource, p, ownColor);
+      if (r !== null) props.set(p, { ...set, value: r.value, ...(set.origin === 'author' ? { declaration: r.declaration, declared: r.value, substitution: r.substitution } : {}) });
+    }
     for (const p of LONGHANDS) {
       const set = props.get(p) as ResolvedValue;
       if (faults.colourOnly && set.origin !== 'inherited' && set.value.kind === 'color') {
@@ -558,6 +591,7 @@ function resolveTreeWith(root: LinkedElement, rules: readonly Rule[], faults: Co
     };
     if (resolvedRoot === null) resolvedRoot = self;
     customsOf.set(self, scope.customs);
+    if (customRefusals.size > 0) RESOLVED_CUSTOM_REFUSALS.set(self, customRefusals);
     // FORM-b: a textarea's children are its value's text, which its inner editor holds; they are not boxes of their own.
     const textarea = pseudo === null && part === null && el.tag === 'textarea';
     const menulist = pseudo === null && part === null && el.tag === 'select';
@@ -950,6 +984,11 @@ const STYLE_OF_WIDTH: ReadonlyMap<Longhand, Longhand> = new Map<Longhand, Longha
   ...(['top', 'right', 'bottom', 'left'] as const).map((s): [Longhand, Longhand] => [`border-${s}-width` as Longhand, `border-${s}-style` as Longhand]),
   ['outline-width' as Longhand, 'outline-style' as Longhand],
 ]);
+/** Chrome mixes from its float colour, not the six-digit computed string; nine digits carry a float32 exactly. */
+function colorText(v: CssValue): string {
+  return v.kind === 'color' && v.web !== undefined ? v.web : valueToString(v);
+}
+
 function inheritComputed(p: Longhand, fromParent: (p: Longhand) => ResolvedValue): ResolvedValue {
   const r = fromParent(p);
   const style = STYLE_OF_WIDTH.get(p);

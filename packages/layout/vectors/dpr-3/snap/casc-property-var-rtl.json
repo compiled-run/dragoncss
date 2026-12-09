@@ -1,0 +1,178 @@
+{
+ "platform": "darwin-arm64",
+ "devicePixelRatio": 3,
+ "input": [
+  {
+   "id": "html",
+   "parent": null,
+   "x": 0,
+   "y": 0,
+   "width": 76800,
+   "height": 11520
+  },
+  {
+   "id": "body",
+   "parent": "html",
+   "x": 0,
+   "y": 0,
+   "width": 76800,
+   "height": 11136
+  },
+  {
+   "id": "a",
+   "parent": "body",
+   "x": 72960,
+   "y": 0,
+   "width": 3840,
+   "height": 1536
+  },
+  {
+   "id": "c",
+   "parent": "a",
+   "x": -768,
+   "y": 0,
+   "width": 4608,
+   "height": 1536
+  },
+  {
+   "id": "b",
+   "parent": "body",
+   "x": 72960,
+   "y": 1920,
+   "width": 3840,
+   "height": 1536
+  },
+  {
+   "id": "d",
+   "parent": "body",
+   "x": 72960,
+   "y": 3840,
+   "width": 3840,
+   "height": 1536
+  },
+  {
+   "id": "e",
+   "parent": "body",
+   "x": 72960,
+   "y": 5760,
+   "width": 3840,
+   "height": 1536
+  },
+  {
+   "id": "f",
+   "parent": "e",
+   "x": -768,
+   "y": 0,
+   "width": 4608,
+   "height": 1536
+  },
+  {
+   "id": "h",
+   "parent": "body",
+   "x": 72960,
+   "y": 7680,
+   "width": 3840,
+   "height": 1536
+  },
+  {
+   "id": "w",
+   "parent": "body",
+   "x": 72960,
+   "y": 9600,
+   "width": 3840,
+   "height": 1536
+  }
+ ],
+ "output": [
+  {
+   "id": "html",
+   "left": 0,
+   "top": 0,
+   "right": 1200,
+   "bottom": 180,
+   "width": 1200,
+   "height": 180
+  },
+  {
+   "id": "body",
+   "left": 0,
+   "top": 0,
+   "right": 1200,
+   "bottom": 174,
+   "width": 1200,
+   "height": 174
+  },
+  {
+   "id": "a",
+   "left": 1140,
+   "top": 0,
+   "right": 1200,
+   "bottom": 24,
+   "width": 60,
+   "height": 24
+  },
+  {
+   "id": "c",
+   "left": 1128,
+   "top": 0,
+   "right": 1200,
+   "bottom": 24,
+   "width": 72,
+   "height": 24
+  },
+  {
+   "id": "b",
+   "left": 1140,
+   "top": 30,
+   "right": 1200,
+   "bottom": 54,
+   "width": 60,
+   "height": 24
+  },
+  {
+   "id": "d",
+   "left": 1140,
+   "top": 60,
+   "right": 1200,
+   "bottom": 84,
+   "width": 60,
+   "height": 24
+  },
+  {
+   "id": "e",
+   "left": 1140,
+   "top": 90,
+   "right": 1200,
+   "bottom": 114,
+   "width": 60,
+   "height": 24
+  },
+  {
+   "id": "f",
+   "left": 1128,
+   "top": 90,
+   "right": 1200,
+   "bottom": 114,
+   "width": 72,
+   "height": 24
+  },
+  {
+   "id": "h",
+   "left": 1140,
+   "top": 120,
+   "right": 1200,
+   "bottom": 144,
+   "width": 60,
+   "height": 24
+  },
+  {
+   "id": "w",
+   "left": 1140,
+   "top": 150,
+   "right": 1200,
+   "bottom": 174,
+   "width": 60,
+   "height": 24
+  }
+ ]
+}

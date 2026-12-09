@@ -3,7 +3,8 @@
 // exist at ios 2 and 3 and android 2, 3 and 2.625 with identical CSS-longhand coverage per node; color-border-sides node long
 // expects its initial borders as 3 device px; the generated sources hold no stylesheet text, selector, class name or JSON decoding.
 import { describe, expect, it } from 'vitest';
-import { cssCoverage, emitAndroidViewsCases, emitNativeSupport, emitUikitCases, expectedDump, nativeLayoutProjection, webClassMap } from 'dragon';
+import { cssCoverage, emitAndroidViewsCases, emitNativeSupport, emitUikitCases, expectedDump, interactionPartitionOf, nativeLayoutProjection, webClassMap } from 'dragon';
+import { interactionCandidates } from '../src/interaction-cases.ts';
 import { declaredLayoutCaseCount, MILESTONE_1_LAYOUT_CASES } from '../src/case-count.ts';
 import { atDpr, layoutCases } from '../src/dpr.ts';
 import { readHtmlFixture } from '../src/fixture-reader.ts';
@@ -22,6 +23,12 @@ describe('the native generation compile (derive mode, ios and android)', () => {
     expect(cases.length + shapedCaseIds().size).toBe(layoutCases().reduce((n, f) => n + f.cases.length, 0));
     expect(cases.length + shapedCaseIds().size).toBe(declaredLayoutCaseCount());
     expect(cases.length).toBeGreaterThanOrEqual(MILESTONE_1_LAYOUT_CASES);
+  });
+  it('builds for the interaction groups, without every case, the device cases of each fixture and direction with an interaction state', () => {
+    const at = (n: (typeof cases)[number]): string => `${n.spec.id}\0${n.case.environment.direction}`;
+    const withStates = new Set(cases.filter((n) => (interactionPartitionOf(n.compiled, n.case.assignment)?.states.length ?? 0) > 0).map(at));
+    expect(withStates.size).toBeGreaterThan(0);
+    expect(interactionCandidates().map((n) => n.case.id)).toEqual(cases.filter((n) => withStates.has(at(n))).map((n) => n.case.id));
   });
   it('its layout input deep-equals nativeLayoutProjection of the enforced { ios, web } compile for every case', () => {
     let equal = 0;

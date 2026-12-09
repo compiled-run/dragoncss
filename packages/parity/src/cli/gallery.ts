@@ -114,7 +114,7 @@ async function deviceColumn(target: NativeTarget): Promise<{ readonly column: Ga
     let origin: readonly [number, number] = [0, 0];
     await captureInBatches(cap, ids, BATCH, spec.name, async (batch, index) => {
       const runFile = runFileText(batch.map((id) => ({ id, points: casePoints((byId.get(id) as NativeCase).programs[backend], viewport, dpr) })), true);
-      const r = await runApp(dev, artifact, { runFile, caseCount: batch.length, outDir: runDir(index), onHold: async (_id, shot) => void (await shot()) });
+      const r = await runApp(dev, artifact, { runFile, caseCount: batch.length, outDir: runDir(index), hold: { ids: new Set(batch), on: async (_id, shot) => void (await shot()) } });
       origin = r.record.rootOriginPx;
       const found = [r.record.scale !== dpr ? `the app ran at scale ${r.record.scale}, the device profile ${dpr}` : null, r.error].filter((x) => x !== null);
       log(`${spec.name}: batch ${index + 1} of ${Math.ceil(ids.length / BATCH)} held and taken`);
