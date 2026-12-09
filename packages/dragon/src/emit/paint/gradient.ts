@@ -31,7 +31,7 @@ const lengthPct = (lang: Lang, v: { unit: string; value: number }): string => `L
 /** A translated GradientImage constructor call. */
 function gradientImage(lang: Lang, g: LoweredGradient): string {
   const stops = g.stops.map((s) => `CssStop(${color(s.color)}, ${str(lang, s.unit)}, ${num(s.value)})`);
-  return `GradientImage(${g.radial}, ${g.repeating}, ${str(lang, g.direction)}, ${num(g.angleDeg)}, ${num(g.slope)}, ${str(lang, g.sideX)}, ${str(lang, g.sideY)}, ${g.circle}, ${str(lang, g.extent)}, ${lengthPct(lang, g.radiusX)}, ${lengthPct(lang, g.radiusY)}, ${lengthPct(lang, g.centerX)}, ${lengthPct(lang, g.centerY)}, ${arr(lang, 'CssStop', stops)})`;
+  return `GradientImage(${g.radial}, ${g.repeating}, ${str(lang, g.direction)}, ${num(g.angleDeg)}, ${num(g.slope)}, ${str(lang, g.sideX)}, ${str(lang, g.sideY)}, ${g.circle}, ${str(lang, g.extent)}, ${lengthPct(lang, g.radiusX)}, ${lengthPct(lang, g.radiusY)}, ${lengthPct(lang, g.centerX)}, ${lengthPct(lang, g.centerY)}, ${arr(lang, 'CssStop', stops)}, ${g.oklab})`;
 }
 
 /** A translated BackgroundLayer constructor call. */

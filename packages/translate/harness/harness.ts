@@ -2370,7 +2370,7 @@ function gradStop(v: JsonValue, path: string): CssStop {
   return { color: gradColor(field(o, 'color', path), `${path}.color`), unit: lit(field(o, 'unit', path), ['auto', 'percent', 'px'], `${path}.unit`) as 'auto' | 'percent' | 'px', value: numField(o, 'value', path) };
 }
 
-const GRADIENT_KEYS: readonly string[] = ['radial', 'repeating', 'direction', 'angleDeg', 'slope', 'sideX', 'sideY', 'circle', 'extent', 'radiusX', 'radiusY', 'centerX', 'centerY', 'stops'];
+const GRADIENT_KEYS: readonly string[] = ['radial', 'repeating', 'direction', 'angleDeg', 'slope', 'sideX', 'sideY', 'circle', 'extent', 'radiusX', 'radiusY', 'centerX', 'centerY', 'stops', 'oklab'];
 
 function gradImage(v: JsonValue, path: string): GradientImage {
   const o = obj(v, GRADIENT_KEYS, path);
@@ -2394,6 +2394,7 @@ function gradImage(v: JsonValue, path: string): GradientImage {
     centerX: gradLength(field(o, 'centerX', path), `${path}.centerX`),
     centerY: gradLength(field(o, 'centerY', path), `${path}.centerY`),
     stops,
+    oklab: bool(field(o, 'oklab', path), `${path}.oklab`),
   };
 }
 

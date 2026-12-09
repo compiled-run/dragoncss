@@ -61,6 +61,8 @@ export type GradientSpec = {
   readonly centerX: LengthPct;
   readonly centerY: LengthPct;
   readonly stops: readonly StopSpec[];
+  /** css-images-4 §3.1: in oklab; every other <color-interpolation-method> is refused. */
+  readonly oklab: boolean;
 };
 
 /** url: the image's URL as written (css-tree's decoded Url value); images/compile.ts resolves it to build-time bytes (BG2-u, R10). */
@@ -251,17 +253,29 @@ function stops(groups: readonly CssNode[][], fn: CssNode): Item<StopSpec[]> {
 
 const BASE: Omit<GradientSpec, 'radial' | 'repeating' | 'stops'> = {
   direction: 'default', angleDeg: 0, sideX: 'none', sideY: 'none', circle: false, extent: 'farthest-corner',
-  radiusX: { unit: 'px', value: 0 }, radiusY: { unit: 'px', value: 0 }, centerX: { unit: 'percent', value: 50 }, centerY: { unit: 'percent', value: 50 },
+  radiusX: { unit: 'px', value: 0 }, radiusY: { unit: 'px', value: 0 }, centerX: { unit: 'percent', value: 50 }, centerY: { unit: 'percent', value: 50 }, oklab: false,
 };
 
-/** A linear or radial gradient function (css-images-3 §3.1-§3.2); conic gradients and interpolation syntax are refused (BG2b). */
+/**
+ * A linear or radial gradient function (css-images-3 §3.1-§3.2, with css-images-4's in oklab before or after the direction or
+ * shape); conic gradients and the other interpolation methods are refused (BG2b).
+ */
 export function gradient(fn: CssNode): Item<GradientSpec> {
+  const all = commaItems(children(fn));
+  const first = all[0] as CssNode[];
+  const at = first.findIndex((t) => ident(t) === 'in');
+  if (at < 0) return gradientOf(fn, all);
+  if (ident(first[at + 1]) !== 'oklab' || (at !== 0 && at !== first.length - 2)) return no(fn, `color interpolation methods other than in oklab are not supported (${BG2B}, after COL4)`);
+  const rest = [...first.slice(0, at), ...first.slice(at + 2)];
+  const g = gradientOf(fn, rest.length === 0 ? all.slice(1) : [rest, ...all.slice(1)]);
+  return g.ok ? ok({ ...g.value, oklab: true }) : g;
+}
+
+function gradientOf(fn: CssNode, groups: readonly CssNode[][]): Item<GradientSpec> {
   const name = asciiLower(String(fn['name']));
   const repeating = name.startsWith('repeating-');
   const base = repeating ? name.slice('repeating-'.length) : name;
-  const groups = commaItems(children(fn));
   const head = groups[0] as CssNode[];
-  if (head.some((t) => ident(t) === 'in')) return no(fn, `color interpolation methods (in <color-space>) are not supported (${BG2B}, after COL4)`);
   if (base === 'linear-gradient') {
     const first = head[0];
     const angle = first === undefined ? null : angleDegrees(first);

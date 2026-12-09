@@ -10,7 +10,7 @@ import { launchChrome } from '../src/chrome.ts';
 import { decodePng } from '../src/pixel-reference.ts';
 
 const ZERO = { unit: 'percent' as const, value: 0 };
-const BASE: Omit<GradientImage, 'stops'> = { radial: false, repeating: false, direction: 'default', angleDeg: 180, slope: 0, sideX: 'none', sideY: 'none', circle: false, extent: 'farthest-corner', radiusX: { unit: 'px', value: 0 }, radiusY: { unit: 'px', value: 0 }, centerX: { unit: 'percent', value: 50 }, centerY: { unit: 'percent', value: 50 } };
+const BASE: Omit<GradientImage, 'stops'> = { radial: false, repeating: false, direction: 'default', angleDeg: 180, slope: 0, sideX: 'none', sideY: 'none', circle: false, extent: 'farthest-corner', radiusX: { unit: 'px', value: 0 }, radiusY: { unit: 'px', value: 0 }, centerX: { unit: 'percent', value: 50 }, centerY: { unit: 'percent', value: 50 }, oklab: false };
 const black = (alpha: number): StopColor => ({ r: 0, g: 0, b: 0, alpha });
 const stop = (alpha: number, unit: 'auto' | 'percent' = 'auto', value = 0) => ({ color: black(alpha), unit, value });
 
