@@ -57,6 +57,12 @@ function firstHost(nodes: readonly TreeNode[], hostTopLayer: boolean, pseudo: st
   return null;
 }
 
+/** Preflight's ::-webkit-search-decoration { appearance: none }: Chrome 145 draws no box for the part (parity search-decoration.test.ts). */
+function changesNothing(r: Rule): boolean {
+  return r.selectors.length > 0 && r.selectors.every((s) => s.pseudoElement?.kind === 'static-empty' && s.pseudoElement.name === '-webkit-search-decoration')
+    && r.declarations.length > 0 && r.declarations.every((d) => d.important !== true && d.longhands.length > 0 && d.longhands.every((l) => l.property === 'appearance' && l.value.kind === 'keyword' && l.value.value === 'none'));
+}
+
 /** The package that owns a statically empty pseudo-element once a host exists. */
 const ownerOf = (name: string): string => (name === 'backdrop' ? 'the top-layer package for dialog and popover' : 'the form-control package FORM');
 
@@ -67,7 +73,7 @@ const ownerOf = (name: string): string => (name === 'backdrop' ? 'the top-layer 
  */
 export function checkStaticEmptyHosts(rules: readonly Rule[], templates: readonly (readonly TreeNode[])[], faults: CompilerFaults, diagnostics: Diagnostic[], hostTopLayer = false): void {
   if (faults.staticEmptyIgnoresHost) return;
-  const selectors = rules.flatMap((r) => r.selectors).filter((s) => s.pseudoElement !== null && s.pseudoElement.kind === 'static-empty');
+  const selectors = rules.filter((r) => !changesNothing(r)).flatMap((r) => r.selectors).filter((s) => s.pseudoElement !== null && s.pseudoElement.kind === 'static-empty');
   if (selectors.length === 0) return;
   for (const s of selectors) {
     const p = s.pseudoElement as SelectorPseudoElement;
