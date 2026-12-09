@@ -239,6 +239,11 @@ describe('interaction states: compile', () => {
     const fieldsetCss = '.fs { position: relative; } .ab { position: absolute; top: 5px; width: 10px; height: 10px; } .l { float: left; } .l:hover { float: none; }';
     expect(refused({}, fieldsetCss, fieldset, 'top on the absolutely positioned ab')).toBe(true);
     expect(refused({ stateRegionReadsIgnored: true }, fieldsetCss, fieldset, 'top on the absolutely positioned ab')).toBe(false);
+    // An img keeps its refused ::after beside the tree, so a sibling's hover changes that and leaves the img's own props the case's.
+    const img = (r: Body): ElementNode[] => [div(r, 'a', ['a']), { ...div(r, 'i', ['i']), tag: 'img' } as ElementNode];
+    const imgCss = '.a:hover { padding-left: 1px; } .a:hover + .i::after { content: "x"; }';
+    expect(refused({}, imgCss, img, 'content: "x" on i::after')).toBe(true);
+    expect(refused({ stateRegionSideTablesIgnored: true }, imgCss, img, 'content: "x" on i::after')).toBe(false);
   });
 
   it('refuses direction in an interaction rule; :active compiles and :focus-within stays refused', () => {

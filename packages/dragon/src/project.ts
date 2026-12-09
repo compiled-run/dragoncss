@@ -15,6 +15,7 @@ import { CanonicalText, canonicalJson, sha256Hex, sha256HexBytes } from './diges
 import { authored, diagnostic, unlocated } from './diagnostics/catalogue.ts';
 import { webrefVersion } from './css/grammar.generated.ts';
 import type { Longhand } from './css/properties.ts';
+import type { SeldR2Faults } from './faults/seld-r2.ts';
 import { PROPERTY_ROLE } from './css/properties.ts';
 import type { ContainerCondition, Declaration, EnclosedRules, LonghandValue, Rule, RuleCondition } from './css/stylesheet.ts';
 import { featureOf, parseStylesheet } from './css/stylesheet.ts';
@@ -61,7 +62,7 @@ import type { PropertySource, Registrations } from './css/at-rules/property.ts';
 import { NO_REGISTRATIONS } from './css/at-rules/property.ts';
 import { registrationsOf } from './analysis/registered.ts';
 import { rankLayers, revertLayerInAtRules } from './analysis/layers.ts';
-import { environmentOf, newResolveMemo, resolveTree, SUPPORTED_TAGS, valueToString } from './analysis/resolve.ts';
+import { environmentOf, hiddenPlaceholderOf, markerOf, newResolveMemo, refusedGenerationOf, resolveTree, selectOptionLabelsOf, selectOptionsOf, SUPPORTED_TAGS, valueToString } from './analysis/resolve.ts';
 import { usedColorScheme } from './css/properties/color-scheme.ts';
 import type { ContainerBand, ContainerRefusals, ContainerUnitRefusals } from './analysis/container-rules.ts';
 import { containerAtoms, containerBand, containerConditionsOf, resolveWithContainers } from './analysis/container-rules.ts';
@@ -1081,14 +1082,30 @@ function checkTextFieldLineGap(root: ResolvedElement, fonts: ProjectFonts | null
 }
 
 const sameText = (a: ResolvedText, b: ResolvedText): boolean =>
-  a.node === b.node && a.text === b.text && a.props === b.props && a.transformRefusal === b.transformRefusal && a.smallCaps === b.smallCaps;
+  a.node === b.node && a.text === b.text && a.props === b.props && a.transformRefusal === b.transformRefusal && a.smallCaps === b.smallCaps && a.variantNumeric === b.variantNumeric;
+
+const sameProps = (a: readonly (ResolvedElement | undefined)[], b: readonly (ResolvedElement | undefined)[]): boolean => a.length === b.length && a.every((x, i) => x?.props === b[i]?.props);
+
+// What resolveTree keeps beside an element rather than in the tree: a ::marker is never shared, so a host with one always differs.
+const sameSideTables = (a: ResolvedElement, b: ResolvedElement): boolean => {
+  const ra = refusedGenerationOf(a);
+  const rb = refusedGenerationOf(b);
+  return sameProps([markerOf(a), hiddenPlaceholderOf(a), ...selectOptionsOf(a), ...selectOptionLabelsOf(a)], [markerOf(b), hiddenPlaceholderOf(b), ...selectOptionsOf(b), ...selectOptionLabelsOf(b)])
+    && ra.length === rb.length
+    && ra.every((r, i) => {
+      const o = rb[i] as (typeof rb)[number];
+      return r.pseudo === o.pseudo && r.reason === o.reason && r.content.span === o.content.span && valueToString(r.content.value) === valueToString(o.content.value);
+    });
+};
 
 /**
- * The elements of an interaction state's tree whose own checks can differ from its case's: each element whose props or text
- * children are not the case's, with its descendants and ancestors. Props are the same object only when every input of the
- * element's longhands is, its parent's props among them (resolve.ts ResolveMemo). null: the trees differ in shape.
+ * The elements of an interaction state's tree whose own checks can differ from its case's: the root, and each element whose props,
+ * text children or side tables (sameSideTables) are not the case's, with its descendants and ancestors. Props are the same object
+ * only when every input of the element's longhands is, its parent's props among them (resolve.ts ResolveMemo). null: the trees
+ * differ in shape.
  */
-function stateRegion(base: ResolvedElement, state: ResolvedElement, ancestors: boolean): Set<ResolvedElement> | null {
+function stateRegion(base: ResolvedElement, state: ResolvedElement, faults: Pick<SeldR2Faults, 'stateRegionAncestorsDropped' | 'stateRegionSideTablesIgnored'>): Set<ResolvedElement> | null {
+  const ancestors = !faults.stateRegionAncestorsDropped;
   const region = new Set<ResolvedElement>();
   const all = (el: ResolvedElement): void => {
     region.add(el);
@@ -1097,7 +1114,7 @@ function stateRegion(base: ResolvedElement, state: ResolvedElement, ancestors: b
   // Whether el or anything under it is in the region.
   const visit = (b: ResolvedElement, s: ResolvedElement): boolean | null => {
     if (b.children.length !== s.children.length) return null;
-    let own = b.props !== s.props;
+    let own = b.props !== s.props || (!faults.stateRegionSideTablesIgnored && !sameSideTables(b, s));
     for (let i = 0; i < b.children.length; i++) {
       const bc = b.children[i] as ResolvedElement | ResolvedText;
       const sc = s.children[i] as ResolvedElement | ResolvedText;
@@ -1121,7 +1138,9 @@ function stateRegion(base: ResolvedElement, state: ResolvedElement, ancestors: b
     if (below && ancestors) region.add(s);
     return below;
   };
-  return visit(base, state) === null ? null : region;
+  if (visit(base, state) === null) return null;
+  region.add(state);
+  return region;
 }
 
 /** A case's used keys with those of every interaction state, for the value checks' context lists. */
@@ -1314,7 +1333,7 @@ function checkCases(linked: Linked, rules: readonly Rule[], targets: readonly Kn
     });
     const interaction = partition.states.map((value, k): InteractionResult => {
       const r = built.resolved[k] as ResolvedElement;
-      const region = stateRegion(resolved, r, !options.faults.stateRegionAncestorsDropped);
+      const region = stateRegion(resolved, r, options.faults);
       // The parity lanes force every candidate to prove the forced-only rows, so only a host that never forces skips them.
       if (!options.hostUnforced || !forcedOnlyFocus(value, partition, [resolved, r])) {
         const used = check(r, region);
