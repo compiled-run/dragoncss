@@ -11,6 +11,7 @@ import { trustCoverageProblems } from '../src/lanes.ts';
 import type { AvdDeviceSpec, DeviceRecord, DeviceSpec, GoldenParts } from '../src/device-run.ts';
 import type { SettleState } from '../src/device-run.ts';
 import { ANDROID_RENDERER, avdDir, dropGolden, deviceRecord, dropSuspect, emulatorArgs, failedAttemptStep, GOLDEN_SNAPSHOT, goldenEnabled, GUEST_TIMEZONE, IOS_SPRINGBOARD_PINS, snapshotLoadFailed, goldenCurrent, goldenKey, goldenKeyFile, springboardPinsToWrite } from '../src/device-run.ts';
+import { pendingHolds } from '../src/device-run.ts';
 import { crashSummary, installWithRetries, ToolingFault, transientInstallFailure, SYSTEMUI_RESTART_AFTER, systemUiRestart } from '../src/device-run.ts';
 import type { ExecResult } from '../src/device-exec.ts';
 import { ANDROID_IMAGE_API, avdKeys, parseWindowFocus, SETTLE_SAMPLES, SETTLE_START, settleStep, settleTimeoutMessage, avdScale, DEVICE_MATRIX, isGlyphPlant, isLinePlant, isPaintPlant, judgeGlyphPlant, judgeLinePlant, LINE_PLANT_CASE, liveProblems, matrixProblems, parseAppRecord, spawnDetached, PLANT_AXIS, PLANT_CASES, PLANT_DEVICES, PLANT_RULES, PLANT_MARGIN_DEVICE_PX, PLANT_SHIFT_DEVICE_PX, PLANT_SHIFT_SPREAD_DEVICE_PX, recordProblems, TEXT_SCALE, TRUST_CASES, VECTOR_DEVICES } from '../src/device-run.ts';
@@ -503,5 +504,18 @@ describe('crashSummary', () => {
   });
   it('without a FATAL EXCEPTION line keeps the last lines, prefixes dropped', () => {
     expect(crashSummary('10-14 03:06:13.912  1  1 E Tag: one\n10-14 03:06:13.913  1  1 E Tag: two\n')).toBe('one\ntwo');
+  });
+});
+
+describe('pendingHolds', () => {
+  const ids = new Set(['mqr-rotate~env~scheme', 'mqr-rotate~env~scheme-back']);
+  it('skips the file an iOS atomic write holds before its rename (device-lanes 48276600301, iPad @2), and takes the hold once it lands', () => {
+    const mid = ['hold-mqr-rotate~env~scheme', 'release-mqr-rotate~env~scheme', 'hold-mqr-rotate~env~scheme-back.sb-05e01212-qgS5KA', 'mqr-rotate~env~scheme@2.json'];
+    expect(pendingHolds(mid, ids, new Set(['mqr-rotate~env~scheme']))).toEqual([]);
+    expect(pendingHolds([...mid.slice(0, 2), 'hold-mqr-rotate~env~scheme-back'], ids, new Set(['mqr-rotate~env~scheme']))).toEqual(['mqr-rotate~env~scheme-back']);
+  });
+  it('takes each case of the run once, and nothing outside it', () => {
+    expect(pendingHolds(['hold-mqr-rotate~env~scheme', 'hold-other', 'done-ios', ''], ids, new Set())).toEqual(['mqr-rotate~env~scheme']);
+    expect(pendingHolds(['hold-mqr-rotate~env~scheme'], ids, new Set(['mqr-rotate~env~scheme']))).toEqual([]);
   });
 });

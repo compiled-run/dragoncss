@@ -1391,9 +1391,14 @@ export type RunOptions = {
   readonly runFile: string;
   readonly caseCount: number;
   readonly outDir: string;
-  /** With the hold flag: called with each case id while the case is on screen; returns when the OS screenshot is taken. */
-  readonly onHold?: (id: string, screenshot: () => Promise<Buffer>) => Promise<void> | void;
+  /**
+   * With the hold flag: the ids of the run's cases, and `on`, called with each while the case is on screen; it returns when the OS
+   * screenshot is taken. Only a hold file named for one of `ids` counts.
+   */
+  readonly hold?: HoldOptions;
 };
+
+export type HoldOptions = { readonly ids: ReadonlySet<string>; readonly on: (id: string, screenshot: () => Promise<Buffer>) => Promise<void> | void };
 
 export type AppRun = { readonly outDir: string; readonly record: AppRecord; readonly error: string | null };
 
@@ -1592,9 +1597,9 @@ export async function runApp(h: DeviceHandle, artifact: string, opts: RunOptions
           const said = existsSync(stderr) ? lastHostLine(readFileSync(stderr, 'utf8')) : null;
           throw new Error(`the iOS host crashed: ${crash.summary} (${crash.path})${said === null ? '' : `; its last stderr line: ${said}`}`);
         }
-        if (opts.onHold !== undefined) {
-          for (const id of pendingHolds(opts.outDir, held)) {
-            await opts.onHold(id, shot(id));
+        if (opts.hold !== undefined) {
+          for (const id of pendingHolds(readdirSync(opts.outDir), opts.hold.ids, held)) {
+            await opts.hold.on(id, shot(id));
             held.add(id);
             writeFileSync(join(opts.outDir, `release-${id}`), 'ok');
           }
@@ -1635,11 +1640,9 @@ export async function runApp(h: DeviceHandle, artifact: string, opts: RunOptions
           console.error(`${h.spec.name}: the Android host crashed (${focus.replace(/\s+/g, ' ')}; ${power.replace(/\s+/g, ' ')}):\n${log.slice(-6000)}`);
           throw new Error(`the Android host crashed: ${crashSummary(log)}`);
         }
-        if (opts.onHold !== undefined) {
-          const listed = adb(h, ['shell', 'ls', remote], 20_000).out.split(/\s+/).filter((f) => f.startsWith('hold-')).map((f) => f.slice('hold-'.length));
-          for (const id of listed) {
-            if (held.has(id)) continue;
-            await opts.onHold(id, () => stableScreenshot(h, join(opts.outDir, `screen-${id}.png`)));
+        if (opts.hold !== undefined) {
+          for (const id of pendingHolds(adb(h, ['shell', 'ls', remote], 20_000).out.split(/\s+/), opts.hold.ids, held)) {
+            await opts.hold.on(id, () => stableScreenshot(h, join(opts.outDir, `screen-${id}.png`)));
             held.add(id);
             adb(h, ['shell', 'touch', `${remote}/release-${id}`]);
           }
@@ -1731,8 +1734,9 @@ export function parseAppRecord(text: string, target: NativeTarget): AppRecord {
   return o as unknown as AppRecord;
 }
 
-function pendingHolds(dir: string, held: ReadonlySet<string>): string[] {
-  return readdirSync(dir).filter((f) => f.startsWith('hold-')).map((f) => f.slice('hold-'.length)).filter((id) => !held.has(id));
+/** The held cases not yet released, from the out dir's file names; iOS's atomic write first names its file hold-<id>.sb-<hex>-<random>. */
+export function pendingHolds(names: readonly string[], ids: ReadonlySet<string>, held: ReadonlySet<string>): string[] {
+  return names.filter((f) => f.startsWith('hold-')).map((f) => f.slice('hold-'.length)).filter((id) => ids.has(id) && !held.has(id));
 }
 
 /** The device record of a run: both scales, window and stage, the root offset, the text scale; and whether the root fits. */
