@@ -27,7 +27,10 @@ import { animCasesOf, animFixtures } from '../packages/parity/src/anim-cases.ts'
 import { animSamples } from '../packages/parity/src/anim-samples.ts';
 import { animCaseReport } from '../packages/parity/src/frame-capture.ts';
 import { animationFeatures, mediaFeatures } from '../packages/dragon/src/internal.ts';
+import { readCompilesOnce } from '../packages/parity/src/native-compile.ts';
 
+// It builds no nativeCases: its lane lists read each layout fixture's native compile once (batch 81's heap).
+readCompilesOnce();
 const browser = await launchChrome();
 const cases: CaseOutcome[] = [];
 try {

@@ -1,7 +1,8 @@
 // The native generation compile, apart from native-host.ts so that shapedCaseIds (text-latin-run.ts) can share it
 // without pulling the native host's toolchain, shim and lane modules into the import closure of every step that lists cases.
-import type { CompilerFaults, Compiled, Environment } from 'dragon';
-import { createProjectWith, NO_FAULTS } from 'dragon';
+import type { Assignment, CompilerFaults, Compiled, Environment } from 'dragon';
+import { createProjectWith, interactionPartitionOf, NO_FAULTS } from 'dragon';
+import { INTERACTION_FORCED } from './fixture-groups/interaction.ts';
 import { fixtureInput } from './cases.ts';
 import { fontMapOf, withFontMapAssets } from './fixture-groups/fonts.ts';
 import { PROJECT_ID } from './fixture-reader.ts';
@@ -37,10 +38,42 @@ export function nativeCompileOnce(spec: FixtureSpec, direction: Environment['dir
   return c;
 }
 
+const interactive = new Map<string, boolean>();
+let readOnce = false;
+
 /**
- * nativeCompileOnce's compile when it has made one, else a compile nobody keeps: every layout fixture's compile held 1.4 GB, past
- * the 2 GB heap Node gives the 7 GB macOS runner, in profile:rows, which needs only which cases are shaped (batch 81).
+ * For a process that builds no nativeCases and so reads most compiles once (profile:rows): nativeCompileShared then keeps only the
+ * compiles the interaction and forced lanes read again. Kept, every layout fixture's compile held 1.4 GB there, past the 2 GB heap
+ * Node gives the 7 GB macOS runner (batch 81); a process that builds nativeCases keeps them all with its cases anyway.
  */
-export function nativeCompilePassing(spec: FixtureSpec, direction: Environment['direction']): Compiled<'ios' | 'android'> {
-  return compiles.get(`${spec.id}\0${direction}`) ?? nativeCompile(spec, direction);
+export function readCompilesOnce(): void {
+  readOnce = true;
+}
+
+/** Whether readCompilesOnce was called in this process. */
+export const compilesReadOnce = (): boolean => readOnce;
+
+/**
+ * nativeCompileOnce's compile; after readCompilesOnce, kept only for a fixture some case of which has an interaction state, or one
+ * of INTERACTION_FORCED. assignments: the fixture's cases' in this direction.
+ */
+export function nativeCompileShared(spec: FixtureSpec, direction: Environment['direction'], assignments: readonly Assignment[]): Compiled<'ios' | 'android'> {
+  if (!readOnce) return nativeCompileOnce(spec, direction);
+  const key = `${spec.id}\0${direction}`;
+  const known = compiles.get(key);
+  if (known !== undefined) return known;
+  const c = nativeCompile(spec, direction);
+  const has = assignments.some((a) => (interactionPartitionOf(c, a)?.states.length ?? 0) > 0);
+  interactive.set(key, has);
+  if (has || INTERACTION_FORCED.has(spec.id)) compiles.set(key, c);
+  return c;
+}
+
+/** Whether some case of the fixture in this direction has an interaction state, compiling it (nativeCompileShared) only if no call has. */
+export function hasInteractionStates(spec: FixtureSpec, direction: Environment['direction'], assignments: readonly Assignment[]): boolean {
+  const key = `${spec.id}\0${direction}`;
+  const known = interactive.get(key);
+  if (known !== undefined) return known;
+  const c = compiles.get(key) ?? nativeCompileShared(spec, direction, assignments);
+  return interactive.get(key) ?? assignments.some((a) => (interactionPartitionOf(c, a)?.states.length ?? 0) > 0);
 }
