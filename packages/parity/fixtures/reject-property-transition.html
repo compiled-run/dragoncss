@@ -5,6 +5,7 @@
 body { margin: 0; }
 @property --x { syntax: "<length>"; inherits: false; initial-value: 10px; }
 .a { --x: 20px; height: 4px; width: var(--x); transition: width 1s, --x 1s; }
+.a:hover { --x: 30px; }
 </style>
 </head>
 <body data-dragon-id="body">
