@@ -5,7 +5,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
 import { compilePattern, matchSegments, parseIgnoreFile } from '../../../scripts/macroscope-ignore.ts';
-import { checkTrace, commandOf, type Context, type Entry, explainMachine, fileStore, type Io, lanesVerdict, MANUAL, matcher, MERGE_BY_HAND, parseEntry, pruneStore, regen, restoreBlobs, shared, snapshotTree, STEPS, type Step, stepInputs, type Store, type Tree, worktreeLock } from '../../../scripts/regen.ts';
+import { checkTrace, commandOf, type Context, type Entry, explainMachine, fileStore, type Io, lanesVerdict, MANUAL, matcher, memoryNeed, MERGE_BY_HAND, parseEntry, PEAK_RUNS, pruneStore, regen, restoreBlobs, shared, snapshotTree, STEPS, type Step, stepInputs, type Store, treeRss, type Tree, worktreeLock } from '../../../scripts/regen.ts';
 import { exportTargetsUnder, importClosure, lockClosure, NODE_IMPORT_CONDITIONS, parseLock, workspaceOf } from '../../../scripts/regen-inputs.ts';
 import { repoPath } from '../src/paths.ts';
 
@@ -31,6 +31,7 @@ function memStore(): Store & { entries: Map<string, Entry> } {
       const k = order.filter((o) => o.startsWith(`${step}\0`)).at(-1);
       return k === undefined ? null : entries.get(k)!;
     },
+    recent: (step, n) => order.filter((o) => o.startsWith(`${step}\0`)).reverse().slice(0, n).map((k) => entries.get(k)!),
   };
 }
 
@@ -43,6 +44,8 @@ class World {
   readonly unstable = new Set<string>();
   live = 0;
   maxLive = 0;
+  /** Whole-tree peaks the fake runner reports by step, as the real one samples them. */
+  treePeaks: Record<string, number> = {};
   readonly impls: Record<string, Impl>;
   constructor(files: Record<string, string>, impls: Record<string, Impl>) {
     this.t = new Map(Object.entries(files));
@@ -92,7 +95,8 @@ class World {
         await new Promise((r) => setTimeout(r, 1));
         const out = await this.impls[s.name]!(files);
         this.live--;
-        return { code: out?.code ?? 0, log: out?.log ?? '', trace, touched: (paths) => new Set(paths.filter((p) => written.has(p))) };
+        const treePeak = this.treePeaks[s.name];
+        return { code: out?.code ?? 0, log: out?.log ?? '', trace, touched: (paths) => new Set(paths.filter((p) => written.has(p))), ...(treePeak === undefined ? {} : { treePeak }) };
       },
       restore: (files) => {
         if (Object.values(files).some((b) => b !== null && !this.blobs.has(b))) return false;
@@ -304,11 +308,11 @@ describe('pnpm regen chain', () => {
     expect(v.ran).toEqual(['gen', 'rows', 'other']);
   });
 
-  it('starts a step beside running ones only when the recorded peaks fit the memory, and one with no recorded peak alone', async () => {
+  it('starts a step beside running ones only when the recorded whole-tree peaks fit the memory, and one with none recorded alone', async () => {
     const GIB = 1024 ** 3;
     const run = async (peaks: Record<string, number>, memory?: number): Promise<number> => {
       const w = new World(SOURCES, IMPL);
-      for (const [step, peak] of Object.entries(peaks)) w.store.put(step, 'an older key', { outputs: {}, inputs: {}, restorable: false, peak });
+      for (const [step, treePeak] of Object.entries(peaks)) w.store.put(step, 'an older key', { outputs: {}, inputs: {}, restorable: false, treePeak });
       expect((await regen(CHAIN, { ...opts, jobs: 2, ...(memory === undefined ? {} : { memory }) }, w.io())).ok).toBe(true);
       return w.maxLive;
     };
@@ -318,6 +322,44 @@ describe('pnpm regen chain', () => {
     expect(await run({ gen: 2 * GIB, other: 3 * GIB }, 5 * GIB)).toBe(2);
     expect(await run({ gen: GIB }, 5 * GIB)).toBe(1);
     expect(await run({ gen: 4 * GIB, other: 3 * GIB })).toBe(2);
+    // A Node-only peak from before whole trees were sampled is no need: the step runs alone (batch 81: Chrome went uncounted).
+    const old = new World(SOURCES, IMPL);
+    for (const step of ['gen', 'other']) old.store.put(step, 'an older key', { outputs: {}, inputs: {}, restorable: false, peak: GIB });
+    expect((await regen(CHAIN, { ...opts, jobs: 2, memory: 5 * GIB }, old.io())).ok).toBe(true);
+    expect(old.maxLive).toBe(1);
+  });
+
+  it("takes a step's need as the highest whole-tree peak of its last runs, not its last one", async () => {
+    const GIB = 1024 ** 3;
+    const run = async (gens: readonly number[]): Promise<number> => {
+      const w = new World(SOURCES, IMPL);
+      w.store.put('other', 'an older key', { outputs: {}, inputs: {}, restorable: false, treePeak: 3 * GIB });
+      gens.forEach((treePeak, i) => w.store.put('gen', `older key ${i}`, { outputs: {}, inputs: {}, restorable: false, treePeak }));
+      expect((await regen(CHAIN, { ...opts, jobs: 2, memory: 5 * GIB }, w.io())).ok).toBe(true);
+      return w.maxLive;
+    };
+    // tw-sweep was admitted at its last 2.5 GiB and peaked at 3.3 (batch 81).
+    expect(await run([3 * GIB, GIB])).toBe(1);
+    expect(await run([3 * GIB, ...Array.from({ length: PEAK_RUNS }, () => GIB)])).toBe(2);
+  });
+
+  it("records a run's whole-tree peak, no lower than its Node processes' own peaks, and raises the step's need with it", async () => {
+    const GIB = 1024 ** 3;
+    const w = new World(SOURCES, { ...IMPL, gen: (f) => (f.trace('M\t1000\nA\t/r\t["node","/r/tools/gen.ts"]\nM\t234'), f.set('out/a', `A(${f.get('data/a/x')})`)) });
+    w.treePeaks = { gen: 900 };
+    expect((await regen([CHAIN[0]!], opts, w.io())).ok).toBe(true);
+    expect([...w.store.entries.values()].map((e) => [e.peak, e.treePeak])).toEqual([[1234, 1234]]);
+    const v = new World(SOURCES, IMPL);
+    v.treePeaks = { gen: 2 * GIB };
+    expect((await regen([CHAIN[0]!], opts, v.io())).ok).toBe(true);
+    expect(memoryNeed(v.store, 'gen')).toBe(2 * GIB);
+  });
+
+  it('adds up the resident memory of a process and everything under it, Chrome too', () => {
+    const table = [' 10     1  1000', ' 11    10  2000', ' 12    11   500', ' 13     1  9999', ''].join('\n');
+    expect(treeRss(table, 10)).toBe(3500 * 1024);
+    expect(treeRss(table, 11)).toBe(2500 * 1024);
+    expect(treeRss(table, 99)).toBe(0);
   });
 
   it('holds a step whose restore found a blob missing until its peak fits, as it runs instead', async () => {
@@ -327,8 +369,8 @@ describe('pnpm regen chain', () => {
     const a = v.store.get('gen', [...v.store.entries.keys()].find((k) => k.startsWith('gen\0'))!.split('\0')[1]!)!.outputs['out/a']!;
     v.blobs.delete(a);
     // other, the longest recorded, starts first; gen's restore then fails, and its 4 GiB does not fit beside other's 3.
-    v.store.put('other', 'an older key', { outputs: {}, inputs: {}, restorable: false, ms: 900, peak: 3 * GIB });
-    v.store.put('gen', 'an older key', { outputs: {}, inputs: {}, restorable: false, peak: 4 * GIB });
+    v.store.put('other', 'an older key', { outputs: {}, inputs: {}, restorable: false, ms: 900, treePeak: 3 * GIB });
+    v.store.put('gen', 'an older key', { outputs: {}, inputs: {}, restorable: false, treePeak: 4 * GIB });
     v.maxLive = 0;
     expect((await regen(CHAIN, { ...opts, jobs: 2, memory: 5 * GIB }, v.io())).ok).toBe(true);
     expect(v.ran).toEqual(['other', 'gen']);
@@ -691,6 +733,8 @@ describe('regen cache entries', () => {
     expect(parseEntry(JSON.stringify({ version: 2, outputs: {}, inputs: {}, restorable: true, ms: 'slow' }))).toEqual({ outputs: {}, inputs: {}, restorable: true });
     expect(parseEntry(JSON.stringify({ version: 2, outputs: {}, inputs: {}, restorable: true, ms: 1, peak: 4096 }))).toEqual({ outputs: {}, inputs: {}, restorable: true, ms: 1, peak: 4096 });
     expect(parseEntry(JSON.stringify({ version: 2, outputs: {}, inputs: {}, restorable: true, peak: -1 }))).toEqual({ outputs: {}, inputs: {}, restorable: true });
+    expect(parseEntry(JSON.stringify({ version: 2, outputs: {}, inputs: {}, restorable: true, treePeak: 8192 }))).toEqual({ outputs: {}, inputs: {}, restorable: true, treePeak: 8192 });
+    expect(parseEntry(JSON.stringify({ version: 2, outputs: {}, inputs: {}, restorable: true, treePeak: 'x' }))).toEqual({ outputs: {}, inputs: {}, restorable: true });
   });
 
   it('stores entries as files any worktree can read, and prunes old ones', () => {
@@ -702,9 +746,15 @@ describe('regen cache entries', () => {
       s.put('gen', 'k', e);
       expect(fileStore(dir).get('gen', 'k')).toEqual(e);
       expect(s.latest('gen')).toEqual(e);
+      const older: Entry = { ...e, treePeak: 7 };
+      s.put('gen', 'older', older);
+      utimesSync(join(dir, 'gen', 'older.json'), new Date(Date.now() - 60_000), new Date(Date.now() - 60_000));
+      expect(s.recent('gen', 5)).toEqual([e, older]);
+      expect(s.recent('gen', 1)).toEqual([e]);
+      expect(s.recent('none', 5)).toEqual([]);
       writeFileSync(join(dir, 'gen', 'bad.json'), '{');
       expect(s.get('gen', 'bad')).toBeNull();
-      expect(pruneStore(dir, 30, Date.now() + 31 * 86_400_000)).toBe(2);
+      expect(pruneStore(dir, 30, Date.now() + 31 * 86_400_000)).toBe(3);
       expect(s.get('gen', 'k')).toBeNull();
     } finally {
       rmSync(dir, { recursive: true, force: true });
