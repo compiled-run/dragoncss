@@ -8,7 +8,7 @@
 | ios | 6498 (27.9%) | 16159 (69.4%) | 4 | 1 | 624 |
 | android | 6498 (27.9%) | 16159 (69.4%) | 4 | 1 | 624 |
 
-As published (before the shell pre-pass), the sheet compiles for web 6532, ios 6512 and android 6512 of 23286 utilities.
+As published (before the shell pre-pass), the sheet compiles for web 6532, ios 7088 and android 7088 of 23286 utilities.
 
 ## By category (supported / refused / invalid / mismatch / not applicable on native)
 
