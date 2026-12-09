@@ -60,7 +60,7 @@ import { INHERITED, LONGHANDS } from '../css/properties.ts';
 import type { CssValue } from '../css/stylesheet.ts';
 import { familyListText, MATH_VALUE_FUNCTIONS } from '../css/values.ts';
 import { parseFamilyList } from '../fonts/family-list.ts';
-import { FONT_METRIC_LAYOUT_UNITS } from '../css/units.ts';
+import { FONT_METRIC_LAYOUT_UNITS, viewportOf } from '../css/units.ts';
 import type { ResolvedElement, ResolvedText, ResolvedValue } from '../analysis/resolve.ts';
 import { environmentOf, initialValue, isInitialByProvenance, valueToString } from '../analysis/resolve.ts';
 import { lineClampOf } from '../analysis/line-clamp.ts';
@@ -133,7 +133,6 @@ function floatOf(id: string, get: Get): Float {
 type Lowering = { readonly em: number | null; readonly emSize: CalcExpr | null; readonly rem: number | null; readonly font: (() => FontSpec) | null; readonly zoomed: boolean; readonly faults: CompilerFaults };
 type StyleFonts = { readonly em: number | null; readonly emSize?: CalcExpr | null; readonly rem: number | null; readonly font?: () => FontSpec };
 
-const VIEWPORT_AXIS: { readonly [unit: string]: 'width' | 'height' | 'min' | 'max' } = { vw: 'width', vi: 'width', vh: 'height', vb: 'height', vmin: 'min', vmax: 'max' };
 
 /**
  * ZOOM (analysis/zoom.ts): the values of an element under the zooms of its chain. Its lengths stay CSS px at zoom 1, which the
@@ -157,7 +156,8 @@ function lengthPercentage(id: string, get: Get, p: Longhand, range: LengthCalc['
   const v = get(p);
   if (v.kind === 'length' && v.unit === 'px') return { kind: 'px', value: v.value };
   if (v.kind === 'percentage') return { kind: 'percent', value: v.value };
-  if (v.kind === 'length' && VIEWPORT_AXIS[v.unit] !== undefined) return { kind: 'calc', expr: { kind: 'viewport', value: v.value, axis: VIEWPORT_AXIS[v.unit] as 'width', size: 'large' }, range };
+  const viewport = v.kind === 'length' ? viewportOf(v.unit) : null;
+  if (v.kind === 'length' && viewport !== null) return { kind: 'calc', expr: { kind: 'viewport', value: v.value, ...viewport }, range };
   // CALC-2: an em under a font size that follows the viewport stays an em leaf over that size, which the engine resolves.
   if (v.kind === 'length' && v.unit === 'em' && l.emSize !== null) return { kind: 'calc', expr: { kind: 'em', value: v.value, fontSize: l.emSize }, range };
   // css-values-4 §6.1.1: ex, ch and cap read the element's own primary font, which the engine measures at the device's zoom
@@ -263,7 +263,7 @@ function borderWidth(id: string, get: Get, isInitial: IsInitial, side: 'top' | '
   const p = `border-${side}-width` as Longhand;
   const v = get(p);
   let px: number;
-  const calc = v.kind === 'other' || (v.kind === 'length' && VIEWPORT_AXIS[v.unit] !== undefined) ? lengthPercentage(id, get, p, 'non-negative', l) : null;
+  const calc = v.kind === 'other' || (v.kind === 'length' && viewportOf(v.unit) !== null) ? lengthPercentage(id, get, p, 'non-negative', l) : null;
   if (calc !== null && calc.kind === 'calc') return calc;
   if (v.kind === 'length' && v.unit === 'px') px = v.value;
   else if (v.kind === 'keyword' && ua.borderWidthKeywords[v.value] !== undefined) px = Number.parseFloat(ua.borderWidthKeywords[v.value] as string);
@@ -337,7 +337,8 @@ function fontPx(v: CssValue): number | null {
  * (input.ts FontSpec.specifiedSize). Null for any other value.
  */
 export function viewportFontSize(v: CssValue): CalcExpr | null {
-  if (v.kind === 'length' && VIEWPORT_AXIS[v.unit] !== undefined) return { kind: 'viewport', value: v.value, axis: VIEWPORT_AXIS[v.unit] as 'width', size: 'large' };
+  const viewport = v.kind === 'length' ? viewportOf(v.unit) : null;
+  if (v.kind === 'length' && viewport !== null) return { kind: 'viewport', value: v.value, ...viewport };
   if (v.kind !== 'other' || !MATH_VALUE_FUNCTIONS.has(v.type.replace('()', ''))) return null;
   const context = mathContextFor('font-size');
   const parsed = 'refused' in context ? null : parseMath(v.text, context);

@@ -81,7 +81,9 @@ describe('calculations in font-size and line-height', () => {
 
   it('keeps a font-size calculation that reads the viewport, with its em, rem and % made px, and refuses one in line-height', () => {
     expect([computed('calc(10px + 1vw)', 10), computed('calc(1em + 2vw)', 10), computed('max(150%, 3vmin + 0.5rem)', 10, 20), computed('3vw', 10)]).toEqual(['calc(10px + 1vw)', 'calc(10px + 2vw)', 'max(15px,3vmin + 10px)', '3vw']);
-    expect(computed('calc(10px + env(safe-area-inset-top))', 10)).toContain('a safe-area, container, small or dynamic viewport or font-metric unit there is not resolved yet');
+    expect(computed('calc(10px + env(safe-area-inset-top))', 10)).toContain('a safe-area, container or font-metric unit there is not resolved yet');
+    // A small, large or dynamic viewport unit is a viewport length too (T012-v2 ruling 3).
+    expect([computed('calc(10px + 1svh)', 10), computed('2dvmin', 10)]).toEqual(['calc(10px + 1svh)', '2dvmin']);
     expect(computedLineHeight('calc(1em + 1vh)', 10)).toContain('is supported with px, %, em, rem and absolute lengths only');
   });
 
