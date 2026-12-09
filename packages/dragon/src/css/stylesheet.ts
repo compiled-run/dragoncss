@@ -231,12 +231,16 @@ function styleRule(prelude: CssNode, selectorText: string, block: CssNode, st: P
   const selectors = parseSelectorList(prelude, st.base, st.use, diagnostics);
   // Chrome never parses the block of a rule it drops, so neither do its diagnostics count.
   const dropped = diagnostics.slice(before).some((d) => d.code === 'DRAGON_SELECTOR_DROPPED');
-  const blockDiagnostics = dropped ? [] : diagnostics;
+  // A part-only rule matches nothing or has its selector refused (pseudo-hosts.ts), so its refused values change nothing.
+  const partOnly = selectors !== null && selectors.length > 0 && selectors.every((s) => s.pseudoElement?.kind === 'static-empty' && s.pseudoElement.name !== 'backdrop');
+  const partDiagnostics: Diagnostic[] = [];
+  const blockDiagnostics = dropped ? [] : partOnly ? partDiagnostics : diagnostics;
   const declarations: Declaration[] = [];
   let scrollbarColor: 'auto' | 'set' | undefined;
   const rule = (): Rule[] => {
     if (selectors === null) return [];
     checkVisitedColors(prelude, selectors, declarations, st.base, blockDiagnostics);
+    diagnostics.push(...partDiagnostics.filter((d) => d.code !== 'DRAGON_UNSUPPORTED_VALUE'));
     return [{ sheet: st.use.id, owner: st.use.owner, selectors, declarations, ...(conditions.length === 0 ? {} : { condition: conditions }), ...(containers.length === 0 ? {} : { container: containers }), ...(layer === null ? {} : { layer }), ...(scrollbarColor === undefined ? {} : { scrollbarColor }) }];
   };
   const children = list(block, 'children');
