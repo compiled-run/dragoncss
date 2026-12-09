@@ -26,7 +26,7 @@ export function nativeCompile(spec: FixtureSpec, direction: Environment['directi
 
 const compiles = new Map<string, Compiled<'ios' | 'android'>>();
 
-/** nativeCompile, once per fixture and direction in a process: nativeCases, engineCases and shapedCaseIds share it. */
+/** nativeCompile, once per fixture and direction in a process: nativeCases, engineCases and forcedDeviceCases share it. */
 export function nativeCompileOnce(spec: FixtureSpec, direction: Environment['direction']): Compiled<'ios' | 'android'> {
   const key = `${spec.id}\0${direction}`;
   let c = compiles.get(key);
@@ -35,4 +35,12 @@ export function nativeCompileOnce(spec: FixtureSpec, direction: Environment['dir
     compiles.set(key, c);
   }
   return c;
+}
+
+/**
+ * nativeCompileOnce's compile when it has made one, else a compile nobody keeps: every layout fixture's compile held 1.4 GB, past
+ * the 2 GB heap Node gives the 7 GB macOS runner, in profile:rows, which needs only which cases are shaped (batch 81).
+ */
+export function nativeCompilePassing(spec: FixtureSpec, direction: Environment['direction']): Compiled<'ios' | 'android'> {
+  return compiles.get(`${spec.id}\0${direction}`) ?? nativeCompile(spec, direction);
 }
