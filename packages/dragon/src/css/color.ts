@@ -225,6 +225,17 @@ const refusal = (refused: string): Refusal => ({ refused });
 const isRefusal = (v: unknown): v is Refusal => typeof v === 'object' && v !== null && 'refused' in v;
 
 const FUNCTION_SPACE: { readonly [name: string]: ColorSpace } = { rgb: 'rgb', rgba: 'rgb', hsl: 'hsl', hsla: 'hsl', hwb: 'hwb', lab: 'lab', lch: 'lch', oklab: 'oklab', oklch: 'oklch' };
+
+/**
+ * Whether a value holds a colour function (color-mix(), color(), rgb() to oklch(), a relative colour) with currentcolor among its
+ * arguments: such a colour is resolved on each element against its color (css-color-5 §2), so it is substituted there.
+ */
+export function holdsCurrentColorFunction(node: CssNode): boolean {
+  const colorFunction = (n: CssNode): boolean => n.type === 'Function' && (FUNCTION_SPACE[asciiLower(String(n['name']))] !== undefined || ['color', 'color-mix'].includes(asciiLower(String(n['name']))));
+  const holdsCurrentColor = (n: CssNode): boolean => (n.type === 'Identifier' && asciiLower(String(n['name'])) === 'currentcolor') || list(n, 'children').some(holdsCurrentColor);
+  const visit = (n: CssNode): boolean => (colorFunction(n) ? list(n, 'children').some(holdsCurrentColor) : list(n, 'children').some(visit));
+  return visit(node);
+}
 // ColorSpaceFromColorSpaceArgument; rec2100-linear sits behind a runtime flag that Chrome 145 leaves off (display-p3-linear does not).
 const PREDEFINED_SPACE: { readonly [name: string]: ColorSpace } = {
   srgb: 'srgb', 'srgb-linear': 'srgb-linear', 'display-p3': 'display-p3', 'display-p3-linear': 'display-p3-linear', 'a98-rgb': 'a98-rgb', 'prophoto-rgb': 'prophoto-rgb', rec2020: 'rec2020',

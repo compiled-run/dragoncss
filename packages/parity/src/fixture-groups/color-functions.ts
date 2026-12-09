@@ -4,4 +4,9 @@
 import type { FixtureSpec } from '../fixtures.ts';
 import { both } from './define.ts';
 
-export const COLOR_FUNCTIONS: readonly FixtureSpec[] = [both('color-functions')];
+export const COLOR_FUNCTIONS: readonly FixtureSpec[] = [
+  both('color-functions'),
+  // css-color-5 §2: currentcolor inside color-mix() and a relative colour, resolved on each element against its color (its parent's in
+  // color itself), and Tailwind's preflight ::placeholder rule, color-mix(in oklab, currentcolor 50%, transparent).
+  both('color-currentcolor-mix'),
+];

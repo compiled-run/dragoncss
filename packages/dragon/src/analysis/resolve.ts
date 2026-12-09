@@ -22,6 +22,8 @@ import { adjustLineClampDisplay } from './line-clamp.ts';
 import { cascadeElement } from './cascade.ts';
 import { attachedDeclarations } from './style-attribute.ts';
 import type { ResolveEnvironment, ResolvedValue } from './computed.ts';
+import { valueToString } from './computed.ts';
+import type { VarScope } from './variables.ts';
 import { appearanceDisplay, blockifyRoot, computeFontStyleLonghands, computeGridLengths, computeInheritedMathLengths, computeJustifyItems, computeLengths, computeLetterSpacing, computeLists, computeOverflowPair, computeWordSpacing, declaredUserAgentValue, initialValue, pxOf, parseValueText, substituteVariables, synthesizesSmallCaps, userAgentValue } from './computed.ts';
 import { BACKDROP_TAG, MARKER_TAG, uaTagOf } from './elements.ts';
 import { generatedElement, generatedText, generatedTextNode, hostRefusal } from './generated.ts';
@@ -439,9 +441,23 @@ function resolveTreeWith(root: LinkedElement, rules: readonly Rule[], faults: Co
     if (pseudo === null && part === null && el.tag === 'option' && parent !== null && parent.element.tag === 'select' && parent.element.attributes.has('disabled')) shadowSet.add('color');
     const laterUserAgent = (p: Longhand): boolean =>
       ((p === 'font-weight' || p === 'font-style') && textFontsOf(environment.ua, el.tag)[p] !== undefined) || ((p === 'color' || p === 'text-decoration-line') && isAnyLink(el)) || shadowSet.has(p);
-    for (const p of LONGHANDS) {
+    // css-color-5 §2: a colour function holding currentcolor reads the element's color, its parent's in color itself; the element's
+    // own color is resolved first when a property before it in LONGHANDS (a border colour) needs it.
+    const resolvedHere = new Set<Longhand>();
+    const colorScope: VarScope = {
+      ...scope,
+      currentColor: (p) => {
+        if (p !== 'color') resolveLonghand('color');
+        const v = (p === 'color' ? fromParent('color') : (props.get('color') as ResolvedValue)).value;
+        // Chrome mixes from its float colour, not the six-digit computed string; nine digits carry a float32 exactly.
+        return v.kind === 'color' && v.web !== undefined ? v.web : valueToString(v);
+      },
+    };
+    function resolveLonghand(p: Longhand): void {
+      if (resolvedHere.has(p)) return;
+      resolvedHere.add(p);
       const raw = winners.get(p);
-      const w = raw === undefined ? undefined : substituteVariables(raw, p, el, scope);
+      const w = raw === undefined ? undefined : substituteVariables(raw, p, el, colorScope);
       const inherited = INHERITED.has(p);
       // A refused substitution already blocks every target (computed-checks.ts); it keys no profile row.
       const declared = w === undefined || (w.substitution !== undefined && w.substitution.refusal !== null) ? null : w.value;
@@ -493,7 +509,8 @@ function resolveTreeWith(root: LinkedElement, rules: readonly Rule[], faults: Co
         props.set(p, { ...(props.get(p) as ResolvedValue), span: w.declaration.span, ...author, ...(hints.has(p) ? {} : { unchanged: true as const }) });
         revertedProps.add(p);
       }
-    }
+        }
+    for (const p of LONGHANDS) resolveLonghand(p);
     const parentFontSize = parent === null ? pxOf(parseValueText('font-size', environment.ua.computed.html['font-size'] as string)) : pxOf((parent.props.get('font-size') as ResolvedValue).value);
     const rootFontSize = resolvedRoot === null ? null : pxOf((resolvedRoot.props.get('font-size') as ResolvedValue).value);
     // The UA em defaults below read the element's computed font-size, so an author em or rem font-size is made px first.

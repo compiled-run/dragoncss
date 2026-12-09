@@ -121,7 +121,8 @@ describe('createProject().compile() and check()', () => {
   });
 
   it('refuses colour syntax outside the milestone subset with DRAGON_UNSUPPORTED_VALUE on its span', () => {
-    for (const value of ['color-mix(in srgb, currentcolor, blue)', 'Canvas', 'light-dark(red, blue)', 'rgb(from currentcolor r g b)', 'color(display-p3 1 0 0 / 0.5)']) {
+    // currentcolor inside a colour function resolves on each element (test/currentcolor-mix.test.ts), so it is not in this list.
+    for (const value of ['Canvas', 'light-dark(red, blue)', 'color(display-p3 1 0 0 / 0.5)']) {
       const css = `.a { color: ${value}; }`;
       const c = createProject({ projectId: 'test', targets: { web: {}, ios: { minimum: '15.0' } } }).compile(inputFor(css, (r) => [div(r, 'a', ['a'])]));
       const d = c.diagnostics.find((x) => x.code === 'DRAGON_UNSUPPORTED_VALUE');

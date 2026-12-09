@@ -36,7 +36,7 @@ import { COLOR_FIX, CSS_WIDE, familyValue, featureOf, isPositionProperty, PAIR_V
 import { webProfile } from '../profiles/web.ts';
 import { provenContexts } from '../profiles/types.ts';
 import { BLINK_MATH_FUNCTIONS, mathGrammarFor, mathInvalidity } from './math.ts';
-import { relativeColorGrammarText } from './color.ts';
+import { holdsCurrentColorFunction, relativeColorGrammarText } from './color.ts';
 import { checkEnvCalls, ENV_FIX, envVarRefusal, firstEnv, grammarText } from './env.ts';
 import { mathFunctionRefusal, normalizeUnit, unitRefusalIn } from './units.ts';
 import type { CustomValue, PendingSubstitution } from './variables.ts';
@@ -749,7 +749,9 @@ function parseResolved(d: CssNode, property: string, base: Span, sheetText: stri
     diagnostics.push(invalidVar(property, text, valueSpan));
     return null;
   }
-  if (parts !== null && hasVar(parts)) {
+  // css-color-5 §2: a colour function holding currentcolor resolves on each element, so it is substituted there as var() is.
+  const currentColor = holdsCurrentColorFunction(valueNode);
+  if ((parts !== null && hasVar(parts)) || currentColor) {
     const longhands: readonly Longhand[] = isLonghand(property) ? pairedLonghands(property) : shorthandHandler(property).longhands;
     // Substitution runs per longhand winner, so a refusing shorthand with no longhands (writing-mode) could never check its value.
     if (longhands.length === 0 && !isLonghand(property) && shorthandHandler(property).refuse !== undefined) {
@@ -762,7 +764,8 @@ function parseResolved(d: CssNode, property: string, base: Span, sheetText: stri
     }
     const sides = directionSides(property);
     // The source text, since serializing the parsed value would add white space between adjacent var() references.
-    return { property, text: source.trim(), span, valueSpan, longhands: [], order, ...important, pending: { parts, longhands, ...(sides === null ? {} : { sides }) } };
+    const pendingParts = parts ?? parseVarParts(source) ?? [{ kind: 'text' as const, text: source }];
+    return { property, text: source.trim(), span, valueSpan, longhands: [], order, ...important, pending: { parts: pendingParts, longhands, ...(sides === null ? {} : { sides }), ...(currentColor ? { currentColor: true as const } : {}) } };
   }
   const tokens = list(valueNode, 'children').filter((n) => n.type !== 'WhiteSpace');
   // A var() value is parsed after substitution as the property, as Chrome does; an alias Chrome parses differently parses its own way here.
