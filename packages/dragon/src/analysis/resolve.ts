@@ -474,7 +474,7 @@ function resolveTreeWith(root: LinkedElement, rules: readonly Rule[], faults: Co
       // revert-layer with no author layer below rolls back to the presentational hints, which sit below every layer (Chrome 145).
       const toHint = reverted && w.value.kind === 'keyword' && w.value.value === 'revert-layer' && hints.has(p);
       if (w !== undefined && !currentColorOnColor && !reverted && !(w.value.kind === 'keyword' && ['inherit', 'initial', 'unset', 'revert', 'revert-layer'].includes(w.value.value))) {
-        const source = p !== 'color' && raw?.declaration.pending?.currentColor === true ? { currentColorSource: { declaration: raw.declaration, customs: scope.customs } } : {};
+        const source = p !== 'color' && w.value.kind === 'color' && raw?.declaration.pending?.currentColor === true ? { currentColorSource: { declaration: raw.declaration, customs: scope.customs } } : {};
         props.set(p, { value: w.value, origin: 'author', span: w.declaration.span, ...author, ...source });
       } else if (w !== undefined && !reverted && w.value.kind === 'keyword') {
         const kw = w.value.value;

@@ -64,6 +64,11 @@ describe('currentcolor inside a colour function, inherited', () => {
     expect(get('i', 'caret-color')).toBe('color(srgb 1 0.5 0.5)');
   });
 
+  it('a shorthand gives the source to its colour only: a width inherits computed', () => {
+    const at = resolve('.q { color: #336699; font-size: 10px; -webkit-text-stroke: 0.1em color-mix(in srgb, currentcolor 50%, white); } .c { color: red; font-size: 40px; }', [el('q', ['q'], [el('c', ['c'])])]);
+    expect(['q', 'c'].flatMap((id) => [at(id, '-webkit-text-stroke-width'), at(id, '-webkit-text-stroke-color')])).toEqual(['1px', 'color(srgb 0.6 0.7 0.8)', '1px', 'color(srgb 1 0.5 0.5)']);
+  });
+
   it("a link's own UA colour is the color it reads", () => {
     const link: LinkedElement = { ...el('l', ['l'], [], 'a'), attributes: new Map([['href', '#']]) };
     const at = resolve('.q { color: #336699; } .l { border-bottom: 1px solid color-mix(in srgb, currentcolor 50%, transparent); }', [el('q', ['q'], [link])]);
