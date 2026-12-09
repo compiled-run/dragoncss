@@ -194,14 +194,19 @@ describe('CASC 2: refusals', () => {
       + ' .ok { --x: #336699; --g: var(--x); background-color: var(--g); }'
       + ' .bad { --x: 12px; --g: var(--x); --i: var(--x); background-color: var(--g); color: var(--i); }'
       + ' .gone { --g: color-mix(in oklab, var(--nobody) 50%, transparent); }';
-    const get = resolve(css, [el('ok', ['ok']), el('bad', ['bad'])]);
+    const get = resolve(css + ' .lch { --x: oklch(62.3% 0.214 259.815); --g: var(--x); background-color: var(--g); } .mix { --x: #336699; --g: color-mix(in oklab, var(--x) 50%, transparent); background-color: var(--g); } .word { --x: none; --g: var(--x); background-color: var(--g); }', [el('ok', ['ok']), el('bad', ['bad']), el('lch', ['lch']), el('mix', ['mix']), el('word', ['word'])]);
     expect(get('ok', 'background-color')).toBe('rgb(51, 102, 153)');
+    // The COL4 colour model, with Chrome's computed serialization: Tailwind's oklch() palette and its color-mix() opacity steps.
+    expect(get('lch', 'background-color')).toBe('oklch(0.623 0.214 259.815)');
+    expect(get('mix', 'background-color')).toBe('oklab(0.499305 -0.0330228 -0.0929556 / 0.5)');
+    // A word that names no colour is invalid, as Chrome drops color: none, so --g takes its initial value.
+    expect(get('word', 'background-color')).toBe('rgba(0, 0, 0, 0)');
     // 12px is not a <color>: invalid at computed-value time, so --g takes its initial value and --i (inherited) its parent's.
     expect([get('bad', 'background-color'), get('bad', 'color')]).toEqual(['rgba(0, 0, 0, 0)', 'rgb(0, 170, 0)']);
     // A value Dragon cannot compute is refused on the element that uses it, with its substituted text; a rule no element takes is not.
     const project = createProject({ projectId: 'test', targets: { ios: { minimum: '15.0' }, web: {} } });
-    const c = project.compile(inputFor('@property --g { syntax: "<color>"; inherits: false; initial-value: #0000; } .a { --x: #336699; --g: color-mix(in oklab, var(--x) 50%, transparent); } .z { --g: color-mix(in oklab, var(--y) 1%, red); }', (r) => [div(r, 'a', ['a'])]));
-    expect(c.diagnostics.filter((d) => d.severity === 'error').map((d) => d.message)).toEqual(['--g: color-mix(in oklab, #336699 50%, transparent) is unsupported: --g is registered with syntax "<color>", and color-mix() colours are not supported in milestone 1']);
+    const c = project.compile(inputFor('@property --g { syntax: "<color>"; inherits: false; initial-value: #0000; } .a { --x: currentcolor; --g: var(--x); } .z { --g: var(--y); }', (r) => [div(r, 'a', ['a'])]));
+    expect(c.diagnostics.filter((d) => d.severity === 'error').map((d) => d.message)).toEqual(['--g: currentcolor is unsupported: --g is registered with syntax "<color>", and currentcolor in a registered <color> computes against the element, which is not built yet']);
   });
   it('a sheet with valid registrations compiles for every target', () => {
     const css = SHEET;
