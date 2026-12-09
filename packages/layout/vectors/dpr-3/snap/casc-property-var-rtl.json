@@ -1,0 +1,144 @@
+{
+ "platform": "darwin-arm64",
+ "devicePixelRatio": 3,
+ "input": [
+  {
+   "id": "html",
+   "parent": null,
+   "x": 0,
+   "y": 0,
+   "width": 76800,
+   "height": 7680
+  },
+  {
+   "id": "body",
+   "parent": "html",
+   "x": 0,
+   "y": 0,
+   "width": 76800,
+   "height": 7296
+  },
+  {
+   "id": "a",
+   "parent": "body",
+   "x": 72960,
+   "y": 0,
+   "width": 3840,
+   "height": 1536
+  },
+  {
+   "id": "c",
+   "parent": "a",
+   "x": -768,
+   "y": 0,
+   "width": 4608,
+   "height": 1536
+  },
+  {
+   "id": "b",
+   "parent": "body",
+   "x": 72960,
+   "y": 1920,
+   "width": 3840,
+   "height": 1536
+  },
+  {
+   "id": "d",
+   "parent": "body",
+   "x": 72960,
+   "y": 3840,
+   "width": 3840,
+   "height": 1536
+  },
+  {
+   "id": "e",
+   "parent": "body",
+   "x": 72960,
+   "y": 5760,
+   "width": 3840,
+   "height": 1536
+  },
+  {
+   "id": "f",
+   "parent": "e",
+   "x": -768,
+   "y": 0,
+   "width": 4608,
+   "height": 1536
+  }
+ ],
+ "output": [
+  {
+   "id": "html",
+   "left": 0,
+   "top": 0,
+   "right": 1200,
+   "bottom": 120,
+   "width": 1200,
+   "height": 120
+  },
+  {
+   "id": "body",
+   "left": 0,
+   "top": 0,
+   "right": 1200,
+   "bottom": 114,
+   "width": 1200,
+   "height": 114
+  },
+  {
+   "id": "a",
+   "left": 1140,
+   "top": 0,
+   "right": 1200,
+   "bottom": 24,
+   "width": 60,
+   "height": 24
+  },
+  {
+   "id": "c",
+   "left": 1128,
+   "top": 0,
+   "right": 1200,
+   "bottom": 24,
+   "width": 72,
+   "height": 24
+  },
+  {
+   "id": "b",
+   "left": 1140,
+   "top": 30,
+   "right": 1200,
+   "bottom": 54,
+   "width": 60,
+   "height": 24
+  },
+  {
+   "id": "d",
+   "left": 1140,
+   "top": 60,
+   "right": 1200,
+   "bottom": 84,
+   "width": 60,
+   "height": 24
+  },
+  {
+   "id": "e",
+   "left": 1140,
+   "top": 90,
+   "right": 1200,
+   "bottom": 114,
+   "width": 60,
+   "height": 24
+  },
+  {
+   "id": "f",
+   "left": 1128,
+   "top": 90,
+   "right": 1200,
+   "bottom": 114,
+   "width": 72,
+   "height": 24
+  }
+ ]
+}
