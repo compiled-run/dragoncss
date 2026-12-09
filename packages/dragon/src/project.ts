@@ -1082,7 +1082,7 @@ function checkTextFieldLineGap(root: ResolvedElement, fonts: ProjectFonts | null
 }
 
 const sameText = (a: ResolvedText, b: ResolvedText): boolean =>
-  a.node === b.node && a.text === b.text && a.props === b.props && a.transformRefusal === b.transformRefusal && a.smallCaps === b.smallCaps && a.variantNumeric === b.variantNumeric;
+  a.node === b.node && a.text === b.text && a.props === b.props && a.transformRefusal === b.transformRefusal && a.smallCaps === b.smallCaps;
 
 const sameProps = (a: readonly (ResolvedElement | undefined)[], b: readonly (ResolvedElement | undefined)[]): boolean => a.length === b.length && a.every((x, i) => x?.props === b[i]?.props);
 
