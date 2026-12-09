@@ -41,14 +41,14 @@
   "engineOverflow": 3000,
   "engineWrapStyle": 400,
   "snapGenerated": 20000,
-  "snapVectors": 4077,
+  "snapVectors": 4083,
   "cases": {
-    "vectors-m2": 1173,
-    "vectors-dpr": 4293,
-    "engine-dpr": 4293,
+    "vectors-m2": 1177,
+    "vectors-dpr": 4305,
+    "engine-dpr": 4305,
     "units-m2": 160000,
-    "snap": 24077,
-    "snap-values": 216,
+    "snap": 24083,
+    "snap-values": 222,
     "calc-goldens": 17,
     "engine-calc": 4000,
     "units-calc": 50000,
@@ -58,26 +58,26 @@
     "engine-wrap-style": 400
   },
   "engineSplit": {
-    "ok": 4278,
-    "unsupported": 15,
+    "ok": 4293,
+    "unsupported": 12,
     "refused": 0,
     "threw": 0,
     "harnessError": 0
   },
   "digests": {
-    "vectors-m2": "a052809f2be423481ad21620601e48044ef9a7af84d4d178342cc9747dcf2470",
-    "vectors-dpr": "c678c594ba94856f7d055748de612973c51aef4e768412d2270ac1a82a67be11",
-    "engine-dpr": "b63b7b9db3f13fa15eeb4890e8c6d0a25362353e4793ccc9d51963812cceb665",
+    "vectors-m2": "26412976b970a1c3b3f981a2dd2ff9b1fd863733397008f7b2ef4327c4634b72",
+    "vectors-dpr": "c78c80611aa1ebed1c756f2d07e004509b34e64b280821c81d0d3314fcf1233c",
+    "engine-dpr": "abe835538cd1600c5df8160e3738d0a3e3902cab8ccd6a08deafc44d87404c8e",
     "units-m2": "dab55e2f7cf33a3987ca5e28302be5630eac2bb207b21721f1a005ee3e2f9a01",
-    "snap": "40a76866741f189464c95db33ab8df6b37822c0d7f52ce2ee9d50fdf8fecfa63",
-    "snap-values": "58ce79fe0e7e0ff8be7bab82c5ae62d22131fea58335d95781b900b7edfa8a0a",
+    "snap": "f273d044eed4b46f98151b723798578fb6ace92cfa1f1bc9878bb667ab8736df",
+    "snap-values": "96c95c246fac0456c66fe6873ff99ab5462b4458bc3d68b8f1e206f88410c822",
     "calc-goldens": "af413ed19d5ab1ac8184b127a26d4bb4c9bd73c95a19559dac6b95b7f2e5542f",
-    "engine-calc": "4b68e2173315cb69f732d940eba359b16105ba18dde49b05472ecb62834308d9",
+    "engine-calc": "ee7e965d59a32feba0ffe397a003dd0af0635b3104840376605691bd2a7d4f3d",
     "units-calc": "eda8617b15bc8097b620707fe9becfaae88afe16ad7c35c3916cb5fbdf7e5c50",
     "engine-inline": "c908e9c8ed4c3ef97ecb27c5e9b456d987837476d33adde5f6c397506a7c9b1a",
     "engine-overflow": "1ae936475c7fa9e734b66b07cf3bba4811a8b47d4bd92795fbbd3197b92f1f79",
     "text-latin": "5c13d33b175ec0a7b6eb4281996078b81372c94e73c556fe9737cfb4abdff44f",
     "engine-wrap-style": "6dfdad2ed2e2050bf22c54f6a2ebab4cd244b99fd97bdaa7ca2ee70229ea6136"
   },
-  "digest": "ee0338d305e1554b53e8eeffb7f711986a8201031d2dee8857bc7a3867258872"
+  "digest": "9f7684b76f36f01d6d33c5f0e81fce3eb42bea57fa6a9899bc069acb93adb907"
 }
