@@ -9,6 +9,10 @@ export type SeldR2Faults = {
   readonly webHoverUngated: boolean;
   /** An interaction rule in a case with a paint fact the hit test does not model is not refused on native (SELD-R2 R13). */
   readonly hitUnmodelledNotRefused: boolean;
+  /** An interaction state's checks skip the ancestors of what it changes, as if a box's checks read only itself and its descendants (SELD-R2a). */
+  readonly stateRegionAncestorsDropped: boolean;
+  /** An interaction state's checks skip the text fields, absolute boxes and top-layer trees whose checks read beyond a box's ancestors and descendants (SELD-R2a). */
+  readonly stateRegionReadsIgnored: boolean;
 };
 
-export const SELD_R2_FAULTS: SeldR2Faults = { interactionRuleDropped: false, comboStateDropped: false, webHoverUngated: false, hitUnmodelledNotRefused: false };
+export const SELD_R2_FAULTS: SeldR2Faults = { interactionRuleDropped: false, comboStateDropped: false, webHoverUngated: false, hitUnmodelledNotRefused: false, stateRegionAncestorsDropped: false, stateRegionReadsIgnored: false };

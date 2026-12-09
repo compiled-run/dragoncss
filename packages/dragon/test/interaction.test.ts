@@ -12,7 +12,7 @@ import type { CompilerFaults, Diagnostic, FrontEndResult, InteractionPartition, 
 import { anyFocusable, interactionContext, interactionInputs, interactionPartition, interactionRowFeature, isFocusable, provesPointerRow, rulesMayScroll } from '../src/analysis/interaction.ts';
 import type { ProfileRow } from '../src/profiles/types.ts';
 import type { SupportProfiles } from '../src/project.ts';
-import type { ElementNode } from '../src/types.ts';
+import type { ElementNode, TreeNode } from '../src/types.ts';
 import type { LinkedElement } from '../src/analysis/link.ts';
 import { comboIndex, COMMITTED_PROFILES, conditionsExclusive, createProjectWith, gatedConditions, HIT_MODELLED, hitUnmodelledBox, hitUnmodelledFact, interactionCondition, laneOnlyNative, LONGHANDS, NO_FAULTS, stateMembers } from '../src/internal.ts';
 import type { ResolvedElement } from '../src/analysis/resolve.ts';
@@ -222,6 +222,23 @@ describe('interaction states: compile', () => {
     expect(otherErrors(compile({}, `${CSS}\nhtml { width: 300px; }`).diagnostics)).toEqual([]);
     const bad = compile({}, `${CSS}\nhtml:active { position: absolute; }`);
     expect(errors(bad.diagnostics).some((m) => m.includes('position: absolute on the root element html'))).toBe(true);
+  });
+
+  it('checks in a state every box whose own checks read what the state changes: its ancestors, its descendants, and the fields and absolute boxes that read beyond them', () => {
+    type Body = Parameters<Parameters<typeof inputFor>[1]>[0];
+    const refused = (faults: Partial<CompilerFaults>, css: string, body: (r: Body) => TreeNode[], what: string): boolean => errors(compile(faults, `${BODY}${css}`, body).diagnostics).some((m) => m.includes(what));
+    // The parent reads whether it holds inline content; only the child's hover makes it inline.
+    const parent = (r: Body): TreeNode[] => [div(r, 'p', ['p'], [div(r, 'c', ['c'], [text(r, 'ct', 'XX')])])];
+    const parentCss = '.p { text-align-last: right; } .c:hover { display: inline; }';
+    expect(refused({}, parentCss, parent, 'text-align-last: right on p,')).toBe(true);
+    expect(refused({ stateRegionAncestorsDropped: true }, parentCss, parent, 'text-align-last: right on p,')).toBe(false);
+    // The child inherits what the parent's hover sets.
+    expect(refused({}, '.p:hover { text-align-last: right; }', parent, 'text-align-last: right on c,')).toBe(true);
+    // An absolute box reads its fieldset's legend, beside it; only the legend's hover renders it.
+    const fieldset = (r: Body): TreeNode[] => [{ ...div(r, 'fs', ['fs'], [{ ...div(r, 'l', ['l'], [text(r, 'lt', 'XX')]), tag: 'legend' } as ElementNode, div(r, 'ab', ['ab'])]), tag: 'fieldset' } as ElementNode];
+    const fieldsetCss = '.fs { position: relative; } .ab { position: absolute; top: 5px; width: 10px; height: 10px; } .l { float: left; } .l:hover { float: none; }';
+    expect(refused({}, fieldsetCss, fieldset, 'top on the absolutely positioned ab')).toBe(true);
+    expect(refused({ stateRegionReadsIgnored: true }, fieldsetCss, fieldset, 'top on the absolutely positioned ab')).toBe(false);
   });
 
   it('refuses direction in an interaction rule; :active compiles and :focus-within stays refused', () => {

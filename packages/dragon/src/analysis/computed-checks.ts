@@ -75,6 +75,7 @@ import type { FieldSizingFaults } from '../faults/field-sizing.ts';
 import { FIELD_SIZING_FAULTS } from '../faults/field-sizing.ts';
 import type { FieldFontWidthFaults } from '../faults/field-font-width.ts';
 import { FIELD_FONT_WIDTH_FAULTS } from '../faults/field-font-width.ts';
+import type { SeldR2Faults } from '../faults/seld-r2.ts';
 import { checkFieldSizing } from './field-sizing.ts';
 import type { MaskFaults } from '../faults/mask.ts';
 import { MASK_FAULTS } from '../faults/mask.ts';
@@ -2633,7 +2634,8 @@ function checkInsideButton(el: ResolvedElement, button: ResolvedElement, targets
   refuseOn(el, position, 'inside', 'DRAGON_UNSUPPORTED_VALUE', targets, diagnostics, reported, `position: ${pos} on <${el.element.tag}> ${el.element.address} inside <${button.element.tag}> ${button.element.address} is not supported yet: an absolutely positioned box inside a form control`, `Position the box outside <${button.element.tag}> ${button.element.address}.`);
 }
 
-export function checkComputed(root: ResolvedElement, targets: readonly string[], diagnostics: Diagnostic[], reported: Set<string>, profileOf: ProfileOf, fonts: FamilyKeyContext, realFaceAt: (address: string) => boolean, shapedAt: (address: string) => boolean, faults: GenBFaults & TxtWFaults & TxtFvFaults & TxtFtFaults & TxtFstretchFaults & TxtFfFaults & TxtFsFaults & TxtFillFaults & TxtFxFaults & FxFaults & MaskFaults & TransformExtraFaults & BorderImageFaults & ScrollContainmentFaults & Txt2IFaults & Txt2dFaults & Txt2lbFaults & Txt2talFaults & TextBoxFaults & BoxDecorationFaults & BackgroundBlendFaults & MulticolFaults & ContainIntrinsicFaults & MotionFaults & FieldSizingFaults & FieldFontWidthFaults = { ...GEN_B_FAULTS, ...TXT_W_FAULTS, ...TXT_FV_FAULTS, ...TXT_FT_FAULTS, ...TXT_FSTRETCH_FAULTS, ...TXT_FF_FAULTS, ...TXT_FS_FAULTS, ...TXT_FILL_FAULTS, ...TXT_FX_FAULTS, ...FX_FAULTS, ...MASK_FAULTS, ...TRANSFORM_EXTRA_FAULTS, ...BORDER_IMAGE_FAULTS, ...SCROLL_CONTAINMENT_FAULTS, ...TXT2_I_FAULTS, ...TXT2_D_FAULTS, ...TXT2_LB_FAULTS, ...TXT2_TAL_FAULTS, ...TEXT_BOX_FAULTS, ...BOX_DECORATION_FAULTS, ...BACKGROUND_BLEND_FAULTS, ...MULTICOL_FAULTS, ...CONTAIN_INTRINSIC_FAULTS, ...MOTION_FAULTS, ...FIELD_SIZING_FAULTS, ...FIELD_FONT_WIDTH_FAULTS }): void {
+/** The computed-value refusals of a resolved tree. region: when given, only its elements' own checks run; null checks every element. */
+export function checkComputed(root: ResolvedElement, targets: readonly string[], diagnostics: Diagnostic[], reported: Set<string>, profileOf: ProfileOf, fonts: FamilyKeyContext, realFaceAt: (address: string) => boolean, shapedAt: (address: string) => boolean, faults: GenBFaults & TxtWFaults & TxtFvFaults & TxtFtFaults & TxtFstretchFaults & TxtFfFaults & TxtFsFaults & TxtFillFaults & TxtFxFaults & FxFaults & MaskFaults & TransformExtraFaults & BorderImageFaults & ScrollContainmentFaults & Txt2IFaults & Txt2dFaults & Txt2lbFaults & Txt2talFaults & TextBoxFaults & BoxDecorationFaults & BackgroundBlendFaults & MulticolFaults & ContainIntrinsicFaults & MotionFaults & FieldSizingFaults & FieldFontWidthFaults = { ...GEN_B_FAULTS, ...TXT_W_FAULTS, ...TXT_FV_FAULTS, ...TXT_FT_FAULTS, ...TXT_FSTRETCH_FAULTS, ...TXT_FF_FAULTS, ...TXT_FS_FAULTS, ...TXT_FILL_FAULTS, ...TXT_FX_FAULTS, ...FX_FAULTS, ...MASK_FAULTS, ...TRANSFORM_EXTRA_FAULTS, ...BORDER_IMAGE_FAULTS, ...SCROLL_CONTAINMENT_FAULTS, ...TXT2_I_FAULTS, ...TXT2_D_FAULTS, ...TXT2_LB_FAULTS, ...TXT2_TAL_FAULTS, ...TEXT_BOX_FAULTS, ...BOX_DECORATION_FAULTS, ...BACKGROUND_BLEND_FAULTS, ...MULTICOL_FAULTS, ...CONTAIN_INTRINSIC_FAULTS, ...MOTION_FAULTS, ...FIELD_SIZING_FAULTS, ...FIELD_FONT_WIDTH_FAULTS }, region: ReadonlySet<ResolvedElement> | null = null, regionFaults: Pick<SeldR2Faults, 'stateRegionReadsIgnored'> = { stateRegionReadsIgnored: false }): void {
   const propagated = propagatedFrom(root);
   if (!faults.maskLayerAccepted) for (const m of [...maskBackdropRefusals(root), ...maskDecorationRefusals(root, analyzeDecorations(root).applied)]) refuseMask(m.el, targets, diagnostics, reported, m.refusal);
   const parents = parentsOf(root);
@@ -2649,12 +2651,20 @@ export function checkComputed(root: ResolvedElement, targets: readonly string[],
   // button: the form control el is inside, or null; parentDisplay: the display of el's layout parent, or null for the root.
   // parentZoom: the parent's effective zoom (analysis/zoom.ts).
   // chain: el's ancestors, outermost first.
+  // Every element's own checks read only it, its ancestors and its descendants, except a text field's (the grid items around it and
+  // its grid ancestors), an absolute box's (its fieldset's legend) and any check in a tree with a top-layer box (its DOM ancestors).
+  const reads = !regionFaults.stateRegionReadsIgnored;
+  const whole = region === null || (reads && [...parents.keys()].some((el) => topLayerAncestorsOf(el) !== undefined));
+  const checked = (el: ResolvedElement): boolean =>
+    whole || region.has(el) || (reads && ((el.element.tag === 'input' && isTextFieldType(el.element.attributes.get('type'))) || el.element.tag === 'textarea' || keywordOf(el.props.get('position') as ResolvedValue) === 'absolute'));
   const walk = (el: ResolvedElement, hidden: boolean, scroller: string | null, around: readonly NativePanner[], layoutParent: ResolvedElement | null, staleLh: ReadonlySet<Longhand>, button: ResolvedElement | null, parentDisplay: string | null, parentZoom: number, chain: readonly ResolvedElement[]): void => {
     const zoom = effectiveZoom(el, parentZoom);
     const inheritedZoom = parentZoomOf(el, parentZoom);
+    const run = checked(el);
     // SVG-a1: a shape is the content of its <svg>, never a box (elements/svg.ts), so it takes the SVG checks and the effect
     // refusals that hold on any element Chrome paints (no target draws a shape's filter or mask either, nor a non-initial 3D transform property).
     if (isSvgShapeTag(el.element.tag)) {
+      if (!run) return;
       checkSvg(el, targets, diagnostics, reported);
       checkFilter(el, targets, diagnostics, reported, faults);
       checkMask(el, targets, diagnostics, reported, faults, propagated, true);
@@ -2669,17 +2679,26 @@ export function checkComputed(root: ResolvedElement, targets: readonly string[],
       checkSubstitution(el, targets, diagnostics, reported, null, fonts);
       return;
     }
-    if (el.element.tag === 'svg') checkSvg(el, targets, diagnostics, reported);
     const here = hidden || keywordOf(el.props.get('display') as ResolvedValue) === 'none';
     // A top-layer box inherits from its DOM ancestors, not from the root its box sits in.
     const up = topLayerAncestorsOf(el);
     const stale = staleInherited(el, up === undefined ? staleLh : up.reduce<ReadonlySet<Longhand>>((s, a) => staleInherited(a, s), new Set()));
+    const self = nativePanner(el, propagated);
+    const panners = self === null ? around : [...around, self];
+    const descend = (): void => {
+      const inside = button ?? (isControlTag(el.element.tag) ? el : null);
+      const display = keywordOf(el.props.get('display') as ResolvedValue);
+      const own = el !== propagated && isScrollKeyword(keywordOf(el.props.get('overflow-x') as ResolvedValue)) ? el.element.address : null;
+      const inner = el === root ? own : (own ?? scroller);
+      const boxParent = isContents(el) ? layoutParent : el;
+      for (const c of el.children) if (c.kind === 'element') walk(c, here, inner, panners, boxParent, stale, inside, display === 'contents' ? parentDisplay : display, zoom, [...chain, el]);
+    };
+    if (!run) return descend();
+    if (el.element.tag === 'svg') checkSvg(el, targets, diagnostics, reported);
     checkOverflow(el, targets, diagnostics, reported);
     checkLineClamp(el, here, targets, diagnostics, reported);
     if (!here) checkStartOverflowBackground(el, propagated, targets.filter((t) => t === 'ios' || t === 'android'), diagnostics, reported);
     if (!here) checkOverscrollChaining(el, around, targets.filter((t) => t === 'ios' || t === 'android'), diagnostics, reported);
-    const self = nativePanner(el, propagated);
-    const panners = self === null ? around : [...around, self];
     if (!here) checkTouchAction(el, panners, targets.filter((t) => t === 'ios' || t === 'android'), diagnostics, reported);
     if (!here) checkPercentRelative(el, scroller === null ? null : el === root ? 'on the root (the viewport is its scroll container)' : `inside the scroll container ${scroller}`, targets, diagnostics, reported);
     checkSubstitution(el, targets, diagnostics, reported, profileOf, fonts);
@@ -2758,12 +2777,7 @@ export function checkComputed(root: ResolvedElement, targets: readonly string[],
     if (!here) for (const m of PAINT_VALUES) m.check?.(el, targets, diagnostics, reported, propagated);
     if (!here && button !== null) checkInsideButton(el, button, targets, diagnostics, reported);
     checkGeneratedContent(el, targets, diagnostics, reported);
-    const inside = button ?? (isControlTag(el.element.tag) ? el : null);
-    const display = keywordOf(el.props.get('display') as ResolvedValue);
-    const own = el !== propagated && isScrollKeyword(keywordOf(el.props.get('overflow-x') as ResolvedValue)) ? el.element.address : null;
-    const inner = el === root ? own : (own ?? scroller);
-    const boxParent = isContents(el) ? layoutParent : el;
-    for (const c of el.children) if (c.kind === 'element') walk(c, here, inner, panners, boxParent, stale, inside, display === 'contents' ? parentDisplay : display, zoom, [...chain, el]);
+    descend();
   };
   walk(root, false, 'viewport', [], null, new Set(), null, null, 1, []);
   checkPixelatedTransformed(root, targets, diagnostics, reported, faults);
