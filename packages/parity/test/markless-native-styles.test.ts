@@ -7,7 +7,7 @@ import type { FrontEndResult, NativeStyleOutput, NativeStyles, NativeStylesConfi
 import { compileNativeStyles } from 'dragon';
 import { FIXTURES } from '../src/fixtures.ts';
 import { PROJECT_ID } from '../src/fixture-reader.ts';
-import { stateGroups, stateProgramOf } from '../src/state-cases.ts';
+import { stateGroupsOf, stateProgramOf } from '../src/state-cases.ts';
 import { readTreeFixture } from '../src/tree-fixture.ts';
 import { EXPORT_DEVICES, NATIVE_STYLE_EXPORT_SCHEMA, nativeStyleExport } from '../src/native-style-export.ts';
 
@@ -51,7 +51,8 @@ describe('the ladder emits both backends from the lanes\' state program', () => 
       expect(ios.files[0]?.text).toContain('public final class DragonLadderStates {');
       expect(android.files[0]?.text).toContain('class DragonLadderStates {');
       // The device lanes judge exactly this program: the lane group's state program of the same fixture is the same data.
-      const group = stateGroups().find((g) => g.id === id);
+      // This fixture's groups alone: every fixture's (stateGroups) took 12 s on mini-1 and timed out on hosted macOS shards.
+      const group = stateGroupsOf(id).find((g) => g.id === id);
       if (group !== undefined) {
         expect(ios.program).toEqual(stateProgramOf(group, 'uikit'));
         expect(android.program).toEqual(stateProgramOf(group, 'android-views'));

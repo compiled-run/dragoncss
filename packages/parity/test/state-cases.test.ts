@@ -7,7 +7,7 @@ import type { NativeCase } from '../src/native-host.ts';
 import { emitCases, hostSources } from '../src/native-host.ts';
 import { hitFacts, NO_FAULTS, webStateModule, webStateProgram } from 'dragon';
 import { programHitTable, tapTarget } from '../src/hit-capture.ts';
-import { assertDistinctCaseIds, checkStates, deriveScripts, runScript, SCRIPT_FRAME_MS, stateEmits, stateGroups, stateProgramOf, webClassTables } from '../src/state-cases.ts';
+import { assertDistinctCaseIds, checkStates, deriveScripts, runScript, SCRIPT_FRAME_MS, stateEmits, stateGroups, stateGroupsOf, stateProgramOf, webClassTables } from '../src/state-cases.ts';
 import { deviceDprs } from '../src/targets.ts';
 
 describe('the state programs of every tree fixture with states', () => {
@@ -148,6 +148,17 @@ describe('the host apps carry the case scripts', () => {
       expect(() => assertDistinctCaseIds(emits, layoutIds)).not.toThrow();
       const planted = emits[0]?.scripts[0]?.id as string;
       expect(() => assertDistinctCaseIds(emits, [...layoutIds, planted])).toThrow(`case scripts share ids with layout cases: ${planted}`);
+    }
+  });
+});
+
+describe('one fixture\'s state groups', () => {
+  // Equal by construction (one groupsOf); checked for the fixtures markless-native-styles reads, since every fixture takes ~40 s.
+  it('equal its groups among every fixture\'s, case for case and in order', () => {
+    const all = stateGroups();
+    for (const specId of ['ms-box', 'ms-text', 'ms-flex', 'ms-toggle']) {
+      const ids = (gs: readonly (typeof all)[number][]) => gs.map((g) => [g.id, g.direction, g.cases.map((n) => n.case.id)]);
+      expect(ids(stateGroupsOf(specId)), specId).toEqual(ids(all.filter((g) => g.spec.id === specId)));
     }
   });
 });

@@ -8,7 +8,7 @@ import type { LayoutRect } from '@dragon/layout';
 import type { NativeBackend, NativeProgram, ScriptStep, StateEmit, StateFaults, StateProgram, WebClassTable } from 'dragon';
 import { deriveStateProgram, expectedDigest, expectedDump, NO_STATE_FAULTS, programAt, StateRuntime, VirtualClock, webClassMap } from 'dragon';
 import type { NativeCase } from './native-host.ts';
-import { BACKEND_OF, emitCases, engineBoxes, expectedEngine, nativeCases } from './native-host.ts';
+import { BACKEND_OF, emitCases, engineBoxes, expectedEngine, nativeCases, nativeCasesOf } from './native-host.ts';
 import { compileFixture } from './pipeline.ts';
 import type { FixtureSpec } from './fixtures.ts';
 import { directionSuffix } from './fixtures.ts';
@@ -23,8 +23,18 @@ let groups: readonly StateGroup[] | null = null;
 /** Every tree fixture and direction whose cases carry free states, in layout-case order. */
 export function stateGroups(): readonly StateGroup[] {
   if (groups !== null) return groups;
+  groups = groupsOf(nativeCases());
+  return groups;
+}
+
+/** One fixture's state groups (one per direction with free states), built from its own native cases alone. */
+export function stateGroupsOf(specId: string): readonly StateGroup[] {
+  return groupsOf(nativeCasesOf(specId));
+}
+
+function groupsOf(cases: readonly NativeCase[]): readonly StateGroup[] {
   const out: { spec: FixtureSpec; direction: 'ltr' | 'rtl'; id: string; cases: NativeCase[] }[] = [];
-  for (const n of nativeCases()) {
+  for (const n of cases) {
     if (n.spec.format !== 'tree' || n.case.assignment.length === 0) continue;
     const direction = n.case.environment.direction;
     const id = `${n.spec.id}${directionSuffix(direction)}`;
@@ -35,7 +45,6 @@ export function stateGroups(): readonly StateGroup[] {
     }
     g.cases.push(n);
   }
-  groups = out;
   return out;
 }
 
