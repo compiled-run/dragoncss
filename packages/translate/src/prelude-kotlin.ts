@@ -340,8 +340,8 @@ fun hostScanJson(text: String, strs: JsArray<String>, nums: JsArray<Double>): Js
 
 private class HostJsonFault(val detail: String) : Exception(detail)
 
-/** The ten ops boxed once: a plan reads to millions of ops, and a box per op would be most of the memory reading it takes. */
-private val HOST_JSON_OPS: Array<Double> = Array(10) { it.toDouble() }
+/** The ops boxed once (10, a shared value, only in a scanned plan): a plan reads to millions of ops, and a box per op would be most of the memory reading it takes. */
+private val HOST_JSON_OPS: Array<Double> = Array(11) { it.toDouble() }
 
 private class HostJsonScan(private val cps: IntArray, private val count: Int) {
   var pos = 0
@@ -536,7 +536,7 @@ private class HostJsonScan(private val cps: IntArray, private val count: Int) {
 fun hostReadPlanScan(bytes: ByteArray, strs: JsArray<String>, nums: JsArray<Double>, places: JsArray<Double>): JsArray<Double> {
   val b = java.nio.ByteBuffer.wrap(bytes).order(java.nio.ByteOrder.LITTLE_ENDIAN)
   if (bytes.size < 28 || String(bytes, 0, 4, Charsets.US_ASCII) != "DMPS") throw JsError("not a scanned Markless plan")
-  if (b.getInt(4) != 1) throw JsError("scanned plan version " + b.getInt(4) + ", this reader reads 1")
+  if (b.getInt(4) != 1 && b.getInt(4) != 2) throw JsError("scanned plan version " + b.getInt(4) + ", this reader reads 1 and 2")
   val values = b.getInt(8)
   val numbers = b.getInt(12)
   val uses = b.getInt(16)
