@@ -5,12 +5,14 @@
 import { generate } from 'css-tree';
 import type { CssNode } from 'css-tree';
 import type { Longhand, Shorthand } from '../css/properties.ts';
-import type { Declaration, LonghandValue } from '../css/stylesheet.ts';
+import type { CssValue, Declaration, LonghandValue } from '../css/stylesheet.ts';
 import { parseSubstitutedValue } from '../css/stylesheet.ts';
 import type { Registration, Registrations } from '../css/at-rules/property.ts';
 import { computeRegistered, NO_REGISTRATIONS } from '../css/at-rules/property.ts';
 import type { VarPart } from '../css/variables.ts';
 import type { Candidate } from './cascade.ts';
+import { asciiLower } from '../css/escapes.ts';
+import { tokenize } from '../media/tokens.ts';
 
 /** css-variables-1 §2: an element's computed custom properties by name; an absent name holds the guaranteed-invalid value. */
 export type CustomProperties = ReadonlyMap<string, string>;
@@ -23,7 +25,22 @@ export type CustomProperties = ReadonlyMap<string, string>;
 export type Substitution = { readonly source: Declaration; readonly text: string | null; readonly invalid: boolean; readonly refusal: string | null };
 
 /** What substitution reads on one element: its custom properties, and each declaration substituted so far. */
-export type VarScope = { readonly customs: CustomProperties; readonly memo: Map<Declaration, SubstitutedDeclaration> };
+export type VarScope = {
+  readonly customs: CustomProperties;
+  readonly memo: Map<Declaration, SubstitutedDeclaration>;
+  /** The colour currentcolor stands for in a colour function of property p on this element (resolve.ts): its color, its parent's in color. */
+  readonly currentColor?: (property: Longhand) => string;
+};
+
+/** A declaration whose colour function holds currentcolor, with the custom properties of the element that declared it. */
+export type CurrentColorSource = { readonly declaration: Declaration; readonly customs: CustomProperties };
+
+/** A source's value for property with currentcolor standing for color, or null where substitution leaves no valid value. */
+export function resolveCurrentColor(source: CurrentColorSource, property: Longhand, color: string): { readonly value: CssValue; readonly declaration: Declaration; readonly substitution: Substitution } | null {
+  const sub = substituteDeclaration(source.declaration, source.customs, color);
+  const lh = sub.declaration.longhands.find((l) => l.property === property);
+  return lh === undefined || sub.substitution.invalid || sub.substitution.refusal !== null ? null : { value: lh.value, declaration: sub.declaration, substitution: sub.substitution };
+}
 
 /** A declaration as its longhands compute after substitution on one element (explicit flags as a literal value would set them). */
 export type SubstitutedDeclaration = { readonly declaration: Declaration; readonly substitution: Substitution };
@@ -158,9 +175,10 @@ const readable = (text: string): string => text.split(SEPARATOR).join('').trim()
  * a shorthand in Chrome. A grammar-valid result Dragon cannot express is refused (Substitution.refusal), and resolves as unset
  * only so the case completes.
  */
-export function substituteDeclaration(d: Declaration, customs: CustomProperties): SubstitutedDeclaration {
+export function substituteDeclaration(d: Declaration, customs: CustomProperties, currentColor?: string): SubstitutedDeclaration {
   const pending = d.pending as NonNullable<Declaration['pending']>;
-  const text = substituteVars(pending.parts, customs);
+  const substituted = substituteVars(pending.parts, customs);
+  const text = substituted === null || pending.currentColor !== true || currentColor === undefined ? substituted : withCurrentColor(substituted, currentColor);
   const make = (longhands: readonly LonghandValue[], refusal: string | null, isInvalid = false): SubstitutedDeclaration => ({
     declaration: { property: d.property, text: d.text, span: d.span, valueSpan: d.valueSpan, longhands, order: d.order, ...(d.important === true ? { important: true as const } : {}), ...(d.layer === undefined ? {} : { layer: d.layer }) },
     substitution: { source: d, text, invalid: isInvalid, refusal },
@@ -184,13 +202,25 @@ export function substituteDeclaration(d: Declaration, customs: CustomProperties)
   }
 }
 
+/** Text with each currentcolor identifier token replaced by a colour: the tokens between are kept as written. */
+function withCurrentColor(text: string, color: string): string {
+  let out = '';
+  let at = 0;
+  for (const t of tokenize(text)) {
+    if (t.type !== 'ident' || asciiLower(t.value) !== 'currentcolor') continue;
+    out += text.slice(at, t.start) + color;
+    at = t.end;
+  }
+  return out + text.slice(at);
+}
+
 /** The var() hook's work: a winner whose declaration holds var() takes its substituted longhand; any other winner is returned as is. */
 export function substituteWinner(winner: Candidate, property: Longhand, scope: VarScope): Candidate {
   const d = winner.declaration;
   if (d.pending === undefined) return winner;
   let sub = scope.memo.get(d);
   if (sub === undefined) {
-    sub = substituteDeclaration(d, scope.customs);
+    sub = substituteDeclaration(d, scope.customs, d.pending.currentColor === true ? scope.currentColor?.(property) : undefined);
     scope.memo.set(d, sub);
   }
   const lh = sub.declaration.longhands.find((l) => l.property === property);

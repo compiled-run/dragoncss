@@ -21,6 +21,8 @@ export type PendingSubstitution = {
   readonly longhands: readonly Longhand[];
   readonly sides?: { readonly ltr: readonly Longhand[]; readonly rtl: readonly Longhand[] };
   readonly direction?: 'ltr' | 'rtl';
+  /** A colour function holding currentcolor: each currentcolor is the element's color (its parent's, in color itself) on substitution. */
+  readonly currentColor?: true;
 };
 
 const WS = /[ \t\n\r\f]/;
