@@ -489,6 +489,7 @@
       ],
       "dragon": [
         { "file": "packages/layout/src/units.ts", "symbol": "CSS_LENGTH_MAX", "use": "reference" },
+        { "file": "packages/dragon/src/css/properties/radius.ts", "symbol": "CSS_LENGTH_MAX", "use": "reference" },
         { "file": "packages/dragon/src/css/properties/transform.ts", "symbol": "readAngle", "use": "reference" },
         { "file": "packages/dragon/src/css/color.ts", "symbol": "degreesOf", "use": "reference" }
       ]

@@ -1,0 +1,212 @@
+{
+ "platform": "darwin-arm64",
+ "devicePixelRatio": 2,
+ "input": [
+  {
+   "id": "html",
+   "parent": null,
+   "x": 0,
+   "y": 0,
+   "width": 51200,
+   "height": 14592
+  },
+  {
+   "id": "body",
+   "parent": "html",
+   "x": 0,
+   "y": 0,
+   "width": 51200,
+   "height": 14592
+  },
+  {
+   "id": "row",
+   "parent": "body",
+   "x": 0,
+   "y": 0,
+   "width": 51200,
+   "height": 14592
+  },
+  {
+   "id": "wide",
+   "parent": "row",
+   "x": 512,
+   "y": 512,
+   "width": 7680,
+   "height": 5120
+  },
+  {
+   "id": "tall",
+   "parent": "row",
+   "x": 8960,
+   "y": 512,
+   "width": 3072,
+   "height": 7680
+  },
+  {
+   "id": "square",
+   "parent": "row",
+   "x": 12800,
+   "y": 512,
+   "width": 5632,
+   "height": 5632
+  },
+  {
+   "id": "bordered",
+   "parent": "row",
+   "x": 19200,
+   "y": 512,
+   "width": 8448,
+   "height": 5888
+  },
+  {
+   "id": "corner",
+   "parent": "row",
+   "x": 28416,
+   "y": 512,
+   "width": 7680,
+   "height": 5120
+  },
+  {
+   "id": "sum",
+   "parent": "row",
+   "x": 36864,
+   "y": 512,
+   "width": 7680,
+   "height": 5120
+  },
+  {
+   "id": "units",
+   "parent": "row",
+   "x": 512,
+   "y": 8960,
+   "width": 7680,
+   "height": 5120
+  },
+  {
+   "id": "slash",
+   "parent": "row",
+   "x": 8960,
+   "y": 8960,
+   "width": 7680,
+   "height": 5120
+  },
+  {
+   "id": "nan",
+   "parent": "row",
+   "x": 17408,
+   "y": 8960,
+   "width": 7680,
+   "height": 5120
+  }
+ ],
+ "output": [
+  {
+   "id": "html",
+   "left": 0,
+   "top": 0,
+   "right": 800,
+   "bottom": 228,
+   "width": 800,
+   "height": 228
+  },
+  {
+   "id": "body",
+   "left": 0,
+   "top": 0,
+   "right": 800,
+   "bottom": 228,
+   "width": 800,
+   "height": 228
+  },
+  {
+   "id": "row",
+   "left": 0,
+   "top": 0,
+   "right": 800,
+   "bottom": 228,
+   "width": 800,
+   "height": 228
+  },
+  {
+   "id": "wide",
+   "left": 8,
+   "top": 8,
+   "right": 128,
+   "bottom": 88,
+   "width": 120,
+   "height": 80
+  },
+  {
+   "id": "tall",
+   "left": 140,
+   "top": 8,
+   "right": 188,
+   "bottom": 128,
+   "width": 48,
+   "height": 120
+  },
+  {
+   "id": "square",
+   "left": 200,
+   "top": 8,
+   "right": 288,
+   "bottom": 96,
+   "width": 88,
+   "height": 88
+  },
+  {
+   "id": "bordered",
+   "left": 300,
+   "top": 8,
+   "right": 432,
+   "bottom": 100,
+   "width": 132,
+   "height": 92
+  },
+  {
+   "id": "corner",
+   "left": 444,
+   "top": 8,
+   "right": 564,
+   "bottom": 88,
+   "width": 120,
+   "height": 80
+  },
+  {
+   "id": "sum",
+   "left": 576,
+   "top": 8,
+   "right": 696,
+   "bottom": 88,
+   "width": 120,
+   "height": 80
+  },
+  {
+   "id": "units",
+   "left": 8,
+   "top": 140,
+   "right": 128,
+   "bottom": 220,
+   "width": 120,
+   "height": 80
+  },
+  {
+   "id": "slash",
+   "left": 140,
+   "top": 140,
+   "right": 260,
+   "bottom": 220,
+   "width": 120,
+   "height": 80
+  },
+  {
+   "id": "nan",
+   "left": 272,
+   "top": 140,
+   "right": 392,
+   "bottom": 220,
+   "width": 120,
+   "height": 80
+  }
+ ]
+}

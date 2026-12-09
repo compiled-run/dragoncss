@@ -4,11 +4,11 @@
 
 | target | supported | refused | invalid | mismatch | not applicable on native |
 |---|---:|---:|---:|---:|---:|
-| web | 6539 (28.1%) | 16742 (71.9%) | 4 | 1 | 0 |
-| ios | 6473 (27.8%) | 16184 (69.5%) | 4 | 1 | 624 |
-| android | 6473 (27.8%) | 16184 (69.5%) | 4 | 1 | 624 |
+| web | 6554 (28.1%) | 16727 (71.8%) | 4 | 1 | 0 |
+| ios | 6488 (27.9%) | 16169 (69.4%) | 4 | 1 | 624 |
+| android | 6488 (27.9%) | 16169 (69.4%) | 4 | 1 | 624 |
 
-As published (before the shell pre-pass), the sheet compiles for web 5978, ios 6020 and android 6020 of 23286 utilities.
+As published (before the shell pre-pass), the sheet compiles for web 5993, ios 6035 and android 6035 of 23286 utilities.
 
 ## By category (supported / refused / invalid / mismatch / not applicable on native)
 
@@ -21,7 +21,7 @@ As published (before the shell pre-pass), the sheet compiles for web 5978, ios 6
 | typography | 261 | 235 / 26 / 0 / 0 / 0 | 235 / 24 / 0 / 0 / 2 | 235 / 24 / 0 / 0 / 2 |
 | colours | 14842 | 1261 / 13581 / 0 / 0 / 0 | 1261 / 12999 / 0 / 0 / 582 | 1261 / 12999 / 0 / 0 / 582 |
 | backgrounds | 151 | 51 / 100 / 0 / 0 / 0 | 51 / 100 / 0 / 0 / 0 | 51 / 100 / 0 / 0 / 0 |
-| borders | 250 | 226 / 24 / 0 / 0 / 0 | 226 / 24 / 0 / 0 / 0 | 226 / 24 / 0 / 0 / 0 |
+| borders | 250 | 241 / 9 / 0 / 0 / 0 | 241 / 9 / 0 / 0 / 0 | 241 / 9 / 0 / 0 / 0 |
 | effects | 1178 | 68 / 1109 / 1 / 0 / 0 | 68 / 1109 / 1 / 0 / 0 | 68 / 1109 / 1 / 0 / 0 |
 | filters | 134 | 115 / 19 / 0 / 0 / 0 | 49 / 85 / 0 / 0 / 0 | 49 / 85 / 0 / 0 / 0 |
 | tables | 111 | 45 / 66 / 0 / 0 / 0 | 45 / 66 / 0 / 0 / 0 | 45 / 66 / 0 / 0 / 0 |
@@ -74,4 +74,4 @@ As published (before the shell pre-pass), the sheet compiles for web 5978, ios 6
 | `profile height:max-content` | 3 | 3 | 3 | 3 |
 | `profile height:min-content` | 3 | 3 | 3 | 3 |
 | `profile scroll-padding-right:<length-rem>` | 3 | 3 | 3 | 3 |
-| `value border-top-left-radius: calc(infinity*1px) is unsupported: a calculation in a bo` | 3 | 3 | 3 | 3 |
+| `value translate: var(--tw-translate-x) var(--tw-translate-y) var(--tw-translate-z) sub` | 3 | 3 | 3 | 3 |

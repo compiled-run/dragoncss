@@ -692,6 +692,20 @@ const bundledFaces = (fonts: ProjectFonts): DeclaredFace[] => [...fonts.declared
 function engineFaceFor(fonts: ProjectFonts, family: ResolvedValue, text: string, font: TextFont, systemFonts: boolean, initial: boolean): EngineFace {
   if (systemFonts && initial) return systemFaceFor('default', font);
   const listText = familyListText(family.value);
+  // Every case and interaction state asks again for the same elements' faces; the answer reads only these inputs.
+  let known = ENGINE_FACES.get(fonts);
+  if (known === undefined) ENGINE_FACES.set(fonts, (known = new Map()));
+  const key = JSON.stringify([listText, text, font.weight, font.style, font.synthesis, systemFonts]);
+  const had = known.get(key);
+  if (had !== undefined) return had;
+  const face = engineFaceOf(fonts, listText, text, font, systemFonts);
+  known.set(key, face);
+  return face;
+}
+
+const ENGINE_FACES = new WeakMap<ProjectFonts, Map<string, EngineFace>>();
+
+function engineFaceOf(fonts: ProjectFonts, listText: string | null, text: string, font: TextFont, systemFonts: boolean): EngineFace {
   const support = listText === null ? null : familySupport(listText, fonts.keys.map, fonts.keys.declared);
   if (support === null || support.kind !== 'resolved') return { kind: 'refused', reason: 'the family list does not resolve to bundled faces' };
   const request = requestOf(font.weight, font.style);
@@ -2322,11 +2336,12 @@ function bandClasses(group: readonly number[], bandCases: readonly { readonly ca
     };
     const atInitial = statePrints(b.cases[group[0] as number] as CaseResult);
     for (const i of group.slice(1)) {
-      for (const [address, prints] of statePrints(b.cases[i] as CaseResult)) {
+      const here = statePrints(b.cases[i] as CaseResult);
+      for (const [address, prints] of here) {
         const was = atInitial.get(address);
         if (was === undefined || was.size !== prints.size || [...prints].some((x) => !was.has(x))) touched.add(address);
       }
-      for (const address of atInitial.keys()) if (!statePrints(b.cases[i] as CaseResult).has(address)) touched.add(address);
+      for (const address of atInitial.keys()) if (!here.has(address)) touched.add(address);
     }
   }
   const treesOf = (c: CaseResult): Map<string, string>[] => [byAddress(c.resolved, touched), ...c.interaction.map((i) => byAddress(i.resolved, touched))];
