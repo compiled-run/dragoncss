@@ -294,6 +294,14 @@ export function blockInInlineChild(k: ResolvedElement | { readonly kind: 'text';
 /** css-variables-1 §2: every resolved element's computed custom properties (ANIM-v substitutes transition and animation values with them). */
 const RESOLVED_CUSTOMS = new WeakMap<ResolvedElement, CustomProperties>();
 
+/** Each resolved element's registered custom property values Dragon refuses to compute after substitution, by declaration. */
+const RESOLVED_CUSTOM_REFUSALS = new WeakMap<ResolvedElement, ReadonlyMap<Declaration, string>>();
+
+/** The registered custom property values an element resolveTree returned refuses to compute; none for any other element. */
+export function customRefusalsOf(el: ResolvedElement): ReadonlyMap<Declaration, string> {
+  return RESOLVED_CUSTOM_REFUSALS.get(el) ?? new Map();
+}
+
 /** The computed custom properties of an element resolveTree returned; a compiler error for any other element. */
 export function resolvedCustoms(el: ResolvedElement): CustomProperties {
   const c = RESOLVED_CUSTOMS.get(el);
@@ -386,7 +394,7 @@ function resolveTreeWith(root: LinkedElement, rules: readonly Rule[], faults: Co
     const selects = (r: Rule): boolean => r.selectors.some((sel) => (pseudo !== null ? pseudoSelectorMatches(r, sel, here, pseudo, faults, interaction) : part !== null ? partName !== null && partSelectorMatches(r, sel, here, partName, faults, interaction) : selectorMatches(r, sel, here, here.length - 1, 0, faults, interaction)));
     const cascadePseudo = pseudo === null ? null : { name: pseudo, direction: keywordDirection((parent as ResolvedElement).props.get('direction') as ResolvedValue) };
     const cascadePart = part === null ? null : { name: PART_PSEUDO[part], direction: keywordDirection((parent as ResolvedElement).props.get('direction') as ResolvedValue) };
-    const { winners, matched, scope } = cascadeElement(applying(pseudo === null ? rules : (rulesOf.get(pseudo) as readonly Rule[]), chain, pseudo === null && part === null ? el : null, selects), here, faults, directionContext(parent, faults, environment), parent === null ? new Map() : (customsOf.get(parent) as CustomProperties), interaction, environment.registered, cascadePseudo, cascadePart, pseudo === null && part === null ? attachedDeclarations(el) : undefined);
+    const { winners, matched, scope, customRefusals } = cascadeElement(applying(pseudo === null ? rules : (rulesOf.get(pseudo) as readonly Rule[]), chain, pseudo === null && part === null ? el : null, selects), here, faults, directionContext(parent, faults, environment), parent === null ? new Map() : (customsOf.get(parent) as CustomProperties), interaction, environment.registered, cascadePseudo, cascadePart, pseudo === null && part === null ? attachedDeclarations(el) : undefined);
     // Every input of the longhands below; generated boxes and pages with ::-webkit-scrollbar rules are not shared.
     const partHost = chain[chain.length - 1];
     // html.css's nested-list rules read every ancestor, not only the parent the key below names.
@@ -558,6 +566,7 @@ function resolveTreeWith(root: LinkedElement, rules: readonly Rule[], faults: Co
     };
     if (resolvedRoot === null) resolvedRoot = self;
     customsOf.set(self, scope.customs);
+    if (customRefusals.size > 0) RESOLVED_CUSTOM_REFUSALS.set(self, customRefusals);
     // FORM-b: a textarea's children are its value's text, which its inner editor holds; they are not boxes of their own.
     const textarea = pseudo === null && part === null && el.tag === 'textarea';
     const menulist = pseudo === null && part === null && el.tag === 'select';

@@ -67,6 +67,8 @@ export type CascadeResult = {
   readonly winners: ReadonlyMap<Longhand, Candidate>;
   readonly matched: ReadonlyMap<Longhand, readonly Declaration[]>;
   readonly scope: VarScope;
+  /** Registered custom property values on this element that Dragon refuses to compute after substitution, by declaration. */
+  readonly customRefusals: ReadonlyMap<Declaration, string>;
 };
 
 /** GEN-a (notes/T151-gen-spec.md R6): the cascade of a ::before, ::after or ::marker box, and its host's direction, which it takes. */
@@ -108,7 +110,8 @@ export function cascadeElement(rules: readonly Rule[], chain: readonly LinkedEle
       if (prev === undefined || beats(cand, prev)) customs.set(d.custom.name, cand);
     }
   }
-  const scope: VarScope = { customs: computeCustoms(new Map([...customs].map(([name, c]) => [name, c.declaration])), inheritedCustoms, registered), memo: new Map<Declaration, SubstitutedDeclaration>() };
+  const customRefusals = new Map<Declaration, string>();
+  const scope: VarScope = { customs: computeCustoms(new Map([...customs].map(([name, c]) => [name, c.declaration])), inheritedCustoms, registered, customRefusals), memo: new Map<Declaration, SubstitutedDeclaration>() };
   // css-logical-1 §4: flow-relative declarations take part as the physical longhands of the element's direction (logical.ts).
   // A generated box takes its host's direction (R6), and a range part the one it inherits from the input; computed-checks.ts
   // refuses an authored direction on either.
@@ -138,5 +141,6 @@ export function cascadeElement(rules: readonly Rule[], chain: readonly LinkedEle
     winners: cascadeGroups(winners, candidates, chain[chain.length - 1] as LinkedElement),
     matched,
     scope,
+    customRefusals,
   };
 }

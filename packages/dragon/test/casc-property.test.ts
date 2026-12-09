@@ -189,6 +189,20 @@ describe('CASC 2: refusals', () => {
       'DRAGON_UNSUPPORTED_VALUE: transition-property is unsupported here: it transitions --x, registered with a typed syntax, which Chrome interpolates and Dragon has no writer for yet',
     ]);
   });
+  it('a typed value holding var() is computed on each element after substitution: valid there, invalid (unset), or refused by name', () => {
+    const css = '@property --g { syntax: "<color>"; inherits: false; initial-value: #0000; } @property --i { syntax: "<color>"; inherits: true; initial-value: #00aa00; }'
+      + ' .ok { --x: #336699; --g: var(--x); background-color: var(--g); }'
+      + ' .bad { --x: 12px; --g: var(--x); --i: var(--x); background-color: var(--g); color: var(--i); }'
+      + ' .gone { --g: color-mix(in oklab, var(--nobody) 50%, transparent); }';
+    const get = resolve(css, [el('ok', ['ok']), el('bad', ['bad'])]);
+    expect(get('ok', 'background-color')).toBe('rgb(51, 102, 153)');
+    // 12px is not a <color>: invalid at computed-value time, so --g takes its initial value and --i (inherited) its parent's.
+    expect([get('bad', 'background-color'), get('bad', 'color')]).toEqual(['rgba(0, 0, 0, 0)', 'rgb(0, 170, 0)']);
+    // A value Dragon cannot compute is refused on the element that uses it, with its substituted text; a rule no element takes is not.
+    const project = createProject({ projectId: 'test', targets: { ios: { minimum: '15.0' }, web: {} } });
+    const c = project.compile(inputFor('@property --g { syntax: "<color>"; inherits: false; initial-value: #0000; } .a { --x: #336699; --g: color-mix(in oklab, var(--x) 50%, transparent); } .z { --g: color-mix(in oklab, var(--y) 1%, red); }', (r) => [div(r, 'a', ['a'])]));
+    expect(c.diagnostics.filter((d) => d.severity === 'error').map((d) => d.message)).toEqual(['--g: color-mix(in oklab, #336699 50%, transparent) is unsupported: --g is registered with syntax "<color>", and color-mix() colours are not supported in milestone 1']);
+  });
   it('a sheet with valid registrations compiles for every target', () => {
     const css = SHEET;
     const project = createProject({ projectId: 'test', targets: { ios: { minimum: '15.0' }, web: {} } });

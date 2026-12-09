@@ -1,0 +1,23 @@
+<!DOCTYPE html>
+<html data-dragon-id="html">
+<head>
+<style>
+@property --g { syntax: "<color>"; inherits: false; initial-value: #00aa00; }
+@property --i { syntax: "<color>"; inherits: true; initial-value: #aa00aa; }
+body { margin: 0; }
+.t { width: 20px; height: 8px; margin-bottom: 2px; background-color: var(--g); }
+.a { --x: #336699; --g: var(--x); --i: var(--x); }
+.b { --x: 12px; --g: var(--x); }
+.c { border-left: 4px solid var(--i); }
+.d { --g: var(--missing, #cc3300); }
+.e { --i: #0099aa; --g: var(--i); }
+.f { --x: 3px; --i: var(--x); border-left: 4px solid var(--i); }
+</style>
+</head>
+<body data-dragon-id="body">
+<div data-dragon-id="a" class="t a"><div data-dragon-id="c" class="t c"></div></div>
+<div data-dragon-id="b" class="t b"></div>
+<div data-dragon-id="d" class="t d"></div>
+<div data-dragon-id="e" class="t e"><div data-dragon-id="f" class="t f"></div></div>
+</body>
+</html>
