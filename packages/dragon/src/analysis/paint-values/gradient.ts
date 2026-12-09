@@ -9,7 +9,7 @@ import type { CssNode } from 'css-tree';
 import { list } from '../../css/ast.ts';
 import type { Rgba8 } from '../../css/color.ts';
 import { asciiLower, canonicalizeEscapes } from '../../css/escapes.ts';
-import { parseColorNode } from '../../css/color.ts';
+import { interpolationSpace, isHueMethod, parseColorNode } from '../../css/color.ts';
 import type { Longhand } from '../../css/properties.ts';
 import type { BackgroundLayerLonghand } from '../../css/properties/background-layers.ts';
 import { BACKGROUND_LAYERS_LONGHANDS } from '../../css/properties/background-layers.ts';
@@ -269,11 +269,12 @@ export function gradient(fn: CssNode): Item<GradientSpec> {
   const at = first.findIndex((t) => ident(t) === 'in');
   if (at < 0) return gradientOf(fn, all);
   const space = ident(first[at + 1]);
-  const polar = space !== null && POLAR_SPACES.has(space);
+  const known = space === null ? null : interpolationSpace(space);
+  const polar = known !== null && known.polar;
   const hue = polar && ident(first[at + 3]) === 'hue' ? ident(first[at + 2]) : null;
   const length = hue === null ? 2 : 4;
-  const bareHue = hue === null && HUE_METHODS.has(ident(first[at + 2]) ?? '');
-  if (space === null || bareHue || !(polar || RECTANGULAR_SPACES.has(space)) || (hue !== null && !HUE_METHODS.has(hue)) || (at !== 0 && at !== first.length - length)) {
+  const bareHue = hue === null && isHueMethod(ident(first[at + 2]) ?? '');
+  if (space === null || known === null || bareHue || (hue !== null && !isHueMethod(hue)) || (at !== 0 && at !== first.length - length)) {
     return no(fn, `a colour interpolation method Dragon does not recognise as Chrome 145's (${BG2B})`);
   }
   const rest = [...first.slice(0, at), ...first.slice(at + length)];
@@ -295,10 +296,6 @@ function isHeadGroup(base: string, head: readonly CssNode[]): boolean {
   }) || (head.length <= 2 && head.every((t) => t.type === 'Dimension' || t.type === 'Percentage') && parseColorNode(head[0] as CssNode).ok === false);
 }
 
-// css-color-4 §12's interpolation spaces, as Chrome 145 parses them in a gradient (parity/test/supports-parse.test.ts).
-const RECTANGULAR_SPACES: ReadonlySet<string> = new Set(['srgb', 'srgb-linear', 'display-p3', 'a98-rgb', 'prophoto-rgb', 'rec2020', 'lab', 'oklab', 'xyz', 'xyz-d50', 'xyz-d65']);
-const POLAR_SPACES: ReadonlySet<string> = new Set(['hsl', 'hwb', 'lch', 'oklch']);
-const HUE_METHODS: ReadonlySet<string> = new Set(['shorter', 'longer', 'increasing', 'decreasing']);
 
 function gradientOf(fn: CssNode, groups: readonly CssNode[][]): Item<GradientSpec> {
   const name = asciiLower(String(fn['name']));

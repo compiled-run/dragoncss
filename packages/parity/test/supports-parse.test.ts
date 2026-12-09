@@ -36,11 +36,15 @@ const DECIDED = [
   '(background-image: linear-gradient(in lab, red, red))', '(background-image: linear-gradient(to right in oklab, red, red))',
   '(background-image: linear-gradient(in oklch longer hue, red, red))', '(background-image: radial-gradient(circle in srgb, red, red))',
   '(background-image: linear-gradient(45deg in xyz-d50, red, red))', '(background-image: linear-gradient(in hsl decreasing hue, red, red))',
+  '(background-image: linear-gradient(in display-p3-linear, red, red))',
   // A decided operand settles an "and" (false) or an "or" (true) whatever an undecided one is.
   '(width: 1px 2px) and (foo: bar)', '(display: flex) or (foo: bar)', '(-webkit-appearance: -apple-pay-button) and (width: 1px 2px)',
   // A property Chrome 145 does not know (css/chrome-dropped.ts) is not supported.
   '(-webkit-hyphens: none)', 'not (-webkit-hyphens: auto)',
 ];
+
+/** Gradient interpolation forms Chrome 145 rejects: Dragon must never decide one true. */
+const REJECTED_GRADIENTS = ['in srgb longer hue', 'in oklch longer', 'in rec2100-linear', 'in foo'].map((m) => `(background-image: linear-gradient(${m}, red, blue))`).concat(['(background-image: linear-gradient(red in lab, blue))', '(background-image: radial-gradient(circle in oklab at center, red, blue))']);
 
 /** Legacy values the grammar rejects; Chrome 145 keeps most of them, so Dragon must not decide any. */
 const LEGACY = ['overflow: overlay', 'height: -webkit-fill-available', 'width: -webkit-fit-content', 'width: -webkit-min-content', 'text-align: -webkit-center', 'text-align: -webkit-left', 'color: -webkit-link', 'position: -webkit-sticky'];
@@ -56,6 +60,14 @@ const decide = (c: string): boolean | 'undecided' => {
 };
 
 describe('@supports against Chrome 145', () => {
+  it('a gradient interpolation form Chrome rejects is never decided true', async () => {
+    const page = await browser.newPage();
+    const chrome = await page.evaluate((cs) => cs.map((c) => CSS.supports(c)), REJECTED_GRADIENTS);
+    await page.close();
+    expect(chrome).toEqual(REJECTED_GRADIENTS.map(() => false));
+    expect(REJECTED_GRADIENTS.filter((c) => decide(c) === true)).toEqual([]);
+  });
+
   it('every condition Dragon decides equals CSS.supports in the pinned Chrome', async () => {
     const page = await browser.newPage();
     const chrome = await page.evaluate((cs) => cs.map((c) => CSS.supports(c)), DECIDED);

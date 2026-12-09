@@ -83,11 +83,11 @@ describe('gradient syntax (css-images-3 §3)', () => {
     expect(g('linear-gradient(in lab, red, red)')).toMatchObject({ interpolation: 'lab' });
     expect(g('linear-gradient(to right in oklch longer hue, red, blue)')).toMatchObject({ interpolation: 'oklch longer hue', sideX: 'right' });
     expect(g('linear-gradient(red, blue)')).toMatchObject({ interpolation: null });
-    for (const v of ['linear-gradient(in display-p3-linear, red, blue)', 'linear-gradient(in lab longer hue, red, blue)', 'linear-gradient(in oklch longer, red, blue)', 'radial-gradient(circle in oklab at center, red, blue)', 'linear-gradient(red in oklab, blue)', 'linear-gradient(in oklab red, blue)', 'radial-gradient(#f0f 10% in oklab, #0ff)', 'linear-gradient(red in lab, blue)']) expect(reason(imageItem(tokens(v))), v).toContain('BG2b');
+    for (const v of ['linear-gradient(in rec2100-linear, red, blue)', 'linear-gradient(in lab longer hue, red, blue)', 'linear-gradient(in oklch longer, red, blue)', 'radial-gradient(circle in oklab at center, red, blue)', 'linear-gradient(red in oklab, blue)', 'linear-gradient(in oklab red, blue)', 'radial-gradient(#f0f 10% in oklab, #0ff)', 'linear-gradient(red in lab, blue)']) expect(reason(imageItem(tokens(v))), v).toContain('BG2b');
   });
   it('refuses what Dragon does not draw on any target, naming the package that lifts it', () => {
     expect(reason(imageItem(tokens('conic-gradient(red, blue)')))).toContain('BG2-c');
-    expect(reason(imageItem(tokens('linear-gradient(in display-p3-linear, red, blue)')))).toContain('BG2b');
+    expect(reason(imageItem(tokens('linear-gradient(in rec2100-linear, red, blue)')))).toContain('BG2b');
     expect(reason(imageItem(tokens('linear-gradient(red, 30%, blue)')))).toContain('BG2b');
     expect(reason(imageItem(tokens('linear-gradient(red 2vw, blue)')))).toContain('CALC-p');
     expect(reason(imageItem(tokens('linear-gradient(red calc(5px + 1%), blue)')))).toContain('CALC-p');

@@ -245,6 +245,15 @@ const MIX_SPACE: { readonly [name: string]: ColorSpace } = { ...PREDEFINED_SPACE
 const POLAR: ReadonlySet<ColorSpace> = new Set(['hsl', 'hwb', 'lch', 'oklch']);
 const HUE_METHODS: ReadonlySet<string> = new Set(['shorter', 'longer', 'increasing', 'decreasing']);
 
+/** A <color-interpolation-method>'s space keyword as Chrome 145 parses it (color-mix() and gradients share the parser), or null. */
+export function interpolationSpace(name: string): { readonly space: ColorSpace; readonly polar: boolean } | null {
+  const space = MIX_SPACE[name];
+  return space === undefined ? null : { space, polar: POLAR.has(space) };
+}
+
+/** A <hue-interpolation-method> keyword (before hue). */
+export const isHueMethod = (name: string): boolean => HUE_METHODS.has(name);
+
 /** ColorFunction::MetadataForColorSpace: each channel's keyword and the number 100% stands for (NaN: percentages do not apply). */
 function channelMetadata(space: ColorSpace): { readonly names: readonly [string, string, string]; readonly percent: readonly [number, number, number] } {
   switch (space) {
