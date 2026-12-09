@@ -4,9 +4,9 @@
 // its padding-edge arcs (rule clip); a rounded double border gets the same pair at each rounded stripe edge (rule
 // radius:<id>:<corner>-outer-stripe or -inner-stripe), whose arcs count as arcs below. A point on non-flat image content is not
 // used. A base colour point within SAMPLE_INSET_DEVICE_PX of any rounded arc is suppressed, since arc pixels are antialiased (edge
-// samples, decisions.md Paint); edge scanlines stay, since they sit at mid-side where their own box's arc meets its side
-// tangentially, unless they come near another box's arc, whose antialiasing then decides their colours (the whole scanline is
-// dropped).
+// samples, decisions.md Paint); edge scanlines stay, since they sit at mid-side where their own box's arc usually meets its side
+// tangentially, unless that arc departs from the side there by more than ARC_DEPARTURE_LIMIT (a radius over half a side reaches
+// mid-side), or they come near another box's arc, whose antialiasing then decides their colours (the whole scanline is dropped).
 import { borderDoubleRings, hasRoundedCorner, NO_RADIUS_FAULTS, roundedShape } from '@dragon/layout';
 import type { NativeProgram } from 'dragon';
 import type { SampleBox, SamplePoint } from '../samples.ts';
@@ -16,6 +16,7 @@ import { nearRing } from './outline.ts';
 import { replacedBoxes } from './replaced-geometry.ts';
 import { underShadow } from './shadow.ts';
 import type { PaintSampleContext, PaintSamples } from './types.ts';
+import { GATE_DEVICE_PX } from '../compare.ts';
 
 const CORNERS = ['top-left', 'top-right', 'bottom-right', 'bottom-left'] as const;
 
@@ -207,11 +208,45 @@ export function nearOtherArc(ctx: PaintSampleContext, id: string, x: number, y: 
   return false;
 }
 
+/** Half the edge gate: an edge scanline its own arc bends by less than this still judges a side straight to within the gate. */
+export const ARC_DEPARTURE_LIMIT = GATE_DEVICE_PX / 2;
+
+/**
+ * How far (device px) a box's own outer arcs depart from its straight side at an edge scanline's pixel along that side, at the
+ * pixel's end nearer the corner: across × (1 − √(1 − t²)), t the distance past the arc's centre over its radius along the side.
+ */
+export function arcDeparture(arcs: readonly Arc[], side: 'top' | 'right' | 'bottom' | 'left', along: number): number {
+  let d = 0;
+  for (const a of arcs) {
+    if (side === 'top' ? a.sy > 0 : side === 'bottom' ? a.sy < 0 : side === 'left' ? a.sx > 0 : a.sx < 0) continue;
+    const alongX = side === 'top' || side === 'bottom';
+    const centre = alongX ? a.cx : a.cy;
+    const sign = alongX ? a.sx : a.sy;
+    const radius = alongX ? a.rx : a.ry;
+    const past = sign < 0 ? centre - along : along + 1 - centre;
+    if (radius <= 0 || past <= 0) continue;
+    const t = Math.min(past / radius, 1);
+    d = Math.max(d, (alongX ? a.ry : a.rx) * (1 - Math.sqrt(1 - t * t)));
+  }
+  return d;
+}
+
+const SIDES: ReadonlySet<string> = new Set(['top', 'right', 'bottom', 'left']);
+
+/** Whether an edge scanline's own box's arc departs from its side by more than ARC_DEPARTURE_LIMIT there. */
+function bentByOwnArc(ctx: PaintSampleContext, id: string, side: string, x: number, y: number): boolean {
+  if (!SIDES.has(side)) return false;
+  const own = roundedBoxes(ctx).find((rb) => rb.box.id === id);
+  const s = side as 'top' | 'right' | 'bottom' | 'left';
+  return own !== undefined && arcDeparture(own.outer, s, s === 'top' || s === 'bottom' ? x : y) > ARC_DEPARTURE_LIMIT;
+}
+
 const crossed = new WeakMap<PaintSampleContext, ReadonlySet<string>>();
 
 /**
- * The edge scanlines of a case that come near another box's rounded arc: that arc's antialiasing, not the scanline's own edge,
- * decides its colours there, so the whole scanline is dropped (edge rules are judged per scanline).
+ * The edge scanlines of a case that come near another box's rounded arc, or that their own box's arc bends away from the side
+ * (bentByOwnArc): an arc's antialiasing, not a straight edge, decides their colours there, so the whole scanline is dropped (edge
+ * rules are judged per scanline).
  */
 function edgesCrossingArcs(ctx: PaintSampleContext): ReadonlySet<string> {
   const hit = crossed.get(ctx);
@@ -219,8 +254,8 @@ function edgesCrossingArcs(ctx: PaintSampleContext): ReadonlySet<string> {
   const out = new Set<string>();
   for (const p of ctx.base) {
     if (ruleKind(p.rule) !== 'edge' || out.has(p.rule)) continue;
-    const id = p.rule.split(':')[1] as string;
-    if (nearOtherArc(ctx, id, p.x, p.y)) out.add(p.rule);
+    const [, id, side] = p.rule.split(':') as [string, string, string];
+    if (nearOtherArc(ctx, id, p.x, p.y) || bentByOwnArc(ctx, id, side, p.x, p.y)) out.add(p.rule);
   }
   crossed.set(ctx, out);
   return out;
