@@ -2218,8 +2218,18 @@ const SELECT_RESETS: readonly (readonly [Longhand, (v: CssValue, fieldText: Rgba
 ];
 
 // Neither the closed menulist (the shown label in the select's style) nor Chrome's picker item (internal_popup_menu.cc reads an option's
-// colour, background, font, text-transform, direction, visibility and display) reads an option's box-sizing, as an app's * rule sets it.
-const OPTION_UNDRAWN: ReadonlySet<Longhand> = new Set<Longhand>(['box-sizing']);
+// colour, background, font, text-transform, direction, visibility and display) reads an option's box-sizing, margin, padding or border, as
+// an app's * rule (Tailwind's preflight) sets them; parity option-box.test.ts shows none changes a pixel of the closed select.
+const OPTION_UNDRAWN: ReadonlySet<Longhand> = new Set<Longhand>([
+  'box-sizing',
+  ...(['top', 'right', 'bottom', 'left'] as const).flatMap((side): Longhand[] => [
+    `margin-${side}`,
+    `padding-${side}`,
+    `border-${side}-width`,
+    `border-${side}-style`,
+    `border-${side}-color`,
+  ]),
+]);
 
 /**
  * FORM-b: a single select with appearance: none, or auto devolved to menulist-button (Chrome's menulist, resolve.ts); everything
