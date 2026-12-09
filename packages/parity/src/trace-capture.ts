@@ -16,7 +16,7 @@ import type { InteractionLevelInput, InteractionProgram, NativeBackend } from 'd
 import { LONGHANDS, webClassMap } from 'dragon';
 import { CHROME_VERSION, injectHarness, launchArgsOf, launchChrome, openPage, PLAYWRIGHT_POINTER_SETTINGS } from './chrome.ts';
 import { type MemoStats, memoizedJson } from './chrome-memo.ts';
-import { frames } from './forced-pseudo.ts';
+import { chromeForced, frames } from './forced-pseudo.ts';
 import type { InteractionGroup } from './interaction-cases.ts';
 import { deriveTrace, groupHit, interactionGroups, interactionProgramOf, levelInputs } from './interaction-cases.ts';
 import type { InteractionSnapshot, InteractionStep } from './interaction-runtime.ts';
@@ -262,7 +262,7 @@ class TraceDriver {
     const nodes: number[] = [];
     for (const [address, pseudos] of entries) {
       const nodeId = await this.nodeOf(address);
-      await this.cdp.send('CSS.forcePseudoState', { nodeId, forcedPseudoClasses: [...pseudos] });
+      await this.cdp.send('CSS.forcePseudoState', { nodeId, forcedPseudoClasses: chromeForced(pseudos) });
       nodes.push(nodeId);
     }
     await frames(this.page);

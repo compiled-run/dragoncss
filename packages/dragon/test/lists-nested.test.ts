@@ -4,9 +4,24 @@ import { describe, expect, it } from 'vitest';
 import type { ElementNode, Origin, SourceRef, TreeNode } from '../src/index.ts';
 import { createProjectWith, NO_FAULTS } from '../src/internal.ts';
 import { nestedListContext } from '../src/analysis/resolve.ts';
+import { userAgentContexts as darwin } from '../src/ua/chrome-145.darwin-arm64.generated.ts';
+import { userAgentContexts as darwinDark } from '../src/ua/chrome-145.darwin-arm64.dark.generated.ts';
+import { userAgentContexts as linux } from '../src/ua/chrome-145.linux-x64.generated.ts';
+import { userAgentContexts as linuxDark } from '../src/ua/chrome-145.linux-x64.dark.generated.ts';
 import { DOC, explainOne, inputFor, staticClass, text } from './helpers.ts';
 
 const at = (...tags: string[]): { tag: string }[] => tags.map((tag) => ({ tag }));
+
+describe('the captured user-agent contexts', () => {
+  // computed-checks.ts skips its context refusal for every list inside a list, since applyNestedLists models those rules: a capture
+  // that names another context for another tag must bring its own model first.
+  it('name only the nested-list rules applyNestedLists models, on every dataset', () => {
+    for (const [name, contexts] of [['darwin-arm64', darwin], ['darwin-arm64 dark', darwinDark], ['linux-x64', linux], ['linux-x64 dark', linuxDark]] as const) {
+      const named = Object.entries(contexts).filter(([, c]) => c.length > 0).map(([tag, c]) => [tag, [...c].sort()]);
+      expect(named, name).toEqual([['ul', ['dl', 'ol', 'ul']], ['ol', ['dl', 'ol', 'ul']], ['dl', ['dl', 'ol', 'ul']]]);
+    }
+  });
+});
 
 describe('where a list sits among lists', () => {
   it('reaches a list of dir, dl, menu, ol or ul with any of them among its ancestors, through li and div', () => {

@@ -205,6 +205,14 @@ describe('statically empty pseudo-elements (R5)', () => {
     const decoration = messages(compile('::-webkit-search-decoration { color: red; }', (r) => [el(r, 'f', 'input', [], [], [attr(r, 'type', 'search')])]));
     expect(decoration.filter((m) => m.startsWith('DRAGON_UNSUPPORTED_SELECTOR'))).toEqual([expect.stringMatching(/::-webkit-search-decoration is accepted only when no element can host it, but f may: <input type=search>/)]);
   });
+  it('Tailwind preflight\'s ::-webkit-search-decoration { -webkit-appearance: none } is accepted beside a search input; any other rule on it is refused', () => {
+    const search = (css: string) => messages(compile(css, (r) => [el(r, 'f', 'input', [], [], [attr(r, 'type', 'search')])])).filter((m) => m.startsWith('DRAGON_UNSUPPORTED_SELECTOR'));
+    expect(search('::-webkit-search-decoration { -webkit-appearance: none; }')).toEqual([]);
+    expect(search('::-webkit-search-decoration { appearance: none; }')).toEqual([]);
+    for (const css of ['::-webkit-search-decoration { -webkit-appearance: none; display: none; }', '::-webkit-search-decoration { appearance: auto; }', '::-webkit-search-decoration { appearance: none !important; }', '::-webkit-search-decoration, ::-webkit-inner-spin-button { appearance: none; }']) {
+      expect(search(css), css).toEqual([expect.stringMatching(/::-webkit-search-decoration is accepted only when no element can host it/)]);
+    }
+  });
 });
 
 describe('profile contexts (R10)', () => {

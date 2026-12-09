@@ -161,7 +161,22 @@ function pseudoMatches(path: Path, rule: Rule, p: PseudoClass, faults: CompilerF
       ix.probe?.[set].add(el.address);
       return ix[set].has(el.address);
     }
+    case 'focus-within':
+      // Selectors-4 §9.5: the element or a descendant has focus; each of them is tested for :focus.
+      return focusWithin(el, ix);
   }
+}
+
+/** Whether el or an element under it is in the state's :focus set; every element tested goes into the probe's :focus set. */
+function focusWithin(el: LinkedElement, ix: InteractionState): boolean {
+  let found = false;
+  const walk = (e: LinkedElement): void => {
+    ix.probe?.focus.add(e.address);
+    if (ix.focus.has(e.address)) found = true;
+    for (const c of e.children) if (isElement(c)) walk(c);
+  };
+  walk(el);
+  return found;
 }
 
 // A class selector matches only class symbols of the rule's own owner and sheet (docs/api.md §3.1); #id and [name] test the

@@ -230,6 +230,14 @@ describe('styled @for rows', () => {
     expect(() => marklessStyleExport(withCss('.notes:has(> .pinned) > .note { background: #ff0000; }'), PATH, undefined, 'system', undefined, true)).toThrow("a style that depends on a row's position or on another row");
   });
 
+  it('refuses a list whose rows written out give a case more interaction states than Dragon compiles, though its template alone stays under', () => {
+    const css = '.page.mk-1gmxfth:hover { background: #eeeeee; } .note.mk-1gmxfth:hover { background: #dddddd; } .title.mk-1gmxfth:hover { color: #ff0000; } .page.mk-1gmxfth:active { color: #333333; } .note.mk-1gmxfth:active { border-color: #000000; } .title.mk-1gmxfth:active { background-color: #00ff00; } .action.mk-1gmxfth:focus { border-color: #ff00ff; }';
+    const o = JSON.parse(withCss(css)) as MarklessStyleInput;
+    const alone = { ...o, nodes: o.nodes.map(({ row, ...n }) => (row === undefined ? n : { ...n, arm: repeat.arm })), states: o.states.map(({ row: _, ...s }) => s), repeats: [] };
+    expect(() => marklessStyleExport(JSON.stringify(alone), PATH, undefined, 'system', undefined, true)).not.toThrow();
+    expect(() => marklessStyleExport(withCss(css), PATH, undefined, 'system', undefined, true)).toThrow('more than 256 interaction states');
+  });
+
   it('keeps a position test that reaches no child of a list\'s parent', () => {
     expect(() => marklessStyleExport(withCss('.heading:first-child { margin-top: 0; } .action + .action { margin-top: 4px; }'), PATH, undefined, 'system', undefined, true)).not.toThrow();
   });
@@ -289,12 +297,20 @@ describe('styled @for rows', () => {
     expect(run(typed)).not.toBe(run(x.plan));
   });
 
-  it('refuses an uppercase row title that holds Georgian, as the build refuses it', () => {
+  it('refuses an uppercase row title that holds Georgian, as the build refuses it, or a letter whose case pair is newer than Unicode 13', () => {
     const x = marklessStyleExport(withCss(UPPER), PATH, undefined, 'system', undefined, true).exported.targets.android!;
     const page = x.assignments.findIndex((a) => a.values[branch.id] === '1' && a.values[rowState.cell] === rowState.initial);
     const leaf = new Map((x.planNames?.[page] ?? []).map(([d, m]) => [m, d])).get(titleText) ?? titleText;
     const out = JSON.parse(rowsLine(x, rowState.initial as string, [{ key: 'a', option: pinnedOption(false), texts: [[leaf, 'ქართული']] }])) as unknown[];
     expect(out).toEqual(['harness-error', `$.rows[0].rows[0].texts: ${leaf}: a row's text with text-transform: uppercase that holds Georgian is not supported`]);
+    // A letter whose case pair Unicode 14 added (U+A7C1, small O with stroke and diagonal), which an older phone leaves as typed.
+    const recent = JSON.parse(rowsLine(x, rowState.initial as string, [{ key: 'a', option: pinnedOption(false), texts: [[leaf, 'Groceries ꟁ']] }])) as unknown[];
+    expect(recent).toEqual(['harness-error', `$.rows[0].rows[0].texts: ${leaf}: a row's text with text-transform: uppercase that holds U+A7C1, whose case pair a phone's Unicode data may not hold yet, is not supported`]);
+    // Older letters outside those blocks whose uppercase Unicode 16 added: ɤ, ƛ and Cyrillic tje.
+    for (const [c, name] of [['ɤ', '264'], ['ƛ', '19B'], ['ᲊ', '1C8A']] as const) {
+      const out = JSON.parse(rowsLine(x, rowState.initial as string, [{ key: 'a', option: pinnedOption(false), texts: [[leaf, `Groceries ${c}`]] }])) as unknown[];
+      expect(out[1], name).toContain(`holds U+${name}, whose case pair`);
+    }
   });
 
   it('lays uppercase row titles out on the device where Chrome does, within 1 device px (Android)', async () => {
