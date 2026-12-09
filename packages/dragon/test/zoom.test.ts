@@ -48,6 +48,8 @@ describe('zoom', () => {
   it('is refused on iOS and Android alone, once per element, where native does not scale what the zoomed element holds', () => {
     expect(at('2', 'border-top-left-radius: 3px')).toEqual(NATIVE_REFUSED);
     expect(at('2', 'width: calc(10px + 1em)')).toEqual(NATIVE_REFUSED);
+    // Every length unit counts, read from the unit registry: each small, large and dynamic viewport unit too (#900 review).
+    for (const v of ['calc(50vmin)', 'calc(50svmin)', 'calc(50dvi)', 'min(40dvi, 30lvmax)', 'calc(10svb + 1%)', 'calc(1px + 2lh)']) expect(at('2', `width: ${v}`), v).toEqual(NATIVE_REFUSED);
     expect(at('2', 'overflow: auto')).toEqual(NATIVE_REFUSED);
     expect(at('2', 'outline: thin solid')).toEqual(NATIVE_REFUSED);
     expect(at('2', 'transition: width 1s')).toEqual(NATIVE_REFUSED);

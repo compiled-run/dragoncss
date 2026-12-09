@@ -28,6 +28,14 @@ const DECIDED = [
   '(aspect-ratio: 16 / 9)', '(inset: 1px)', '(margin-inline-start: 4px)', '(DISPLAY: Flex)', '((display: block))', '(not (display: block))',
   'not (color: 12px)', '(display: flex) and (width: 10px)', '(display: flex) and (color: 12px)', '(width: 1px 2px) or (margin-left: 3px)',
   '(margin-left: auto auto) or (color: 12px)', '(grid-template-columns: 1fr) and (not (width: 1px 2px))',
+  // Tailwind 4.3.3's preflight, as it writes them; the first is settled by its decided operand.
+  '(not (-webkit-appearance: -apple-pay-button)) or (contain-intrinsic-size: 1px)',
+  '((-webkit-hyphens: none) and (not (margin-trim: inline))) or ((-moz-orient: inline) and (not (color:rgb(from red r g b))))',
+  '(color: color-mix(in lab, red, red))',
+  // A decided operand settles an "and" (false) or an "or" (true) whatever an undecided one is.
+  '(width: 1px 2px) and (foo: bar)', '(display: flex) or (foo: bar)', '(-webkit-appearance: -apple-pay-button) and (width: 1px 2px)',
+  // A property Chrome 145 does not know (css/chrome-dropped.ts) is not supported.
+  '(-webkit-hyphens: none)', 'not (-webkit-hyphens: auto)',
 ];
 
 /** Legacy values the grammar rejects; Chrome 145 keeps most of them, so Dragon must not decide any. */

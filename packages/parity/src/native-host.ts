@@ -66,9 +66,19 @@ let records: readonly NativeCase[] | null = null;
  */
 export function nativeCases(): readonly NativeCase[] {
   if (records !== null) return records;
+  records = nativeCasesFor(layoutCases());
+  return records;
+}
+
+/** One fixture's device cases with their native programs, built for it alone: a test of one fixture does not pay for every fixture. */
+export function nativeCasesOf(specId: string): readonly NativeCase[] {
+  return nativeCasesFor(layoutCases().filter((f) => f.spec.id === specId));
+}
+
+function nativeCasesFor(fixtures: ReturnType<typeof layoutCases>): readonly NativeCase[] {
   const device = new Set(deviceCaseIds());
   const out: NativeCase[] = [];
-  for (const f of layoutCases()) {
+  for (const f of fixtures) {
     for (const c of f.cases) {
       if (!device.has(c.id)) continue;
       const compiled = nativeCompileOnce(f.spec, c.environment.direction);
@@ -77,7 +87,6 @@ export function nativeCases(): readonly NativeCase[] {
       out.push({ spec: f.spec, case: c, compiled, programs: p.programs });
     }
   }
-  records = out;
   return out;
 }
 

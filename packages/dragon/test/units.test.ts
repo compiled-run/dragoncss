@@ -41,8 +41,10 @@ describe('unit registry conversions', () => {
     expect(lengthToPx(2, 'rem', { em: 13.3, rem: 16 })).toBe(32);
     expect(lengthToPx(1, 'vw', none)).toBeNull();
   });
-  it('viewport, font-metric, line-height and container units and math functions are refused with a reason', () => {
-    for (const u of ['svh', 'lvh', 'dvh', 'svw', 'ex', 'ch', 'cap', 'ic', 'lh', 'rlh', 'cqh', 'cqb', 'cqmin', 'cqmax']) expect(unitRefusal(u), u).not.toBeNull();
+  it('font-metric, line-height and container units and math functions are refused with a reason', () => {
+    for (const u of ['ex', 'ch', 'cap', 'ic', 'lh', 'rlh', 'cqh', 'cqb', 'cqmin', 'cqmax']) expect(unitRefusal(u), u).not.toBeNull();
+    // T012-v2 ruling 3: the small, large and dynamic viewport units read the engine's viewportUnits.
+    for (const u of ['svh', 'lvh', 'dvh', 'svw', 'svi', 'dvb', 'svmin', 'lvmax']) expect(unitRefusal(u), u).toBeNull();
     // CQ: cqw and cqi parse as lengths and resolve against the query container (analysis/container-rules.ts).
     for (const u of ['cqw', 'cqi']) expect(unitRefusal(u), u).toBeNull();
     for (const u of ['px', 'cm', 'mm', 'q', 'in', 'pt', 'pc', 'em', 'rem', 'furlong']) expect(unitRefusal(u), u).toBeNull();
@@ -79,9 +81,17 @@ describe('computed lengths', () => {
     expect(keys).toContain('height:<length-cm>@block/ltr');
   });
   it('a refused unit is DRAGON_UNSUPPORTED_VALUE at its token, with the reason', () => {
-    const c = project().compile(inputFor(`${FONT} .a { width: 50svw; }`, (r) => [div(r, 'a', ['a'])]));
+    const c = project().compile(inputFor(`${FONT} .a { width: 2lh; }`, (r) => [div(r, 'a', ['a'])]));
     const d = c.diagnostics.find((x) => x.code === 'DRAGON_UNSUPPORTED_VALUE');
-    expect(d?.message).toMatch(/^width: 50svw is unsupported: small, large and dynamic viewport units need the viewport inputs of the value-model package V2/);
+    expect(d?.message).toMatch(/^width: 2lh is unsupported: it is the used line height/);
+  });
+  it('a small, large or dynamic viewport unit reaches the layout projection reading its own viewport, alone and in a calculation', () => {
+    const tree = (r: Parameters<Parameters<typeof inputFor>[1]>[0]) => [div(r, 'a', ['a'])];
+    const a = style('.a { width: 50svw; height: 100dvh; min-height: calc(100lvh - 10px); max-width: 20svmax; }', tree, 'a');
+    expect(a.style.width).toEqual({ kind: 'calc', expr: { kind: 'viewport', value: 50, axis: 'width', size: 'small' }, range: 'non-negative' });
+    expect(a.style.height).toEqual({ kind: 'calc', expr: { kind: 'viewport', value: 100, axis: 'height', size: 'dynamic' }, range: 'non-negative' });
+    expect(JSON.stringify(a.style.minHeight)).toContain('"kind":"viewport","value":100,"axis":"height","size":"large"');
+    expect(JSON.stringify(a.style.maxWidth)).toContain('"kind":"viewport","value":20,"axis":"max","size":"small"');
   });
   it('a viewport unit and a calculation reach the layout projection as engine calculations, with em as a leaf of the element font size', () => {
     const tree = (r: Parameters<Parameters<typeof inputFor>[1]>[0]) => [div(r, 'a', ['a'])];

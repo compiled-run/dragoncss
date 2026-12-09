@@ -1,0 +1,34 @@
+<!DOCTYPE html>
+<html data-dragon-id="html">
+<head>
+<style>
+body { margin: 0; }
+.t { height: 4px; width: 10px; background-color: #888888; }
+@supports (not (-webkit-appearance: -apple-pay-button)) or (contain-intrinsic-size: 1px) { .a { width: 20px; } }
+@layer base {
+  .b { padding-left: 1px; }
+  @supports (not (-webkit-appearance: -apple-pay-button)) or (contain-intrinsic-size: 1px) { .b { padding-left: 5px; } }
+}
+.c { width: 22px; }
+@supports ((-webkit-hyphens: none) and (not (margin-trim: inline))) or ((-moz-orient: inline) and (not (color:rgb(from red r g b)))) { .c { width: 92px; } }
+.d {
+  width: 13px;
+  @supports (not (-webkit-appearance: -apple-pay-button)) or (contain-intrinsic-size: 1px) {
+    width: 23px;
+    @supports (color: color-mix(in lab, red, red)) { height: 6px; }
+  }
+}
+@supports (-webkit-appearance: -apple-pay-button) and (width: 1px 2px) { .e { width: 94px; } }
+@supports ((display: block)) or (width: 1px 2px) { .e { width: 24px; } }
+@supports not (-webkit-hyphens: none) { .f { width: 25px; } }
+</style>
+</head>
+<body data-dragon-id="body">
+<div data-dragon-id="a" class="t a"></div>
+<div data-dragon-id="b" class="t b"></div>
+<div data-dragon-id="c" class="t c"></div>
+<div data-dragon-id="d" class="t d"></div>
+<div data-dragon-id="e" class="t e"></div>
+<div data-dragon-id="f" class="t f"></div>
+</body>
+</html>

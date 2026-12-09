@@ -1,7 +1,8 @@
 // @supports (css-conditional-3 §6, CASC): evaluated at build time, as Chrome 145 evaluates it, so a true condition's rules are
 // plain rules and a false one's never apply. Dragon decides a <supports-decl> by parsing the declaration as in a style rule
 // (stylesheet.ts declarationSupport): a declaration Chrome keeps is supported and one Chrome drops is not. Anything Dragon cannot
-// decide (a property or value it refuses, selector(), font-tech(), font-format(), <general-enclosed>) refuses the whole at-rule.
+// decide (a property or value it refuses, selector(), font-tech(), font-format(), <general-enclosed>) refuses the whole at-rule,
+// unless a decided operand settles it (a true one in an "or", a false one in an "and").
 // Only types come from at-rules.ts, so the two modules can import each other.
 import { authored, diagnostic } from '../../diagnostics/catalogue.ts';
 import type { ComponentValue } from '../../media/tokens.ts';
@@ -100,11 +101,13 @@ export function evaluateSupports(c: SupportsCondition): boolean | string {
     }
     case 'and':
     case 'or': {
-      // Every operand is decided, so an undecidable one refuses the rule even where the others would settle it.
+      // An operand Chrome decides one way settles the whole condition whatever the others are: a true one an "or", a false one an
+      // "and". Otherwise an undecided operand refuses the rule.
       const vs = c.operands.map(evaluateSupports);
+      const settles = c.type === 'or';
+      if (vs.includes(settles)) return settles;
       const undecided = vs.find((v) => typeof v === 'string');
-      if (undecided !== undefined) return undecided;
-      return c.type === 'and' ? vs.every((v) => v === true) : vs.some((v) => v === true);
+      return undecided !== undefined ? undecided : !settles;
     }
   }
 }

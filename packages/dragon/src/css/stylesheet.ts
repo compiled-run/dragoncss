@@ -151,9 +151,11 @@ export function parseStylesheet(authoredText: string, base: Span, use: SheetUse,
   // An @supports prelude is parsed by at-rules/supports.ts, which refuses what it cannot decide, so the same holds there.
   const preludes: { start: number; end: number }[] = [];
   const visit = (node: CssNode): void => {
-    const prelude = node.type === 'Atrule' && ['media', 'supports', 'container'].includes(asciiLower(String(node['name']))) ? (node['prelude'] as CssNode | null | undefined) : null;
-    if (prelude !== null && prelude !== undefined && prelude.loc !== null && prelude.loc !== undefined) preludes.push({ start: prelude.loc.start.offset, end: prelude.loc.end.offset });
     const block = node['block'] as CssNode | null | undefined;
+    // The whole header, from "@" to the block: css-tree's own prelude location is wrong where its prelude grammar fails.
+    if (node.type === 'Atrule' && ['media', 'supports', 'container'].includes(asciiLower(String(node['name']))) && node.loc !== null && node.loc !== undefined) {
+      preludes.push({ start: node.loc.start.offset, end: block?.loc?.start.offset ?? node.loc.end.offset });
+    }
     for (const c of [...list(node, 'children'), ...(block === null || block === undefined ? [] : [block])]) visit(c);
   };
   visit(ast);
@@ -352,18 +354,39 @@ function splitBlock(text: string): BlockItem[] {
 }
 
 /**
+ * An at-rule's prelude as written: after its at-keyword, up to its block (or its end). css-tree's prelude location is wrong where
+ * its own prelude grammar fails: for `@supports (not (a: b)) or (c: d)` it starts after the first "(" and ends before the last ")".
+ */
+function preludeText(node: CssNode, span: Span, st: { readonly base: Span; readonly text: string }): string {
+  const source = st.text.slice(span.start - st.base.start, span.end - st.base.start);
+  const block = node['block'] as CssNode | null | undefined;
+  const end = block === null || block === undefined ? source.length : spanOf(block, st.base).start - span.start;
+  // css-syntax-3 §4.3.2: a comment is consumed with no token, so it is read as white space, as @container's prelude is
+  // (at-rules.ts); a statement's closing ";" is not prelude.
+  let out = '';
+  let first = true;
+  tokenize(source.slice(0, end), (type, start, stop) => {
+    if (first) {
+      first = false; // the at-keyword
+      return;
+    }
+    if (type === tokenTypes.Comment) out += ' ';
+    else if (!(type === tokenTypes.Semicolon && stop === end)) out += source.slice(start, stop);
+  });
+  return out.trim();
+}
+
+/**
  * A conditional at-rule nested in a style rule (css-nesting-1 §3.3): @media gives its condition, a true @supports 'holds' and a false
  * one 'dropped' (decided at build time, at-rules/supports.ts); any other at-rule, or one the handlers refuse, is null.
  */
 function nestedCondition(node: CssNode, st: ParseState): RuleCondition | 'holds' | 'dropped' | null {
   const name = asciiLower(decodeName(String(node['name'])));
   if (name !== 'media' && name !== 'supports') return null;
-  const prelude = node['prelude'] as CssNode | null | undefined;
   const span = spanOf(node, st.base);
-  const preludeSpan = prelude === null || prelude === undefined ? null : spanOf(prelude, st.base);
   const outcome = handleAtRule({
     node, name: String(node['name']), where: 'a rule block', span,
-    prelude: preludeSpan === null ? '' : st.text.slice(preludeSpan.start - st.base.start, preludeSpan.end - st.base.start),
+    prelude: preludeText(node, span, st),
     source: st.text.slice(span.start - st.base.start, span.end - st.base.start),
     atSheetStart: false,
   });
@@ -559,11 +582,9 @@ function refuseNode(node: CssNode, st: ParseState, at: Where, diagnostics: Diagn
   if (node.type === 'Comment') return;
   if (node.type === 'Raw' && EMPTY_RAW.test(String(node['value']))) return;
   if (node.type === 'Atrule') {
-    const prelude = node['prelude'] as CssNode | null | undefined;
-    const preludeSpan = prelude === null || prelude === undefined ? null : spanOf(prelude, base);
     const context = {
       node, name: String(node['name']), where, span,
-      prelude: preludeSpan === null ? '' : text.slice(preludeSpan.start - base.start, preludeSpan.end - base.start),
+      prelude: preludeText(node, span, st),
       source: text.slice(span.start - base.start, span.end - base.start),
       atSheetStart: where === 'the stylesheet' && span.start === base.start,
     };
@@ -838,6 +859,8 @@ export function declarationSupport(declarationText: string): 'valid' | 'invalid'
     const what = unproven === undefined ? `${parsed.property}: ${parsed.text}` : featureOf(unproven.property, unproven.value);
     return { refused: `${what} is not a value Dragon has proven Chrome 145 keeps` };
   }
+  // A property Chrome 145 does not know (css/chrome-dropped.ts, each pinned against Chrome): CSS.supports is false.
+  if (parsed === null && diagnostics.length > 0 && diagnostics.every((d) => d.code === 'DRAGON_PROPERTY_DROPPED')) return 'invalid';
   if (parsed === null && diagnostics.length > 0 && diagnostics.every((d) => d.code === 'DRAGON_CSS_INVALID_VALUE')) {
     // The grammar is not Chrome's parser: Chrome keeps legacy keywords it lacks (overflow: overlay, position: -webkit-sticky), so
     // a dropped value is trusted only when every identifier in it is a keyword the property's grammar lists.
