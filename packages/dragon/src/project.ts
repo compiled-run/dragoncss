@@ -40,7 +40,7 @@ import type { InteractionState } from './analysis/match.ts';
 import { assignmentKey, groupReachOf, linkDocument } from './analysis/link.ts';
 import type { ResolvedElement, ResolvedText, ResolvedValue, RootFont } from './analysis/resolve.ts';
 import type { AnimationAnalysis } from './analysis/animations.ts';
-import { analyzeAnimations, gateAnimationFeatures, refuseAnimatedSafeAreaInsets, refuseBandedAnimations, refuseCrossAssignmentAnimations } from './analysis/animations.ts';
+import { analyzeAnimations, gateAnimationFeatures, refuseAnimatedSafeAreaInsets, refuseBandedAnimations, refuseCrossAssignmentAnimations, refuseRegisteredTransitions } from './analysis/animations.ts';
 import { refuseInteractionAnimations } from './analysis/interaction-animations.ts';
 import { refuseZoomedAnimations } from './analysis/zoom.ts';
 import { refuseAnimatedCurrentColorPaint } from './analysis/paint-values/current-color-paint.ts';
@@ -1652,7 +1652,7 @@ function analyze<K extends string>(config: { projectId: string; targets: object;
     for (const s of [...valid.sources.values()].sort((a, b) => (a.ref.uri < b.ref.uri ? -1 : a.ref.uri > b.ref.uri ? 1 : 0))) dependencies.push({ kind: 'source', uri: s.ref.uri, hash: s.ref.hash });
     // T065: the @keyframes blocks parse with the stylesheet, so their refusals come whether or not the analysis runs.
     const keyframesRules = parseKeyframesRules(keyframeSources, diagnostics);
-    // CASC 2: the @property registrations, and the refusals of registered values and transitions Dragon does not compute.
+    // CASC 2: the @property registrations, and the refusals of registered values Dragon does not compute.
     const registered = registrationsOf(propertySources, rules, options.faults, diagnostics);
     // NA-NATIVE: a refusal of a listed property or rule blocks only web; native gets an info (css/not-applicable.ts).
     diagnostics.splice(0, diagnostics.length, ...splitNotApplicable(diagnostics, targets));
@@ -1807,6 +1807,8 @@ function analyze<K extends string>(config: { projectId: string; targets: object;
       refuseBandedNativeAnimations(rules, inEveryBand, nativeTargets, diagnostics);
       refuseCrossAssignmentAnimations(bandCases.map((r, k) => ({ analysis: bandAnimations[k] as AnimationAnalysis, roots: r.cases.flatMap((c) => (c.resolved === null ? [] : [c.resolved])) })), nativeTargets, diagnostics);
       refuseInteractionAnimations(bandCases.map((r, k) => ({ analysis: bandAnimations[k] as AnimationAnalysis, cases: r.cases.flatMap((c) => (c.resolved === null ? [] : [{ resolved: c.resolved, interaction: c.interaction.map((i) => ({ value: i.value, resolved: i.native, forcedOnly: i.native !== i.resolved })) }])) })), nativeTargets, diagnostics);
+      // CASC 2: over every reachable case, band and interaction state a pointer or key reaches (not the forced-only ones).
+      refuseRegisteredTransitions(bandCases.map((r, k) => ({ analysis: bandAnimations[k] as AnimationAnalysis, trees: r.cases.flatMap((c) => (c.resolved === null ? [] : [c.resolved, ...c.interaction.filter((i) => i.native === i.resolved).map((i) => i.resolved)])) })), registered, diagnostics);
       // ZOOM: native carries animated lengths unzoomed, so a zoomed element's transitions and animations are refused there.
       const zoomAnimReported = new Set<string>();
       bandCases.forEach((r, k) => refuseZoomedAnimations(bandAnimations[k] as AnimationAnalysis, r.cases, nativeTargets, diagnostics, zoomAnimReported));

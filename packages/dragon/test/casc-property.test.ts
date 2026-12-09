@@ -181,12 +181,10 @@ describe('CASC 2: refusals', () => {
     expect(parse('@property --x { syntax: "*"; inherits: false; initial-value: v\\61r(--y); }').diagnostics.map((d) => d.message)).toEqual(['@property --x is not supported: the initial-value holds var(), which is not computationally independent, so Chrome ignores the rule']);
     expect(parse('@property --x { syntax: "*"; inherits: false; initial-value: /**/; }').diagnostics.map((d) => d.message)).toEqual(['@property --x is not supported: an empty initial-value is not supported (for "*" it is an empty value, not the guaranteed-invalid value)']);
   });
-  it('refuses @property outside the top level, and a typed value or transition Dragon does not compute', () => {
+  it('refuses @property outside the top level, and a typed value Dragon does not compute; a transition over one is refused where it starts (transition-registered.test.ts)', () => {
     expect(messages('.a { @property --x { syntax: "*"; inherits: true; } }')).toEqual(['DRAGON_UNSUPPORTED_AT_RULE: @property in a rule block is not supported; register custom properties at the top level of a stylesheet']);
     expect(messages('@property --x { syntax: "<length>"; inherits: false; initial-value: 1px; } .a { --x: 2em; } .b { --x: 3px; transition: all 1s; } .c { transition-property: --x; } .d { transition-property: width; }')).toEqual([
       'DRAGON_UNSUPPORTED_VALUE: --x: 2em is unsupported: --x is registered with syntax "<length>", and 2em is not a px length, which Dragon does not compute for a registered property yet',
-      'DRAGON_UNSUPPORTED_VALUE: transition is unsupported here: it transitions --x, registered with a typed syntax, which Chrome interpolates and Dragon has no writer for yet',
-      'DRAGON_UNSUPPORTED_VALUE: transition-property is unsupported here: it transitions --x, registered with a typed syntax, which Chrome interpolates and Dragon has no writer for yet',
     ]);
   });
   it('a sheet with valid registrations compiles for every target', () => {
