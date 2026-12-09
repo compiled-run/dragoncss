@@ -615,6 +615,14 @@ export class BlinkColor {
     return [r, g, b].map((v) => Math.round(Math.min(255, Math.max(0, v)))) as Vec;
   }
 
+  /** gradient.cc FillSkiaStops: the stop converted to the interpolation space, then ToGradientStopSkColor4f (sRGB, unclamped). */
+  gradientStop(space: ColorSpace): { readonly r: number; readonly g: number; readonly b: number; readonly a: number } {
+    const c = new BlinkColor(this.space, [this.p[0], this.p[1], this.p[2]], [this.none[0], this.none[1], this.none[2]], this.alpha, this.alphaNone);
+    c.convertForInterpolation(space);
+    const [r, g, b] = c.toSrgb().map(f32) as Vec;
+    return { r, g, b, a: c.alpha };
+  }
+
   /**
    * The 8-bit channels and alpha byte Chrome paints (toSkColor4f): sRGB clamped to [0, 1] and rounded. Probed on Chromium: a
    * color(srgb ...) colour, translucent or out of gamut, paints the same pixels as the rgba() colour of those bytes.

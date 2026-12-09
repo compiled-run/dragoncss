@@ -185,8 +185,8 @@ import type { AnimationTable, AnimatorFaults, AnimatorState, AnimTables, BaseTab
 import { animationEvents, animatorAdvance, animatorBusy, animatorEvent, animatorFrame, animatorStart, frameColors, frameTransforms } from '../../layout/src/rt-animator.ts';
 import type { ForcedKind, InteractionFaults, InteractionPointer, InteractionTables } from '../../layout/src/rt-interaction.ts';
 import { activeMatches, checkInteractionTables, focusMatch, focusVisibleMatch, forcePseudo, hoverExitStarted, hoverMatches, interactionCombo, interactionFrame, interactionStart, interactionState, keyboardFocused, keyPressed, layoutChanged, mousePressed, mouseReleased, pointerExited, pointerMoved, remapPointer, touchCancelled, touchPressed, touchReleased } from '../../layout/src/rt-interaction.ts';
-import type { BackgroundLayer, BackgroundPaint, BoxKeyword, CssStop, GradientImage, LayerGeometry, LengthPct, RepeatKeyword, SizeComponent, StopColor } from '../../layout/src/paint-gradient.ts';
-import { backgroundRow, fma64, gradientDesc, gradientFaults, hypotF32, planBackground, sqrtF64 } from '../../layout/src/paint-gradient.ts';
+import type { BackgroundLayer, BackgroundPaint, BoxKeyword, Color4, CssStop, GradientImage, LayerGeometry, LengthPct, RepeatKeyword, SizeComponent, StopColor } from '../../layout/src/paint-gradient.ts';
+import { backgroundRow, cbrtF32, decodeSrgb, encodeSrgb, fma64, gradientDesc, gradientFaults, hypotF32, planBackground, sqrtF64 } from '../../layout/src/paint-gradient.ts';
 import type { BandAtom, BandComparison, BandEnvironment, BandFaults, BandFeature, BandKeyword, BandOp, BandTable } from '../../layout/src/rt-band.ts';
 import { androidPointerReadings, bandAtPx, mediaSize } from '../../layout/src/rt-band.ts';
 import { bitsHex, fromCodePoints, hexBits, scanJson } from './host.ts';
@@ -2370,7 +2370,7 @@ function gradStop(v: JsonValue, path: string): CssStop {
   return { color: gradColor(field(o, 'color', path), `${path}.color`), unit: lit(field(o, 'unit', path), ['auto', 'percent', 'px'], `${path}.unit`) as 'auto' | 'percent' | 'px', value: numField(o, 'value', path) };
 }
 
-const GRADIENT_KEYS: readonly string[] = ['radial', 'repeating', 'direction', 'angleDeg', 'slope', 'sideX', 'sideY', 'circle', 'extent', 'radiusX', 'radiusY', 'centerX', 'centerY', 'stops', 'oklab'];
+const GRADIENT_KEYS: readonly string[] = ['radial', 'repeating', 'direction', 'angleDeg', 'slope', 'sideX', 'sideY', 'circle', 'extent', 'radiusX', 'radiusY', 'centerX', 'centerY', 'stops', 'oklab', 'stopColors'];
 
 function gradImage(v: JsonValue, path: string): GradientImage {
   const o = obj(v, GRADIENT_KEYS, path);
@@ -2379,6 +2379,12 @@ function gradImage(v: JsonValue, path: string): GradientImage {
     stops.push(gradStop(s, `${path}.stops[${i}]`));
   });
   if (stops.length < 2) fail(`${path}.stops: a gradient has at least two stops`);
+  const stopColors: Color4[] = [];
+  arr(field(o, 'stopColors', path), `${path}.stopColors`).forEach((c, i) => {
+    const q4 = obj(c, ['r', 'g', 'b', 'a'], `${path}.stopColors[${i}]`);
+    stopColors.push({ r: numField(q4, 'r', path), g: numField(q4, 'g', path), b: numField(q4, 'b', path), a: numField(q4, 'a', path) });
+  });
+  if (stopColors.length !== 0 && stopColors.length !== stops.length) fail(`${path}.stopColors: one per stop, or none`);
   return {
     radial: bool(field(o, 'radial', path), `${path}.radial`),
     repeating: bool(field(o, 'repeating', path), `${path}.repeating`),
@@ -2395,6 +2401,7 @@ function gradImage(v: JsonValue, path: string): GradientImage {
     centerY: gradLength(field(o, 'centerY', path), `${path}.centerY`),
     stops,
     oklab: bool(field(o, 'oklab', path), `${path}.oklab`),
+    stopColors,
   };
 }
 
@@ -2465,6 +2472,12 @@ function gradientResult(name: string, a: readonly JsonValue[]): string | null {
       return `["ok",${h(hypotF32(arg(a, 1), arg(a, 2)))}]`;
     case 'paint:gradient:fma64':
       return `["ok",${h(fma64(arg(a, 1), arg(a, 2), arg(a, 3)))}]`;
+    case 'paint:gradient:cbrtF32':
+      return `["ok",${h(cbrtF32(arg(a, 1)))}]`;
+    case 'paint:gradient:decodeSrgb':
+      return `["ok",${h(decodeSrgb(arg(a, 1)))}]`;
+    case 'paint:gradient:encodeSrgb':
+      return `["ok",${h(encodeSrgb(arg(a, 1)))}]`;
     case 'paint:gradient:gradientDesc': {
       const d = gradientDesc(gradImage(item(a, 1, '$'), '$[1]'), arg(a, 2), arg(a, 3), arg(a, 4));
       let out = `["ok",${d.modelled ? 'true' : 'false'},${h(d.p0x)},${h(d.p0y)},${h(d.p1x)},${h(d.p1y)},${h(d.r0)},${h(d.r1)},${h(d.aspect)},[`;

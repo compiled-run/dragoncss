@@ -11,6 +11,7 @@ import { bleedAvoidanceOf, compositesSubtree, linearSlope, obscuresOf, resolvedL
 import type { ResolvedElement, ResolvedValue } from '../../analysis/resolve.ts';
 import { elementMaskGradient } from '../../analysis/mask.ts';
 import type { Rgba8 } from '../../css/color.ts';
+import { BlinkColor } from '../../css/color-space.ts';
 import type { ColorLonghand, Longhand } from '../../css/properties.ts';
 import { SIDES } from '../../css/properties.ts';
 import { usedColors } from './colors.ts';
@@ -22,7 +23,7 @@ import { ProgramError } from './types.ts';
 /** A colour stop with its colour resolved to 8-bit channels. */
 export type LoweredStop = { readonly color: Rgba8; readonly unit: 'auto' | 'percent' | 'px'; readonly value: number };
 /** A gradient as the engine takes it: the slope folded (0 for every direction but an angle). */
-export type LoweredGradient = Omit<GradientSpec, 'stops'> & { readonly slope: number; readonly stops: readonly LoweredStop[] };
+export type LoweredGradient = Omit<GradientSpec, 'stops'> & { readonly slope: number; readonly stops: readonly LoweredStop[]; readonly stopColors: readonly { readonly r: number; readonly g: number; readonly b: number; readonly a: number }[] };
 /** A layer the native raster draws: its repeats are repeat or no-repeat (space and round are refused natively, BG2-t). */
 export type LoweredLayer = { readonly geometry: LayerGeometrySpec & { readonly repeatX: 'repeat' | 'no-repeat'; readonly repeatY: 'repeat' | 'no-repeat' }; readonly gradient: LoweredGradient };
 
@@ -61,7 +62,8 @@ function lowerGradient(g: GradientSpec, current: Rgba8, id: string): LoweredGrad
   const slope = !g.radial && g.direction === 'angle' ? linearSlope(g.angleDeg) : 0;
   if (slope === null) throw new ProgramError(`${id}: the angle ${g.angleDeg}deg is off the measured grid, which the native check refuses (BG2b)`);
   const stops = g.stops.map((s): LoweredStop => ({ color: s.color.kind === 'currentcolor' ? current : s.color.value, unit: s.unit, value: s.value }));
-  return { ...g, slope, stops };
+  const stopColors = g.oklab ? stops.map((s) => BlinkColor.rgba32(s.color.r, s.color.g, s.color.b, s.color.alpha).gradientStop('oklab')) : [];
+  return { ...g, slope, stops, stopColors };
 }
 
 /** The mask-layer write of a box with a gradient mask, or none. */

@@ -293,6 +293,11 @@ export type GradientImage = {
   readonly stops: readonly CssStop[];
   /** Interpolated in Oklab (`in oklab`); otherwise in sRGB, Chrome's default for legacy colours. */
   readonly oklab: boolean;
+  /**
+   * Each stop's colour as Blink hands it to Skia, one per stop: ToGradientStopSkColor4f after the conversion to the interpolation
+   * space, which the compiler computes. Empty: each stop's 8-bit colour over 255, as for an sRGB gradient of legacy colours.
+   */
+  readonly stopColors: readonly Color4[];
 };
 
 /** Skia's colour of a stop: a float per channel (Blink Color::ToGradientStopSkColor4f of a legacy colour). */
@@ -491,7 +496,7 @@ export function gradientDesc(g: GradientImage, w: number, h: number, zoom: numbe
       const po = (stops[prev] as ResolvedStop).offset;
       if (offset < po) offset = po;
     }
-    stops.push({ offset, color: stopColor4(s.color), specified });
+    stops.push({ offset, color: g.stopColors.length > 0 ? (g.stopColors[i] as Color4) : stopColor4(s.color), specified });
   }
   if (n > 2) {
     let runStart = 0;
