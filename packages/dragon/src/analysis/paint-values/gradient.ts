@@ -267,8 +267,22 @@ export function gradient(fn: CssNode): Item<GradientSpec> {
   if (at < 0) return gradientOf(fn, all);
   if (ident(first[at + 1]) !== 'oklab' || (at !== 0 && at !== first.length - 2)) return no(fn, `color interpolation methods other than in oklab are not supported (${BG2B}, after COL4)`);
   const rest = [...first.slice(0, at), ...first.slice(at + 2)];
+  const name = asciiLower(String(fn['name']));
+  const base = name.startsWith('repeating-') ? name.slice('repeating-'.length) : name;
+  // css-images-4 §3.1: the method sits beside a direction or shape, never in a colour stop; Chrome drops anything else.
+  if (rest.length > 0 && !isHeadGroup(base, rest)) return no(fn, `in oklab beside a colour stop, not a direction or shape, which Chrome 145 drops (${BG2B})`);
   const g = gradientOf(fn, rest.length === 0 ? all.slice(1) : [rest, ...all.slice(1)]);
   return g.ok ? ok({ ...g.value, oklab: true }) : g;
+}
+
+/** Whether a first comma group is a linear direction (an angle, or to and sides) or a radial shape, size or position, not a stop. */
+function isHeadGroup(base: string, head: readonly CssNode[]): boolean {
+  const first = head[0];
+  if (base === 'linear-gradient') return ident(first) === 'to' || (head.length === 1 && first !== undefined && angleDegrees(first) !== null);
+  return head.some((t) => {
+    const k = ident(t);
+    return k === 'circle' || k === 'ellipse' || k === 'at' || (k !== null && EXTENTS.has(k));
+  }) || (head.length <= 2 && head.every((t) => t.type === 'Dimension' || t.type === 'Percentage') && parseColorNode(head[0] as CssNode).ok === false);
 }
 
 function gradientOf(fn: CssNode, groups: readonly CssNode[][]): Item<GradientSpec> {
@@ -296,11 +310,7 @@ function gradientOf(fn: CssNode, groups: readonly CssNode[][]): Item<GradientSpe
   }
   if (base === 'radial-gradient') {
     // [ <ending-shape> || <size> ]? [ at <position> ]? , stops; a first group without shape, size or at is a stop.
-    const isShapeGroup = head.some((t) => {
-      const k = ident(t);
-      return k === 'circle' || k === 'ellipse' || k === 'at' || (k !== null && EXTENTS.has(k));
-    }) || (head.length <= 2 && head.every((t) => t.type === 'Dimension' || t.type === 'Percentage') && parseColorNode(head[0] as CssNode).ok === false);
-    if (!isShapeGroup) {
+    if (!isHeadGroup(base, head)) {
       const s = stops(groups, fn);
       return s.ok ? ok({ ...BASE, radial: true, repeating, stops: s.value }) : s;
     }

@@ -81,7 +81,7 @@ describe('gradient syntax (css-images-3 §3)', () => {
     expect(g('linear-gradient(in OKLab, red, blue)')).toMatchObject({ oklab: true, direction: 'default', stops: [{ unit: 'auto' }, { unit: 'auto' }] });
     expect(g('radial-gradient(circle in oklab, red, blue)')).toMatchObject({ oklab: true, radial: true, circle: true });
     expect(g('linear-gradient(red, blue)')).toMatchObject({ oklab: false });
-    for (const v of ['linear-gradient(in srgb, red, blue)', 'linear-gradient(in oklch, red, blue)', 'linear-gradient(in oklch longer hue, red, blue)', 'radial-gradient(circle in oklab at center, red, blue)']) expect(reason(imageItem(tokens(v))), v).toContain('BG2b');
+    for (const v of ['linear-gradient(in srgb, red, blue)', 'linear-gradient(in oklch, red, blue)', 'linear-gradient(in oklch longer hue, red, blue)', 'radial-gradient(circle in oklab at center, red, blue)', 'linear-gradient(red in oklab, blue)', 'linear-gradient(in oklab red, blue)', 'radial-gradient(#f0f 10% in oklab, #0ff)']) expect(reason(imageItem(tokens(v))), v).toContain('BG2b');
   });
   it('refuses what Dragon does not draw on any target, naming the package that lifts it', () => {
     expect(reason(imageItem(tokens('conic-gradient(red, blue)')))).toContain('BG2-c');

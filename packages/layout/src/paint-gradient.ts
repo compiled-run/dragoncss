@@ -971,7 +971,7 @@ export function shadePixel(s: GradientShader, m: Mat, x: number, y: number, tile
   let cb = fma32(t, st.factor.b, st.bias.b);
   let ca = fma32(t, st.factor.a, st.bias.a);
   if (s.oklab) {
-    if (!s.opaque) {
+    if (!s.opaque && !faults.unpremultiplied) {
       const scale = ca === 0 || f32(1 / ca) > MAX_F32 ? 0 : f32(1 / ca);
       cr = f32(cr * scale);
       cg = f32(cg * scale);
@@ -986,7 +986,7 @@ export function shadePixel(s: GradientShader, m: Mat, x: number, y: number, tile
     cr = encodeSrgb(f32(f32(f32(LR_L * l3) - f32(LR_M * m3)) + f32(LR_S * s3)));
     cg = encodeSrgb(f32(f32(f32(LG_L * l3) + f32(LG_M * m3)) - f32(LG_S * s3)));
     cb = encodeSrgb(f32(f32(f32(LB_L * l3) - f32(LB_M * m3)) + f32(LB_S * s3)));
-    if (!s.opaque) {
+    if (!s.opaque && !faults.unpremultiplied) {
       cr = f32(cr * ca);
       cg = f32(cg * ca);
       cb = f32(cb * ca);
