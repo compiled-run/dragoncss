@@ -1,0 +1,144 @@
+{
+ "platform": "darwin-arm64",
+ "devicePixelRatio": 2.625,
+ "input": [
+  {
+   "id": "html",
+   "parent": null,
+   "x": 0,
+   "y": 0,
+   "width": 67200,
+   "height": 4368
+  },
+  {
+   "id": "body",
+   "parent": "html",
+   "x": 0,
+   "y": 0,
+   "width": 67200,
+   "height": 4368
+  },
+  {
+   "id": "a",
+   "parent": "body",
+   "x": 63840,
+   "y": 0,
+   "width": 3360,
+   "height": 672
+  },
+  {
+   "id": "b",
+   "parent": "body",
+   "x": 64680,
+   "y": 672,
+   "width": 2520,
+   "height": 672
+  },
+  {
+   "id": "c",
+   "parent": "body",
+   "x": 63504,
+   "y": 1344,
+   "width": 3696,
+   "height": 672
+  },
+  {
+   "id": "d",
+   "parent": "body",
+   "x": 63336,
+   "y": 2016,
+   "width": 3864,
+   "height": 1008
+  },
+  {
+   "id": "e",
+   "parent": "body",
+   "x": 63168,
+   "y": 3024,
+   "width": 4032,
+   "height": 672
+  },
+  {
+   "id": "f",
+   "parent": "body",
+   "x": 63000,
+   "y": 3696,
+   "width": 4200,
+   "height": 672
+  }
+ ],
+ "output": [
+  {
+   "id": "html",
+   "left": 0,
+   "top": 0,
+   "right": 1050,
+   "bottom": 68,
+   "width": 1050,
+   "height": 68
+  },
+  {
+   "id": "body",
+   "left": 0,
+   "top": 0,
+   "right": 1050,
+   "bottom": 68,
+   "width": 1050,
+   "height": 68
+  },
+  {
+   "id": "a",
+   "left": 998,
+   "top": 0,
+   "right": 1050,
+   "bottom": 11,
+   "width": 52,
+   "height": 11
+  },
+  {
+   "id": "b",
+   "left": 1011,
+   "top": 11,
+   "right": 1050,
+   "bottom": 21,
+   "width": 39,
+   "height": 10
+  },
+  {
+   "id": "c",
+   "left": 992,
+   "top": 21,
+   "right": 1050,
+   "bottom": 32,
+   "width": 58,
+   "height": 11
+  },
+  {
+   "id": "d",
+   "left": 990,
+   "top": 32,
+   "right": 1050,
+   "bottom": 47,
+   "width": 60,
+   "height": 15
+  },
+  {
+   "id": "e",
+   "left": 987,
+   "top": 47,
+   "right": 1050,
+   "bottom": 58,
+   "width": 63,
+   "height": 11
+  },
+  {
+   "id": "f",
+   "left": 984,
+   "top": 58,
+   "right": 1050,
+   "bottom": 68,
+   "width": 66,
+   "height": 10
+  }
+ ]
+}
