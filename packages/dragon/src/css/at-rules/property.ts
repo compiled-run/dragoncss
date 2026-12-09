@@ -11,7 +11,8 @@ import type { Diagnostic, Span } from '../../types.ts';
 import type { AtRuleContext, AtRuleHandler } from '../at-rules.ts';
 import { list, spanOf } from '../ast.ts';
 import { chromeNumber } from '../chrome-number.ts';
-import { parseColorNode, serializeColor } from '../color.ts';
+import { parseColorValue, serializeColor } from '../color.ts';
+import { declarationSupport } from '../stylesheet.ts';
 import { asciiLower, decodeName } from '../escapes.ts';
 import { CSS_WIDE } from '../values.ts';
 import { tokenize } from '../../media/tokens.ts';
@@ -64,7 +65,8 @@ const percentageOf = (t: CssNode): Computed | null => (t.type === 'Percentage' ?
 /** css-properties-values-api-1 §2: the computed value of text for syntax ("*" takes any tokens as written). */
 export function computeRegistered(syntax: RegisteredSyntax, text: string): Computed {
   if (syntax === '*') return { kind: 'ok', text };
-  if (/var\(/i.test(text)) return { kind: 'refused', reason: 'var() in the value of a typed registered property is not substituted yet' };
+  // A var() token (in an initial-value, which must not depend on one); a value computed on an element is already substituted.
+  if (tokenize(text).some((t) => t.type === 'function' && asciiLower(t.value) === 'var')) return { kind: 'refused', reason: 'var() in the value of a typed registered property is not substituted yet' };
   const t = soleToken(text);
   if (t === null) return INVALID;
   if ((t.type === 'Number' || t.type === 'Dimension' || t.type === 'Percentage') && !Number.isFinite(Number(t['value']))) return { kind: 'refused', reason: `${text.trim()} is out of range, and Chrome clamps it` };
@@ -82,10 +84,12 @@ export function computeRegistered(syntax: RegisteredSyntax, text: string): Compu
       return t.type === 'Number' ? (/^[+-]?\d+$/.test(String(t['value'])) ? { kind: 'ok', text: String(Number(t['value'])) } : INVALID) : INVALID;
     case '<color>': {
       if (t.type !== 'Hash' && t.type !== 'Identifier' && t.type !== 'Function') return INVALID;
-      const c = parseColorNode(t);
-      if (!c.ok) return { kind: 'refused', reason: c.reason };
+      // The COL4 colour model (oklch(), lab(), color-mix()...), with Chrome's computed serialization.
+      const c = parseColorValue(t);
+      // What Chrome drops as a colour (a word that names none) is invalid; a colour Dragon does not model is refused.
+      if (!c.ok) return declarationSupport(`color: ${text}`) === 'invalid' ? INVALID : { kind: 'refused', reason: c.reason };
       if (c.kind === 'keyword') return c.keyword === 'transparent' ? { kind: 'ok', text: 'rgba(0, 0, 0, 0)' } : { kind: 'refused', reason: 'currentcolor in a registered <color> computes against the element, which is not built yet' };
-      return { kind: 'ok', text: serializeColor(c.value) };
+      return { kind: 'ok', text: c.css ?? serializeColor(c.value) };
     }
   }
 }

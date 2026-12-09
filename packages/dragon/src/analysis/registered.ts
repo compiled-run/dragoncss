@@ -18,7 +18,8 @@ export function registrationsOf(sources: readonly PropertySource[], rules: reado
       const r = d.custom === undefined ? undefined : registered.get(d.custom.name);
       if (r === undefined || r.syntax === '*' || d.custom === undefined) continue;
       typedDeclared.add(r.name);
-      if (d.custom.wide !== null) continue;
+      // A value holding var() is computed on each element after substitution (variables.ts computeCustoms).
+      if (d.custom.wide !== null || d.custom.parts.some((part) => part.kind === 'var')) continue;
       const c = computeRegistered(r.syntax, d.text);
       if (c.kind === 'refused') {
         diagnostics.push(diagnostic('DRAGON_UNSUPPORTED_VALUE', {

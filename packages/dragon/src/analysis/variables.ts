@@ -81,9 +81,10 @@ export function substituteVars(parts: readonly VarPart[], values: CustomProperti
  * invalid at computed-value time and computes to the guaranteed-invalid value.
  * A registered property (@property, css-properties-values-api-1 §2) differs: its initial value is the registration's, it inherits
  * only when the registration says so, and a value that does not match its syntax is invalid at computed-value time, so it computes
- * as unset (the parent's value when it inherits, else its initial value). inherited is empty only on the root.
+ * as unset (the parent's value when it inherits, else its initial value); a value Dragon refuses to compute goes into refused, keyed by
+ * its declaration, for computed-checks.ts to report. inherited is empty only on the root.
  */
-export function computeCustoms(winners: ReadonlyMap<string, Declaration>, inherited: CustomProperties, registered: Registrations = NO_REGISTRATIONS): CustomProperties {
+export function computeCustoms(winners: ReadonlyMap<string, Declaration>, inherited: CustomProperties, registered: Registrations = NO_REGISTRATIONS, refused?: Map<Declaration, string>): CustomProperties {
   const out = new Map(inherited);
   const put = (name: string, v: string | null | undefined): void => {
     if (v === null || v === undefined) out.delete(name);
@@ -114,6 +115,9 @@ export function computeCustoms(winners: ReadonlyMap<string, Declaration>, inheri
     state.set(name, 'done');
     const r = registered.get(name);
     const computed = r === undefined || text === null || cyclic.has(name) ? null : computeRegistered(r.syntax, text);
+    // A substituted value Dragon cannot compute (as opposed to one the syntax makes invalid) is reported, not taken as unset.
+    const declared = winners.get(name);
+    if (r !== undefined && text !== null && computed !== null && computed.kind === 'refused' && declared !== undefined) refused?.set(declared, `${name}: ${readable(text)} is unsupported: ${name} is registered with syntax "${r.syntax}", and ${computed.reason}`);
     if (r === undefined) put(name, text === null || cyclic.has(name) ? null : text);
     else put(name, computed !== null && computed.kind === 'ok' ? computed.text : unsetOf(r));
   }

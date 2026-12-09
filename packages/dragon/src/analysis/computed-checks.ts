@@ -112,7 +112,7 @@ import { isRefusedMath, synthesisAllowedOf, synthesizesBold, textFontOfProps } f
 import { serializeFontStyle, serializeFontWeight } from '../fonts/weight.ts';
 import type { ResolvedElement, ResolvedText, ResolvedValue } from './resolve.ts';
 import { PAINT_VALUES } from './paint-values/index.ts';
-import { blockInInlineChild, environmentOf, generatedPseudoOf, isInitialByProvenance, nestedListContext, rangePartOf, refusedGenerationOf, selectOptionsOf, textFieldPartOf, valueToString } from './resolve.ts';
+import { blockInInlineChild, customRefusalsOf, environmentOf, generatedPseudoOf, isInitialByProvenance, nestedListContext, rangePartOf, refusedGenerationOf, selectOptionsOf, textFieldPartOf, valueToString } from './resolve.ts';
 import { LISTED_OPTIONS_ATTRIBUTE, selectDisplaySize } from '../forms/select.ts';
 import { blockInInlineBlocker, isBlockInInline } from './block-in-inline.ts';
 import type { Rgba8 } from '../css/color.ts';
@@ -1473,6 +1473,18 @@ function ellipsisBlockOf(chain: readonly ResolvedElement[], propagated: Resolved
 /** The support profile each target is checked against, or null when the profiles are not enforced. */
 export type ProfileOf = ((target: string) => SupportProfile) | null;
 
+// css-properties-values-api-1 §2: a typed registered property holding var() is computed on each element after substitution; a
+// value Dragon cannot compute there (registered.ts refuses one without var() at parse time) is refused once per declaration.
+function checkRegisteredSubstitution(el: ResolvedElement, diagnostics: Diagnostic[], reported: Set<string>): void {
+  for (const [d, message] of customRefusalsOf(el)) {
+    const span = d.valueSpan;
+    const id = `registered|${span.source.uri}|${span.start}|${message}`;
+    if (reported.has(id)) continue;
+    reported.add(id);
+    diagnostics.push(diagnostic('DRAGON_UNSUPPORTED_VALUE', { origin: authored(span), message, manual: 'Give the custom properties it reads values Dragon supports for its registered syntax.', basis: 'computed-value' }));
+  }
+}
+
 // css-variables-1 §3.1: a value that only exists after var() substitution was never seen by the declared-value check. A grammar-valid
 // result Dragon cannot express is refused for every target, and a result whose feature no row of the target's profile proves in any
 // context is refused for that target (the contextual check reports the proven-elsewhere case).
@@ -2667,6 +2679,7 @@ export function checkComputed(root: ResolvedElement, targets: readonly string[],
       checkColorScheme(el, root, targets, diagnostics, reported);
       // A refusal reached through var() (an arc in d, say) is reported on shapes too; the profile pass stays with boxes.
       checkSubstitution(el, targets, diagnostics, reported, null, fonts);
+      checkRegisteredSubstitution(el, diagnostics, reported);
       return;
     }
     if (el.element.tag === 'svg') checkSvg(el, targets, diagnostics, reported);
@@ -2683,6 +2696,7 @@ export function checkComputed(root: ResolvedElement, targets: readonly string[],
     if (!here) checkTouchAction(el, panners, targets.filter((t) => t === 'ios' || t === 'android'), diagnostics, reported);
     if (!here) checkPercentRelative(el, scroller === null ? null : el === root ? 'on the root (the viewport is its scroll container)' : `inside the scroll container ${scroller}`, targets, diagnostics, reported);
     checkSubstitution(el, targets, diagnostics, reported, profileOf, fonts);
+    checkRegisteredSubstitution(el, diagnostics, reported);
     checkFilter(el, targets, diagnostics, reported, faults);
     checkTransformExtra(el, targets, diagnostics, reported, faults);
     checkZoom(el, zoom, inheritedZoom, isReplacedTag(el.element.tag) || el.element.tag === 'svg', targets, diagnostics, reported);
