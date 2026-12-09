@@ -224,10 +224,16 @@ describe('interaction states: compile', () => {
     expect(errors(bad.diagnostics).some((m) => m.includes('position: absolute on the root element html'))).toBe(true);
   });
 
-  it('refuses direction in an interaction rule; :active compiles and :focus-within stays refused', () => {
+  it('refuses direction in an interaction rule; :active and :focus-within compile, and :target stays refused', () => {
     expect(errors(compile({}, `${BODY}.a:hover { direction: rtl; }`).diagnostics)).toEqual(['DRAGON_UNSUPPORTED_SELECTOR direction in a rule that tests :hover, :active, :focus or :focus-visible is not supported: direction is resolved before the interaction states']);
     expect(errors(compile({}, `${BODY}.a:active { width: 1px; }`).diagnostics)).toEqual([]);
-    expect(errors(compile({}, `${BODY}.a:focus-within { width: 1px; }`).diagnostics)[0]).toMatch(/^DRAGON_UNSUPPORTED_SELECTOR :focus-within depends on user interaction/);
+    // Decided by which element has :focus, it is gated as :focus is.
+    expect(errors(compile({}, `${BODY}.a:focus-within { width: 1px; }`).diagnostics)).toEqual(errors(compile({}, `${BODY}.a:focus { width: 1px; }`).diagnostics));
+    expect(errors(compile({}, `${BODY}.a:focus-within { direction: rtl; }`).diagnostics)[0]).toMatch(/^DRAGON_UNSUPPORTED_SELECTOR direction in a rule that tests/);
+    for (const [within, focus] of [['.a:focus-within .b', '.a:focus .b'], [':is(.a):has(:focus-within)', ':is(.a):has(:focus)'], ['.a:not(:focus-within)', '.a:not(:focus)'], ['.a:nth-child(1 of :focus-within)', '.a:nth-child(1 of :focus)']]) {
+      expect(errors(compile({}, `${BODY}${within} { width: 1px; }`).diagnostics), within).toEqual(errors(compile({}, `${BODY}${focus} { width: 1px; }`).diagnostics));
+    }
+    expect(errors(compile({}, `${BODY}.a:target { width: 1px; }`).diagnostics)[0]).toMatch(/^DRAGON_UNSUPPORTED_SELECTOR :target depends on user interaction/);
   });
 });
 

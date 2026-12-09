@@ -348,7 +348,6 @@ const judgeEdges = (items: readonly EdgeItem[], seen: readonly EdgeSeen[]): stri
 type SelectorSeen = { readonly c: SelectorCase; readonly dragon: boolean[] | 'invalid' | string; readonly chrome: boolean[] | 'invalid' };
 /** Selectors Chrome parses that Dragon refuses or reports, each with its reason; none is a wrong match. */
 const SELECTOR_REFUSALS: Record<string, string> = {
-  'div:\\66 ocus-within': ':focus-within is runtime state Dragon does not model (SELD-R2 compiles :hover, :active, :focus and :focus-visible)',
   ':n\\74h-child(\\6f dd)': 'css-tree\'s An+B parser does not read escapes, so the argument stays Raw and is refused',
   '[data-a=\\': 'css-tree reports a block left open at the end of the input',
 };

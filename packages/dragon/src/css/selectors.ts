@@ -28,6 +28,11 @@ export type PseudoClass =
   | { readonly kind: 'not'; readonly selectors: readonly Selector[] }
   | { readonly kind: 'has'; readonly selectors: readonly Selector[] }
   | { readonly kind: 'interaction'; readonly pseudo: InteractionPseudo }
+  /**
+   * :focus-within (Selectors-4 §9.5): the element or a descendant has focus. Decided by which element has :focus, so it adds no
+   * interaction dimension; Chrome's forced :focus on a descendant makes it match too.
+   */
+  | { readonly kind: 'focus-within' }
   | { readonly kind: 'link'; readonly state: LinkState }
   /** :disabled, or :enabled (Selectors-4 §12.1.1, HTML §4.16.3): a form control's disabled attribute, a state like any other. */
   | { readonly kind: 'disabled'; readonly enabled: boolean };
@@ -93,7 +98,7 @@ export type Selector = {
 
 const SELECTOR_FIX =
   'Use type, class, id, attribute and structural pseudo-class selectors (:root, :empty, :first-child, :nth-child(), :is(), :where(), :not(), :has() and the like), joined by descendant, child or sibling combinators.';
-const INTERACTIVE = new Set(['focus-within', 'target', 'checked']);
+const INTERACTIVE = new Set(['target', 'checked']);
 const COMBINATORS: ReadonlySet<string> = new Set([' ', '>', '+', '~']);
 const LEGACY_GENERATED: ReadonlySet<string> = new Set(GENERATED_PSEUDOS);
 const ZERO: Specificity = [0, 0, 0];
@@ -213,6 +218,7 @@ function parsePseudoClass(part: CssNode, ctx: Context, refuse: Refuse): PseudoCl
     return null;
   }
   if ((INTERACTION_PSEUDOS as readonly string[]).includes(name) && args === null) return { kind: 'interaction', pseudo: name as InteractionPseudo };
+  if (name === 'focus-within' && args === null) return { kind: 'focus-within' };
   // css-scoping-1 §3.2.1: outside a shadow tree :host matches nothing, and Dragon's documents have no shadow trees, so it is :is().
   // In a selector argument its specificity (0,1,0) could still count (Selectors-4 §17), which :is() would not give, so it is refused.
   if (name === 'host' && args === null) {
@@ -422,7 +428,7 @@ function parseComplex(sel: CssNode, relative: Combinator | null, ctx: Context, r
 
 /** Whether a pseudo-class is, or has in a selector argument, an interaction pseudo-class. */
 function interactive(p: PseudoClass): boolean {
-  if (p.kind === 'interaction') return true;
+  if (p.kind === 'interaction' || p.kind === 'focus-within') return true;
   const inner = p.kind === 'is' || p.kind === 'not' || p.kind === 'has' ? p.selectors : p.kind === 'nth' ? (p.of ?? []) : [];
   return inner.some((s) => s.parts.some((x) => x.compound.pseudos.some(interactive)));
 }

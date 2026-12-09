@@ -9,6 +9,7 @@ import { INTERACTION_FORCED } from '../src/fixture-groups/interaction.ts';
 import { FIXTURES } from '../src/fixtures.ts';
 import { REFERENCE_PLATFORM } from '../src/platform.ts';
 import { forcedCases } from '../src/pipeline.ts';
+import { chromeForced } from '../src/forced-pseudo.ts';
 
 const spec = (id: string) => {
   const s = FIXTURES.find((f) => f.id === id);
@@ -18,7 +19,7 @@ const spec = (id: string) => {
 
 describe('forced cases', () => {
   it('are only the registry\'s fixtures\', and leave the counted cases as they are', () => {
-    expect([...INTERACTION_FORCED]).toEqual(['interaction-hover', 'interaction-focus', 'interaction-active', 'interaction-combo', 'ms-press']);
+    expect([...INTERACTION_FORCED]).toEqual(['interaction-hover', 'interaction-focus', 'interaction-focus-within', 'interaction-active', 'interaction-combo', 'ms-press']);
     for (const f of FIXTURES) if (!INTERACTION_FORCED.has(f.id)) expect(forcedCases(f), f.id).toEqual([]);
     expect(casesOf(spec('interaction-hover'), fixtureInput(spec('interaction-hover'))).map((c) => c.id)).toEqual(['interaction-hover', 'interaction-hover-rtl']);
   });
@@ -38,6 +39,12 @@ describe('forced cases', () => {
     const combo = forcedCases(spec('interaction-combo')).find((c) => c.interaction === '[["a"],["b"],null,null]');
     expect(combo?.forced).toEqual([...['html', 'body', 'a'].map((address) => ({ address, pseudo: 'hover' })), ...['html', 'body', 'b'].map((address) => ({ address, pseudo: 'active' }))]);
     expect(forcedCases(spec('interaction-active')).filter((c) => !c.id.endsWith('-rtl')).map((c) => c.forced?.length)).toEqual([3, 4, 3, 4, 7, 7, 1]);
+  });
+
+  it('force :focus-within beside :focus in Chrome, where forced :focus leaves the element\'s own :focus-within unset', () => {
+    expect(chromeForced(['focus'])).toEqual(['focus', 'focus-within']);
+    expect(chromeForced(['hover', 'focus-visible'])).toEqual(['hover', 'focus-visible']);
+    expect(chromeForced(['focus', 'focus-within'])).toEqual(['focus', 'focus-within']);
   });
 
   it('each have a committed Chrome reference', () => {

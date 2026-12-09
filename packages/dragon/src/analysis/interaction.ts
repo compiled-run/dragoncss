@@ -419,7 +419,7 @@ export function focusTargetOf(p: InteractionPartition, target: string | null): s
 }
 
 const interactive = (p: PseudoClass): boolean =>
-  p.kind === 'interaction' || ((p.kind === 'is' || p.kind === 'not' || p.kind === 'has') && p.selectors.some(selectorIsInteractive)) || (p.kind === 'nth' && p.of !== null && p.of.some(selectorIsInteractive));
+  p.kind === 'interaction' || p.kind === 'focus-within' || ((p.kind === 'is' || p.kind === 'not' || p.kind === 'has') && p.selectors.some(selectorIsInteractive)) || (p.kind === 'nth' && p.of !== null && p.of.some(selectorIsInteractive));
 const compoundIsInteractive = (c: Compound): boolean => c.pseudos.some(interactive);
 
 /** Whether a selector tests :hover, :active, :focus or :focus-visible anywhere, arguments included. */
@@ -436,6 +436,11 @@ export function interactionPseudosOf(r: Rule): InteractionPseudo[] {
   const inPseudo = (p: PseudoClass): void => {
     if (p.kind === 'interaction') {
       if (!out.includes(p.pseudo)) out.push(p.pseudo);
+      return;
+    }
+    // :focus-within is decided by which element has :focus: the states, the inputs that reach them and their rows are :focus's.
+    if (p.kind === 'focus-within') {
+      if (!out.includes('focus')) out.push('focus');
       return;
     }
     const list = p.kind === 'is' || p.kind === 'not' || p.kind === 'has' ? p.selectors : p.kind === 'nth' && p.of !== null ? p.of : [];
