@@ -32,6 +32,10 @@ const DECIDED = [
   '(not (-webkit-appearance: -apple-pay-button)) or (contain-intrinsic-size: 1px)',
   '((-webkit-hyphens: none) and (not (margin-trim: inline))) or ((-moz-orient: inline) and (not (color:rgb(from red r g b))))',
   '(color: color-mix(in lab, red, red))',
+  // Tailwind 4.3.3's guard for its oklab gradient positions, and the other interpolation methods a gradient parses.
+  '(background-image: linear-gradient(in lab, red, red))', '(background-image: linear-gradient(to right in oklab, red, red))',
+  '(background-image: linear-gradient(in oklch longer hue, red, red))', '(background-image: radial-gradient(circle in srgb, red, red))',
+  '(background-image: linear-gradient(45deg in xyz-d50, red, red))', '(background-image: linear-gradient(in hsl decreasing hue, red, red))',
   // A decided operand settles an "and" (false) or an "or" (true) whatever an undecided one is.
   '(width: 1px 2px) and (foo: bar)', '(display: flex) or (foo: bar)', '(-webkit-appearance: -apple-pay-button) and (width: 1px 2px)',
   // A property Chrome 145 does not know (css/chrome-dropped.ts) is not supported.

@@ -61,8 +61,11 @@ export type GradientSpec = {
   readonly centerX: LengthPct;
   readonly centerY: LengthPct;
   readonly stops: readonly StopSpec[];
-  /** css-images-4 §3.1: in oklab; every other <color-interpolation-method> is refused. */
-  readonly oklab: boolean;
+  /**
+   * css-images-4 §3.1's <color-interpolation-method> as written, lower case ('oklab', 'oklch longer hue'), or null for the default.
+   * Every method Chrome 145 accepts parses, so @supports decides it; the native targets draw only oklab (checkBackgroundLayers).
+   */
+  readonly interpolation: string | null;
 };
 
 /** url: the image's URL as written (css-tree's decoded Url value); images/compile.ts resolves it to build-time bytes (BG2-u, R10). */
@@ -253,7 +256,7 @@ function stops(groups: readonly CssNode[][], fn: CssNode): Item<StopSpec[]> {
 
 const BASE: Omit<GradientSpec, 'radial' | 'repeating' | 'stops'> = {
   direction: 'default', angleDeg: 0, sideX: 'none', sideY: 'none', circle: false, extent: 'farthest-corner',
-  radiusX: { unit: 'px', value: 0 }, radiusY: { unit: 'px', value: 0 }, centerX: { unit: 'percent', value: 50 }, centerY: { unit: 'percent', value: 50 }, oklab: false,
+  radiusX: { unit: 'px', value: 0 }, radiusY: { unit: 'px', value: 0 }, centerX: { unit: 'percent', value: 50 }, centerY: { unit: 'percent', value: 50 }, interpolation: null,
 };
 
 /**
@@ -265,14 +268,21 @@ export function gradient(fn: CssNode): Item<GradientSpec> {
   const first = all[0] as CssNode[];
   const at = first.findIndex((t) => ident(t) === 'in');
   if (at < 0) return gradientOf(fn, all);
-  if (ident(first[at + 1]) !== 'oklab' || (at !== 0 && at !== first.length - 2)) return no(fn, `color interpolation methods other than in oklab are not supported (${BG2B}, after COL4)`);
-  const rest = [...first.slice(0, at), ...first.slice(at + 2)];
+  const space = ident(first[at + 1]);
+  const polar = space !== null && POLAR_SPACES.has(space);
+  const hue = polar && ident(first[at + 3]) === 'hue' ? ident(first[at + 2]) : null;
+  const length = hue === null ? 2 : 4;
+  const bareHue = hue === null && HUE_METHODS.has(ident(first[at + 2]) ?? '');
+  if (space === null || bareHue || !(polar || RECTANGULAR_SPACES.has(space)) || (hue !== null && !HUE_METHODS.has(hue)) || (at !== 0 && at !== first.length - length)) {
+    return no(fn, `a colour interpolation method Dragon does not recognise as Chrome 145's (${BG2B})`);
+  }
+  const rest = [...first.slice(0, at), ...first.slice(at + length)];
   const name = asciiLower(String(fn['name']));
   const base = name.startsWith('repeating-') ? name.slice('repeating-'.length) : name;
   // css-images-4 §3.1: the method sits beside a direction or shape, never in a colour stop; Chrome drops anything else.
-  if (rest.length > 0 && !isHeadGroup(base, rest)) return no(fn, `in oklab beside a colour stop, not a direction or shape, which Chrome 145 drops (${BG2B})`);
+  if (rest.length > 0 && !isHeadGroup(base, rest)) return no(fn, `a colour interpolation method beside a colour stop, not a direction or shape, which Chrome 145 drops (${BG2B})`);
   const g = gradientOf(fn, rest.length === 0 ? all.slice(1) : [rest, ...all.slice(1)]);
-  return g.ok ? ok({ ...g.value, oklab: true }) : g;
+  return g.ok ? ok({ ...g.value, interpolation: hue === null ? space : `${space} ${hue} hue` }) : g;
 }
 
 /** Whether a first comma group is a linear direction (an angle, or to and sides) or a radial shape, size or position, not a stop. */
@@ -284,6 +294,11 @@ function isHeadGroup(base: string, head: readonly CssNode[]): boolean {
     return k === 'circle' || k === 'ellipse' || k === 'at' || (k !== null && EXTENTS.has(k));
   }) || (head.length <= 2 && head.every((t) => t.type === 'Dimension' || t.type === 'Percentage') && parseColorNode(head[0] as CssNode).ok === false);
 }
+
+// css-color-4 §12's interpolation spaces, as Chrome 145 parses them in a gradient (parity/test/supports-parse.test.ts).
+const RECTANGULAR_SPACES: ReadonlySet<string> = new Set(['srgb', 'srgb-linear', 'display-p3', 'a98-rgb', 'prophoto-rgb', 'rec2020', 'lab', 'oklab', 'xyz', 'xyz-d50', 'xyz-d65']);
+const POLAR_SPACES: ReadonlySet<string> = new Set(['hsl', 'hwb', 'lch', 'oklch']);
+const HUE_METHODS: ReadonlySet<string> = new Set(['shorter', 'longer', 'increasing', 'decreasing']);
 
 function gradientOf(fn: CssNode, groups: readonly CssNode[][]): Item<GradientSpec> {
   const name = asciiLower(String(fn['name']));
@@ -866,6 +881,10 @@ const checkBackgroundLayers: PaintCheck = (el, targets, diagnostics, reported, p
   for (const l of layers) {
     if (l.image.kind !== 'gradient') continue;
     const g = l.image.gradient;
+    if (g.interpolation !== null && g.interpolation !== 'oklab') {
+      refuse(el, image, native, 'background-layers-interpolation', `background-image on ${el.element.address}: a gradient interpolated in ${g.interpolation} has no port of Chrome's raster stages on the native targets, which draw the default and in oklab (${BG2B})`, 'Interpolate the gradient in oklab, or leave the default.', diagnostics, reported);
+      return;
+    }
     if (!g.radial && g.direction === 'side' && g.sideX !== 'none' && g.sideY !== 'none') {
       refuse(el, image, native, 'background-layers-corner', `background-image on ${el.element.address}: a gradient to a corner takes its angle from atan2 and tan of the box size at paint time, libm results the native targets do not have (${BG2B})`, 'Write the gradient with an angle in degrees, on the 0.01deg grid.', diagnostics, reported);
       return;

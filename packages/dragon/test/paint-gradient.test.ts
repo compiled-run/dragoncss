@@ -73,19 +73,21 @@ describe('gradient syntax (css-images-3 §3)', () => {
     expect(ok(imageItem(tokens('URL("a b.png")')))).toEqual({ kind: 'url', url: 'a b.png' });
     expect(ok(imageItem(tokens("url('data:image/png;base64,AAAA')")))).toEqual({ kind: 'url', url: 'data:image/png;base64,AAAA' });
   });
-  it('reads in oklab before or after the direction or shape, and refuses it anywhere else and every other method', () => {
+  it("reads every interpolation method Chrome 145 parses, before or after the direction or shape, and refuses any other", () => {
     const g = (v: string) => { const i = ok(imageItem(tokens(v))); return i.kind === 'gradient' ? i.gradient : null; };
-    expect(g('linear-gradient(to right in oklab, red, blue)')).toMatchObject({ oklab: true, direction: 'side', sideX: 'right' });
-    expect(g('linear-gradient(in oklab to right, red, blue)')).toMatchObject({ oklab: true, direction: 'side', sideX: 'right' });
-    expect(g('linear-gradient(45deg in oklab, red, blue)')).toMatchObject({ oklab: true, direction: 'angle', angleDeg: 45 });
-    expect(g('linear-gradient(in OKLab, red, blue)')).toMatchObject({ oklab: true, direction: 'default', stops: [{ unit: 'auto' }, { unit: 'auto' }] });
-    expect(g('radial-gradient(circle in oklab, red, blue)')).toMatchObject({ oklab: true, radial: true, circle: true });
-    expect(g('linear-gradient(red, blue)')).toMatchObject({ oklab: false });
-    for (const v of ['linear-gradient(in srgb, red, blue)', 'linear-gradient(in oklch, red, blue)', 'linear-gradient(in oklch longer hue, red, blue)', 'radial-gradient(circle in oklab at center, red, blue)', 'linear-gradient(red in oklab, blue)', 'linear-gradient(in oklab red, blue)', 'radial-gradient(#f0f 10% in oklab, #0ff)']) expect(reason(imageItem(tokens(v))), v).toContain('BG2b');
+    expect(g('linear-gradient(to right in oklab, red, blue)')).toMatchObject({ interpolation: 'oklab', direction: 'side', sideX: 'right' });
+    expect(g('linear-gradient(in oklab to right, red, blue)')).toMatchObject({ interpolation: 'oklab', direction: 'side', sideX: 'right' });
+    expect(g('linear-gradient(45deg in oklab, red, blue)')).toMatchObject({ interpolation: 'oklab', direction: 'angle', angleDeg: 45 });
+    expect(g('linear-gradient(in OKLab, red, blue)')).toMatchObject({ interpolation: 'oklab', direction: 'default', stops: [{ unit: 'auto' }, { unit: 'auto' }] });
+    expect(g('radial-gradient(circle in oklab, red, blue)')).toMatchObject({ interpolation: 'oklab', radial: true, circle: true });
+    expect(g('linear-gradient(in lab, red, red)')).toMatchObject({ interpolation: 'lab' });
+    expect(g('linear-gradient(to right in oklch longer hue, red, blue)')).toMatchObject({ interpolation: 'oklch longer hue', sideX: 'right' });
+    expect(g('linear-gradient(red, blue)')).toMatchObject({ interpolation: null });
+    for (const v of ['linear-gradient(in display-p3-linear, red, blue)', 'linear-gradient(in lab longer hue, red, blue)', 'linear-gradient(in oklch longer, red, blue)', 'radial-gradient(circle in oklab at center, red, blue)', 'linear-gradient(red in oklab, blue)', 'linear-gradient(in oklab red, blue)', 'radial-gradient(#f0f 10% in oklab, #0ff)', 'linear-gradient(red in lab, blue)']) expect(reason(imageItem(tokens(v))), v).toContain('BG2b');
   });
   it('refuses what Dragon does not draw on any target, naming the package that lifts it', () => {
     expect(reason(imageItem(tokens('conic-gradient(red, blue)')))).toContain('BG2-c');
-    expect(reason(imageItem(tokens('linear-gradient(in lab, red, blue)')))).toContain('BG2b');
+    expect(reason(imageItem(tokens('linear-gradient(in display-p3-linear, red, blue)')))).toContain('BG2b');
     expect(reason(imageItem(tokens('linear-gradient(red, 30%, blue)')))).toContain('BG2b');
     expect(reason(imageItem(tokens('linear-gradient(red 2vw, blue)')))).toContain('CALC-p');
     expect(reason(imageItem(tokens('linear-gradient(red calc(5px + 1%), blue)')))).toContain('CALC-p');
@@ -191,6 +193,15 @@ describe('the native element check (R3, R6, R8) and the targets each refusal blo
   it('compiles an opaque angled stack on the grid for every target', () => {
     expect(compile('background: linear-gradient(110deg, red, blue);')).toEqual([]);
     expect(compile('background: linear-gradient(12.34deg, red, blue), red;')).toEqual([]);
+  });
+  it('draws in oklab on every target, and refuses any other interpolation method on ios and android only (BG2b)', () => {
+    expect(compile('background: linear-gradient(110deg in oklab, red, blue);')).toEqual([]);
+    for (const m of ['lab', 'srgb', 'oklch longer hue']) {
+      const out = compile(`background: linear-gradient(110deg in ${m}, red, blue);`);
+      expect(out.map((o) => o.split(' ').slice(0, 2).join(' ')), m).toEqual(['DRAGON_UNSUPPORTED_VALUE android', 'DRAGON_UNSUPPORTED_VALUE ios']);
+      expect(out[0], m).toContain(`interpolated in ${m}`);
+      expect(compile(`background: linear-gradient(110deg in ${m}, red, blue);`, { web: {} }), m).toEqual([]);
+    }
   });
   it('R4: refuses on ios and android a gradient box under will-change: transform or opacity, which rasters in its own layer', () => {
     for (const wc of ['transform', 'opacity']) {
