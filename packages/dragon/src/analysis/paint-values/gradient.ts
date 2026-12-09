@@ -8,8 +8,9 @@ import { generate, parse } from 'css-tree';
 import type { CssNode } from 'css-tree';
 import { list } from '../../css/ast.ts';
 import type { Rgba8 } from '../../css/color.ts';
+import type { ColorModel } from '../../css/color-space.ts';
 import { asciiLower, canonicalizeEscapes } from '../../css/escapes.ts';
-import { interpolationSpace, isHueMethod, parseColorNode } from '../../css/color.ts';
+import { interpolationSpace, isHueMethod, parseColorNode, parseColorValue } from '../../css/color.ts';
 import type { Longhand } from '../../css/properties.ts';
 import type { BackgroundLayerLonghand } from '../../css/properties/background-layers.ts';
 import { BACKGROUND_LAYERS_LONGHANDS } from '../../css/properties/background-layers.ts';
@@ -39,7 +40,8 @@ export type LayerRefusal = { readonly node: CssNode | null; readonly reason: str
 export type LengthPct = { readonly unit: 'percent' | 'px' | 'end-percent' | 'end-px'; readonly value: number };
 
 /** A stop colour: 8-bit channels, or currentcolor (resolved against the element's color when the layer is lowered). */
-export type StopColorSpec = { readonly kind: 'rgba'; readonly value: Rgba8 } | { readonly kind: 'currentcolor' };
+/** model: a COL4 colour's exact parts (Blink hands Skia its floats); oklab: Chrome interpolates a gradient holding it in oklab. */
+export type StopColorSpec = { readonly kind: 'rgba'; readonly value: Rgba8; readonly model?: ColorModel; readonly oklab?: true } | { readonly kind: 'currentcolor' };
 
 export type StopSpec = { readonly color: StopColorSpec; readonly unit: 'auto' | 'percent' | 'px'; readonly value: number };
 
@@ -233,12 +235,13 @@ function stops(groups: readonly CssNode[][], fn: CssNode): Item<StopSpec[]> {
     const [c, p1, p2, extra] = g as [CssNode?, CssNode?, CssNode?, CssNode?];
     if (c === undefined) return no(fn, 'an empty colour stop');
     if (extra !== undefined) return no(extra, 'a colour stop takes a colour and at most two positions');
-    const color = parseColorNode(c);
+    const color = parseColorValue(c, true);
+    if (color.ok && color.kind === 'rgba' && color.oklab === true && color.model === undefined) return no(c, `a legacy colour with a none component as a gradient stop is not supported (${BG2B})`);
     if (!color.ok) {
       if (c.type === 'Percentage' || c.type === 'Dimension' || c.type === 'Number') return no(c, `colour hints (a position without a colour) are not supported: Blink turns them into stops with double pow and log (${BG2B}, after COL4)`);
       return no(c, `${color.reason}`);
     }
-    const spec: StopColorSpec = color.kind === 'keyword' ? (color.keyword === 'currentcolor' ? { kind: 'currentcolor' } : { kind: 'rgba', value: { r: 0, g: 0, b: 0, alpha: 0 } }) : { kind: 'rgba', value: color.value };
+    const spec: StopColorSpec = color.kind === 'keyword' ? (color.keyword === 'currentcolor' ? { kind: 'currentcolor' } : { kind: 'rgba', value: { r: 0, g: 0, b: 0, alpha: 0 } }) : { kind: 'rgba', value: color.value, ...(color.model === undefined ? {} : { model: color.model }), ...(color.oklab === true ? { oklab: true as const } : {}) };
     if (p1 === undefined) {
       out.push({ color: spec, unit: 'auto', value: 0 });
       continue;
@@ -296,6 +299,13 @@ function isHeadGroup(base: string, head: readonly CssNode[]): boolean {
   }) || (head.length <= 2 && head.every((t) => t.type === 'Dimension' || t.type === 'Percentage') && parseColorNode(head[0] as CssNode).ok === false);
 }
 
+/**
+ * The method a gradient interpolates in: the one written, else (gradient.cc PaintGradient's default) oklab when a stop is a colour
+ * Chrome interpolates in oklab (a non-legacy colour), else null for sRGB.
+ */
+export function effectiveInterpolation(g: GradientSpec): string | null {
+  return g.interpolation ?? (g.stops.some((s) => s.color.kind === 'rgba' && s.color.oklab === true) ? 'oklab' : null);
+}
 
 function gradientOf(fn: CssNode, groups: readonly CssNode[][]): Item<GradientSpec> {
   const name = asciiLower(String(fn['name']));
@@ -637,7 +647,7 @@ export function tilingRefusal(g: LayerGeometrySpec, w: BoxWidths): string | null
 
 /** Whether every stop of a gradient is opaque for an element whose color is `current`. */
 export function gradientOpaque(g: GradientSpec, current: Rgba8): boolean {
-  return g.stops.every((s) => (s.color.kind === 'currentcolor' ? current.alpha === 255 : s.color.value.alpha === 255));
+  return g.stops.every((s) => (s.color.kind === 'currentcolor' ? current.alpha === 255 : s.color.model !== undefined ? s.color.model.alpha === 1 : s.color.value.alpha === 255));
 }
 
 /**
@@ -878,8 +888,9 @@ const checkBackgroundLayers: PaintCheck = (el, targets, diagnostics, reported, p
   for (const l of layers) {
     if (l.image.kind !== 'gradient') continue;
     const g = l.image.gradient;
-    if (g.interpolation !== null && g.interpolation !== 'oklab') {
-      refuse(el, image, native, 'background-layers-interpolation', `background-image on ${el.element.address}: a gradient interpolated in ${g.interpolation} has no port of Chrome's raster stages on the native targets, which draw the default and in oklab (${BG2B})`, 'Interpolate the gradient in oklab, or leave the default.', diagnostics, reported);
+    const method = effectiveInterpolation(g);
+    if (method !== null && method !== 'oklab') {
+      refuse(el, image, native, 'background-layers-interpolation', `background-image on ${el.element.address}: a gradient interpolated in ${method} has no port of Chrome's raster stages on the native targets, which draw the default and in oklab (${BG2B})`, 'Interpolate the gradient in oklab, or leave the default.', diagnostics, reported);
       return;
     }
     if (!g.radial && g.direction === 'side' && g.sideX !== 'none' && g.sideY !== 'none') {

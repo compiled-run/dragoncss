@@ -7,7 +7,7 @@
 // size auto that repeats, as Chrome paints the mask's fill layer, rasterised over transparent; the device masks the box view
 // with the raster's alpha.
 import type { BoxItem, GradientSpec, LayerGeometrySpec, Obscures } from '../../analysis/paint-values/gradient.ts';
-import { bleedAvoidanceOf, compositesSubtree, linearSlope, obscuresOf, resolvedLayers } from '../../analysis/paint-values/gradient.ts';
+import { bleedAvoidanceOf, compositesSubtree, effectiveInterpolation, linearSlope, obscuresOf, resolvedLayers } from '../../analysis/paint-values/gradient.ts';
 import type { ResolvedElement, ResolvedValue } from '../../analysis/resolve.ts';
 import { elementMaskGradient } from '../../analysis/mask.ts';
 import type { Rgba8 } from '../../css/color.ts';
@@ -62,9 +62,11 @@ function lowerGradient(g: GradientSpec, current: Rgba8, id: string): LoweredGrad
   const slope = !g.radial && g.direction === 'angle' ? linearSlope(g.angleDeg) : 0;
   if (slope === null) throw new ProgramError(`${id}: the angle ${g.angleDeg}deg is off the measured grid, which the native check refuses (BG2b)`);
   const stops = g.stops.map((s): LoweredStop => ({ color: s.color.kind === 'currentcolor' ? current : s.color.value, unit: s.unit, value: s.value }));
-  if (g.interpolation !== null && g.interpolation !== 'oklab') throw new ProgramError(`${id}: a gradient in ${g.interpolation} reached the native lowering, which refuses it (BG2b)`);
-  const oklab = g.interpolation === 'oklab';
-  const stopColors = oklab ? stops.map((s) => BlinkColor.rgba32(s.color.r, s.color.g, s.color.b, s.color.alpha).gradientStop('oklab')) : [];
+  const method = effectiveInterpolation(g);
+  if (method !== null && method !== 'oklab') throw new ProgramError(`${id}: a gradient in ${method} reached the native lowering, which refuses it (BG2b)`);
+  const oklab = method === 'oklab';
+  const blink = (s: GradientSpec['stops'][number], c: Rgba8): BlinkColor => (s.color.kind === 'rgba' && s.color.model !== undefined ? BlinkColor.fromModel(s.color.model) : BlinkColor.rgba32(c.r, c.g, c.b, c.alpha));
+  const stopColors = oklab ? g.stops.map((s, i) => blink(s, (stops[i] as LoweredStop).color).gradientStop('oklab')) : [];
   const { interpolation: _, ...rest } = g;
   return { ...rest, oklab, slope, stops, stopColors };
 }

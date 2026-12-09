@@ -344,6 +344,9 @@ export const hasChromaSecond = (s: ColorSpace): boolean => CHROMA_SECOND.has(s);
 /** AngleToUnitCircleDegrees. */
 const unitCircle = (deg: number): number => f32(f32(f32(deg % 360) + 360) % 360);
 
+/** A BlinkColor's parts as plain data. */
+export type ColorModel = { readonly space: ColorSpace; readonly p: readonly [number, number, number]; readonly none: readonly [boolean, boolean, boolean]; readonly alpha: number; readonly alphaNone: boolean };
+
 /** A Blink colour: float32 parameters in a colour space, each of which (and the alpha) may be none. */
 export class BlinkColor {
   space: ColorSpace;
@@ -362,6 +365,15 @@ export class BlinkColor {
 
   copy(): BlinkColor {
     return new BlinkColor(this.space, [...this.p], [...this.none], this.alpha, this.alphaNone);
+  }
+
+  /** The colour's exact parts, which a later stage rebuilds with fromModel instead of parsing its serialization again. */
+  model(): ColorModel {
+    return { space: this.space, p: [this.p[0], this.p[1], this.p[2]], none: [this.none[0], this.none[1], this.none[2]], alpha: this.alpha, alphaNone: this.alphaNone };
+  }
+
+  static fromModel(m: ColorModel): BlinkColor {
+    return new BlinkColor(m.space, [m.p[0], m.p[1], m.p[2]], [m.none[0], m.none[1], m.none[2]], m.alpha, m.alphaNone);
   }
 
   /** Color::FromColorSpace: null is none; alpha clamps to [0, 1], lightness to its range and chroma to non-negative. */
