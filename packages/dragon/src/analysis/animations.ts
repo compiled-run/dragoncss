@@ -493,8 +493,11 @@ export function analyzeAnimations(input: AnimationInput, diagnostics: Diagnostic
     diagnostics.push(d);
   };
   // The web output writes the transition and animation lists, and Chrome mixes the colours; only the native writer mixes 8-bit sRGB.
-  const onceNative = (id: string, d: Diagnostic): void => {
-    for (const target of input.nativeTargets) once(`${id}|${target}`, { ...d, target });
+  // A legacy rgb() or hsl() with a none or a fractional channel has no float serialization: web writes its 8-bit colour, so it stays
+  // refused there too.
+  const onceNative = (id: string, d: Diagnostic, values: readonly CssValue[]): void => {
+    if (values.some((v) => v.kind === 'color' && (v.oklab === true || v.fractional === true) && v.web === undefined)) once(id, d);
+    else for (const target of input.nativeTargets) once(`${id}|${target}`, { ...d, target });
   };
   const features: { feature: string; span: Span }[] = [];
   const featureKeys = new Set<string>();
@@ -601,8 +604,8 @@ export function analyzeAnimations(input: AnimationInput, diagnostics: Diagnostic
             }
             if (v.property === 'background-color' && foldedOpacity(el) !== null) once(`kffold|${ea.address}|${a.name}`, refuse(v.valueSpan, FOLD_ANIMATED(ea.address)));
             if (kind.kind === 'color' && value.kind === 'keyword' && value.value === 'currentcolor') once(`kfcc|${v.span.start}`, refuse(v.valueSpan, `${v.property}: currentcolor in @keyframes ${a.name} is unsupported: a keyframe pair between currentcolor and a colour is not built yet (package ANIM-cc)`));
-            if (kind.kind === 'color' && (oklabColor(v.value) || oklabColor(valueAt(el, v.property).value))) onceNative(`kfok|${v.span.start}|${ea.address}`, refuse(v.valueSpan, `${v.property}: @keyframes ${a.name} on ${ea.address} interpolates a colour that Chrome mixes in oklab (a non-legacy colour space or a none component); Dragon's animation writer mixes 8-bit sRGB (COL4)`));
-            if (kind.kind === 'color' && (fractionalColor(v.value) || fractionalColor(valueAt(el, v.property).value))) onceNative(`kffr|${v.span.start}|${ea.address}`, refuse(v.valueSpan, `${v.property}: @keyframes ${a.name} on ${ea.address} interpolates an hsl() or hwb() colour whose sRGB channels fall between 8-bit steps, which Chrome mixes in float; Dragon's animation writer mixes 8-bit sRGB (COL4)`));
+            if (kind.kind === 'color' && (oklabColor(v.value) || oklabColor(valueAt(el, v.property).value))) onceNative(`kfok|${v.span.start}|${ea.address}`, refuse(v.valueSpan, `${v.property}: @keyframes ${a.name} on ${ea.address} interpolates a colour that Chrome mixes in oklab (a non-legacy colour space or a none component); Dragon's animation writer mixes 8-bit sRGB (COL4)`), [v.value, valueAt(el, v.property).value]);
+            if (kind.kind === 'color' && (fractionalColor(v.value) || fractionalColor(valueAt(el, v.property).value))) onceNative(`kffr|${v.span.start}|${ea.address}`, refuse(v.valueSpan, `${v.property}: @keyframes ${a.name} on ${ea.address} interpolates an hsl() or hwb() colour whose sRGB channels fall between 8-bit steps, which Chrome mixes in float; Dragon's animation writer mixes 8-bit sRGB (COL4)`), [v.value, valueAt(el, v.property).value]);
             const id = `${a.name}|${v.span.start}|${v.property}`;
             const text = JSON.stringify(value);
             const prev = resolutions.get(id);
@@ -680,8 +683,8 @@ export function analyzeAnimations(input: AnimationInput, diagnostics: Diagnostic
           const problem = riding ? transformPairProblem(translateAlone(ea) as AnimValue, translateAlone(eb) as AnimValue) : transformPairProblem(from, to);
           if (problem !== null) once(`tm|${p}|${address}|${span.start}`, refuse(span, `${p} on ${address}: a transition between two reachable states: ${problem}`));
           const cc = (v: AnimValue): boolean => v.kind === 'keyword' && v.value === 'currentcolor';
-          if (oklabColor(valueAt(ea, p).value) || oklabColor(valueAt(eb, p).value)) onceNative(`tok|${p}|${span.start}`, refuse(span, `${p} on ${address}: a transition from or to a colour that Chrome mixes in oklab (a non-legacy colour space or a none component) is unsupported, and Dragon's animation writer mixes 8-bit sRGB (COL4)`));
-          if (fractionalColor(valueAt(ea, p).value) || fractionalColor(valueAt(eb, p).value)) onceNative(`tfr|${p}|${span.start}`, refuse(span, `${p} on ${address}: a transition from or to an hsl() or hwb() colour whose sRGB channels fall between 8-bit steps is unsupported: Chrome mixes them in float, and Dragon's animation writer mixes 8-bit sRGB (COL4)`));
+          if (oklabColor(valueAt(ea, p).value) || oklabColor(valueAt(eb, p).value)) onceNative(`tok|${p}|${span.start}`, refuse(span, `${p} on ${address}: a transition from or to a colour that Chrome mixes in oklab (a non-legacy colour space or a none component) is unsupported, and Dragon's animation writer mixes 8-bit sRGB (COL4)`), [valueAt(ea, p).value, valueAt(eb, p).value]);
+          if (fractionalColor(valueAt(ea, p).value) || fractionalColor(valueAt(eb, p).value)) onceNative(`tfr|${p}|${span.start}`, refuse(span, `${p} on ${address}: a transition from or to an hsl() or hwb() colour whose sRGB channels fall between 8-bit steps is unsupported: Chrome mixes them in float, and Dragon's animation writer mixes 8-bit sRGB (COL4)`), [valueAt(ea, p).value, valueAt(eb, p).value]);
           if (cc(from) !== cc(to)) once(`tcc|${p}|${span.start}`, refuse(span, `${p} on ${address}: a transition between currentcolor and a colour is unsupported (package ANIM-cc)`));
           if (animated.has(`${address}|${p}`)) once(`to|${p}|${span.start}`, refuse(span, `${p} on ${address} is both transitioned and animated: Chrome blocks transitions on animated properties (package ANIM-o)`));
         }
