@@ -99,7 +99,9 @@ export function textAreaAppearance(props: ReadonlyMap<Longhand, ResolvedValue>):
 }
 
 function devolvableAppearance(control: 'button' | 'textfield' | 'textarea', props: ReadonlyMap<Longhand, ResolvedValue>): UsedAppearance {
-  const appearance = keyword(props.get('appearance') as ResolvedValue);
+  const authored = keyword(props.get('appearance') as ResolvedValue);
+  // css-ui-4 §7.2: button is a compat-auto keyword; on a button Chrome draws it as auto (parity button-appearance-button.test.ts).
+  const appearance = control === 'button' && authored === 'button' ? 'auto' : authored;
   if (appearance !== 'none' && appearance !== 'auto') return 'theme';
   let background = false;
   let border = false;
