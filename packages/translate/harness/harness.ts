@@ -185,7 +185,7 @@ import type { AnimationTable, AnimatorFaults, AnimatorState, AnimTables, BaseTab
 import { animationEvents, animatorAdvance, animatorBusy, animatorEvent, animatorFrame, animatorStart, frameColors, frameTransforms } from '../../layout/src/rt-animator.ts';
 import type { ForcedKind, InteractionFaults, InteractionPointer, InteractionTables } from '../../layout/src/rt-interaction.ts';
 import { activeMatches, checkInteractionTables, focusMatch, focusVisibleMatch, forcePseudo, hoverExitStarted, hoverMatches, interactionCombo, interactionFrame, interactionStart, interactionState, keyboardFocused, keyPressed, layoutChanged, mousePressed, mouseReleased, pointerExited, pointerMoved, remapPointer, touchCancelled, touchPressed, touchReleased } from '../../layout/src/rt-interaction.ts';
-import type { BackgroundLayer, BackgroundPaint, BoxKeyword, Color4, CssStop, GradientImage, LayerGeometry, LengthPct, RepeatKeyword, SizeComponent, StopColor } from '../../layout/src/paint-gradient.ts';
+import type { BackgroundLayer, BackgroundPaint, BoxKeyword, CssStop, GradientImage, LayerGeometry, LengthPct, RepeatKeyword, SizeComponent, StopColor, StopFloats } from '../../layout/src/paint-gradient.ts';
 import { backgroundRow, cbrtF32, decodeSrgb, encodeSrgb, fma64, gradientDesc, gradientFaults, hypotF32, planBackground, sqrtF64 } from '../../layout/src/paint-gradient.ts';
 import type { BandAtom, BandComparison, BandEnvironment, BandFaults, BandFeature, BandKeyword, BandOp, BandTable } from '../../layout/src/rt-band.ts';
 import { androidPointerReadings, bandAtPx, mediaSize } from '../../layout/src/rt-band.ts';
@@ -2379,7 +2379,7 @@ function gradImage(v: JsonValue, path: string): GradientImage {
     stops.push(gradStop(s, `${path}.stops[${i}]`));
   });
   if (stops.length < 2) fail(`${path}.stops: a gradient has at least two stops`);
-  const stopColors: Color4[] = [];
+  const stopColors: StopFloats[] = [];
   arr(field(o, 'stopColors', path), `${path}.stopColors`).forEach((c, i) => {
     const q4 = obj(c, ['r', 'g', 'b', 'a'], `${path}.stopColors[${i}]`);
     stopColors.push({ r: numField(q4, 'r', path), g: numField(q4, 'g', path), b: numField(q4, 'b', path), a: numField(q4, 'a', path) });

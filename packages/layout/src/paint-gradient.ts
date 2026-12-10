@@ -297,8 +297,11 @@ export type GradientImage = {
    * Each stop's colour as Blink hands it to Skia, one per stop: ToGradientStopSkColor4f after the conversion to the interpolation
    * space, which the compiler computes. Empty: each stop's 8-bit colour over 255, as for an sRGB gradient of legacy colours.
    */
-  readonly stopColors: readonly Color4[];
+  readonly stopColors: readonly StopFloats[];
 };
+
+/** A stop's colour as Blink hands it to Skia, written into a program by the compiler (GradientImage.stopColors). */
+export type StopFloats = { readonly r: number; readonly g: number; readonly b: number; readonly a: number };
 
 /** Skia's colour of a stop: a float per channel (Blink Color::ToGradientStopSkColor4f of a legacy colour). */
 export type Color4 = { readonly r: number; readonly g: number; readonly b: number; readonly a: number };
@@ -320,6 +323,10 @@ export type GradientDesc = {
   /** False when Blink or Skia would draw nothing or a solid colour through a path this port does not model. */
   readonly modelled: boolean;
 };
+
+function floatsColor4(c: StopFloats): Color4 {
+  return { r: c.r, g: c.g, b: c.b, a: c.a };
+}
 
 function stopColor4(c: StopColor): Color4 {
   return { r: f32(c.r / 255), g: f32(c.g / 255), b: f32(c.b / 255), a: f32(c.alpha / 255) };
@@ -496,7 +503,7 @@ export function gradientDesc(g: GradientImage, w: number, h: number, zoom: numbe
       const po = (stops[prev] as ResolvedStop).offset;
       if (offset < po) offset = po;
     }
-    stops.push({ offset, color: g.stopColors.length > 0 ? (g.stopColors[i] as Color4) : stopColor4(s.color), specified });
+    stops.push({ offset, color: g.stopColors.length > 0 ? floatsColor4(g.stopColors[i] as StopFloats) : stopColor4(s.color), specified });
   }
   if (n > 2) {
     let runStart = 0;
