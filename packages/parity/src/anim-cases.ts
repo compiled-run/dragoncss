@@ -220,7 +220,8 @@ export type PixelFaults = { readonly edgeMs: number; readonly settle: boolean };
 export const NO_PIXEL_FAULTS: PixelFaults = { edgeMs: 1, settle: true };
 
 /** At most this many pixel samples per device DPR over every frame case (R18). */
-export const FRAME_PIXEL_CAP = 400;
+// 410 from 400 for anim-color-oklab's 9 samples: at most 1.3 to 3.2 s per device anim job against 14 to 75 min jobs (measured, #642).
+export const FRAME_PIXEL_CAP = 410;
 
 /** R18's pixel offsets (ms from now), each an expression interestingOffsets also pushes: keyframe offsets + 1 ms, midpoints, active ends + 1 ms. */
 export function pixelOffsets(records: ReturnType<Animator['records']>, faults: PixelFaults = NO_PIXEL_FAULTS): number[] {
