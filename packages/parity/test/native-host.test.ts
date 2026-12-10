@@ -3,12 +3,12 @@
 // exist at ios 2 and 3 and android 2, 3 and 2.625 with identical CSS-longhand coverage per node; color-border-sides node long
 // expects its initial borders as 3 device px; the generated sources hold no stylesheet text, selector, class name or JSON decoding.
 import { describe, expect, it } from 'vitest';
-import { cssCoverage, emitAndroidViewsCases, emitNativeSupport, emitUikitCases, expectedDump, interactionPartitionOf, nativeLayoutProjection, webClassMap } from 'dragon';
+import { cssCoverage, emitAndroidViewsCases, emitNativeSupport, emitUikitCases, expectedDump, hitFacts, interactionPartitionOf, nativeLayoutProjection, svgScenes, webClassMap } from 'dragon';
 import { interactionCandidates } from '../src/interaction-cases.ts';
 import { declaredLayoutCaseCount, MILESTONE_1_LAYOUT_CASES } from '../src/case-count.ts';
 import { atDpr, layoutCases } from '../src/dpr.ts';
 import { readHtmlFixture } from '../src/fixture-reader.ts';
-import { BACKEND_OF, emitCases, expectedEngine, nativeCases } from '../src/native-host.ts';
+import { BACKEND_OF, emitCases, expectedEngine, forcedNativeCases, nativeCases } from '../src/native-host.ts';
 import { deviceCheckCaseIds } from '../src/targets.ts';
 import { compileFixture, enforcedCompile } from '../src/pipeline.ts';
 import { containedNeedles, dotNames } from '../src/text-search.ts';
@@ -16,6 +16,7 @@ import { deviceDprs, layoutCaseIds, vectorCaseIds } from '../src/targets.ts';
 import { shapedCaseIds } from '../src/text-latin-run.ts';
 
 const cases = nativeCases();
+const forcedAndPlain = (): readonly (typeof cases)[number][] => [...cases, ...forcedNativeCases()];
 const m = expectedEngine();
 describe('the native generation compile (derive mode, ios and android)', () => {
   it('covers every device case: every layout case of layoutCases() but the shaped ones (TXT1a-2 phase R draws those)', () => {
@@ -23,6 +24,13 @@ describe('the native generation compile (derive mode, ios and android)', () => {
     expect(cases.length + shapedCaseIds().size).toBe(layoutCases().reduce((n, f) => n + f.cases.length, 0));
     expect(cases.length + shapedCaseIds().size).toBe(declaredLayoutCaseCount());
     expect(cases.length).toBeGreaterThanOrEqual(MILESTONE_1_LAYOUT_CASES);
+  });
+  it('keeps with each device case the digest, hit facts, svg addresses and interaction-state count its compile gives', () => {
+    const differ = forcedAndPlain().filter((n) => {
+      const c = n.compile();
+      return n.digest !== c.digest || JSON.stringify([...(n.hitFacts() ?? [])]) !== JSON.stringify([...(hitFacts(c, n.case.assignment) ?? [])]) || JSON.stringify(n.svgs()) !== JSON.stringify((svgScenes(c, n.case.assignment) ?? []).map((x) => x.address)) || n.interactionStates() !== (interactionPartitionOf(c, n.case.assignment)?.states.length ?? 0);
+    });
+    expect(differ.map((n) => n.case.id)).toEqual([]);
   });
   it('builds for the interaction groups, without every case, the device cases of each fixture and direction with an interaction state', () => {
     const at = (n: (typeof cases)[number]): string => `${n.spec.id}\0${n.case.environment.direction}`;

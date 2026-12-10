@@ -42,7 +42,7 @@ export function interactionGroups(): readonly InteractionGroup[] {
     }
     g.cases.push(n);
   }
-  groups = out.filter((g) => g.cases.some((n) => n.interactionStates > 0));
+  groups = out.filter((g) => g.cases.some((n) => n.interactionStates() > 0));
   return groups;
 }
 

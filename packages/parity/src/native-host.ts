@@ -60,12 +60,24 @@ export type NativeCase = {
   readonly compile: () => Compiled<'ios' | 'android'>;
   readonly programs: { readonly [B in NativeBackend]: NativeProgram };
   /** The compile's hit facts with no interaction state and no faults (hitFacts). */
-  readonly hitFacts: ReturnType<typeof hitFacts>;
+  readonly hitFacts: () => ReturnType<typeof hitFacts>;
   /** The addresses of the case's svg scenes (svgScenes). */
-  readonly svgs: readonly string[];
+  readonly svgs: () => readonly string[];
   /** How many interaction states the case has (interactionPartitionOf). */
-  readonly interactionStates: number;
+  readonly interactionStates: () => number;
 };
+
+/** A fact read now, while its compile is at hand, and given (or its error thrown) only when a reader asks for it. */
+function readNow<T>(read: () => T): () => T {
+  try {
+    const v = read();
+    return () => v;
+  } catch (e) {
+    return () => {
+      throw e;
+    };
+  }
+}
 
 /** A device case and the facts its readers take from its compile, read while the compile is at hand. */
 export function nativeCase(spec: FixtureSpec, c: ParityCase, compiled: Compiled<'ios' | 'android'>, compile: () => Compiled<'ios' | 'android'>, programs: NativeCase['programs']): NativeCase {
@@ -75,9 +87,9 @@ export function nativeCase(spec: FixtureSpec, c: ParityCase, compiled: Compiled<
     digest: compiled.digest,
     compile,
     programs,
-    hitFacts: hitFacts(compiled, c.assignment),
-    svgs: (svgScenes(compiled, c.assignment) ?? []).map((s) => s.address),
-    interactionStates: interactionPartitionOf(compiled, c.assignment)?.states.length ?? 0,
+    hitFacts: readNow(() => hitFacts(compiled, c.assignment)),
+    svgs: readNow(() => (svgScenes(compiled, c.assignment) ?? []).map((s) => s.address)),
+    interactionStates: readNow(() => interactionPartitionOf(compiled, c.assignment)?.states.length ?? 0),
   };
 }
 
