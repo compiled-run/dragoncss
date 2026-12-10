@@ -6,6 +6,7 @@ import { INTERACTION_FORCED } from './fixture-groups/interaction.ts';
 import { fixtureInput } from './cases.ts';
 import { fontMapOf, withFontMapAssets } from './fixture-groups/fonts.ts';
 import { PROJECT_ID } from './fixture-reader.ts';
+import { recentCompiles } from './recent-compiles.ts';
 import type { FixtureSpec } from './fixtures.ts';
 import { ENVIRONMENT } from './fixtures.ts';
 import { REFERENCE_PLATFORM } from './platform.ts';
@@ -25,26 +26,28 @@ export function nativeCompile(spec: FixtureSpec, direction: Environment['directi
   return project.compile(fonts === undefined ? fixtureInput(spec) : withFontMapAssets(fixtureInput(spec), fonts));
 }
 
+/** The compiles nativeCompileShared keeps for the rest of a process that reads compiles once (readCompilesOnce). */
 const compiles = new Map<string, Compiled<'ios' | 'android'>>();
 
-/** nativeCompile, once per fixture and direction in a process: nativeCases, engineCases and forcedDeviceCases share it. */
+const recent = recentCompiles<Compiled<'ios' | 'android'>>();
+
+/**
+ * nativeCompile of a fixture and direction, shared by the callers that ask for it in turn (nativeCases, engineCases,
+ * forcedDeviceCases, and a device case's compile()): the last RECENT_COMPILES are kept, so a walk over the cases compiles each once.
+ */
 export function nativeCompileOnce(spec: FixtureSpec, direction: Environment['direction']): Compiled<'ios' | 'android'> {
   const key = `${spec.id}\0${direction}`;
-  let c = compiles.get(key);
-  if (c === undefined) {
-    c = nativeCompile(spec, direction);
-    compiles.set(key, c);
-  }
-  return c;
+  const kept = compiles.get(key);
+  if (kept !== undefined) return kept;
+  return recent(key, () => nativeCompile(spec, direction));
 }
 
 const interactive = new Map<string, boolean>();
 let readOnce = false;
 
 /**
- * For a process that builds no nativeCases and so reads most compiles once (profile:rows): nativeCompileShared then keeps only the
- * compiles the interaction and forced lanes read again. Kept, every layout fixture's compile held 1.4 GB there, past the 2 GB heap
- * Node gives the 7 GB macOS runner (batch 81); a process that builds nativeCases keeps them all with its cases anyway.
+ * For a process that reads most compiles once (profile:rows): nativeCompileShared then keeps for the whole process the compiles the
+ * interaction and forced lanes read again, which nativeCompileOnce would otherwise recompile once each fell out of its recent ones.
  */
 export function readCompilesOnce(): void {
   readOnce = true;

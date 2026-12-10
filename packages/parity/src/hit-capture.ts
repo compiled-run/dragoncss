@@ -6,7 +6,7 @@
 import { createHash } from 'node:crypto';
 import { readFileSync } from 'node:fs';
 import type { Browser } from 'playwright';
-import { hitFacts, insetClipsEverything, NO_HIT_FACT_FAULTS, programInput, shapeClipsEverything, svgScenes } from 'dragon';
+import { hitFacts, insetClipsEverything, NO_HIT_FACT_FAULTS, programInput, shapeClipsEverything } from 'dragon';
 import type { HitFactFaults } from 'dragon';
 import type { ControlBox, LayoutBox } from '../../layout/src/input.ts';
 import type { HitFaults, HitTable, HitTableFaults } from '../../layout/src/rt-hit.ts';
@@ -52,7 +52,7 @@ export function programHitTable(program: NativeCase['programs']['uikit'], facts:
 
 /** A case's hit table at DPR 1 (the Chrome captures' ratio), from its uikit program and its compile's hit facts. */
 export function caseHitTable(n: NativeCase, faults: HitTableFaults = NO_HIT_TABLE_FAULTS, dpr = 1, factFaults: HitFactFaults = NO_HIT_FACT_FAULTS): HitTable {
-  const facts = hitFacts(n.compiled, n.case.assignment, null, factFaults);
+  const facts = factFaults === NO_HIT_FACT_FAULTS ? n.hitFacts : hitFacts(n.compile(), n.case.assignment, null, factFaults);
   if (facts === null) throw new Error(`${n.case.id}: no hit facts`);
   return programHitTable(n.programs.uikit, facts, n.case.environment.viewport, dpr, faults);
 }
@@ -212,7 +212,7 @@ export function hitRefusal(n: NativeCase): string | null {
   const nodes = n.programs.uikit.nodes;
   const moved = nodes.filter((x) => x.writes.some((w) => w.kind === 'transform' && hitTransformRefusal(x.id, w.ops) !== null)).map((x) => x.id);
   if (moved.length > 0) return `transform on ${moved.join(', ')}: hit testing through a rotated transform is SELD-R2b (T146)`;
-  const facts = hitFacts(n.compiled, n.case.assignment);
+  const facts = n.hitFacts;
   // MASK-CLIP: Chrome's elementFromPoint passes over a box an empty clip rect or clip-path hides, and over its descendants; the hit
   // facts give each of them pointer-events none (internal.ts hitFacts), so the table passes over them too (MASK-CLIP-path-hidden).
   // MASK-CLIP: Chrome's elementFromPoint passes over the part of a box and its descendants that its clip-path clips away, which the
@@ -227,7 +227,7 @@ export function hitRefusal(n: NativeCase): string | null {
   const contexts = nodes.filter((x) => x.parent !== null && ((f) => f !== undefined && ((f.createsContext === true && !ordered(x.id, f)) || f.layer === 'normal-flow'))(x.facts['stacking'] as Stack | undefined)).map((x) => x.id);
   if (contexts.length > 0) return `stacking context on ${contexts.join(', ')}: hit testing through negative z-index layers and stacking contexts in the normal flow is not modelled yet (rt-hit.ts orders z-index 0 and positive contexts and positioned boxes)`;
   // SVG-a1: Chrome hits an svg's painted shapes (pointer-events: visiblePainted), which the hit test models with SVG-a2.
-  const svgs = (svgScenes(n.compiled, n.case.assignment) ?? []).map((s) => s.address);
+  const svgs = n.svgs;
   if (svgs.length > 0) return `<svg> ${svgs.join(', ')}: hit testing an svg's shapes comes with SVG-a2`;
   const input = programInput(n.programs.uikit, n.case.environment.viewport, 1);
   // GEN-c: Chrome hits a list item through its outside text ::marker box (beside the item's border box), which the hit test does not
@@ -268,7 +268,7 @@ const lengthBits = (l: TransformLength): [string, string, string] => [l.kind, bi
  */
 export function hitFactsJson(cases: readonly NativeCase[], refused: readonly { readonly id: string; readonly reason: string }[] = hitRefusedCases()): string {
   const rows = cases.map((n) => {
-    const facts = hitFacts(n.compiled, n.case.assignment);
+    const facts = n.hitFacts;
     if (facts === null) throw new Error(`${n.case.id}: no hit facts`);
     const v = [...facts].sort(([x], [y]) => (x < y ? -1 : x > y ? 1 : 0)).map(([id, f]) => {
       const flat = [id, f.pointerEvents, f.inherited, f.activation, f.radii.map((l) => [l.percent, l.value])];
@@ -525,7 +525,7 @@ function radiiField(radii: readonly { readonly percent: boolean; readonly value:
 export function hitFactLines(): string[] {
   const out: string[] = [];
   for (const n of hitCases()) {
-    const facts = hitFacts(n.compiled, n.case.assignment);
+    const facts = n.hitFacts;
     if (facts === null) throw new Error(`${n.case.id}: no hit facts`);
     for (const [id, f] of [...facts].sort(([x], [y]) => (x < y ? -1 : x > y ? 1 : 0))) {
       for (const s of [n.case.id, id]) if (/[\t\n\\"$]/.test(s)) throw new Error(`${n.case.id}: id ${JSON.stringify(s)} holds a character the device facts table cannot carry`);

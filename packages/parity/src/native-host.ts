@@ -11,7 +11,7 @@ import type { LayoutBox, LayoutInput, LayoutRect, TextMeasurer } from '@dragon/l
 import type { LU } from '@dragon/layout';
 import { AHEM_FACE_ID, deviceShapedMeasurer, layout, LU_PER_PX, menuListArrows, NO_ENGINE_FAULTS, opacityAlpha8, outlineOffsetPx, outlineRings, outlineWidthPx, platformFontSize, replacedPaint, resolveBorder, resolvePadding, resolvedInput, roundedShape, runtimeImagePaint, scrollRanges, snapEdges, zoomFontSize, zoomInput } from '@dragon/layout';
 import type { Compiled, EmitCase, ExpectedEngine, GeneratedFile, NativeBackend, NativeProgram, SupportPlant } from 'dragon';
-import { emitAndroidViewsCases, emitNativeSupport, emitUikitCases, engineLayoutProjection, expectedDigest, expectedDump, nativePrograms, programInput, SUPPORT_PLANTS } from 'dragon';
+import { emitAndroidViewsCases, emitNativeSupport, emitUikitCases, engineLayoutProjection, expectedDigest, expectedDump, hitFacts, interactionPartitionOf, nativePrograms, programInput, SUPPORT_PLANTS, svgScenes } from 'dragon';
 import { emitStatePrograms } from 'dragon';
 import { stateEmits } from './state-cases.ts';
 import { animEmits } from './anim-samples.ts';
@@ -54,9 +54,32 @@ export const nativeOut = (target: NativeTarget): string => repoPath(`packages/pa
 export type NativeCase = {
   readonly spec: FixtureSpec;
   readonly case: ParityCase;
-  readonly compiled: Compiled<'ios' | 'android'>;
+  /** The compile's digest, which the device dumps name. */
+  readonly digest: string;
+  /** The compile again, for an analysis the fields below do not hold: kept only while recent (nativeCompileOnce). */
+  readonly compile: () => Compiled<'ios' | 'android'>;
   readonly programs: { readonly [B in NativeBackend]: NativeProgram };
+  /** The compile's hit facts with no interaction state and no faults (hitFacts). */
+  readonly hitFacts: ReturnType<typeof hitFacts>;
+  /** The addresses of the case's svg scenes (svgScenes). */
+  readonly svgs: readonly string[];
+  /** How many interaction states the case has (interactionPartitionOf). */
+  readonly interactionStates: number;
 };
+
+/** A device case and the facts its readers take from its compile, read while the compile is at hand. */
+export function nativeCase(spec: FixtureSpec, c: ParityCase, compiled: Compiled<'ios' | 'android'>, compile: () => Compiled<'ios' | 'android'>, programs: NativeCase['programs']): NativeCase {
+  return {
+    spec,
+    case: c,
+    digest: compiled.digest,
+    compile,
+    programs,
+    hitFacts: hitFacts(compiled, c.assignment),
+    svgs: (svgScenes(compiled, c.assignment) ?? []).map((s) => s.address),
+    interactionStates: interactionPartitionOf(compiled, c.assignment)?.states.length ?? 0,
+  };
+}
 
 let records: readonly NativeCase[] | null = null;
 
@@ -87,7 +110,7 @@ function nativeCasesFor(fixtures: ReturnType<typeof layoutCases>): readonly Nati
       const compiled = nativeCompileOnce(f.spec, c.environment.direction);
       const p = nativePrograms(compiled, c.assignment);
       if (p.kind !== 'ready') throw new Error(`${c.id}: no native programs: ${p.reason}`);
-      out.push({ spec: f.spec, case: c, compiled, programs: p.programs });
+      out.push(nativeCase(f.spec, c, compiled, () => nativeCompileOnce(f.spec, c.environment.direction), p.programs));
     }
   }
   return out;
@@ -103,7 +126,7 @@ export function forcedNativeCases(): readonly NativeCase[] {
     if (f.case.interaction === undefined) throw new Error(`${f.case.id}: a forced device case without an interaction state`);
     const p = nativePrograms(compiled, f.case.assignment, f.case.interaction);
     if (p.kind !== 'ready') throw new Error(`${f.case.id}: no native programs in its interaction state: ${p.reason}`);
-    return { spec: f.spec, case: f.case, compiled, programs: p.programs };
+    return nativeCase(f.spec, f.case, compiled, () => nativeCompileOnce(f.spec, f.case.environment.direction), p.programs);
   });
   return forcedRecords;
 }
@@ -140,9 +163,8 @@ export function engineCases(): readonly EngineCase[] {
         out.push({ case: c, root: n.programs.uikit.root, inputAt: (dpr) => programInput(n.programs.uikit, c.environment.viewport, dpr) });
         continue;
       }
-      const compiled = nativeCompileOnce(f.spec, c.environment.direction);
       const at = (dpr: number): LayoutInput => {
-        const p = engineLayoutProjection(compiled, atDpr(c.environment, dpr), c.assignment);
+        const p = engineLayoutProjection(nativeCompileOnce(f.spec, c.environment.direction), atDpr(c.environment, dpr), c.assignment);
         if (p.kind !== 'ready') throw new Error(`${c.id} at DPR ${dpr}: no engine projection: ${p.reason}`);
         return p.input;
       };
@@ -223,7 +245,7 @@ function computeEmitCases(target: NativeTarget): EmitCase[] {
       id: n.case.id,
       fixture: n.spec.id,
       direction: n.case.environment.direction,
-      compilerDigest: n.compiled.digest,
+      compilerDigest: n.digest,
       viewport,
       program,
       expectedDigests: deviceDprs(target).map((dpr) => ({ dpr, sha256: expectedDigest(expectedDump(program, n.case.id, viewport, dpr, m)) })),
@@ -1460,7 +1482,7 @@ export function buildAndroid(opts: BuildOptions = {}): BuildResult & { readonly 
  */
 export function relabelledReferenceDumps(target: NativeTarget, dpr: number): NativeDump[] {
   const backend = BACKEND_OF[target];
-  return nativeCases().map((n) => relabelledReferenceDump(target, { id: n.case.id, fixture: n.spec.id, direction: n.case.environment.direction, compilerDigest: n.compiled.digest, viewport: n.case.environment.viewport, program: n.programs[backend] }, dpr));
+  return nativeCases().map((n) => relabelledReferenceDump(target, { id: n.case.id, fixture: n.spec.id, direction: n.case.environment.direction, compilerDigest: n.digest, viewport: n.case.environment.viewport, program: n.programs[backend] }, dpr));
 }
 
 /** One program's relabelled reference dump (relabelledReferenceDumps) under a case id: a layout case's, or a frame sample's (device-anim). */

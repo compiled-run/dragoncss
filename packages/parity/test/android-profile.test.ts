@@ -73,9 +73,9 @@ describe('the android profile follows the iOS rule', () => {
 
   it('every native case uses the same keys on android as on ios', () => {
     for (const n of cases) {
-      const ios = compiledFeatures(n.compiled, 'ios', n.case.assignment);
+      const ios = compiledFeatures(n.compile(), 'ios', n.case.assignment);
       expect(ios.length, n.case.id).toBeGreaterThan(0);
-      expect(compiledFeatures(n.compiled, 'android', n.case.assignment), n.case.id).toEqual(ios);
+      expect(compiledFeatures(n.compile(), 'android', n.case.assignment), n.case.id).toEqual(ios);
     }
   });
 
@@ -133,7 +133,7 @@ describe('the android profile follows the iOS rule', () => {
     for (const id of proving) {
       const n = forced.get(deviceOf.get(id) ?? '');
       if (n === undefined) throw new Error(`${id} proves an android interaction row and is not a forced device case`);
-      expect(nativePrograms(n.compiled, n.case.assignment, n.case.interaction ?? null).kind, id).toBe('ready');
+      expect(nativePrograms(n.compile(), n.case.assignment, n.case.interaction ?? null).kind, id).toBe('ready');
       const c = enforcedOf(n.spec, n.case.environment.direction);
       // The rows a case proves are ones the android gate accepts there: no android refusal names one of them.
       for (const r of promotedInteraction.filter((x) => x.proofs.some((p) => p.cases.includes(id)))) {

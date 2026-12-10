@@ -140,7 +140,7 @@ const columns: GalleryColumn[] = [{ title: 'Chrome 145 (authored HTML)', detail:
 const rows = chosen.map((n) => {
   const id = n.case.id;
   const cell = (c: ColumnCapture): GalleryCell => c.cells.get(id) as GalleryCell;
-  return { id, features: featureLabels(compiledFeatures(n.compiled, 'ios', n.case.assignment)), cells: [cell(chrome), cell(ios.cap), cell(android.cap)] };
+  return { id, features: featureLabels(compiledFeatures(n.compile(), 'ios', n.case.assignment)), cells: [cell(chrome), cell(ios.cap), cell(android.cap)] };
 });
 writeFileSync(join(OUT, 'index.html'), galleryHtml({ generated: new Date().toISOString(), viewport, columns, rows, problems }));
 const taken = rows.reduce((k, r) => k + r.cells.filter((c) => c.kind === 'image').length, 0);

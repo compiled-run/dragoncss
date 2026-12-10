@@ -20,7 +20,7 @@ describe('the compiler and the hit table agree on form controls', () => {
     let controls = 0;
     let retargeting = 0;
     for (const n of nativeCases()) {
-      const record = internalRecord(n.compiled);
+      const record = internalRecord(n.compile());
       const resolved = record?.cases.find((c) => c.resolved !== null)?.resolved ?? null;
       if (resolved === null) continue;
       const table = hitRefusal(n);

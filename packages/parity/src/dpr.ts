@@ -163,7 +163,7 @@ export type DprLaneSummary = {
 /** The DPR lane over every layout case at every DPR, against the committed DPR captures. Needs no browser. */
 /**
  * Each layout case's outcome at each DPR, handed to visit as it is run and not kept. A fixture is compiled once for all its cases
- * and DPRs and then dropped, uncached: runDprLane's enforcedCompile keeps every fixture's compile for the whole run.
+ * and DPRs and then dropped.
  */
 export function eachDprOutcome(dprs: readonly number[], visit: (o: DprCaseOutcome, compiled: Compiled<'ios' | 'web'>) => void): void {
   for (const f of layoutCases()) {
@@ -181,10 +181,16 @@ export function eachDprOutcome(dprs: readonly number[], visit: (o: DprCaseOutcom
 }
 
 export function runDprLane(dprs: readonly number[] = DPRS): DprLaneSummary[] {
-  const all = layoutCases();
-  return dprs.map((dpr) => {
-    const outcomes: DprCaseOutcome[] = [];
-    for (const f of all) for (const c of f.cases) outcomes.push(runDprCase(c, enforcedCompile(f.spec, c.environment.direction), dpr, committedDprCapture(c.id, dpr)));
+  const byDpr = dprs.map((): DprCaseOutcome[] => []);
+  // Fixture by fixture, so each compile serves every DPR while it is one of enforcedCompile's recent ones.
+  for (const f of layoutCases()) {
+    for (const c of f.cases) {
+      const compiled = enforcedCompile(f.spec, c.environment.direction);
+      dprs.forEach((dpr, i) => (byDpr[i] as DprCaseOutcome[]).push(runDprCase(c, compiled, dpr, committedDprCapture(c.id, dpr))));
+    }
+  }
+  return dprs.map((dpr, i) => {
+    const outcomes = byDpr[i] as DprCaseOutcome[];
     return {
       dpr,
       role: SHARED_DPRS.includes(dpr) ? 'shared' : 'extra',

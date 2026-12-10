@@ -61,7 +61,7 @@ describe('native dump: text line deviceEdges beside atomic inlines', () => {
     if (n === undefined) throw new Error('no atomic-inline-block');
     const p = programOf(n, 'android');
     const viewport = n.case.environment.viewport;
-    const dump = referenceDump({ platform: 'android', caseId: n.case.id, fixture: n.spec.id, dpr: 2.625, direction: n.case.environment.direction, compilerDigest: n.compiled.digest, input: programInput(p, viewport, 2.625), engine: engineBoxes(p, viewport, 2.625) });
+    const dump = referenceDump({ platform: 'android', caseId: n.case.id, fixture: n.spec.id, dpr: 2.625, direction: n.case.environment.direction, compilerDigest: n.digest, input: programInput(p, viewport, 2.625), engine: engineBoxes(p, viewport, 2.625) });
     expect(validateNativeDump(JSON.parse(JSON.stringify(dump))).ok).toBe(true);
     const node = dump.nodes.find((x) => x.lines.length > 0 && x.kind === 'text');
     if (node === undefined) throw new Error('no node with lines');

@@ -26,7 +26,7 @@ describe('the native generation compile (derive mode, ios and android)', () => {
   });
   it('builds for the interaction groups, without every case, the device cases of each fixture and direction with an interaction state', () => {
     const at = (n: (typeof cases)[number]): string => `${n.spec.id}\0${n.case.environment.direction}`;
-    const withStates = new Set(cases.filter((n) => (interactionPartitionOf(n.compiled, n.case.assignment)?.states.length ?? 0) > 0).map(at));
+    const withStates = new Set(cases.filter((n) => (interactionPartitionOf(n.compile(), n.case.assignment)?.states.length ?? 0) > 0).map(at));
     expect(withStates.size).toBeGreaterThan(0);
     expect(interactionCandidates().map((n) => n.case.id)).toEqual(cases.filter((n) => withStates.has(at(n))).map((n) => n.case.id));
   });
@@ -37,7 +37,7 @@ describe('the native generation compile (derive mode, ios and android)', () => {
       for (const dpr of [1, 2, 3, 2.625]) {
         const env = atDpr(n.case.environment, dpr);
         const want = nativeLayoutProjection(c, env, n.case.assignment);
-        const got = nativeLayoutProjection(n.compiled, env, n.case.assignment);
+        const got = nativeLayoutProjection(n.compile(), env, n.case.assignment);
         expect(got).toEqual(want);
         if (got.kind === 'ready') expect(n.programs.uikit.root).toEqual(got.input.root);
       }
@@ -48,9 +48,9 @@ describe('the native generation compile (derive mode, ios and android)', () => {
   }, 300_000);
   it('the compile configures ios and android in derive mode and keeps both analysis-only', () => {
     for (const n of cases) {
-      expect(Object.keys(n.compiled.outputs).sort()).toEqual(['android', 'ios']);
-      expect(n.compiled.outputs.ios.kind).toBe('analysis-only');
-      expect(n.compiled.outputs.android.kind).toBe('analysis-only');
+      expect(Object.keys(n.compile().outputs).sort()).toEqual(['android', 'ios']);
+      expect(n.compile().outputs.ios.kind).toBe('analysis-only');
+      expect(n.compile().outputs.android.kind).toBe('analysis-only');
     }
   });
 });
