@@ -57,5 +57,6 @@ describe('box-shadow colours in the COL4 colour model', () => {
     const d = root.children.find((c) => c.kind === 'element' && c.element.address === 'd') as ResolvedElement;
     const v = (d.props.get('box-shadow') as { value: CssValue }).value;
     expect(v.kind === 'other' ? v.text : v.kind).toBe('oklch(0.623 0.214 259.815) 0px 1px 2px 0px');
+    expect(shadowsOf(v)?.[0]?.wide).toBe(true);
   });
 });
