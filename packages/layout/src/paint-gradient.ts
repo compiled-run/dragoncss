@@ -1487,6 +1487,15 @@ function imageSrcOver(src: readonly number[], dst: readonly number[]): readonly 
   return [toUnorm(r), toUnorm(g), toUnorm(b), toUnorm(al)];
 }
 
+/**
+ * The origin, in device px, of the layer Chrome composites a box in on its own (a position: fixed box), from the box's edge:
+ * rounded half down, measured against Chrome 145 at fractional and half-pixel edges (477.5 gives 477).
+ */
+export function compositedLayerOrigin(edge: number): number {
+  const down = floorOf(edge - 0.5);
+  return down === edge - 0.5 ? down : down + 1;
+}
+
 /** The cc raster tile size Chrome 145 uses on the capture host (macOS, device scale factor 2 or more): ccTileSize. */
 export function referenceTileSize(zoom: number): number {
   return ccTileSize(true, zoom);

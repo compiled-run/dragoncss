@@ -53,7 +53,7 @@ describe('EMS: engine paint seams', () => {
       "export type { OriginPoint, TransformOrigin } from './paint-transform.ts';",
       "export { mapPoint, paintTransformMatrix, resolveTransformOrigin, transformAboutPoint, transformFunctionsMatrix } from './paint-transform.ts';",
       "export type { BackgroundBox, BackgroundLayer, BackgroundPaint, BackgroundPlan, CssStop, GradientFaults, GradientImage, LayerGeometry, LengthPct, StopColor } from './paint-gradient.ts';",
-      "export { backgroundPixelExact, backgroundRow, gradientFaults, NO_GRADIENT_FAULTS, planBackground, referenceTileSize } from './paint-gradient.ts';",
+      "export { backgroundPixelExact, backgroundRow, compositedLayerOrigin, gradientFaults, NO_GRADIENT_FAULTS, planBackground, referenceTileSize } from './paint-gradient.ts';",
     ]);
   });
   it('every feature no package has filled has an empty paint-vectors suite', () => {
