@@ -122,7 +122,7 @@ export function fixtureCompileInput(spec: FixtureSpec): FrontEndResult {
 
 const enforcedCompiles = recentCompiles<Compiled<'ios' | 'web'>>();
 
-/** compileFixture(spec, NO_FAULTS, 'enforce', direction).compiled, shared by the callers that ask for it in turn (recentCompiles). */
+/** compileFixture(spec, NO_FAULTS, 'enforce', direction).compiled, once per fixture and direction in a process (recentCompiles). */
 export function enforcedCompile(spec: FixtureSpec, direction: Direction): Compiled<'ios' | 'web'> {
   return enforcedCompiles(`${spec.id} ${direction}`, () => compileFixture(spec, NO_FAULTS, 'enforce', direction).compiled);
 }

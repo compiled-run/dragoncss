@@ -31,10 +31,7 @@ const compiles = new Map<string, Compiled<'ios' | 'android'>>();
 
 const recent = recentCompiles<Compiled<'ios' | 'android'>>();
 
-/**
- * nativeCompile of a fixture and direction, shared by the callers that ask for it in turn (nativeCases, engineCases,
- * forcedDeviceCases, and a device case's compile()): the last RECENT_COMPILES are kept, so a walk over the cases compiles each once.
- */
+/** nativeCompile, once per fixture and direction in a process (after boundCompiles, once per walk): every caller shares it. */
 export function nativeCompileOnce(spec: FixtureSpec, direction: Environment['direction']): Compiled<'ios' | 'android'> {
   const key = `${spec.id}\0${direction}`;
   const kept = compiles.get(key);
@@ -46,8 +43,9 @@ const interactive = new Map<string, boolean>();
 let readOnce = false;
 
 /**
- * For a process that reads most compiles once (profile:rows): nativeCompileShared then keeps for the whole process the compiles the
- * interaction and forced lanes read again, which nativeCompileOnce would otherwise recompile once each fell out of its recent ones.
+ * For a process that builds no nativeCases and so reads most compiles once (profile:rows): nativeCompileShared then keeps only the
+ * compiles the interaction and forced lanes read again. Kept, every layout fixture's compile held 1.4 GB there, past the 2 GB heap
+ * Node gives the 7 GB macOS runner (batch 81); a process that builds nativeCases keeps them all with its cases anyway.
  */
 export function readCompilesOnce(): void {
   readOnce = true;

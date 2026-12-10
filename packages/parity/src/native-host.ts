@@ -28,6 +28,7 @@ import { referenceDump } from './native-compare.ts';
 import type { NativeDump } from './native-dump.ts';
 import { forcedDeviceCases } from './forced-device.ts';
 import { NATIVE_CONFIG, nativeCompileOnce } from './native-compile.ts';
+import { compilesBounded } from './recent-compiles.ts';
 export { NATIVE_CONFIG, nativeCompile, nativeCompileOnce } from './native-compile.ts';
 import { BUILD_CACHE, hit, publish, pruneCache, replace } from '../../translate/src/build-cache.ts';
 import { execAsync } from './device-exec.ts';
@@ -56,7 +57,7 @@ export type NativeCase = {
   readonly case: ParityCase;
   /** The compile's digest, which the device dumps name. */
   readonly digest: string;
-  /** The compile again, for an analysis the fields below do not hold: kept only while recent (nativeCompileOnce). */
+  /** The compile again, for an analysis the fields below do not hold (nativeCompileOnce: after boundCompiles, made again if not recent). */
   readonly compile: () => Compiled<'ios' | 'android'>;
   readonly programs: { readonly [B in NativeBackend]: NativeProgram };
   /** The compile's hit facts with no interaction state and no faults (hitFacts). */
@@ -67,8 +68,15 @@ export type NativeCase = {
   readonly interactionStates: () => number;
 };
 
-/** A fact read now, while its compile is at hand, and given (or its error thrown) only when a reader asks for it. */
-function readNow<T>(read: () => T): () => T {
+/**
+ * A fact of a case's compile, given (or its error thrown) when a reader asks. With every compile kept it is read then; after
+ * boundCompiles it is read now, while the compile is at hand, since a walk later would compile every fixture again.
+ */
+function caseFact<T>(read: () => T): () => T {
+  if (!compilesBounded()) {
+    let done: { readonly v: T } | null = null;
+    return () => (done ??= { v: read() }).v;
+  }
   try {
     const v = read();
     return () => v;
@@ -87,9 +95,9 @@ export function nativeCase(spec: FixtureSpec, c: ParityCase, compiled: Compiled<
     digest: compiled.digest,
     compile,
     programs,
-    hitFacts: readNow(() => hitFacts(compiled, c.assignment)),
-    svgs: readNow(() => (svgScenes(compiled, c.assignment) ?? []).map((s) => s.address)),
-    interactionStates: readNow(() => interactionPartitionOf(compiled, c.assignment)?.states.length ?? 0),
+    hitFacts: caseFact(() => hitFacts(compile(), c.assignment)),
+    svgs: caseFact(() => (svgScenes(compile(), c.assignment) ?? []).map((s) => s.address)),
+    interactionStates: caseFact(() => interactionPartitionOf(compile(), c.assignment)?.states.length ?? 0),
   };
 }
 
