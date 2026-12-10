@@ -525,6 +525,7 @@ import dev.dragon.layout.AnimTables
 import dev.dragon.layout.LayoutInput
 import dev.dragon.layout.RadiusLength
 import dev.dragon.layout.SafeAreaInsets
+import dev.dragon.layout.TitlebarArea
 import dev.dragon.layout.TextMeasurer
 import dev.dragon.layout.block_NO_ENGINE_FAULTS
 import dev.dragon.layout.environment_resolveEnvironment
@@ -916,12 +917,12 @@ class DragonStateMount(val machine: DragonStateMachine, private val stage: ViewG
   /** CSS px to the whole device px the view takes: ceil, as DragonTree.apply sizes the root. */
   private fun pxOf(css: Double): Int = kotlin.math.ceil(css * scale).toInt()
 
-  /** A script's resize step: the media root takes the new size, and its own onSizeChanged hands it to the machine. */
   /** env(titlebar-area-*): the host's titlebar area in CSS px from the media root's top left, or null for none; renders again when it changed. */
   fun setTitlebarArea(t: TitlebarArea?) {
     if (machine.setTitlebarArea(t)) render()
   }
 
+  /** A script's resize step: the media root takes the new size, and its own onSizeChanged hands it to the machine. */
   fun resize(width: Double, height: Double) {
     requested = Pair(width, height)
     // The stage's own LayoutParams type is kept (a FrameLayout measures its children with MarginLayoutParams; a plain

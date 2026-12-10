@@ -197,22 +197,6 @@ public final class DragonInteractionMachine {
   @discardableResult public func setSafeArea(_ s: SafeAreaInsets) -> Bool {
     if dragonSameInsets(s, safeArea) { return false }
     safeArea = s
-    environmentChanged()
-    return true
-  }
-
-  /// env(titlebar-area-*): the host's titlebar area in CSS px, or nil for none, which the inputs the machine lays out and hit tests carry.
-  public private(set) var titlebarArea: TitlebarArea? = nil
-
-  /// env(titlebar-area-*): takes the host's titlebar area, as setSafeArea takes the insets. Returns whether it differed.
-  @discardableResult public func setTitlebarArea(_ t: TitlebarArea?) -> Bool {
-    if dragonSameTitlebarArea(t, titlebarArea) { return false }
-    titlebarArea = t
-    environmentChanged()
-    return true
-  }
-
-  private func environmentChanged() {
     hitTables = [:]
     if pointer.pointerIn, let l = last {
       step {
@@ -220,6 +204,25 @@ public final class DragonInteractionMachine {
         commit(dragonInteractionCall("layoutChanged") { try rtInteraction_layoutChanged(tables, pointer, h, faults) })
       }
     }
+    return true
+  }
+
+  /// env(titlebar-area-*): the host's titlebar area in CSS px, or nil for none, which the inputs the machine lays out and hit tests carry.
+  public private(set) var titlebarArea: TitlebarArea? = nil
+
+  /// env(titlebar-area-*): takes the host's titlebar area, as setSafeArea takes the insets: the hit tables are laid out again and a
+  /// hovering pointer's last point is hit on the new layout. Returns whether it differed, so the mount renders again.
+  @discardableResult public func setTitlebarArea(_ t: TitlebarArea?) -> Bool {
+    if dragonSameTitlebarArea(t, titlebarArea) { return false }
+    titlebarArea = t
+    hitTables = [:]
+    if pointer.pointerIn, let l = last {
+      step {
+        let h = hitAt(l.0, l.1)
+        commit(dragonInteractionCall("layoutChanged") { try rtInteraction_layoutChanged(tables, pointer, h, faults) })
+      }
+    }
+    return true
   }
 
   private var tables: InteractionTables { return levels[app].tables }
@@ -583,7 +586,11 @@ class DragonInteractionMachine(
   fun setSafeArea(s: SafeAreaInsets): Boolean {
     if (dragonSameInsets(s, safeArea)) return false
     safeArea = s
-    environmentChanged()
+    hitTables.clear()
+    if (pointer.pointerIn && hasLast) step {
+      val h = hitAt(lastX, lastY)
+      commit(rtInteraction_layoutChanged(tables, pointer, h, faults))
+    }
     return true
   }
 
@@ -591,20 +598,19 @@ class DragonInteractionMachine(
   var titlebarArea: TitlebarArea? = null
     private set
 
-  /** env(titlebar-area-*): takes the host's titlebar area, as setSafeArea takes the insets. Returns whether it differed. */
+  /**
+   * env(titlebar-area-*): takes the host's titlebar area, as setSafeArea takes the insets: the hit tables are laid out again and a
+   * hovering pointer's last point is hit on the new layout. Returns whether it differed, so the mount renders again.
+   */
   fun setTitlebarArea(t: TitlebarArea?): Boolean {
     if (dragonSameTitlebarArea(t, titlebarArea)) return false
     titlebarArea = t
-    environmentChanged()
-    return true
-  }
-
-  private fun environmentChanged() {
     hitTables.clear()
     if (pointer.pointerIn && hasLast) step {
       val h = hitAt(lastX, lastY)
       commit(rtInteraction_layoutChanged(tables, pointer, h, faults))
     }
+    return true
   }
 
   private val tables: InteractionTables get() = levels[app].tables

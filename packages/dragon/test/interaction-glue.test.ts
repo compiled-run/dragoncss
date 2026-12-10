@@ -65,10 +65,10 @@ describe('the interaction glue', () => {
     const s = interactionSupport('uikit', () => '').text;
     const k = interactionSupport('android-views', () => '').text;
     // The hit table is laid out from the same input the views are, so a box an env() inset moves is hit where it is drawn.
-    expect(s).toContain('rtHit_hitTableOf(dragonWithSafeArea(variants[laidOut](scale), safeArea)');
-    expect(s).toContain('return dragonWithSafeArea(variants[laidOut](dpr), safeArea)');
-    expect(k).toContain('rtHit_hitTableOf(dragonWithSafeArea(variants[laidOut](scale), safeArea)');
-    expect(k).toContain('fun input(dpr: Double): LayoutInput = dragonWithSafeArea(variants[laidOut](dpr), safeArea)');
+    expect(s).toContain('rtHit_hitTableOf(dragonWithTitlebarArea(dragonWithSafeArea(variants[laidOut](scale), safeArea), titlebarArea)');
+    expect(s).toContain('return dragonWithTitlebarArea(dragonWithSafeArea(variants[laidOut](dpr), safeArea), titlebarArea)');
+    expect(k).toContain('rtHit_hitTableOf(dragonWithTitlebarArea(dragonWithSafeArea(variants[laidOut](scale), safeArea), titlebarArea)');
+    expect(k).toContain('fun input(dpr: Double): LayoutInput = dragonWithTitlebarArea(dragonWithSafeArea(variants[laidOut](dpr), safeArea), titlebarArea)');
     for (const t of [s, k]) {
       const b = block(t, t === s ? 'public func setSafeArea' : '  fun setSafeArea');
       expect(b).toMatch(/safeArea = s\n {4}hitTables(\.clear\(\)| = \[:\])/);
