@@ -246,6 +246,20 @@ describe('interaction states: compile', () => {
     expect(refused({ stateRegionSideTablesIgnored: true }, imgCss, img, 'content: "x" on i::after')).toBe(false);
   });
 
+  it("resolves an element in a state from its case's cascade only where no interactive rule matches it differently and its parent is the case's", () => {
+    type Body = Parameters<Parameters<typeof inputFor>[1]>[0];
+    const refused = (faults: Partial<CompilerFaults>, css: string, body: (r: Body) => ElementNode[], what: string): boolean => errors(compile(faults, `${BODY}${css}`, body).diagnostics).some((m) => m.includes(what));
+    const parent = (r: Body): ElementNode[] => [div(r, 'p', ['p'], [div(r, 'c', ['c'], [text(r, 'ct', 'XX')])])];
+    // A rule testing the parent's hover reaches the child, whose own props and parent stay the case's.
+    const reached = '.p:hover .c { text-align-last: right; }';
+    expect(refused({}, reached, parent, 'text-align-last: right on c,')).toBe(true);
+    expect(refused({ stateCascadeInteractiveIgnored: true }, reached, parent, 'text-align-last: right on c,')).toBe(false);
+    // The child inherits what the parent's hover sets: its own rules match as in the case.
+    const inherited = '.p:hover { text-align-last: right; }';
+    expect(refused({}, inherited, parent, 'text-align-last: right on c,')).toBe(true);
+    expect(refused({ stateCascadeParentIgnored: true }, inherited, parent, 'text-align-last: right on c,')).toBe(false);
+  });
+
   it('refuses direction in an interaction rule; :active and :focus-within compile, and :target stays refused', () => {
     expect(errors(compile({}, `${BODY}.a:hover { direction: rtl; }`).diagnostics)).toEqual(['DRAGON_UNSUPPORTED_SELECTOR direction in a rule that tests :hover, :active, :focus or :focus-visible is not supported: direction is resolved before the interaction states']);
     expect(errors(compile({}, `${BODY}.a:active { width: 1px; }`).diagnostics)).toEqual([]);

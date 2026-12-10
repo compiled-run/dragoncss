@@ -19,7 +19,9 @@ import { usedColorScheme } from '../css/properties/color-scheme.ts';
 import { blockify } from './blockify.ts';
 import { enterTopLayer } from './top-layer.ts';
 import { adjustLineClampDisplay } from './line-clamp.ts';
+import type { CascadeResult } from './cascade.ts';
 import { cascadeElement } from './cascade.ts';
+import { ruleIsInteractive } from './interaction.ts';
 import { attachedDeclarations } from './style-attribute.ts';
 import type { ResolveEnvironment, ResolvedValue } from './computed.ts';
 import { valueToString } from './computed.ts';
@@ -330,9 +332,33 @@ export type ResolveMemo = {
   readonly texts: WeakMap<ReadonlyMap<Longhand, ResolvedValue>, Map<TextLonghand, ResolvedValue>>;
   /** Any other environment, container and ua aside, resolves without the memo. */
   readonly environment: ResolveEnvironment;
+  /** Each element's cascade in the last case resolved (no interaction state), which its interaction states reuse (CaseCascade). */
+  readonly cascades: WeakMap<LinkedElement, CaseCascade>;
 };
 
-export const newResolveMemo = (environment: ResolveEnvironment): ResolveMemo => ({ elements: new Map(), texts: new WeakMap(), environment });
+/**
+ * An element's cascade in a case and what it read: a state's cascade of the element is the same when its chain, its parent's props
+ * and custom properties and each interactive rule's match are, since only those rules read the interaction state (match.ts).
+ * props are the case's, which the state's memo key would find too when the root font size is also the same.
+ */
+type CaseCascade = {
+  /** The UA dataset, rules and faults it was resolved with: a dark page resolves again with the dark dataset (resolveTree). */
+  readonly ua: object;
+  readonly rules: readonly Rule[];
+  readonly faults: CompilerFaults;
+  readonly chain: readonly LinkedElement[];
+  readonly parentProps: ReadonlyMap<Longhand, ResolvedValue> | null;
+  readonly parentCustoms: CustomProperties | null;
+  readonly interactive: readonly boolean[];
+  readonly result: CascadeResult;
+  readonly rootFontSize: string;
+  readonly props: Map<Longhand, ResolvedValue>;
+};
+
+export const newResolveMemo = (environment: ResolveEnvironment): ResolveMemo => ({ elements: new Map(), texts: new WeakMap(), environment, cascades: new WeakMap() });
+
+const sameChain = (a: readonly LinkedElement[], b: readonly LinkedElement[]): boolean => a.length === b.length && a.every((x, i) => x === b[i]);
+const sameMatches = (a: readonly boolean[], b: readonly boolean[]): boolean => a.length === b.length && a.every((x, i) => x === b[i]);
 
 const SHARED = new WeakSet<ReadonlyMap<Longhand, ResolvedValue>>();
 
@@ -380,7 +406,14 @@ function resolveTreeWith(root: LinkedElement, rules: readonly Rule[], faults: Co
     const holds = environment.container;
     return rs.filter((r) => r.container === undefined || (selects(r) && holds !== undefined && holds(r, ancestors, self)));
   };
+  // A case records each element's cascade, and its states reuse it (CaseCascade); a @container rule's match reads the pass's
+  // containers, so a page with one does neither.
+  const caseCascades = memo === null || contained ? null : memo.cascades;
+  const recording = interaction === NO_INTERACTION;
+  const interactiveRules = caseCascades === null ? [] : rules.filter(ruleIsInteractive);
   let resolvedRoot: ResolvedElement | null = null;
+  // The memo key's root font size (below), once the root is resolved.
+  let rootFontSize = '';
   // css-variables-1 §2: custom properties inherit; each element's are computed from its parent's.
   const customsOf = RESOLVED_CUSTOMS;
   // The children of each inline box, waiting for its block container's inline formatting context to collapse their text.
@@ -397,12 +430,27 @@ function resolveTreeWith(root: LinkedElement, rules: readonly Rule[], faults: Co
     const selects = (r: Rule): boolean => r.selectors.some((sel) => (pseudo !== null ? pseudoSelectorMatches(r, sel, here, pseudo, faults, interaction) : part !== null ? partName !== null && partSelectorMatches(r, sel, here, partName, faults, interaction) : selectorMatches(r, sel, here, here.length - 1, 0, faults, interaction)));
     const cascadePseudo = pseudo === null ? null : { name: pseudo, direction: keywordDirection((parent as ResolvedElement).props.get('direction') as ResolvedValue) };
     const cascadePart = part === null ? null : { name: PART_PSEUDO[part], direction: keywordDirection((parent as ResolvedElement).props.get('direction') as ResolvedValue) };
-    const { winners, matched, scope, customRefusals } = cascadeElement(applying(pseudo === null ? rules : (rulesOf.get(pseudo) as readonly Rule[]), chain, pseudo === null && part === null ? el : null, selects), here, faults, directionContext(parent, faults, environment), parent === null ? new Map() : (customsOf.get(parent) as CustomProperties), interaction, environment.registered, cascadePseudo, cascadePart, pseudo === null && part === null ? attachedDeclarations(el) : undefined);
+    const parentCustoms = parent === null ? null : (customsOf.get(parent) as CustomProperties);
+    const shareable = caseCascades !== null && pseudo === null && part === null;
+    const interactive = shareable ? interactiveRules.map(selects) : [];
+    const before = shareable && !recording ? caseCascades.get(el) : undefined;
+    const reused =
+      before !== undefined &&
+      before.ua === environment.ua &&
+      before.rules === rules &&
+      before.faults === faults &&
+      sameChain(before.chain, here) &&
+      (faults.stateCascadeParentIgnored || (before.parentProps === (parent === null ? null : parent.props) && before.parentCustoms === parentCustoms)) &&
+      (faults.stateCascadeInteractiveIgnored || sameMatches(before.interactive, interactive));
+    const cascaded = reused ? before.result : cascadeElement(applying(pseudo === null ? rules : (rulesOf.get(pseudo) as readonly Rule[]), chain, pseudo === null && part === null ? el : null, selects), here, faults, directionContext(parent, faults, environment), parentCustoms === null ? new Map() : parentCustoms, interaction, environment.registered, cascadePseudo, cascadePart, pseudo === null && part === null ? attachedDeclarations(el) : undefined);
+    const { winners, matched, scope, customRefusals } = cascaded;
+    // The case's props are what the memo key below finds when the root font size is the same too.
+    const reusedProps = reused && before.rootFontSize === rootFontSize && SHARED.has(before.props) ? before.props : undefined;
     // Every input of the longhands below; generated boxes and pages with ::-webkit-scrollbar rules are not shared.
     const partHost = chain[chain.length - 1];
     // html.css's nested-list rules read every ancestor, not only the parent the key below names.
     const listContext = pseudo === null && part === null ? nestedListContext(el.tag, chain) : '';
-    const key = memo === null || pseudo !== null || scrollbarRules ? null : [
+    const key = reusedProps !== undefined || memo === null || pseudo !== null || scrollbarRules ? null : [
       part ?? '', el.address, identity(el.node), el.tag, listContext, JSON.stringify([...el.attributes]), JSON.stringify(el.classes),
       part === null ? String(isDisabled(here)) : `${JSON.stringify(el.children.map((c) => (c.kind === 'text' ? c.text : '')))}|${partHost === undefined ? '' : identity(partHost.node)}|${textAreaParts.has(el)}|${part === 'inner' && partHost !== undefined ? identity(shownOptions.get(partHost)?.props ?? {}) : 0}`,
       parent === null ? '' : `${identity(parent.props)}|${parent.element.tag}|${JSON.stringify([...parent.element.attributes])}`,
@@ -411,7 +459,7 @@ function resolveTreeWith(root: LinkedElement, rules: readonly Rule[], faults: Co
       JSON.stringify([...scope.customs]),
       [...matched].map(([p, ds]) => `${p}:${identity(winners.get(p)?.declaration ?? {})}:${ds.map((d) => identity(d)).join(',')}`).join(';'),
     ].join('|');
-    const known = key === null || memo === null ? undefined : memo.elements.get(key);
+    const known = reusedProps ?? (key === null || memo === null ? undefined : memo.elements.get(key));
     let props = known ?? (() => {
     const props = new Map<Longhand, ResolvedValue>();
     const tag = uaTagOf(el.tag, el.attributes.get('type'), pseudo === null && part === null && isDisabled(here));
@@ -579,6 +627,7 @@ function resolveTreeWith(root: LinkedElement, rules: readonly Rule[], faults: Co
       memo.elements.set(key, props);
       SHARED.add(props);
     }
+    if (shareable && recording) caseCascades.set(el, { ua: environment.ua, rules, faults, chain: here, parentProps: parent === null ? null : parent.props, parentCustoms, interactive, result: cascaded, rootFontSize, props });
     // R3: a generated box's one text child (none for an empty string); the element is built once its content is computed.
     const content = pseudo === null || pseudo === 'marker' || pseudo === 'backdrop' ? null : generatedText(props.get('content') as ResolvedValue, (props.get('display') as ResolvedValue).value, faults);
     const host = pseudo === null ? null : (chain[chain.length - 1] as LinkedElement);
@@ -589,7 +638,10 @@ function resolveTreeWith(root: LinkedElement, rules: readonly Rule[], faults: Co
       props,
       children: [],
     };
-    if (resolvedRoot === null) resolvedRoot = self;
+    if (resolvedRoot === null) {
+      resolvedRoot = self;
+      rootFontSize = JSON.stringify((props.get('font-size') as ResolvedValue).value);
+    }
     customsOf.set(self, scope.customs);
     if (customRefusals.size > 0) RESOLVED_CUSTOM_REFUSALS.set(self, customRefusals);
     // FORM-b: a textarea's children are its value's text, which its inner editor holds; they are not boxes of their own.
