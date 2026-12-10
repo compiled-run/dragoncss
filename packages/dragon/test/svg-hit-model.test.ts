@@ -48,7 +48,13 @@ describe('the hit model around an <svg> (SELD-R2b)', () => {
     expect(hitErrors(`${states} .s { pointer-events: none; } path { pointer-events: auto; }`)).toEqual(both('the shapes of an <svg> whose pointer-events differs inside it, on p, which is not built yet (package SELD-R2b)'));
   });
 
-  it('refuses them for an inline <svg> on a line of text, which no Chrome hit capture places yet', () => {
+  it('refuses them when a shape is visible inside a hidden <svg>, which Chrome hits where the table passes through; a hidden shape in a visible <svg> compiles', () => {
+    expect(hitErrors(`${states} .s { visibility: hidden; } path { visibility: visible; }`)).toEqual(both('the shapes of an <svg> that is hidden while p inside it is visible, which is not built yet (package SELD-R2b)'));
+    expect(hitErrors(`${states} path { visibility: hidden; }`)).toEqual([]);
+  });
+
+  it('refuses them for an inline <svg>, alone or on a line of text, which no Chrome hit capture places yet', () => {
+    expect(hitErrors(states.replace('.s { display: block; }', ''))).toEqual(both('the inline replaced element s, which is not built yet (package INL2d hit model)'));
     expect(hitErrors(states.replace('.s { display: block; }', ''), { word: true })).toEqual(both('the inline replaced element s, which is not built yet (package INL2d hit model)'));
   });
 });

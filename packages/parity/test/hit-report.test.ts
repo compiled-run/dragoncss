@@ -192,7 +192,7 @@ describe('planted hit faults (T047 §3.3 item 12, host half)', () => {
   });
   it('visibilityIgnored fails exactly the cases where a box that is not visible covers a point', () => {
     const count = (n: (typeof cases)[number], visibilityIgnored: boolean): number => compareHits(n, committedHits(n.case.id), NO_HIT_FAULTS, NO_HIT_TABLE_FAULTS, { visibilityIgnored }).mismatches.length;
-    expect(cases.filter((n) => count(n, true) > count(n, false)).map((n) => n.case.id)).toEqual(['hit-visibility', 'hit-visibility-rtl', 'visibility-basic', 'visibility-basic-rtl', 'visibility-paint', 'visibility-paint-rtl', 'visibility-flex', 'visibility-flex-rtl', 'visibility-text', 'visibility-text-rtl', 'visibility-root', 'visibility-root-rtl', 'visibility-outline', 'visibility-outline-rtl']);
+    expect(cases.filter((n) => count(n, true) > count(n, false)).map((n) => n.case.id)).toEqual(['hit-visibility', 'hit-visibility-rtl', 'svg-hidden', 'svg-hidden-rtl', 'visibility-basic', 'visibility-basic-rtl', 'visibility-paint', 'visibility-paint-rtl', 'visibility-flex', 'visibility-flex-rtl', 'visibility-text', 'visibility-text-rtl', 'visibility-root', 'visibility-root-rtl', 'visibility-outline', 'visibility-outline-rtl']);
   });
   // Each table plant is judged by the cases it fails beyond those the clean table fails.
   const beyondClean = (tableFaults: Partial<typeof NO_HIT_TABLE_FAULTS>): string[] => {

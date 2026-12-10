@@ -1422,7 +1422,7 @@ function hitModelRefusals(cases: readonly CaseResult[], rules: readonly Rule[], 
         if (pseudo === null) continue;
         const origin = interactionRuleOrigin(r, c.resolved.element.node.origin);
         const message = fact?.svg !== undefined
-          ? `:${pseudo} needs Dragon hit testing through the shapes of an <svg> ${fact.svg === 'overflow' ? `that paints past its box (${fact.property}: visible on ${fact.address})` : fact.svg === 'shape state' ? `for a state on ${fact.address} inside it` : `whose pointer-events differs inside it, on ${fact.address}`}, which is not built yet (package SELD-R2b)`
+          ? `:${pseudo} needs Dragon hit testing through the shapes of an <svg> ${fact.svg === 'overflow' ? `that paints past its box (${fact.property}: visible on ${fact.address})` : fact.svg === 'shape state' ? `for a state on ${fact.address} inside it` : fact.svg === 'visibility' ? `that is hidden while ${fact.address} inside it is visible` : `whose pointer-events differs inside it, on ${fact.address}`}, which is not built yet (package SELD-R2b)`
           : fact !== null
           ? `:${pseudo} needs Dragon hit testing through ${fact.property === 'z-index' ? 'the negative z-index' : fact.property} on ${fact.address}, which is not built yet (package SELD-R2b)`
           : control !== null
@@ -1436,7 +1436,9 @@ function hitModelRefusals(cases: readonly CaseResult[], rules: readonly Rule[], 
             ? `Let ${fact.address} clip its content (the UA's overflow: hidden) in a document with :${pseudo} rules, or style the state with a component state until SELD-R2b.`
             : fact.svg === 'shape state'
               ? `Put the :${pseudo} state on the <svg> or an element around it, not on ${fact.address} inside it, or style the state with a component state until SELD-R2b.`
-              : `Give ${fact.address} the pointer-events of its <svg> in a document with :${pseudo} rules, or style the state with a component state until SELD-R2b.`
+              : fact.svg === 'visibility'
+                ? `Give ${fact.address} the visibility of its <svg> in a document with :${pseudo} rules, or style the state with a component state until SELD-R2b.`
+                : `Give ${fact.address} the pointer-events of its <svg> in a document with :${pseudo} rules, or style the state with a component state until SELD-R2b.`
           : fact !== null
           ? fact.property === 'z-index'
             ? `Give ${fact.address} z-index auto, 0 or a positive integer in a document with :${pseudo} rules, or style the state with a component state until SELD-R2b.`

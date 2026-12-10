@@ -18,7 +18,8 @@ import { colorChannels, lowerNativeProgram, lowerNativePrograms, movingTransform
 import { sharedProgram } from './lower/shared-boxes.ts';
 import { isSymbolMarker, rootFontSizeOf } from './lower/ios-layout.ts';
 import type { InteractionPartition, InteractionValue } from './analysis/interaction.ts';
-import { pointerFocusVisible } from './analysis/interaction.ts';
+import type { HitUnmodelledFact } from './analysis/interaction.ts';
+import { pointerFocusVisible, svgHitFact } from './analysis/interaction.ts';
 import type { InternalCase } from './project.ts';
 import { caseByAssignment, internalRecord, originOfValue } from './project.ts';
 import { webrefVersion } from './css/grammar.generated.ts';
@@ -287,6 +288,25 @@ export function svgScenes(compiled: object, assignment: Assignment): readonly Sv
     const scene = svgSceneOf(el);
     if (scene !== null) out.push(scene);
     else for (const ch of el.children) if (ch.kind === 'element') walk(ch);
+  };
+  walk(c.resolved);
+  return out;
+}
+
+/** Each laid-out <svg> of a case whose hit needs its shapes (interaction.ts svgHitFact, no state inside it), in tree order; null when the case has no resolved tree. */
+export function svgShapeHitFacts(compiled: object, assignment: Assignment): readonly HitUnmodelledFact[] | null {
+  const c = caseOf(compiled, assignment);
+  if (typeof c === 'string' || c.resolved === null) return null;
+  const out: HitUnmodelledFact[] = [];
+  const walk = (el: ResolvedElement): void => {
+    const display = el.props.get('display')?.value;
+    if (display !== undefined && display.kind === 'keyword' && display.value === 'none') return;
+    if (el.element.tag === 'svg') {
+      const fact = svgHitFact(el, new Set());
+      if (fact !== null) out.push(fact);
+      return;
+    }
+    for (const ch of el.children) if (ch.kind === 'element') walk(ch);
   };
   walk(c.resolved);
   return out;

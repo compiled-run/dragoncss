@@ -764,7 +764,7 @@ export function hitUnmodelledBox(root: ResolvedElement, compiles: (v: ResolvedVa
 }
 
 /** An unmodelled hit fact; `svg` says why an <svg> or what is inside it needs its shapes' geometry. */
-export type HitUnmodelledFact = { readonly property: Longhand; readonly address: string; readonly svg?: 'overflow' | 'shape state' | 'pointer-events' };
+export type HitUnmodelledFact = { readonly property: Longhand; readonly address: string; readonly svg?: 'overflow' | 'shape state' | 'pointer-events' | 'visibility' };
 
 const keywordOf = (el: ResolvedElement, p: Longhand): string => {
   const v = el.props.get(p);
@@ -775,17 +775,19 @@ const keywordOf = (el: ResolvedElement, p: Longhand): string => {
  * Chrome hits an <svg> that clips anywhere in its border box and nowhere outside it, landing on the <svg> or a shape inside
  * (parity svg-hit.test.ts), so a state on the <svg> or around it is reached as for any replaced box. It needs the shapes' geometry
  * when the <svg> paints past its box, when a reachable state is on an element inside it, or when the <svg> takes pointer-events
- * none and something inside it does not, which Chrome hits where the hit table has nothing. A shape with none inside an <svg>
- * that is hit lets the point fall to the <svg>, as the table has it.
+ * none and something inside it does not, which Chrome hits where the hit table has nothing; so does a hidden <svg> with something
+ * visible inside it. A shape with none, or hidden, inside an <svg> that is hit lets the point fall to the <svg>, as the table has it.
  */
-function svgHitFact(svg: ResolvedElement, reached: ReadonlySet<string>): HitUnmodelledFact | null {
+export function svgHitFact(svg: ResolvedElement, reached: ReadonlySet<string>): HitUnmodelledFact | null {
   for (const p of ['overflow-x', 'overflow-y'] as const) if (keywordOf(svg, p) === 'visible') return { property: p, address: svg.element.address, svg: 'overflow' };
   const none = keywordOf(svg, 'pointer-events') === 'none';
+  const hidden = ['hidden', 'collapse'].includes(keywordOf(svg, 'visibility'));
   const inside = (el: ResolvedElement): HitUnmodelledFact | null => {
     for (const c of el.children) {
       if (c.kind !== 'element') continue;
       if (reached.has(c.element.address)) return { property: 'fill', address: c.element.address, svg: 'shape state' };
       if (none && keywordOf(c, 'pointer-events') !== 'none') return { property: 'pointer-events', address: c.element.address, svg: 'pointer-events' };
+      if (hidden && keywordOf(c, 'visibility') === 'visible') return { property: 'visibility', address: c.element.address, svg: 'visibility' };
       const found = inside(c);
       if (found !== null) return found;
     }

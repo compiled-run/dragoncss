@@ -32,6 +32,12 @@ describe('hit testing over an inline <svg> in Chrome 145', () => {
       expect(await hits('pointer-events:none', 'pointer-events:auto')).toMatchObject({ empty: 'b', path: 'p' });
       // A shape with none inside an <svg> with auto lets the point fall to the <svg>.
       expect(await hits('', 'pointer-events:none')).toMatchObject({ path: 's' });
+      // A shape visible inside a hidden <svg> is hit where the <svg>'s box is not: refused by name. A hidden shape lets the point fall to the <svg>.
+      expect(await hits('visibility:hidden', 'visibility:visible')).toMatchObject({ empty: 'b', path: 'p' });
+      expect(await hits('', 'visibility:hidden')).toMatchObject({ path: 's' });
+      // A rounded <svg> is hit inside its rounded border box only, as rt-hit.ts clips any box: its corner falls to the button.
+      await p.setContent(page('border-radius:12px', ''));
+      expect(await p.evaluate(() => [document.elementFromPoint(36, 36)?.id, document.elementFromPoint(21, 21)?.id])).toEqual(['s', 'b']);
     } finally {
       await browser.close();
     }

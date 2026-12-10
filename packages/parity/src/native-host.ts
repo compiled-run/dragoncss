@@ -11,7 +11,7 @@ import type { LayoutBox, LayoutInput, LayoutRect, TextMeasurer } from '@dragon/l
 import type { LU } from '@dragon/layout';
 import { AHEM_FACE_ID, deviceShapedMeasurer, layout, LU_PER_PX, menuListArrows, NO_ENGINE_FAULTS, opacityAlpha8, outlineOffsetPx, outlineRings, outlineWidthPx, platformFontSize, replacedPaint, resolveBorder, resolvePadding, resolvedInput, roundedShape, runtimeImagePaint, scrollRanges, snapEdges, zoomFontSize, zoomInput } from '@dragon/layout';
 import type { Compiled, EmitCase, ExpectedEngine, GeneratedFile, NativeBackend, NativeProgram, SupportPlant } from 'dragon';
-import { emitAndroidViewsCases, emitNativeSupport, emitUikitCases, engineLayoutProjection, expectedDigest, expectedDump, hitFacts, interactionPartitionOf, nativePrograms, programInput, SUPPORT_PLANTS, svgScenes } from 'dragon';
+import { emitAndroidViewsCases, emitNativeSupport, emitUikitCases, engineLayoutProjection, expectedDigest, expectedDump, hitFacts, interactionPartitionOf, nativePrograms, programInput, SUPPORT_PLANTS, svgShapeHitFacts } from 'dragon';
 import { emitStatePrograms } from 'dragon';
 import { stateEmits } from './state-cases.ts';
 import { animEmits } from './anim-samples.ts';
@@ -62,7 +62,7 @@ export type NativeCase = {
   readonly programs: { readonly [B in NativeBackend]: NativeProgram };
   /** The compile's hit facts with no interaction state and no faults (hitFacts). */
   readonly hitFacts: () => ReturnType<typeof hitFacts>;
-  /** The addresses of the case's svg scenes (svgScenes). */
+  /** The addresses of the case's svgs whose hit needs their shapes (svgShapeHitFacts). */
   readonly svgs: () => readonly string[];
   /** How many interaction states the case has (interactionPartitionOf). */
   readonly interactionStates: () => number;
@@ -96,7 +96,7 @@ export function nativeCase(spec: FixtureSpec, c: ParityCase, compiled: Compiled<
     compile,
     programs,
     hitFacts: caseFact(() => hitFacts(compile(), c.assignment)),
-    svgs: caseFact(() => (svgScenes(compile(), c.assignment) ?? []).map((s) => s.address)),
+    svgs: caseFact(() => (svgShapeHitFacts(compile(), c.assignment) ?? []).map((f) => f.address)),
     interactionStates: caseFact(() => interactionPartitionOf(compile(), c.assignment)?.states.length ?? 0),
   };
 }
