@@ -1108,6 +1108,8 @@ export type TextLinePaint = {
   readonly r: number;
   readonly g: number;
   readonly b: number;
+  /** The glyph colour lies outside sRGB (ShadowInput.wide). */
+  readonly wide: boolean;
 };
 
 /** The masks of one shadow of a line of Ahem ink, a glyph each, as Skia's text path blits them (see textShadowLayerOver). */
@@ -1166,7 +1168,7 @@ export function textShadowLayerOverTexts(cps: readonly number[], xs: readonly nu
         compositeOnto(back, new Uint8Array(0), b, m.bounds, sh, (x, y) => maskAt(m, x, y));
       }
     }
-    const glyph: ShadowInput = { inset: false, x: 0, y: 0, blur: 0, spread: 0, r: u.r, g: u.g, b: u.b, a: 255, wide: false };
+    const glyph: ShadowInput = { inset: false, x: 0, y: 0, blur: 0, spread: 0, r: u.r, g: u.g, b: u.b, a: 255, wide: u.wide };
     const glyphMasks = lineShadowMasks(uInk, u.baseline, glyph, dpr, faults);
     for (let n = 0; n < glyphMasks.length; n++) {
       const m = glyphMasks[n] as A8Mask;

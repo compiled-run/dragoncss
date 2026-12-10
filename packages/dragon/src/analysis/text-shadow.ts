@@ -478,14 +478,14 @@ export function nativeTextShadows(root: ResolvedElement): ReadonlyMap<string, re
 }
 
 /** An earlier text a shadowed text's layer composites over: its glyph colour and its shadows, as the device draws them. */
-export type TextShadowUnder = { readonly text: string; readonly color: Rgba8; readonly shadows: readonly TextShadowValue[] };
+export type TextShadowUnder = { readonly text: string; readonly color: Rgba8; readonly wide: boolean; readonly shadows: readonly TextShadowValue[] };
 
-/** The colour an element's glyphs fill in: -webkit-text-fill-color, or color where it is currentcolor. */
-function glyphColor(el: ResolvedElement): Rgba8 {
+/** The colour an element's glyphs fill in: -webkit-text-fill-color, or color where it is currentcolor; wide outside sRGB. */
+function glyphColor(el: ResolvedElement): { readonly color: Rgba8; readonly wide: boolean } {
   const fill = (el.props.get('-webkit-text-fill-color') as ResolvedValue | undefined)?.value;
   const v = fill !== undefined && fill.kind === 'color' ? fill : (el.props.get('color') as ResolvedValue).value;
   if (v.kind !== 'color') throw new Error(`${el.element.address}: color is not a colour (${v.kind})`);
-  return v.value;
+  return { color: v.value, wide: v.wide === true };
 }
 
 /**
@@ -520,7 +520,7 @@ function composites(root: ResolvedElement): { readonly unders: ReadonlyMap<strin
       beneath.add(parent);
       for (const path of meet.below(u, self)) for (const e of path) apart.add(e);
       const shadows = shadowList(parent);
-      unders.push({ text: u.text.node.address, color: glyphColor(parent), shadows: listRefusal(shadows) === null ? textShadowValues(shadows, u.text.node.address) : [] });
+      unders.push({ text: u.text.node.address, ...glyphColor(parent), shadows: listRefusal(shadows) === null ? textShadowValues(shadows, u.text.node.address) : [] });
     }
     if (unders.length > 0) out.set(self.text.node.address, unders);
   }

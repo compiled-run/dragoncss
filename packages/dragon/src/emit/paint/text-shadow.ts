@@ -33,7 +33,7 @@ function specLit(lang: 'swift' | 'kotlin', e: TextShadowEntry): string {
   const list = (items: readonly string[]): string => (lang === 'swift' ? `[${items.join(', ')}]` : `listOf(${items.join(', ')})`);
   const under = e.under.map((u) => {
     const w = `${e.text} under ${u.text} glyph`;
-    return `DragonTextShadowUnder(${strLit(lang, u.text)}, ${num(u.color.r, w)}, ${num(u.color.g, w)}, ${num(u.color.b, w)}, ${list(shadowLits(u.text, u.shadows))})`;
+    return `DragonTextShadowUnder(${strLit(lang, u.text)}, ${num(u.color.r, w)}, ${num(u.color.g, w)}, ${num(u.color.b, w)}, ${u.wide ? 'true' : 'false'}, ${list(shadowLits(u.text, u.shadows))})`;
   });
   return `DragonTextShadowSpec(${strLit(lang, e.text)}, ${list(shadowLits(e.text, e.shadows))}${under.length === 0 ? '' : `, ${list(under)}`})`;
 }
@@ -63,8 +63,9 @@ public struct DragonTextShadowUnder {
   public let r: Double
   public let g: Double
   public let b: Double
+  public let wide: Bool
   public let shadows: [ShadowInput]
-  public init(_ text: String, _ r: Double, _ g: Double, _ b: Double, _ shadows: [ShadowInput]) { self.text = text; self.r = r; self.g = g; self.b = b; self.shadows = shadows }
+  public init(_ text: String, _ r: Double, _ g: Double, _ b: Double, _ wide: Bool, _ shadows: [ShadowInput]) { self.text = text; self.r = r; self.g = g; self.b = b; self.wide = wide; self.shadows = shadows }
 }
 
 /// The shadows of one text: css px at zoom 1 and sRGB RGBA8 colours, in list order, and the earlier texts its layer composites over.
@@ -140,7 +141,7 @@ public func dragonPlaceTextShadow(_ v: DragonBoxView, _ id: String) {
       let (ug, utv) = found
       if utv.specs.count != ug.lines.count { fatalError("dragon: \(u.text): a text under a shadow shows \(utv.specs.count) of \(ug.lines.count) lines") }
       for j in 0..<ug.lines.count {
-        under.append(TextLinePaint(JsArray(ug.cps[j]), JsArray(ug.pens[j]), ug.textFont[2], utv.specs[j].baseline + ug.origin[1], JsArray(u.shadows), u.r, u.g, u.b))
+        under.append(TextLinePaint(JsArray(ug.cps[j]), JsArray(ug.pens[j]), ug.textFont[2], utv.specs[j].baseline + ug.origin[1], JsArray(u.shadows), u.r, u.g, u.b, u.wide))
       }
     }
   }
@@ -218,7 +219,7 @@ import dev.dragon.layout.paintShadow_textShadowLayerOverTexts
 const val DRAGON_TEXT_SHADOW_PLANT_DEVICE_PX = 0
 
 /** An earlier text in tree order whose paint a shadowed text's layer composites over: its glyph colour (sRGB RGB8) and its shadows. */
-class DragonTextShadowUnder(val text: String, val r: Double, val g: Double, val b: Double, val shadows: List<ShadowInput>)
+class DragonTextShadowUnder(val text: String, val r: Double, val g: Double, val b: Double, val wide: Boolean, val shadows: List<ShadowInput>)
 
 /** The shadows of one text: css px at zoom 1 and sRGB RGBA8 colours, in list order, and the earlier texts its layer composites over. */
 class DragonTextShadowSpec(val text: String, val shadows: List<ShadowInput>, val under: List<DragonTextShadowUnder> = emptyList())
@@ -301,7 +302,7 @@ fun dragonPlaceTextShadow(v: DragonBoxView, id: String) {
       val (ug, utv) = dragonTextShadowFind(tree, u.text) ?: continue
       if (utv.specs.size != ug.lines.size) throw IllegalStateException("dragon: " + u.text + ": a text under a shadow shows " + utv.specs.size + " of " + ug.lines.size + " lines")
       for (j in ug.lines.indices) {
-        under.add(TextLinePaint(ArrayList(ug.cps[j].toList()), ArrayList(ug.pens[j].toList()), ug.textFont[2], utv.specs[j].baseline.toDouble() + ug.origin[1], ArrayList(u.shadows), u.r, u.g, u.b))
+        under.add(TextLinePaint(ArrayList(ug.cps[j].toList()), ArrayList(ug.pens[j].toList()), ug.textFont[2], utv.specs[j].baseline.toDouble() + ug.origin[1], ArrayList(u.shadows), u.r, u.g, u.b, u.wide))
       }
     }
   }
