@@ -42,6 +42,12 @@ describe('box-shadow: parse and computed values (Chrome 145 getComputedStyle)', 
     ['0 0 0 0.35rem rgba(255, 255, 255, 0.05)', 'rgba(255, 255, 255, 0.05) 0px 0px 0px 5.6px'],
     ['1px 2px red, 3px 4px 5px 6px blue inset', 'rgb(255, 0, 0) 1px 2px 0px 0px, rgb(0, 0, 255) 3px 4px 5px 6px inset'],
     ['1px 1px hsl(120 50% 50% / 0.5)', 'rgba(64, 191, 64, 0.5) 1px 1px 0px 0px'],
+    ['inset 0 0 0 calc(1px + 0px) red', 'rgb(255, 0, 0) 0px 0px 0px 1px inset'],
+    ['0 0 0 calc(2px * 1.5) red', 'rgb(255, 0, 0) 0px 0px 0px 3px'],
+    ['calc(1px / 3) 0 red', 'rgb(255, 0, 0) 0.333333px 0px 0px 0px'],
+    ['0 0 calc(-2px) red', 'rgb(255, 0, 0) 0px 0px 0px 0px'],
+    ['0 0 max(1px, 2pt) red', 'rgb(255, 0, 0) 0px 0px 2.66667px 0px'],
+    ['0 0 0 clamp(1px, 3px, 2px) red', 'rgb(255, 0, 0) 0px 0px 0px 2px'],
   ];
   for (const [value, want] of cases) {
     it(`box-shadow: ${value} computes to ${want}`, () => {
@@ -52,12 +58,18 @@ describe('box-shadow: parse and computed values (Chrome 145 getComputedStyle)', 
   }
 
   it('one length, five lengths, a negative blur, two insets, two colours and none in a list are invalid, as in Chrome', () => {
-    for (const v of ['1px', '1px 2px 3px 4px 5px', '1px 2px -3px', 'inset inset 1px 1px', '1px 1px red blue', '1px 1px, none', '1px red 2px']) {
+    for (const v of ['1px', '1px 2px 3px 4px 5px', '1px 2px -3px', 'inset inset 1px 1px', '1px 1px red blue', '1px 1px, none', '1px red 2px', '0 0 0 calc(1px + 5%) red']) {
       const { declaration, diagnostics } = declare(v);
       expect(declaration, v).toBeNull();
       expect(diagnostics.map((d) => d.code), v).toEqual(['DRAGON_CSS_INVALID_VALUE']);
       expectCatalogued(diagnostics);
     }
+  });
+
+  it("Tailwind's ring, a calc() over a custom property, computes to the folded px length", () => {
+    const c = compile('.a { --tw-ring-offset-width: 0px; --tw-ring-color: red; box-shadow: inset 0 0 0 calc(1px + var(--tw-ring-offset-width)) var(--tw-ring-color); }');
+    expect(c.diagnostics.filter((d) => d.severity === 'error')).toEqual([]);
+    expect(explainOne(c, 'ios', 'a', 'box-shadow').value).toBe('rgb(255, 0, 0) 0px 0px 0px 1px inset');
   });
 
   it('CSS-wide keywords set box-shadow; inherit takes the parent computed shadows', () => {
@@ -67,8 +79,8 @@ describe('box-shadow: parse and computed values (Chrome 145 getComputedStyle)', 
 });
 
 describe('box-shadow: refusals', () => {
-  it('a calculation, a viewport unit, a font-metric unit and a colour outside the subset are DRAGON_UNSUPPORTED_VALUE on the token', () => {
-    for (const [v, span] of [['calc(1px + 1px) 2px', 'calc(1px + 1px)'], ['1vw 2px', '1vw'], ['1px 1ex', '1ex'], ['1px 1px oklch(62.3% 0.214 259.815 / 0.5)', 'oklch(62.3% 0.214 259.815 / 0.5)']]) {
+  it('a calculation with em, rem or a viewport unit, a viewport unit, a font-metric unit and a colour outside the subset are DRAGON_UNSUPPORTED_VALUE on the token', () => {
+    for (const [v, span] of [['calc(1em + 1px) 2px', 'calc(1em + 1px)'], ['1px min(1vw, 2px)', 'min(1vw, 2px)'], ['1vw 2px', '1vw'], ['1px 1ex', '1ex'], ['1px 1px oklch(62.3% 0.214 259.815 / 0.5)', 'oklch(62.3% 0.214 259.815 / 0.5)']]) {
       const { declaration, diagnostics, css } = declare(v as string);
       expect(declaration, v).toBeNull();
       expect(diagnostics.map((d) => d.code), v).toEqual(['DRAGON_UNSUPPORTED_VALUE']);
