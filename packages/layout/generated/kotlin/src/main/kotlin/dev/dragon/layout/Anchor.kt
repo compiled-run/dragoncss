@@ -484,12 +484,12 @@ fun anchor_layoutAnchored(ctx: Ctx, box: LayoutBox, cb: ContainingBlock, staticX
   // ts: packages/layout/src/anchor.ts:431
   run {
     var i: Double = 0.0
-    loop33@ while ((i < tried)) {
-      loop33_body@ do {
+    loop34@ while ((i < tried)) {
+      loop34_body@ do {
         val p: Anchor_Placed = (if ((i == 0.0)) base else anchor_placeOption(ctx, box, jsUnwrap(jsAt(options, i)), jsUnwrap(a).anchor, cb, staticX, staticY, anchors))
         // ts: packages/layout/src/anchor.ts:433
         if (p.overflows) {
-          break@loop33_body
+          break@loop34_body
         }
         // ts: packages/layout/src/anchor.ts:434
         if (jsStrEq(jsUnwrap(a).order, "normal")) {

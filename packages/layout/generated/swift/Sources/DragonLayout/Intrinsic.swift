@@ -48,7 +48,7 @@ public func intrinsic_intrinsicContentInlineSizeOnce(_ ctx: Ctx, _ node: U_Contr
   if ((node.kind == S.s_control) && ((node as! ControlBox).control.kind == S.s_text_field)) {
     // ts: packages/layout/src/intrinsic.ts:48
     if (((node as! ControlBox).control as! ControlKind_textField).avgChar == S.s_unmeasured) {
-      try unsupported_unsupported(S.s_text_field_avg_char, (node as! ControlBox).id, S.s750, jsConcat(S.s1231, kind, S.s263, (node as! ControlBox).id, S.s187))
+      try unsupported_unsupported(S.s_text_field_avg_char, (node as! ControlBox).id, S.s750, jsConcat(S.s1232, kind, S.s263, (node as! ControlBox).id, S.s187))
     }
     return try controls_textFieldInlineSize(ctx.measurer, ((node as! ControlBox).control as! ControlKind_textField))
   }
@@ -60,7 +60,7 @@ public func intrinsic_intrinsicContentInlineSizeOnce(_ ctx: Ctx, _ node: U_Contr
   if ((node.kind == S.s_control) && ((node as! ControlBox).control.kind == S.s_text_area)) {
     // ts: packages/layout/src/intrinsic.ts:54
     if (((node as! ControlBox).control as! ControlKind_textArea).avgChar == S.s_unmeasured) {
-      try unsupported_unsupported(S.s_text_field_avg_char, (node as! ControlBox).id, S.s750, jsConcat(S.s1231, kind, S.s264, (node as! ControlBox).id, S.s187))
+      try unsupported_unsupported(S.s_text_field_avg_char, (node as! ControlBox).id, S.s750, jsConcat(S.s1232, kind, S.s264, (node as! ControlBox).id, S.s187))
     }
     return try controls_textAreaInlineSize(ctx.measurer, ((node as! ControlBox).control as! ControlKind_textArea))
   }
@@ -73,7 +73,7 @@ public func intrinsic_intrinsicContentInlineSizeOnce(_ ctx: Ctx, _ node: U_Contr
   let kids: JsArray<U_ControlBox_InlineBox_LayoutBox_LineBreak_ReplacedLeaf_TextLeaf> = box.children
   // ts: packages/layout/src/intrinsic.ts:64
   if (box.style.multicol != nil) {
-    try unsupported_unsupported(S.s_multicol, box.id, S.s744, jsConcat(S.s1231, kind, S.s262, box.id, S.s138))
+    try unsupported_unsupported(S.s_multicol, box.id, S.s744, jsConcat(S.s1232, kind, S.s262, box.id, S.s138))
   }
   // ts: packages/layout/src/intrinsic.ts:65
   if (box.style.display == S.s_flex) {
@@ -308,7 +308,7 @@ public func intrinsic_flexIntrinsicContent(_ ctx: Ctx, _ box: LayoutBox, _ kind:
   let gap: U_LengthCalc_NormalValue_Percent_Px = s.columnGap
   // ts: packages/layout/src/intrinsic.ts:186
   if try ((gap.kind != S.s_normal) && box_hasPercent(gap)) {
-    try unsupported_unsupported(S.s_percent_gap, box.id, S.s725, S.s1081)
+    try unsupported_unsupported(S.s_percent_gap, box.id, S.s725, S.s1082)
   }
   let gapLu: Double = try ((gap.kind == S.s_normal) ? units_ZERO : box_resolveLength(gap, units_ZERO, ctx.faults))
   let gaps: Double = try ((jsLength(items) > 1.0) ? units_mulInt(gapLu, (jsLength(items) - 1.0)) : units_ZERO)

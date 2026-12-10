@@ -1119,12 +1119,12 @@ public func shaping_segmentText(_ text: JsString) throws -> U_SegmentResult_okFa
   // ts: packages/layout/src/shaping.ts:281
   do {
     var pos: Double = 0.0
-    loop37: while (pos < jsLength(units)) {
-      loop37_body: do {
+    loop38: while (pos < jsLength(units)) {
+      loop38_body: do {
         let cp: Double = try jsUnwrap(jsAt(units, pos))
         // ts: packages/layout/src/shaping.ts:283
         if (cp < 0.0) {
-          break loop37_body
+          break loop38_body
         }
         var next: JsArray<Double> = try shaping_getScripts(cp)
         let b: Double = try scriptData_bracketIndex(cp)
@@ -1150,12 +1150,12 @@ public func shaping_segmentText(_ text: JsString) throws -> U_SegmentResult_okFa
           // ts: packages/layout/src/shaping.ts:297
           do {
             var k: Double = (jsLength(st.brackets) - 1.0)
-            loop38: while (k >= 0.0) {
-              loop38_body: do {
+            loop39: while (k >= 0.0) {
+              loop39_body: do {
                 let rec: BracketRec = try jsUnwrap(jsAt(st.brackets, k))
                 // ts: packages/layout/src/shaping.ts:299
                 if (rec.ch != pair) {
-                  break loop38_body
+                  break loop39_body
                 }
                 var script: Double = rec.script
                 // ts: packages/layout/src/shaping.ts:301
@@ -1191,7 +1191,7 @@ public func shaping_segmentText(_ text: JsString) throws -> U_SegmentResult_okFa
                 }
                 st.brackets = kept
                 st.fixupDepth = (((st.fixupDepth - popped) > 0.0) ? (st.fixupDepth - popped) : 0.0)
-                break loop38
+                break loop39
               }
               k -= 1.0
             }
@@ -1612,11 +1612,11 @@ public func shaping_caseRanges(_ item: ShapeItem, _ start: Double, _ end: Double
       // ts: packages/layout/src/shaping.ts:652
       do {
         var i: Double = (s + 1.0)
-        loop45: while (i <= e) {
-          loop45_body: do {
+        loop46: while (i <= e) {
+          loop46_body: do {
             // ts: packages/layout/src/shaping.ts:653
             if try ((i < e) && (shaping_isSmallCapsLower(item, i) == shaping_isSmallCapsLower(item, from))) {
-              break loop45_body
+              break loop46_body
             }
             _ = try jsPush(out, CaseRange(seg, from, i, shaping_isSmallCapsLower(item, from)))
             from = i
@@ -1643,11 +1643,11 @@ public func shaping_notdefRanges(_ g: JsArray<Double>, _ start: Double, _ end: D
   // ts: packages/layout/src/shaping.ts:672
   do {
     var o: Double = 0.0
-    loop46: while (o < jsLength(g)) {
-      loop46_body: do {
+    loop47: while (o < jsLength(g)) {
+      loop47_body: do {
         // ts: packages/layout/src/shaping.ts:673
         if try (jsUnwrap(jsAt(g, o)) != 0.0) {
-          break loop46_body
+          break loop47_body
         }
         let cluster: Double = try jsUnwrap(jsAt(g, (o + 1.0)))
         var next: Double = end
@@ -1699,12 +1699,12 @@ public func shaping_pushRun(_ item: ShapeItem, _ runs: JsArray<ShapingRun>, _ g:
   // ts: packages/layout/src/shaping.ts:706
   do {
     var o: Double = 0.0
-    loop47: while (o < jsLength(g)) {
-      loop47_body: do {
+    loop48: while (o < jsLength(g)) {
+      loop48_body: do {
         let cluster: Double = try jsUnwrap(jsAt(g, (o + 1.0)))
         // ts: packages/layout/src/shaping.ts:708
         if ((cluster < from) || (cluster >= to)) {
-          break loop47_body
+          break loop48_body
         }
         let gid: Double = try jsUnwrap(jsAt(g, o))
         let flags: Double = try jsUnwrap(jsAt(g, (o + 6.0)))
@@ -2127,7 +2127,7 @@ public func shaping_hyphenWidth(_ item: ShapeItem) throws -> U_LineResult_okFals
     }
     return try shaping_shapeItem((made as! ItemResult_okTrue).item)
   }
-  var r: ShapeResult = try own(S.s1311)
+  var r: ShapeResult = try own(S.s1312)
   // ts: packages/layout/src/shaping.ts:940
   if ((r.missing >= 0.0) || (jsLength(r.runs) == 0.0)) {
     try r = own(S.s261)
@@ -2160,7 +2160,7 @@ public func shaping_lineView(_ item: ShapeItem, _ paragraph: ShapeResult, _ star
   if try (((start == rangeStart) && (available >= shaping_snapWidth(paragraph.width, faults))) && shaping_isStartSafe(paragraph)) {
     // ts: packages/layout/src/shaping.ts:959
     if (breakOffset != rangeEnd) {
-      return LineResult_okFalse(false, jsConcat(S.s1244, jsNumberToString(breakOffset)))
+      return LineResult_okFalse(false, jsConcat(S.s1245, jsNumberToString(breakOffset)))
     }
     return try LineResult_okTrue(true, rangeEnd, shaping_snapped(JsArray<ViewSegment>([ViewSegment(paragraph, rangeStart, rangeEnd)]), faults))
   }
@@ -2206,7 +2206,7 @@ public func shaping_lineView(_ item: ShapeItem, _ paragraph: ShapeResult, _ star
   if (candidate >= rangeEnd) {
     // ts: packages/layout/src/shaping.ts:998
     if (breakOffset != rangeEnd) {
-      return LineResult_okFalse(false, jsConcat(S.s1254, jsNumberToString(breakOffset)))
+      return LineResult_okFalse(false, jsConcat(S.s1255, jsNumberToString(breakOffset)))
     }
     let missing: Double = try shaping_missingIn(JsArray<ShapeResult>([lineStart]))
     // ts: packages/layout/src/shaping.ts:1000
@@ -2599,13 +2599,13 @@ public func shaping_justifiedViewWidth(_ item: ShapeItem, _ view: LineView, _ ba
           // ts: packages/layout/src/shaping.ts:1258
           do {
             var k: Double = 0.0
-            loop60: while (k < jsLength(run.glyphs)) {
-              loop60_body: do {
+            loop61: while (k < jsLength(run.glyphs)) {
+              loop61_body: do {
                 let g: ShapingGlyph = try jsUnwrap(jsAt(run.glyphs, k))
                 let c: Double = (run.start + g.ci)
                 // ts: packages/layout/src/shaping.ts:1261
                 if ((c < s) || (c >= e)) {
-                  break loop60_body
+                  break loop61_body
                 }
                 let next: ShapingGlyph? = jsAt(run.glyphs, (k + 1.0))
                 let clusterEnd: Bool = try ((next == nil) || (jsUnwrap(next).ci != g.ci))
@@ -2676,12 +2676,12 @@ public func shaping_breakMayShape(_ items: JsArray<U_BreakItem_br_BreakItem_clos
   // ts: packages/layout/src/shaping.ts:1409
   do {
     var i: Double = 0.0
-    loop49: while (i < jsLength(items)) {
-      loop49_body: do {
+    loop50: while (i < jsLength(items)) {
+      loop50_body: do {
         let it: U_BreakItem_br_BreakItem_close_BreakItem_open_BreakItem_text = try jsUnwrap(jsAt(items, i))
         // ts: packages/layout/src/shaping.ts:1411
         if (it.kind != S.s_text) {
-          break loop49_body
+          break loop50_body
         }
         let r: ShapeResult = (it as! BreakItem_text).result
         let units: JsArray<Double> = (it as! BreakItem_text).item.units
@@ -2793,17 +2793,17 @@ public func shaping_shapeEveryUnsafeEdge(_ items: JsArray<U_BreakItem_br_BreakIt
   // ts: packages/layout/src/shaping.ts:1452
   do {
     var i: Double = 0.0
-    loop50: while (i < jsLength(items)) {
-      loop50_body: do {
+    loop51: while (i < jsLength(items)) {
+      loop51_body: do {
         let it: U_BreakItem_br_BreakItem_close_BreakItem_open_BreakItem_text = try jsUnwrap(jsAt(items, i))
         // ts: packages/layout/src/shaping.ts:1454
         if (it.kind != S.s_text) {
-          break loop50_body
+          break loop51_body
         }
         let r: ShapeResult = (it as! BreakItem_text).result
         // ts: packages/layout/src/shaping.ts:1456
         if (r.missing >= 0.0) {
-          break loop50_body
+          break loop51_body
         }
         let units: JsArray<Double> = (it as! BreakItem_text).item.units
         let breaks: JsArray<Double> = JsArray<Double>([r.start, r.end])
@@ -3126,21 +3126,21 @@ public func shaping_rewindOverflow(_ b: LineBuild, _ newEnd: Double) throws -> V
   // ts: packages/layout/src/shaping.ts:1610
   do {
     var index: Double = newEnd
-    loop70: while (index < jsLength(b.results)) {
-      loop70_body: do {
+    loop71: while (index < jsLength(b.results)) {
+      loop71_body: do {
         let r: MutableResult = try jsUnwrap(jsAt(b.results, index))
         let it: U_BreakItem_br_BreakItem_close_BreakItem_open_BreakItem_text = try jsUnwrap(jsAt(b.items, r.index))
         // ts: packages/layout/src/shaping.ts:1613
         if (it.kind == S.s_text) {
           // ts: packages/layout/src/shaping.ts:1614
           if (r.end == r.start) {
-            break loop70_body
+            break loop71_body
           }
           // ts: packages/layout/src/shaping.ts:1615
           if try (b.wrap && shaping_isBreakableSpace(shaping_textUnit(it, r.start))) {
             // ts: packages/layout/src/shaping.ts:1616
             if try shaping_isAllSpaces(it, (r.start + 1.0), r.end) {
-              break loop70_body
+              break loop71_body
             }
             b.state = S.s_trailing
             try shaping_rewindTo(b, index)
@@ -3152,13 +3152,13 @@ public func shaping_rewindOverflow(_ b: LineBuild, _ newEnd: Double) throws -> V
             end = index
           }
           openCount += 1.0
-          break loop70_body
+          break loop71_body
         } else if (it.kind == S.s_close) {
           // ts: packages/layout/src/shaping.ts:1626
           if (openCount > 0.0) {
             openCount -= 1.0
           }
-          break loop70_body
+          break loop71_body
         }
         b.state = S.s_done
         try shaping_rewindTo(b, ((openCount > 0.0) ? end : index))
@@ -3196,8 +3196,8 @@ public func shaping_handleOverflow(_ b: LineBuild) throws -> Void {
   // ts: packages/layout/src/shaping.ts:1656
   do {
     var i: Double = jsLength(b.results)
-    loop64: while (i > 0.0) {
-      loop64_body: do {
+    loop65: while (i > 0.0) {
+      loop65_body: do {
         i -= 1.0
         let r: MutableResult = try jsUnwrap(jsAt(b.results, i))
         // ts: packages/layout/src/shaping.ts:1659
@@ -3212,12 +3212,12 @@ public func shaping_handleOverflow(_ b: LineBuild) throws -> Void {
         toRewind = (toRewind - r.width)
         // ts: packages/layout/src/shaping.ts:1667
         if (toRewind > 0.0) {
-          break loop64_body
+          break loop65_body
         }
         let it: U_BreakItem_br_BreakItem_close_BreakItem_open_BreakItem_text = try jsUnwrap(jsAt(b.items, r.index))
         // ts: packages/layout/src/shaping.ts:1669
         if ((it.kind != S.s_text) || (r.end == r.start)) {
-          break loop64_body
+          break loop65_body
         }
         // ts: packages/layout/src/shaping.ts:1670
         if ((toRewind < 0.0) && r.mayBreakInside) {
@@ -3426,20 +3426,20 @@ public func shaping_breakOneLine(_ b: LineBuild) throws -> BrokenLine {
   // ts: packages/layout/src/shaping.ts:1827
   do {
     var i: Double = (jsLength(b.results) - 1.0)
-    loop57: while ((i >= 0.0) && (!b.preserve)) {
-      loop57_body: do {
+    loop58: while ((i >= 0.0) && (!b.preserve)) {
+      loop58_body: do {
         let r: MutableResult = try jsUnwrap(jsAt(b.results, i))
         let it: U_BreakItem_br_BreakItem_close_BreakItem_open_BreakItem_text = try jsUnwrap(jsAt(b.items, r.index))
         // ts: packages/layout/src/shaping.ts:1830
         if ((it.kind != S.s_text) || (r.end == r.start)) {
-          break loop57_body
+          break loop58_body
         }
         // ts: packages/layout/src/shaping.ts:1831
         if try ((shaping_textUnit(it, (r.end - 1.0)) == 32.0) && (r.view != nil)) {
           hang = i
           try hangWidth = (((r.end - 1.0) > r.start) ? shaping_viewSnappedWidth((it as! BreakItem_text).item, shaping_subView(jsUnwrap(r.view), r.start, (r.end - 1.0))) : units_ZERO)
         }
-        break loop57
+        break loop58
       }
       i -= 1.0
     }
@@ -3487,7 +3487,7 @@ public func shaping_breakItemLines(_ items: JsArray<U_BreakItem_br_BreakItem_clo
       }
       // ts: packages/layout/src/shaping.ts:1869
       if ((line.nextItem == curItem) && (line.nextOffset == curOffset)) {
-        throw try BreakFailure(jsConcat(S.s1247, jsNumberToString(curItem)))
+        throw try BreakFailure(jsConcat(S.s1248, jsNumberToString(curItem)))
       }
       _ = jsPush(lines, line)
       curItem = line.nextItem
@@ -3546,9 +3546,9 @@ public func shaping_shapedText(_ faces: JsStringMap<ShapedFace>, _ shaper: Glyph
     if (f == nil) {
       out = ShapedItem_okFalse(false, S.s_text_glyph, jsConcat(S.s995, face))
     } else if ((smallCapsSize >= 0.0) && (face != text_AHEM_FACE_ID)) {
-      out = ShapedItem_okFalse(false, S.s_text_glyph, jsConcat(S.s1160, face, S.s288))
+      out = ShapedItem_okFalse(false, S.s_text_glyph, jsConcat(S.s1161, face, S.s288))
     } else if ((smallCapsSize >= 0.0) && ((letterSpacing != 0.0) || (wordSpacing != 0.0))) {
-      out = ShapedItem_okFalse(false, S.s_text_glyph, S.s1164)
+      out = ShapedItem_okFalse(false, S.s_text_glyph, S.s1165)
     } else {
       let made: U_ItemResult_okFalse_ItemResult_okTrue = try shaping_makeItem(ItemInput(shaper, jsUnwrap(f).id, size, text, language, jsUnwrap(f).hanKerning, letterSpacing, wordSpacing, smallCapsSize, variantNumeric, faults))
       // ts: packages/layout/src/shaping.ts:1927

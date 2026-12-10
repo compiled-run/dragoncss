@@ -39,7 +39,14 @@ describe('box-shadow colours in the COL4 colour model', () => {
   it('keeps each COL4 colour exactly, so the list reads back to the bytes Chrome paints', () => {
     const v = declared('.a { box-shadow: 0 0 0 3px oklch(62.3% 0.214 259.815); }');
     expect(v.kind === 'other' ? v.web : '').toBe('oklch(0.623000026 0.214000002 259.815002) 0px 0px 0px 3px');
-    expect(shadowsOf(v)?.[0]).toMatchObject({ color: { r: 43, g: 127, b: 255, alpha: 255 }, css: 'oklch(0.623 0.214 259.815)' });
+    expect(shadowsOf(v)?.[0]).toMatchObject({ color: { r: 43, g: 127, b: 255, alpha: 255 }, css: 'oklch(0.623 0.214 259.815)', wide: true });
+  });
+
+  it('marks a colour outside sRGB wide (Skia blits it through its raster pipeline) and one inside not', () => {
+    expect(shadowsOf(declared('.a { box-shadow: 0 0 0 2px oklch(79.5% 0.184 86.047); }'))?.[0]?.wide).toBe(true);
+    for (const c of ['oklch(20% 0.05 260 / 0.6)', 'lab(50% 40 -20)', 'color-mix(in oklab, oklch(70.8% 0 0) 50%, transparent)', 'rgb(0 0 0 / 0.1)']) {
+      expect(shadowsOf(declared(`.a { box-shadow: 0 0 0 2px ${c}; }`))?.[0]?.wide, c).toBeUndefined();
+    }
   });
 
   it('resolves currentcolor against an oklch() color with its own text', () => {

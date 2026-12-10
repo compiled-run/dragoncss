@@ -288,10 +288,10 @@ describe('text-shadow', () => {
     const writes = program.nodes.flatMap((n) => n.writes.filter((w) => w.kind === 'text-shadow').map((w) => [n.id, w] as const));
     expect(writes).toHaveLength(1);
     const [id, w] = writes[0] as readonly [string, Parameters<typeof TEXT_SHADOW_EMITTER.lines.uikit>[2]];
-    expect(w.entries).toEqual([{ text: expect.stringMatching(/^h:/), shadows: [{ x: 0, y: 2, blur: 4, color: { r: 0, g: 0, b: 0, alpha: 128 } }], under: [{ text: expect.stringMatching(/^p:/), color: { r: 10, g: 20, b: 30, alpha: 255 }, shadows: [] }] }]);
+    expect(w.entries).toEqual([{ text: expect.stringMatching(/^h:/), shadows: [{ x: 0, y: 2, blur: 4, color: { r: 0, g: 0, b: 0, alpha: 128 }, wide: false }], under: [{ text: expect.stringMatching(/^p:/), color: { r: 10, g: 20, b: 30, alpha: 255 }, shadows: [] }] }]);
     const node = program.nodes.find((n) => n.id === id) as (typeof program.nodes)[number];
     const [swift] = TEXT_SHADOW_EMITTER.lines.uikit('v', node, w);
-    expect(swift).toMatch(/DragonTextShadowSpec\("h:[^"]*", \[ShadowInput\(false, 0\.0, 2\.0, 4\.0, 0\.0, 0\.0, 0\.0, 0\.0, 128\.0\)\], \[DragonTextShadowUnder\("p:[^"]*", 10\.0, 20\.0, 30\.0, \[\]\)\]\)/);
+    expect(swift).toMatch(/DragonTextShadowSpec\("h:[^"]*", \[ShadowInput\(false, 0\.0, 2\.0, 4\.0, 0\.0, 0\.0, 0\.0, 0\.0, 128\.0, false\)\], \[DragonTextShadowUnder\("p:[^"]*", 10\.0, 20\.0, 30\.0, \[\]\)\]\)/);
     const [kotlin] = TEXT_SHADOW_EMITTER.lines['android-views']('v', node, w);
     expect(kotlin).toMatch(/listOf\(DragonTextShadowUnder\("p:[^"]*", 10\.0, 20\.0, 30\.0, listOf\(\)\)\)\)\)\)$/);
     // An earlier text no layer composites over keeps the two-argument spec.

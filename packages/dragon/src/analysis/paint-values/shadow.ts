@@ -213,9 +213,9 @@ const checkShadowedElement: PaintCheck = (el, targets, diagnostics, reported, pr
 const CURRENT_COLOR_SOURCE = new WeakMap<CssValue, readonly Shadow[]>();
 
 /** The colour currentcolor takes: color's computed value with its COL4 texts, transparent as rgba(0, 0, 0, 0); null when color is not computed yet. */
-function ownColor(v: CssValue | undefined): { readonly color: Rgba8; readonly css?: string; readonly web?: string } | null {
+function ownColor(v: CssValue | undefined): { readonly color: Rgba8; readonly css?: string; readonly web?: string; readonly wide?: true } | null {
   if (v === undefined) return null;
-  if (v.kind === 'color') return { color: v.value, ...(v.css === undefined ? {} : { css: v.css }), ...(v.web === undefined ? {} : { web: v.web }) };
+  if (v.kind === 'color') return { color: v.value, ...(v.css === undefined ? {} : { css: v.css }), ...(v.web === undefined ? {} : { web: v.web }), ...(v.wide === undefined ? {} : { wide: v.wide }) };
   if (v.kind === 'keyword' && v.value === 'transparent') return { color: TRANSPARENT };
   // Every other color value (system colours, other colour spaces) is refused at its declaration, so it cannot reach here.
   throw new Error(`color computed to ${JSON.stringify(v)}, which a currentcolor shadow cannot take`);
