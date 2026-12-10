@@ -367,6 +367,26 @@ export class BlinkColor {
     return new BlinkColor(this.space, [...this.p], [...this.none], this.alpha, this.alphaNone);
   }
 
+  /**
+   * The oklab parameters InterpolableColor interpolates this colour with: a colour Chrome interpolates in oklab converted there
+   * (Create); a legacy one premultiplied in legacy sRGB and taken back through GetColor before SetupColorInterpolationSpaces
+   * converts it to oklab, as when it pairs with an oklab colour. Transparent is all zeros.
+   */
+  interpolationOklab(oklab: boolean): Vec {
+    if (oklab) {
+      const c = this.copy();
+      c.convert('oklab');
+      return [c.p[0], c.p[1], c.p[2]];
+    }
+    const legacy = this.copy();
+    legacy.convert('rgb');
+    const a = legacy.alpha;
+    if (a === 0) return [0, 0, 0];
+    const back = BlinkColor.of('rgb', f32(f32(legacy.p[0] * a) / a), f32(f32(legacy.p[1] * a) / a), f32(f32(legacy.p[2] * a) / a), a);
+    back.convert('oklab');
+    return [back.p[0], back.p[1], back.p[2]];
+  }
+
   /** The colour's exact parts, which a later stage rebuilds with fromModel instead of parsing its serialization again. */
   model(): ColorModel {
     return { space: this.space, p: [this.p[0], this.p[1], this.p[2]], none: [this.none[0], this.none[1], this.none[2]], alpha: this.alpha, alphaNone: this.alphaNone };

@@ -127,19 +127,40 @@ function matrixAngle(deg: number): number {
 }
 
 // ---------------------------------------------------------------------------------------------------------------------
-// Colours: legacy sRGB, premultiplied.
+// Colours: legacy sRGB or oklab, premultiplied.
 
-/** A blink::Color in legacy sRGB: channels 0 to 255 and alpha 0 to 1, all floats. */
+/**
+ * A blink::Color as the rt animates it: channels 0 to 255 and alpha 0 to 1, all floats. oklab: Chrome interpolates it in oklab
+ * (Color::GetColorInterpolationSpace), and r, g, b are the bytes Chrome paints from okL, okA, okB. known: okL, okA, okB hold its
+ * oklab parameters, which the compiler gives every endpoint so a legacy one can pair with an oklab one.
+ */
 export type LegacyColor = {
   readonly r: number;
   readonly g: number;
   readonly b: number;
   readonly alpha: number;
+  readonly oklab: boolean;
+  readonly known: boolean;
+  readonly okL: number;
+  readonly okA: number;
+  readonly okB: number;
+  /** The computed serialization of a declared colour shown unchanged (Chrome keeps its own space), or '' for a mixed one. */
+  readonly css: string;
 };
 
 export function legacyColor(r: number, g: number, b: number, alpha: number): LegacyColor {
   const a = froundOf(alpha);
-  return { r: froundOf(r), g: froundOf(g), b: froundOf(b), alpha: a < 0 ? 0 : a > 1 ? 1 : a };
+  return { r: froundOf(r), g: froundOf(g), b: froundOf(b), alpha: a < 0 ? 0 : a > 1 ? 1 : a, oklab: false, known: false, okL: 0, okA: 0, okB: 0, css: '' };
+}
+
+/** An endpoint the compiler resolved: its legacy channels and its oklab parameters, oklab when Chrome interpolates it there. */
+export function endpointColor(r: number, g: number, b: number, alpha: number, oklab: boolean, okL: number, okA: number, okB: number, css: string): LegacyColor {
+  const c = legacyColor(r, g, b, alpha);
+  if (oklab) {
+    const k = oklabColor(froundOf(okL), froundOf(okA), froundOf(okB), c.alpha);
+    return { r: k.r, g: k.g, b: k.b, alpha: k.alpha, oklab: true, known: true, okL: k.okL, okA: k.okA, okB: k.okB, css };
+  }
+  return { r: c.r, g: c.g, b: c.b, alpha: c.alpha, oklab: false, known: true, okL: froundOf(okL), okA: froundOf(okA), okB: froundOf(okB), css };
 }
 
 /** The Color Blink's parser builds from legacy rgb()/rgba(): channels clamped to [0, 255], alpha quantised to 8 bits. */
@@ -149,13 +170,14 @@ export function legacyColorFromCss(r: number, g: number, b: number, alpha: numbe
   return legacyColor(clamp255(r), clamp255(g), clamp255(b), roundOf(a * 255.0) / 255.0);
 }
 
-export const TRANSPARENT: LegacyColor = { r: 0, g: 0, b: 0, alpha: 0 };
+export const TRANSPARENT: LegacyColor = { r: 0, g: 0, b: 0, alpha: 0, oklab: false, known: true, okL: 0, okA: 0, okB: 0, css: '' };
 
 /**
  * InterpolableColor: premultiply (float products), interpolate each channel in double, then Resolve: clamp alpha to [0, 1];
  * at alpha 0 keep the premultiplied channels, else unpremultiply; the Color narrows to float.
  */
 export function interpolateColor(from: LegacyColor, to: LegacyColor, progress: number, faults: RtFaults): LegacyColor {
+  if ((from.oklab || to.oklab) && from.known && to.known) return interpolateOklab(from, to, progress);
   const pre = !faults.colorUnpremultiplied;
   const fr = pre ? froundOf(from.r * from.alpha) : from.r;
   const fg = pre ? froundOf(from.g * from.alpha) : from.g;
@@ -168,8 +190,129 @@ export function interpolateColor(from: LegacyColor, to: LegacyColor, progress: n
   const b = interpolateNumber(fb, tb, progress);
   const rawAlpha = interpolateNumber(from.alpha, to.alpha, progress);
   const alpha = rawAlpha < 0 ? 0 : rawAlpha > 1 ? 1 : rawAlpha;
-  if (alpha === 0 || !pre) return { r: froundOf(r), g: froundOf(g), b: froundOf(b), alpha: froundOf(alpha) };
-  return { r: froundOf(r / alpha), g: froundOf(g / alpha), b: froundOf(b / alpha), alpha: froundOf(alpha) };
+  if (alpha === 0 || !pre) return legacyColor(r, g, b, alpha);
+  return legacyColor(r / alpha, g / alpha, b / alpha, alpha);
+}
+
+/**
+ * InterpolableColor in oklab (SetupColorInterpolationSpaces converts both endpoints there): parameters premultiplied in float,
+ * interpolated in double; Resolve clamps alpha, keeps the premultiplied parameters at alpha 0 and otherwise unpremultiplies, and
+ * Color::FromColorSpace narrows to float and clamps the lightness to [0, 1].
+ */
+function interpolateOklab(from: LegacyColor, to: LegacyColor, progress: number): LegacyColor {
+  const l = interpolateNumber(froundOf(from.okL * from.alpha), froundOf(to.okL * to.alpha), progress);
+  const a = interpolateNumber(froundOf(from.okA * from.alpha), froundOf(to.okA * to.alpha), progress);
+  const b = interpolateNumber(froundOf(from.okB * from.alpha), froundOf(to.okB * to.alpha), progress);
+  const rawAlpha = interpolateNumber(from.alpha, to.alpha, progress);
+  const alpha = rawAlpha < 0 ? 0 : rawAlpha > 1 ? 1 : rawAlpha;
+  const lightness = (v: number): number => (v < 0 ? 0 : v > 1 ? 1 : v);
+  if (alpha === 0) return oklabColor(lightness(froundOf(l)), froundOf(a), froundOf(b), 0);
+  return oklabColor(lightness(froundOf(l / alpha)), froundOf(a / alpha), froundOf(b / alpha), froundOf(alpha));
+}
+
+// Color::ToSRGB of an oklab colour (color.cc, css/color-space.ts toSrgb) in float: OKLAB_TO_LMS, cubes, the inverse of
+// XYZD65_TO_LMS, D65_TO_D50, the inverse of the sRGB gamut, then skia::TransferFunction_eval of the inverse sRGB curve. The
+// matrices are css/color-space.ts's (skcms inverses folded), pinned equal by rt-oklab.test.ts.
+const OKLAB_TO_LMS: readonly number[] = [1, 0.3963377773761749, 0.21580375730991364, 1, -0.10556134581565857, -0.0638541728258133, 1, -0.08948418498039246, -1.2914855480194092];
+const LMS_TO_XYZD65: readonly number[] = [1.2268799543380737, -0.5578150153160095, 0.28139105439186096, -0.04057576507329941, 1.1122868061065674, -0.07171106338500977, -0.07637295126914978, -0.4214932918548584, 1.5869239568710327];
+const D65_TO_D50: readonly number[] = [1.0478572845458984, 0.022907324135303497, -0.050162218511104584, 0.029570447281003, 0.9904756546020508, -0.017061512917280197, -0.009240472689270973, 0.015052922070026398, 0.7519709467887878];
+const XYZD50_TO_SRGB: readonly number[] = [3.1341121196746826, -1.6173924207687378, -0.49063339829444885, -0.9787873029708862, 1.9162795543670654, 0.033454712480306625, 0.07198304682970047, -0.22898584604263306, 1.405385136604309];
+
+/** skcms_ext.cc Matrix3x3_apply: each row's products summed left to right in float. */
+function applyRow(m: readonly number[], r: number, v0: number, v1: number, v2: number): number {
+  return froundOf(froundOf(froundOf((m[r * 3] as number) * v0) + froundOf((m[r * 3 + 1] as number) * v1)) + froundOf((m[r * 3 + 2] as number) * v2));
+}
+
+/** An oklab colour with the channels Chrome paints: Color::ToSRGB, then each channel clamped and scaled to 255 in float. */
+function oklabColor(okL: number, okA: number, okB: number, alpha: number): LegacyColor {
+  const l = applyRow(OKLAB_TO_LMS, 0, okL, okA, okB);
+  const m = applyRow(OKLAB_TO_LMS, 1, okL, okA, okB);
+  const s = applyRow(OKLAB_TO_LMS, 2, okL, okA, okB);
+  const lc = froundOf(froundOf(l * l) * l);
+  const mc = froundOf(froundOf(m * m) * m);
+  const sc = froundOf(froundOf(s * s) * s);
+  const x = applyRow(LMS_TO_XYZD65, 0, lc, mc, sc);
+  const y = applyRow(LMS_TO_XYZD65, 1, lc, mc, sc);
+  const z = applyRow(LMS_TO_XYZD65, 2, lc, mc, sc);
+  const x50 = applyRow(D65_TO_D50, 0, x, y, z);
+  const y50 = applyRow(D65_TO_D50, 1, x, y, z);
+  const z50 = applyRow(D65_TO_D50, 2, x, y, z);
+  const channel = (v: number): number => froundOf((v < 0 ? 0 : v > 1 ? 1 : v) * 255);
+  const r = channel(encodeSrgb(applyRow(XYZD50_TO_SRGB, 0, x50, y50, z50)));
+  const g = channel(encodeSrgb(applyRow(XYZD50_TO_SRGB, 1, x50, y50, z50)));
+  const b = channel(encodeSrgb(applyRow(XYZD50_TO_SRGB, 2, x50, y50, z50)));
+  return { r, g, b, alpha, oklab: true, known: true, okL, okA, okB, css: '' };
+}
+
+// skia::TransferFunction_invert's inverse sRGB curve as Chrome computes it on the capture host (std::pow on Apple's libm).
+const INV_G = 0.4166666567325592;
+const INV_A = 1.1371190547943115;
+const INV_C = 12.920000076293945;
+const INV_D = 0.003130804980173707;
+const INV_E = -0.05500006675720215;
+// The five linear values where Apple's powf rounds the encode to a different byte than a correctly rounded pow (measured over
+// every float in [-0.01, 1.01] on the capture host), with Apple's result.
+const POWF_PINS_IN: readonly number[] = [0.015599513426423073, 0.015599514357745647, 0.1287829726934433, 0.1426917165517807, 0.3443043828010559];
+const POWF_PINS_OUT: readonly number[] = [0.13137254118919373, 0.13137254118919373, 0.39411765336990356, 0.41372549533843994, 0.6215685606002808];
+
+/** skia::TransferFunction_eval of the inverse sRGB curve: the linear part, or powf(a * x + b, g) + e, keeping the sign. */
+function encodeSrgb(v: number): number {
+  const neg = v < 0;
+  const x = neg ? -v : v;
+  if (x <= INV_D) return neg ? -froundOf(INV_C * x) : froundOf(INV_C * x);
+  for (let i = 0; i < POWF_PINS_IN.length; i++) {
+    if (x === (POWF_PINS_IN[i] as number)) return neg ? -(POWF_PINS_OUT[i] as number) : (POWF_PINS_OUT[i] as number);
+  }
+  const base = froundOf(INV_A * x);
+  const r = froundOf(powfCorrect(base, INV_G) + INV_E);
+  return neg ? -r : r;
+}
+
+/** powf, correctly rounded for the inputs of encodeSrgb (checked exhaustively against a double reference): log2 by the atanh series, exp2 by Taylor terms. */
+function powfCorrect(x: number, y: number): number {
+  if (x === 0) return 0;
+  if (x === 1) return 1;
+  return froundOf(exp2Series(y * log2Series(x)));
+}
+
+const LN2 = 0.6931471805599453;
+const SQRT2 = 1.4142135623730951;
+
+function log2Series(x: number): number {
+  let m = x;
+  let k = 0;
+  while (m >= SQRT2) {
+    m = m / 2;
+    k = k + 1;
+  }
+  while (m < SQRT2 / 2) {
+    m = m * 2;
+    k = k - 1;
+  }
+  const s = (m - 1) / (m + 1);
+  const s2 = s * s;
+  let term = s;
+  let sum = 0;
+  for (let i = 1; i <= 41; i = i + 2) {
+    sum = sum + term / i;
+    term = term * s2;
+  }
+  return k + (2 * sum) / LN2;
+}
+
+function exp2Series(z: number): number {
+  const n = floorOf(z + 0.5);
+  const r = (z - n) * LN2;
+  let term = 1;
+  let sum = 1;
+  for (let i = 1; i <= 24; i++) {
+    term = (term * r) / i;
+    sum = sum + term;
+  }
+  let p = 1;
+  for (let i = 0; i < n; i++) p = p * 2;
+  for (let i = 0; i < -n; i++) p = p / 2;
+  return sum * p;
 }
 
 // ---------------------------------------------------------------------------------------------------------------------
@@ -601,12 +744,17 @@ function channelValue(v: number): number {
 
 /** T065 R16: the colour as the device draws it, the channels and 8-bit alpha serializeColor shows (Chrome's computed colour). */
 export function colorRgba8(c: LegacyColor): Rgba8Value {
+  // An oklab colour paints its float alpha scaled to 255 and rounded, as Dragon's paintChannels (probed on Chromium).
+  if (c.oklab) return { r: channelValue(c.r), g: channelValue(c.g), b: channelValue(c.b), alpha: roundOf(froundOf(c.alpha * 255)) };
   const scaled = roundHalfAway(froundOf(c.alpha + froundOf(1e-7)) * 255.0);
   return { r: channelValue(c.r), g: channelValue(c.g), b: channelValue(c.b), alpha: scaled < 0 ? 0 : scaled > 255 ? 255 : scaled };
 }
 
 /** Color::SerializeLegacyColorAsCSSColor. */
 export function serializeColor(c: LegacyColor): string {
+  // Color::SerializeAsCSSColor of an oklab colour: each parameter, and the alpha unless it is 1, to six significant digits.
+  if (c.css !== '') return c.css;
+  if (c.oklab) return 'oklab(' + formatPrecision(c.okL, 6) + ' ' + formatPrecision(c.okA, 6) + ' ' + formatPrecision(c.okB, 6) + (c.alpha !== 1 ? ' / ' + formatPrecision(c.alpha, 6) : '') + ')';
   const opaque = c.alpha >= 1;
   const head = (opaque ? 'rgb(' : 'rgba(') + channel(c.r) + ', ' + channel(c.g) + ', ' + channel(c.b);
   if (opaque) return head + ')';

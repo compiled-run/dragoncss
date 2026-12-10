@@ -243,7 +243,11 @@ describe('animation analysis', () => {
 
   it('refuses a colour Chrome mixes in oklab or in float on ios only: the web output writes the transition, and Chrome mixes it (COL4)', () => {
     const mixes = (ds: readonly Diagnostic[]): string[] => ds.filter((d) => d.message.includes('mixes in oklab') || d.message.includes('between 8-bit steps')).map((d) => d.target ?? 'all');
-    expect(mixes(compile('.a { background-color: oklch(62.3% 0.214 259.815); transition: background-color 1s; } .a.on { background-color: oklch(79.5% 0.184 86.047); }'))).toEqual(['ios']);
+    // Between oklab colours, or an oklab colour and transparent, the native animator mixes in oklab too: nothing is refused.
+    expect(mixes(compile('.a { background-color: oklch(62.3% 0.214 259.815); transition: background-color 1s; } .a.on { background-color: oklch(79.5% 0.184 86.047); }'))).toEqual([]);
+    expect(mixes(compile('.a { background-color: transparent; transition: background-color 1s; } .a.on { background-color: oklch(79.5% 0.184 86.047); }'))).toEqual([]);
+    // Beside a legacy colour other than transparent, which the runtime would have to convert to oklab, native refuses it.
+    expect(mixes(compile('.a { background-color: oklch(62.3% 0.214 259.815); transition: background-color 1s; } .a.on { background-color: white; }'))).toEqual(['ios']);
     expect(mixes(compile('.a { animation: k 1s infinite; } @keyframes k { to { color: oklch(70% 0.1 200) } }'))).toEqual(['ios']);
     expect(mixes(compile('.a { background-color: hwb(10 20% 30%); transition: background-color 1s; } .a.on { background-color: black; }'))).toEqual(['ios']);
     // A legacy rgb() with none or an hsl() between 8-bit steps has no float serialization: web writes its 8-bit colour, so web refuses it too.
@@ -251,8 +255,8 @@ describe('animation analysis', () => {
     expect(mixes(compile('.a { background-color: hsl(120 100% 25%); transition: background-color 1s; } .a.on { background-color: black; }'))).toEqual(['all']);
   });
 
-  it('refuses an oklab-mixed colour transition on both native targets, android included', () => {
-    const out = createProjectWith({ projectId: 'test', targets: { ios: { minimum: '15.0' }, android: { minSdk: 31 }, web: {} } }, { faults: NO_FAULTS, profiles: 'derive', direction: 'ltr' }).compile(stated('.a { background-color: oklch(62.3% 0.214 259.815); transition: background-color 1s; } .a.on { background-color: oklch(79.5% 0.184 86.047); }'));
+  it('refuses an oklab-mixed colour transition beside a legacy colour on both native targets, android included', () => {
+    const out = createProjectWith({ projectId: 'test', targets: { ios: { minimum: '15.0' }, android: { minSdk: 31 }, web: {} } }, { faults: NO_FAULTS, profiles: 'derive', direction: 'ltr' }).compile(stated('.a { background-color: oklch(62.3% 0.214 259.815); transition: background-color 1s; } .a.on { background-color: white; }'));
     expect(out.diagnostics.filter((d) => d.message.includes('mixes in oklab')).map((d) => d.target).sort()).toEqual(['android', 'ios']);
   });
 

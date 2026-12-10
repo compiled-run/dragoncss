@@ -67,7 +67,7 @@ describe('lowerAnimProgram', () => {
     );
     expect(p.animations.map((a) => [a.node, a.lists.map((l) => l?.map((e) => [e.name, e.paused, e.duration, e.iterations]))])).toEqual([['a', [[['k', true, 2, Infinity]], [['k', false, 2, Infinity]]]]]);
     expect(p.keyframes).toEqual([{ name: 'k', blocks: [
-      { offsets: [0], easing: null, values: [{ property: 'color', value: { kind: 'color', r: 1, g: 2, b: 3, alpha: 1 } }] },
+      { offsets: [0], easing: null, values: [{ property: 'color', value: { kind: 'color', r: 1, g: 2, b: 3, alpha: 1, oklab: false, okL: 0.0823080986738205, okA: -0.003922387957572937, okB: -0.007009029388427734, css: '' } }] },
       { offsets: [0.5], easing: expect.objectContaining({ text: 'ease-in' }), values: [{ property: 'width', value: { kind: 'length', px: 32, percent: 0, calc: false } }] },
     ] }]);
     // Every border colour computes to currentcolor here (its initial value), so each follows the animated colour.
