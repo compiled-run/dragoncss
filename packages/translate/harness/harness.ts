@@ -216,7 +216,8 @@ type JsonObj = { readonly kind: 'obj'; readonly keys: readonly string[]; readonl
 type JsonValue = JsonNull | JsonBool | JsonNum | JsonStr | JsonArr | JsonObj;
 
 /** `scanJson`'s flat reading of a JSON text and how far the reader has come in each of its lists. */
-type JsonRead = { readonly ops: readonly number[]; readonly strs: readonly string[]; readonly nums: readonly number[]; op: number; str: number; num: number };
+/** shared: each value an op 10 names, by the op where it starts, built once for every reading of the same ops. */
+type JsonRead = { readonly ops: readonly number[]; readonly strs: readonly string[]; readonly nums: readonly number[]; op: number; str: number; num: number; readonly shared: Map<string, JsonValue> };
 
 // ---------------------------------------------------------------- a page session: what one page's layouts keep between calls
 
@@ -228,6 +229,8 @@ type JsonRead = { readonly ops: readonly number[]; readonly strs: readonly strin
 type JsonGen = {
   readonly made: Map<string, Map<JsonValue, JsonValue>>;
   readonly boxes: Map<JsonValue, LayoutBox | ControlBox>;
+  /** Each style decoded, by its JSON node: a plan shares one node among the boxes with equal styles (plan-scan.ts op 10). */
+  readonly styles: Map<JsonValue, LayoutStyle>;
   readonly ids: Map<JsonValue, Map<string, boolean>>;
   readonly leaves: Map<JsonValue, Map<string, boolean>>;
   readonly grouped: Map<string, JsonValue>;
@@ -256,7 +259,7 @@ type RowCopy = {
 type JsonKeep = { now: JsonGen; last: JsonGen };
 
 function newJsonGen(): JsonGen {
-  return { made: new Map(), boxes: new Map(), ids: new Map(), leaves: new Map(), grouped: new Map(), assignments: new Map(), found: new Map(), indexes: new Map(), rowCopies: new Map(), boxCount: 0 };
+  return { made: new Map(), boxes: new Map(), styles: new Map(), ids: new Map(), leaves: new Map(), grouped: new Map(), assignments: new Map(), found: new Map(), indexes: new Map(), rowCopies: new Map(), boxCount: 0 };
 }
 
 function newJsonKeep(): JsonKeep {
@@ -449,9 +452,36 @@ function readStr(r: JsonRead): string {
   return s;
 }
 
-/** One value of a flat reading (ops 0 null, 1 true, 2 false, 3 number, 4 string, 5 array, 7 object; 6 and 8 end them). */
+/** An op 10's three numbers: where the value it names starts (op, string and number positions), before the op 10 itself. */
+function sharedPlace(r: JsonRead, at: number): readonly number[] {
+  const place: number[] = [];
+  for (let i = 0; i < 3; i++) {
+    const n = r.nums[r.num];
+    if (n === undefined) return fail('the JSON reading ended early');
+    r.num++;
+    place.push(n);
+  }
+  if (!Number.isInteger(place[0] as number) || (place[0] as number) < 0 || (place[0] as number) >= at) fail(`the JSON reading names a shared value at op ${place[0] as number}, not before op ${at}`);
+  return place;
+}
+
+/**
+ * One value of a flat reading (ops 0 null, 1 true, 2 false, 3 number, 4 string, 5 array, 7 object; 6 and 8 end them; 10 a value
+ * read earlier in the same ops, built once: plan-scan.ts writes each repeated value without an id once).
+ */
 function readValue(r: JsonRead): JsonValue {
+  const at = r.op;
   const op = readOp(r);
+  if (op === 10) {
+    const place = sharedPlace(r, at);
+    const key = `${place[0] as number}`;
+    const had = r.shared.get(key);
+    if (had !== undefined) return had;
+    const from: JsonRead = { ops: r.ops, strs: r.strs, nums: r.nums, op: place[0] as number, str: place[1] as number, num: place[2] as number, shared: r.shared };
+    const v = readValue(from);
+    r.shared.set(key, v);
+    return v;
+  }
   if (op === 0) return { kind: 'null' };
   if (op === 1) return { kind: 'bool', flag: true };
   if (op === 2) return { kind: 'bool', flag: false };
@@ -492,7 +522,7 @@ function readValue(r: JsonRead): JsonValue {
 export function parseJson(text: string): JsonValue {
   const strs: string[] = [];
   const nums: number[] = [];
-  const r: JsonRead = { ops: scanJson(text, strs, nums), strs, nums, op: 0, str: 0, num: 0 };
+  const r: JsonRead = { ops: scanJson(text, strs, nums), strs, nums, op: 0, str: 0, num: 0, shared: new Map<string, JsonValue>() };
   const v = readValue(r);
   if (r.op < r.ops.length) readOp(r);
   return v;
@@ -1297,13 +1327,24 @@ function decodeControl(o: JsonObj, path: string, keep: JsonKeep | null): Control
     kind: 'control',
     id: str(field(o, 'id', path), `${path}.id`),
     boxType: lit(field(o, 'boxType', path), ['element', 'anonymous'], `${path}.boxType`) as BoxType,
-    style: decodeStyle(field(o, 'style', path), `${path}.style`),
+    style: keptStyle(keep, field(o, 'style', path), `${path}.style`),
     control: controlKind(field(o, 'control', path), `${path}.control`),
     strut: decodeStrutField(o, path),
     children,
   };
   if (keep !== null) keepBox(keep, o, box);
   return box;
+}
+
+/** decodeStyle, kept by the style's JSON node since the last turn or before it. */
+function keptStyle(keep: JsonKeep | null, v: JsonValue, path: string): LayoutStyle {
+  if (keep === null) return decodeStyle(v, path);
+  const now = keep.now.styles.get(v);
+  if (now !== undefined) return now;
+  const before = keep.last.styles.get(v);
+  const made = before !== undefined ? before : decodeStyle(v, path);
+  keep.now.styles.set(v, made);
+  return made;
 }
 
 function decodeBox(o: JsonObj, path: string, keep: JsonKeep | null): LayoutBox {
@@ -1316,7 +1357,7 @@ function decodeBox(o: JsonObj, path: string, keep: JsonKeep | null): LayoutBox {
     kind: 'box',
     id: str(field(o, 'id', path), `${path}.id`),
     boxType: lit(field(o, 'boxType', path), ['element', 'anonymous', 'block-in-inline'], `${path}.boxType`) as BoxType,
-    style: decodeStyle(field(o, 'style', path), `${path}.style`),
+    style: keptStyle(keep, field(o, 'style', path), `${path}.style`),
     strut: decodeStrutField(o, path),
     marker: marker.kind === 'null' ? null : decodeMarker(marker, `${path}.marker`),
     children,
@@ -4441,7 +4482,7 @@ type PlanPlaces = { readonly list: readonly number[]; at: number };
 function planFromReading(ops: number[], strs: string[], nums: number[], places: PlanPlaces | null): ParsedMarklessPlan {
   const lazy = new Map<string, PlanItems>();
   try {
-    const r: JsonRead = { ops, strs, nums, op: 0, str: 0, num: 0 };
+    const r: JsonRead = { ops, strs, nums, op: 0, str: 0, num: 0, shared: new Map<string, JsonValue>() };
     const v = peekOp(r) === 7 ? readPlanTop(r, lazy, places) : readValue(r);
     if (r.op < r.ops.length) readOp(r);
     return { plan: v, fault: '', lazy, whole: new Map<string, JsonValue>() };
@@ -4505,8 +4546,13 @@ function readPlanTop(r: JsonRead, lazy: Map<string, PlanItems>, places: PlanPlac
 
 /** Passes over one value of a flat reading, failing where readValue would fail on it, building nothing. */
 function skipValue(r: JsonRead): void {
+  const at = r.op;
   const op = readOp(r);
   if (op === 0 || op === 1 || op === 2) return;
+  if (op === 10) {
+    sharedPlace(r, at);
+    return;
+  }
   if (op === 3) {
     if (r.num >= r.nums.length) fail('the JSON reading ended early');
     r.num++;
@@ -4541,7 +4587,7 @@ function planItem(items: PlanItems, i: number): JsonValue {
   const key = `${i}`;
   const had = items.made.get(key);
   if (had !== undefined) return had;
-  const r: JsonRead = { ops: items.r.ops, strs: items.r.strs, nums: items.r.nums, op: items.ops[i] as number, str: items.strs[i] as number, num: items.nums[i] as number };
+  const r: JsonRead = { ops: items.r.ops, strs: items.r.strs, nums: items.r.nums, op: items.ops[i] as number, str: items.strs[i] as number, num: items.nums[i] as number, shared: items.r.shared };
   const v = readValue(r);
   items.made.set(key, v);
   return v;
