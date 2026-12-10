@@ -187,7 +187,7 @@ export function valueText(v: CssValue): string {
     case 'position':
       return `${cssNumber(v.x.value)}${v.x.unit} ${cssNumber(v.y.value)}${v.y.unit}`;
     case 'other':
-      return v.text;
+      return v.web ?? v.text;
   }
 }
 

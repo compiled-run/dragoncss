@@ -18,6 +18,8 @@ export const SHADOW: readonly FixtureSpec[] = [
   both('shadow-webkit-alias'),
   both('shadow-transform'),
   both('shadow-transform-order'),
+  // COL4 shadow colours: a color-mix() ring (Tailwind's), oklch(), lab(), currentcolor of an oklch() color, and a mixed list.
+  both('shadow-color-mix'),
   both('shadow-positioned'),
   both('calib-shadow-blur'),
   both('calib-shadow-colors'),

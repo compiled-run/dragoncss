@@ -8,7 +8,7 @@ import { authored, diagnostic } from '../../diagnostics/catalogue.ts';
 import type { Span } from '../../types.ts';
 import { list, spanOf } from '../ast.ts';
 import type { Rgba8 } from '../color.ts';
-import { parseColorNode, serializeColor } from '../color.ts';
+import { parseColorValue, serializeColor } from '../color.ts';
 import type { PropertyAspect } from '../properties.ts';
 import type { LonghandValue, ParsedValue } from '../stylesheet.ts';
 import { normalizeUnit, unitEntry } from '../units.ts';
@@ -34,6 +34,9 @@ export type ShadowLength = { readonly value: number; readonly unit: string };
 /** One shadow: its colour (channels, or currentcolor until computed), the four lengths and whether it is inset. */
 export type Shadow = {
   readonly color: Rgba8 | 'currentcolor';
+  /** A COL4 colour's computed serialization and its exact one (nine digits), as a color value carries them. */
+  readonly css?: string;
+  readonly web?: string;
   readonly x: ShadowLength;
   readonly y: ShadowLength;
   readonly blur: ShadowLength;
@@ -59,13 +62,17 @@ function numberText(n: number): string {
 const lengthText = (l: ShadowLength): string => `${numberText(l.value)}${l.unit}`;
 
 /** The text of a shadow list in Chrome's computed order; withSpread false leaves the spread out, as Chrome serializes text-shadow. */
-export function shadowListText(shadows: readonly Shadow[], withSpread = true): string {
-  return shadows.map((s) => `${s.color === 'currentcolor' ? 'currentcolor' : serializeColor(s.color)} ${lengthText(s.x)} ${lengthText(s.y)} ${lengthText(s.blur)}${withSpread ? ` ${lengthText(s.spread)}` : ''}${s.inset ? ' inset' : ''}`).join(', ');
+export function shadowListText(shadows: readonly Shadow[], withSpread = true, exact = false): string {
+  const colorText = (s: Shadow): string => (s.color === 'currentcolor' ? 'currentcolor' : ((exact ? s.web : undefined) ?? s.css ?? serializeColor(s.color)));
+  return shadows.map((s) => `${colorText(s)} ${lengthText(s.x)} ${lengthText(s.y)} ${lengthText(s.blur)}${withSpread ? ` ${lengthText(s.spread)}` : ''}${s.inset ? ' inset' : ''}`).join(', ');
 }
 
 /** The CssValue of a shadow list (none for an empty list). */
 export function shadowValue(shadows: readonly Shadow[], withSpread = true): CssValue {
-  return shadows.length === 0 ? { kind: 'keyword', value: 'none' } : { kind: 'other', type: SHADOW_LIST, text: shadowListText(shadows, withSpread) };
+  if (shadows.length === 0) return { kind: 'keyword', value: 'none' };
+  // text is Chrome's computed list; web holds each COL4 colour exactly, for the web output and for reading the list back.
+  const exact = shadows.some((s) => s.web !== undefined);
+  return { kind: 'other', type: SHADOW_LIST, text: shadowListText(shadows, withSpread), ...(exact ? { web: shadowListText(shadows, withSpread, true) } : {}) };
 }
 
 type Read = { readonly ok: Shadow[] } | { readonly refused: ParsedValue } | { readonly invalid: string };
@@ -99,6 +106,7 @@ export function readShadows(tokens: readonly CssNode[], base: Span): Read {
   const out: Shadow[] = [];
   for (const item of items) {
     let color: Rgba8 | 'currentcolor' | null = null;
+    let texts: { readonly css?: string; readonly web?: string } = {};
     let inset = false;
     const lengths: ShadowLength[] = [];
     let lengthsDone = false;
@@ -118,16 +126,17 @@ export function readShadows(tokens: readonly CssNode[], base: Span): Read {
       }
       // none is a whole value, never part of a shadow (Chrome drops "1px 1px, none").
       if (t.type === 'Identifier' && String(t['name']).toLowerCase() === 'none') return { invalid: 'none is not a shadow in a list' };
-      const c = parseColorNode(t);
+      const c = parseColorValue(t);
       if (!c.ok) return refuse(t, `box-shadow: ${generate(t)} is unsupported: ${c.reason}`, COLOR_FIX);
       if (color !== null) return { invalid: 'a shadow has at most one colour' };
       color = c.kind === 'keyword' ? (c.keyword === 'currentcolor' ? 'currentcolor' : { r: 0, g: 0, b: 0, alpha: 0 }) : c.value;
+      texts = c.kind === 'keyword' ? {} : { ...(c.css === undefined ? {} : { css: c.css }), ...(c.web === undefined ? {} : { web: c.web }) };
       if (lengths.length > 0) lengthsDone = true;
     }
     if (lengths.length < 2 || lengths.length > 4) return { invalid: 'a shadow has two to four lengths' };
     const [x, y, blur = ZERO, spread = ZERO] = lengths as [ShadowLength, ShadowLength, ShadowLength?, ShadowLength?];
     if (blur.value < 0) return { invalid: 'a shadow blur may not be negative' };
-    out.push({ color: color ?? 'currentcolor', x, y, blur, spread, inset });
+    out.push({ color: color ?? 'currentcolor', ...texts, x, y, blur, spread, inset });
   }
   return { ok: out };
 }
@@ -136,8 +145,9 @@ export function readShadows(tokens: readonly CssNode[], base: Span): Read {
 export function shadowsOf(v: CssValue): readonly Shadow[] | null {
   if (v.kind === 'keyword' && v.value === 'none') return [];
   if (v.kind !== 'other' || v.type !== SHADOW_LIST) return null;
-  const node = parse(v.text, { context: 'value' });
-  const r = readShadows(list(node, 'children').filter((n) => n.type !== 'WhiteSpace'), { source: { uri: 'dragon-computed://box-shadow', revision: 'computed', hash: 'sha256:0' }, start: 0, end: v.text.length });
+  const text = v.web ?? v.text;
+  const node = parse(text, { context: 'value' });
+  const r = readShadows(list(node, 'children').filter((n) => n.type !== 'WhiteSpace'), { source: { uri: 'dragon-computed://box-shadow', revision: 'computed', hash: 'sha256:0' }, start: 0, end: text.length });
   if (!('ok' in r)) throw new Error(`box-shadow ${JSON.stringify(v.text)} does not read back as a shadow list`);
   return r.ok;
 }

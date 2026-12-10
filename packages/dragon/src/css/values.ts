@@ -26,7 +26,7 @@ export type CssValue =
    * serialization when it is not rgb()/rgba() of value (the COL4 colour functions: color-mix(), relative colours, lab() and so on).
    */
   | { readonly kind: 'color'; readonly value: Rgba8; readonly syntax: ColorSyntax; readonly css?: string; readonly web?: string; readonly oklab?: true; readonly fractional?: true }
-  | { readonly kind: 'other'; readonly type: string; readonly text: string };
+  | { readonly kind: 'other'; readonly type: string; readonly text: string; readonly web?: string };
 
 /** One computed <position> axis: px or a percentage of the free space. */
 export type PositionOffset = { readonly unit: 'px' | '%'; readonly value: number };
