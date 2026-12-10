@@ -13,7 +13,7 @@ import type { TransformOp } from '../src/rt-interpolate.ts';
 import { opacityAlpha8 } from '../src/paint.ts';
 
 const SQUARE = [0, 0, 0, 0, 0, 0, 0, 0];
-const shadow = (o: Partial<ShadowInput>): ShadowInput => ({ inset: false, x: 0, y: 0, blur: 0, spread: 0, r: 0, g: 0, b: 0, a: 255, ...o });
+const shadow = (o: Partial<ShadowInput>): ShadowInput => ({ inset: false, x: 0, y: 0, blur: 0, spread: 0, r: 0, g: 0, b: 0, a: 255, wide: false, ...o });
 const px = (l: ShadowLayer, x: number, y: number): number[] => {
   const i = 4 * ((y - l.top) * (l.right - l.left) + (x - l.left));
   return Array.from(l.rgba.slice(i, i + 4));
@@ -137,6 +137,29 @@ function chromeOver(layers: readonly ShadowLayer[], back: readonly number[], x: 
   }
   return d;
 }
+
+describe('paint-shadow: a colour outside sRGB', () => {
+  it('blits through the raster pipeline lerp, each channel colour x coverage / 255 rounded, where the legacy blit floors', () => {
+    const blue = { x: 2, y: 2, blur: 6, r: 43, g: 127, b: 255 };
+    const wide = outerShadowLayer(4, 4, 24, 20, SQUARE, true, [shadow({ ...blue, wide: true })], 2, NO_SHADOW_FAULTS);
+    const legacy = outerShadowLayer(4, 4, 24, 20, SQUARE, true, [shadow(blue)], 2, NO_SHADOW_FAULTS);
+    let partial = 0;
+    let differ = 0;
+    for (let y = wide.top; y < wide.bottom; y++) for (let x = wide.left; x < wide.right; x++) {
+      const [r, g, b, c] = px(wide, x, y) as [number, number, number, number];
+      if (c === 0 || c === 255) continue;
+      partial++;
+      expect([r, g, b], `${x},${y}`).toEqual([43, 127, 255].map((v) => Math.round((v * c) / 255)));
+      if (px(legacy, x, y).some((v, k) => v !== [r, g, b, c][k])) differ++;
+    }
+    expect(partial).toBeGreaterThan(100);
+    expect(differ).toBeGreaterThan(0);
+  });
+
+  it('refuses a translucent one, which the colour parse refuses before it', () => {
+    expect(() => outerShadowLayer(4, 4, 24, 20, SQUARE, true, [shadow({ blur: 4, b: 255, a: 128, wide: true })], 2, NO_SHADOW_FAULTS)).toThrow(/outside sRGB is opaque, not alpha 128/);
+  });
+});
 
 describe('paint-shadow: the device layers over a backdrop', () => {
   it('rounds the platform composite to nearest, never on a tie', () => {

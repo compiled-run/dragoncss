@@ -37,6 +37,8 @@ export type Shadow = {
   /** A COL4 colour's computed serialization and its exact one (nine digits), as a color value carries them. */
   readonly css?: string;
   readonly web?: string;
+  /** The colour's sRGB lies outside [0, 1] (ColorParse wide): Skia blits it through its raster pipeline. */
+  readonly wide?: true;
   readonly x: ShadowLength;
   readonly y: ShadowLength;
   readonly blur: ShadowLength;
@@ -106,7 +108,7 @@ export function readShadows(tokens: readonly CssNode[], base: Span): Read {
   const out: Shadow[] = [];
   for (const item of items) {
     let color: Rgba8 | 'currentcolor' | null = null;
-    let texts: { readonly css?: string; readonly web?: string } = {};
+    let texts: { readonly css?: string; readonly web?: string; readonly wide?: true } = {};
     let inset = false;
     const lengths: ShadowLength[] = [];
     let lengthsDone = false;
@@ -130,7 +132,7 @@ export function readShadows(tokens: readonly CssNode[], base: Span): Read {
       if (!c.ok) return refuse(t, `box-shadow: ${generate(t)} is unsupported: ${c.reason}`, COLOR_FIX);
       if (color !== null) return { invalid: 'a shadow has at most one colour' };
       color = c.kind === 'keyword' ? (c.keyword === 'currentcolor' ? 'currentcolor' : { r: 0, g: 0, b: 0, alpha: 0 }) : c.value;
-      texts = c.kind === 'keyword' ? {} : { ...(c.css === undefined ? {} : { css: c.css }), ...(c.web === undefined ? {} : { web: c.web }) };
+      texts = c.kind === 'keyword' ? {} : { ...(c.css === undefined ? {} : { css: c.css }), ...(c.web === undefined ? {} : { web: c.web }), ...(c.wide === undefined ? {} : { wide: c.wide }) };
       if (lengths.length > 0) lengthsDone = true;
     }
     if (lengths.length < 2 || lengths.length > 4) return { invalid: 'a shadow has two to four lengths' };

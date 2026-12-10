@@ -30,7 +30,7 @@ import type { DrawnShadow, InkText } from './text-shadow-apart.ts';
 import { GENERIC, MeetCheck, parentsOf, reachOf } from './text-shadow-apart.ts';
 
 /** One text shadow as the native targets draw it: css px lengths at zoom 1 and an sRGB RGBA8 colour. */
-export type TextShadowValue = { readonly x: number; readonly y: number; readonly blur: number; readonly color: Rgba8 };
+export type TextShadowValue = { readonly x: number; readonly y: number; readonly blur: number; readonly color: Rgba8; readonly wide: boolean };
 
 const NATIVE = ['ios', 'android'];
 
@@ -147,7 +147,7 @@ function maskWork(shadows: readonly Shadow[], text: ResolvedText): number | stri
 export function textShadowValues(shadows: readonly Shadow[], address: string): TextShadowValue[] {
   return shadows.map((s) => {
     if (s.color === 'currentcolor' || s.x.unit !== 'px' || s.y.unit !== 'px' || s.blur.unit !== 'px') throw new Error(`${address}: a text shadow the checks refuse reached the native program`);
-    return { x: s.x.value, y: s.y.value, blur: s.blur.value, color: s.color };
+    return { x: s.x.value, y: s.y.value, blur: s.blur.value, color: s.color, wide: s.wide === true };
   });
 }
 

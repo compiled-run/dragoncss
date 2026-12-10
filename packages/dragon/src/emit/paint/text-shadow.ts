@@ -24,7 +24,7 @@ const num = (v: number, what: string): string => {
 function shadowLits(text: string, shadows: TextShadowEntry['shadows']): string[] {
   return shadows.map((s) => {
     const w = `${text} shadow`;
-    return `ShadowInput(false, ${num(s.x, w)}, ${num(s.y, w)}, ${num(s.blur, w)}, 0.0, ${num(s.color.r, w)}, ${num(s.color.g, w)}, ${num(s.color.b, w)}, ${num(s.color.alpha, w)})`;
+    return `ShadowInput(false, ${num(s.x, w)}, ${num(s.y, w)}, ${num(s.blur, w)}, 0.0, ${num(s.color.r, w)}, ${num(s.color.g, w)}, ${num(s.color.b, w)}, ${num(s.color.alpha, w)}, ${s.wide ? 'true' : 'false'})`;
   });
 }
 
