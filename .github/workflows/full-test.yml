@@ -345,6 +345,9 @@ jobs:
       # The Markless exports measure Android's system fonts out of the SDK's emulator system image, which macOS runners lack.
       - name: The Android system image the system fonts are read from
         run: bash scripts/android-system-image.sh
+      # The machine's first system-font work, out of the first system-font test's 120 s: 11 to 160 s on a fresh hosted VM.
+      - name: System fonts ready
+        run: node --conditions=dragon-internal scripts/system-fonts-ready.ts
       - name: vitest run (every other file, shard ${{ matrix.shard }}/${{ needs.resolve.outputs.chrome_count }})
         run: |
           set -o pipefail
