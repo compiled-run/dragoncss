@@ -6,6 +6,7 @@ import { INTERACTION_FORCED } from './fixture-groups/interaction.ts';
 import { fixtureInput } from './cases.ts';
 import { fontMapOf, withFontMapAssets } from './fixture-groups/fonts.ts';
 import { PROJECT_ID } from './fixture-reader.ts';
+import { recentCompiles } from './recent-compiles.ts';
 import type { FixtureSpec } from './fixtures.ts';
 import { ENVIRONMENT } from './fixtures.ts';
 import { REFERENCE_PLATFORM } from './platform.ts';
@@ -25,17 +26,17 @@ export function nativeCompile(spec: FixtureSpec, direction: Environment['directi
   return project.compile(fonts === undefined ? fixtureInput(spec) : withFontMapAssets(fixtureInput(spec), fonts));
 }
 
+/** The compiles nativeCompileShared keeps for the rest of a process that reads compiles once (readCompilesOnce). */
 const compiles = new Map<string, Compiled<'ios' | 'android'>>();
 
-/** nativeCompile, once per fixture and direction in a process: nativeCases, engineCases and forcedDeviceCases share it. */
+const recent = recentCompiles<Compiled<'ios' | 'android'>>();
+
+/** nativeCompile, once per fixture and direction in a process (after boundCompiles, once per walk): every caller shares it. */
 export function nativeCompileOnce(spec: FixtureSpec, direction: Environment['direction']): Compiled<'ios' | 'android'> {
   const key = `${spec.id}\0${direction}`;
-  let c = compiles.get(key);
-  if (c === undefined) {
-    c = nativeCompile(spec, direction);
-    compiles.set(key, c);
-  }
-  return c;
+  const kept = compiles.get(key);
+  if (kept !== undefined) return kept;
+  return recent(key, () => nativeCompile(spec, direction));
 }
 
 const interactive = new Map<string, boolean>();

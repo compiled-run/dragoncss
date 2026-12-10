@@ -17,6 +17,7 @@ import type { DeviceRun, LaneFault, LanesFile } from '../lanes.ts';
 import { casesNotRun, checkLaneParity, fileStatusProblems, LANE_FAULTS, LANES_JSON, lanesFile, laneSources, notPassed, plantLaneFault, readLanesFile, referenceProof, runHostLane, evidenceBehind, staleCovers, staleLanes, translateNative, writeLanesFile } from '../lanes.ts';
 import { buildAndroid, buildIos, compileIosCases } from '../native-host.ts';
 import { repoPath } from '../paths.ts';
+import { boundCompiles } from '../recent-compiles.ts';
 import type { NativeTarget } from '../targets.ts';
 import { nativeTargets } from '../targets.ts';
 import type { HostRun } from '../lanes.ts';
@@ -64,6 +65,8 @@ if (runDevice) {
   }
 }
 
+// The host round's device cases, hit facts and reference proof, each fixture's compile kept, outgrew the xcode-27 runner's heap.
+boundCompiles();
 const targets = nativeTargets();
 const sources = laneSources();
 const problems = checkLaneParity(targets, sources);

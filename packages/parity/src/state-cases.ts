@@ -249,7 +249,7 @@ export function stateEmits(target: NativeTarget): StateEmit[] {
       id: g.id,
       fixture: g.spec.id,
       direction: g.direction,
-      compilerDigest: first.compiled.digest,
+      compilerDigest: first.digest,
       viewport,
       program: sp,
       scripts: deriveScripts(g, sp).map((s) => ({

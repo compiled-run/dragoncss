@@ -42,7 +42,7 @@ export function interactionGroups(): readonly InteractionGroup[] {
     }
     g.cases.push(n);
   }
-  groups = out.filter((g) => g.cases.some((n) => (interactionPartitionOf(n.compiled, n.case.assignment)?.states.length ?? 0) > 0));
+  groups = out.filter((g) => g.cases.some((n) => n.interactionStates() > 0));
   return groups;
 }
 
@@ -65,7 +65,7 @@ export function interactionCandidates(): NativeCase[] {
 /** The level inputs of a group for a backend, one per case. */
 export function levelInputs(g: InteractionGroup, backend: NativeBackend): InteractionLevelInput[] {
   return g.cases.map((n) => {
-    const l = interactionLevelInput(n.compiled, n.case.assignment, backend);
+    const l = interactionLevelInput(n.compile(), n.case.assignment, backend);
     if (typeof l === 'string') throw new Error(`${n.case.id}: no interaction level: ${l}`);
     return l;
   });
@@ -94,7 +94,7 @@ export function groupHit(g: InteractionGroup, inputs: readonly InteractionLevelI
     const n = g.cases[app] as NativeCase;
     const key = state < 0 ? null : (inputs[app] as InteractionLevelInput).partition.states[state]?.key;
     if (key === undefined) throw new Error(`${n.case.id}: no interaction state ${state}`);
-    const facts = hitFacts(n.compiled, n.case.assignment, key);
+    const facts = hitFacts(n.compile(), n.case.assignment, key);
     if (facts === null) throw new Error(`${n.case.id}: no hit facts for interaction state ${state}`);
     const t = programHitTable(program, facts, n.case.environment.viewport, dpr);
     const built = { ids: t.ids, prepared: prepareHit(t.nodes, { ignorePointerEventsNone: false, reversedOrder: false }) };

@@ -15,8 +15,8 @@ import { profilePending } from '../profile-pending.ts';
 // A case waiting on its iOS support-profile rows (profile-pending.ts) writes no vector this round; any other refusal or a failing
 // case still stops the run.
 const pending = new Set<string>();
-// A fixture at a time, its compile dropped after its cases and their vectors staged: keeping every fixture's compile (the pending
-// check's enforcedCompile cache) and every outcome for the whole run outgrew the regen's 2 GB heap.
+// A fixture at a time, its compile dropped after its cases and their vectors staged: keeping every fixture's compile and every
+// outcome for the whole run outgrew the regen's 2 GB heap.
 const staging = repoPath('node_modules/.cache/dpr-vectors-staging');
 rmSync(staging, { recursive: true, force: true });
 const stage = (target: string, text: string): void => {

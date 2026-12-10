@@ -27,6 +27,7 @@ import { fontDataUrl } from './font-reference.ts';
 import { REFERENCE_PLATFORM } from './platform.ts';
 import { breakProblems, expectedFacesOf, faceCheck, isShapedInput, joinHyphenRects, liveChromeBreaks } from './text-latin-run.ts';
 import { referenceShapedMeasurer } from './text-shaper-host.ts';
+import { recentCompiles } from './recent-compiles.ts';
 import { authoredModel } from './render.ts';
 import type { TreeExpectation } from './tree-fixture.ts';
 import { readTreeExpectation } from './tree-fixture.ts';
@@ -119,17 +120,11 @@ export function fixtureCompileInput(spec: FixtureSpec): FrontEndResult {
   return fonts === undefined ? fixtureInput(spec) : withFontMapAssets(fixtureInput(spec), fonts);
 }
 
-const enforcedCompiles = new Map<string, Compiled<'ios' | 'web'>>();
+const enforcedCompiles = recentCompiles<Compiled<'ios' | 'web'>>();
 
-/** compileFixture(spec, NO_FAULTS, 'enforce', direction).compiled, compiled once per fixture and direction in this process. */
+/** compileFixture(spec, NO_FAULTS, 'enforce', direction).compiled, once per fixture and direction in a process (recentCompiles). */
 export function enforcedCompile(spec: FixtureSpec, direction: Direction): Compiled<'ios' | 'web'> {
-  const key = `${spec.id} ${direction}`;
-  let c = enforcedCompiles.get(key);
-  if (c === undefined) {
-    c = compileFixture(spec, NO_FAULTS, 'enforce', direction).compiled;
-    enforcedCompiles.set(key, c);
-  }
-  return c;
+  return enforcedCompiles(`${spec.id} ${direction}`, () => compileFixture(spec, NO_FAULTS, 'enforce', direction).compiled);
 }
 
 /** runtimeLayout: the build-time layout a runtimeSrc img is proven with (REPL-r1), the lanes' own unless a plant replaces it. */

@@ -43,6 +43,11 @@ describe("an option's box-sizing", () => {
     expect(errors(page('* { box-sizing: border-box; }')).filter((m) => m.includes('<option>'))).toEqual([]);
   });
 
+  it("compiles an option's margin, padding and border, as Tailwind's preflight sets them, which change no pixel (option-box.test.ts)", () => {
+    expect(errors(page('*, ::after, ::before { box-sizing: border-box; border: 0 solid; margin: 0; padding: 0; }')).filter((m) => m.includes('<option>'))).toEqual([]);
+    expect(errors(page('option { margin: 10px 20px; padding: 12px 30px; border: 4px solid #f00; }')).filter((m) => m.includes('<option>'))).toEqual([]);
+  });
+
   it('keeps every other option style refused', () => {
     expect(errors(page('option { color: #c00; }'))).toContainEqual(expect.stringMatching(/^color on <option> o1 is not supported/));
   });

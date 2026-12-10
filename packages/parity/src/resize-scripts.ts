@@ -10,8 +10,7 @@ import type { MediaDevice, NativeBackend, NativeProgram, ScriptStep, StateEmit }
 import { expectedDigest, expectedDump, nativeBandOfViewport, nativeBandPrograms, nativeBands } from 'dragon';
 import type { CaseReference, ScriptCase } from './device-lanes.ts';
 import type { Size } from './fixture-groups/media-runtime.ts';
-import type { NativeCase } from './native-host.ts';
-import { BACKEND_OF, engineBoxes, expectedEngine } from './native-host.ts';
+import { BACKEND_OF, engineBoxes, expectedEngine, nativeCase } from './native-host.ts';
 import { casePoints } from './pixel-reference.ts';
 import type { ResizeCase } from './resize-capture.ts';
 import { committedResize, committedResizePixels, deviceAt, resizeCases, resizeProgram, scriptPoints } from './resize-capture.ts';
@@ -111,7 +110,7 @@ export function resizeScriptCases(target: NativeTarget): (ScriptCase & { readonl
     if (parity === undefined) throw new Error(`${c.id}: no parity case`);
     return resizePrefixes(c).map((p) => {
       // The case's own programs are the DPR 1 ones; every device check takes the programs of its DPR from the reference.
-      const n: NativeCase = { spec: c.spec, case: { ...parity, id: p.id, environment: { ...parity.environment, viewport: p.end } }, compiled: c.compiled, programs: p.programsAt(1) };
+      const n = nativeCase(c.spec, { ...parity, id: p.id, environment: { ...parity.environment, viewport: p.end } }, c.compiled, () => c.compiled, p.programsAt(1));
       return { script: n, end: n, reference: (dpr: number) => resizeReference(target, c, p, dpr) };
     });
   });

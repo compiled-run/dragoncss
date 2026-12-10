@@ -52,7 +52,7 @@ describe('the state programs of every tree fixture with states', () => {
     expect(() => runScript(sp, [{ kind: 'tap', x: 1, y: 1 }])).toThrow(/needs a tap handler/);
     // A tap dispatches through the hit table of the live program (the host half of RT-9 tap dispatch).
     const n = g.cases[sp.initial] as NativeCase;
-    const facts = hitFacts(n.compiled, n.case.assignment);
+    const facts = hitFacts(n.compile(), n.case.assignment);
     if (facts === null) throw new Error(`${n.case.id}: no hit facts`);
     const handler = (p: Parameters<NonNullable<Parameters<typeof runScript>[3]>>[0], _a: number, x: number, y: number): string | null => tapTarget(programHitTable(p, facts, n.case.environment.viewport, 1), x, y);
     // Every dump, not only the first: a tap is recorded with the next dump and adds no dump of its own.
