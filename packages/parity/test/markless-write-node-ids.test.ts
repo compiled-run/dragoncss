@@ -50,7 +50,7 @@ describe('node ids in the writes of the Markless style export', () => {
   // A Markless page cannot draw these in a real face yet, so their id fields are pinned on the writes themselves.
   it('renames the text leaves a text-shadow or text-decoration entry names', () => {
     const up = (id: string): string => `page/${id}`;
-    const shadow = { kind: 'text-shadow', entries: [{ text: 'm2:text0', shadows: [], under: [{ text: 'm3:text0', color: { r: 0, g: 0, b: 0, alpha: 255 }, shadows: [] }] }] } as const satisfies WriteKind;
+    const shadow = { kind: 'text-shadow', entries: [{ text: 'm2:text0', shadows: [], under: [{ text: 'm3:text0', color: { r: 0, g: 0, b: 0, alpha: 255 }, wide: false, shadows: [] }] }] } as const satisfies WriteKind;
     expect(renameWriteNodes(shadow, up).entries.map((e) => [e.text, e.under.map((u) => u.text)])).toEqual([['page/m2:text0', ['page/m3:text0']]]);
     const decoration = { kind: 'text-decoration', entries: [{ text: 'm2:text0', box: 'm4' }] } as unknown as WriteKind & { readonly kind: 'text-decoration' };
     expect(renameWriteNodes(decoration, up).entries.map((e) => [e.text, e.box])).toEqual([['page/m2:text0', 'page/m4']]);
