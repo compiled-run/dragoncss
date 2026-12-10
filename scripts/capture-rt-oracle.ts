@@ -565,6 +565,8 @@ async function captureAnim(): Promise<AnimCapture> {
     const cdp = await context.newCDPSession(page);
     await cdp.send('Animation.enable');
     await cdp.send('Animation.setPlaybackRate', { playbackRate: 0 });
+    // setContent writes into the open about:blank, whose timeline may already have run a frame; a new document starts frozen at 0.
+    await page.goto('about:blank');
     await page.setContent(`<!doctype html><html><head><style>${css.join('\n')}</style></head><body style="margin:0"></body></html>`);
     await page.evaluate(() => new Promise<void>((r) => requestAnimationFrame(() => requestAnimationFrame(() => r()))));
     return await page.evaluate(
