@@ -1,0 +1,161 @@
+{
+ "platform": "darwin-arm64",
+ "devicePixelRatio": 2.625,
+ "input": [
+  {
+   "id": "html",
+   "parent": null,
+   "x": 0,
+   "y": 0,
+   "width": 67200,
+   "height": 27216
+  },
+  {
+   "id": "body",
+   "parent": "html",
+   "x": 0,
+   "y": 0,
+   "width": 67200,
+   "height": 27216
+  },
+  {
+   "id": "stage",
+   "parent": "body",
+   "x": 0,
+   "y": 0,
+   "width": 67200,
+   "height": 27216
+  },
+  {
+   "id": "mix",
+   "parent": "stage",
+   "x": 3360,
+   "y": 3360,
+   "width": 11760,
+   "height": 7392
+  },
+  {
+   "id": "palette",
+   "parent": "stage",
+   "x": 20832,
+   "y": 3360,
+   "width": 11760,
+   "height": 7392
+  },
+  {
+   "id": "lab",
+   "parent": "stage",
+   "x": 38304,
+   "y": 3360,
+   "width": 11760,
+   "height": 7392
+  },
+  {
+   "id": "current",
+   "parent": "stage",
+   "x": 3360,
+   "y": 16464,
+   "width": 11760,
+   "height": 7392
+  },
+  {
+   "id": "drop",
+   "parent": "stage",
+   "x": 20832,
+   "y": 16464,
+   "width": 11760,
+   "height": 7392
+  },
+  {
+   "id": "both",
+   "parent": "stage",
+   "x": 38304,
+   "y": 16464,
+   "width": 11760,
+   "height": 7392
+  }
+ ],
+ "output": [
+  {
+   "id": "html",
+   "left": 0,
+   "top": 0,
+   "right": 1050,
+   "bottom": 425,
+   "width": 1050,
+   "height": 425
+  },
+  {
+   "id": "body",
+   "left": 0,
+   "top": 0,
+   "right": 1050,
+   "bottom": 425,
+   "width": 1050,
+   "height": 425
+  },
+  {
+   "id": "stage",
+   "left": 0,
+   "top": 0,
+   "right": 1050,
+   "bottom": 425,
+   "width": 1050,
+   "height": 425
+  },
+  {
+   "id": "mix",
+   "left": 53,
+   "top": 53,
+   "right": 236,
+   "bottom": 168,
+   "width": 183,
+   "height": 115
+  },
+  {
+   "id": "palette",
+   "left": 326,
+   "top": 53,
+   "right": 509,
+   "bottom": 168,
+   "width": 183,
+   "height": 115
+  },
+  {
+   "id": "lab",
+   "left": 599,
+   "top": 53,
+   "right": 782,
+   "bottom": 168,
+   "width": 183,
+   "height": 115
+  },
+  {
+   "id": "current",
+   "left": 53,
+   "top": 257,
+   "right": 236,
+   "bottom": 373,
+   "width": 183,
+   "height": 116
+  },
+  {
+   "id": "drop",
+   "left": 326,
+   "top": 257,
+   "right": 509,
+   "bottom": 373,
+   "width": 183,
+   "height": 116
+  },
+  {
+   "id": "both",
+   "left": 599,
+   "top": 257,
+   "right": 782,
+   "bottom": 373,
+   "width": 183,
+   "height": 116
+  }
+ ]
+}
