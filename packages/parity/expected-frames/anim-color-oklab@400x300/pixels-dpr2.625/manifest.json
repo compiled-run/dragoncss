@@ -10,7 +10,7 @@
  "samples": [
   {"k":0,"at":0,"width":1050,"height":788,"sha256":"a52da0e2cc8e7ef342f32d455800a1d985dc4b4181beb22c0e2f0cfa634bec21"},
   {"k":1,"at":0,"width":1050,"height":788,"sha256":"a52da0e2cc8e7ef342f32d455800a1d985dc4b4181beb22c0e2f0cfa634bec21"},
-  {"k":2,"at":1,"width":1050,"height":788,"sha256":"6767a9288526119fe1fbde1fcada4288166b16ac85c1c3a4cd84acd3c6d99e26"},
+  {"k":2,"at":1,"width":1050,"height":788,"sha256":"a52da0e2cc8e7ef342f32d455800a1d985dc4b4181beb22c0e2f0cfa634bec21"},
   {"k":4,"at":150,"width":1050,"height":788,"sha256":"86420fe6b1a2de2ac5cfef22c78d50981bc149b4af74c4759e8d63ebd4ec516a"},
   {"k":7,"at":301,"width":1050,"height":788,"sha256":"5ffeb0b1bb1f323d09e5f1fdea4133b0811e858548b5b796a3c281122d09b399"},
   {"k":9,"at":400,"width":1050,"height":788,"sha256":"5ffeb0b1bb1f323d09e5f1fdea4133b0811e858548b5b796a3c281122d09b399"},
