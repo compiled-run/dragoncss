@@ -7,8 +7,10 @@ import type { CssNode } from 'css-tree';
 import { authored, diagnostic } from '../../diagnostics/catalogue.ts';
 import type { Span } from '../../types.ts';
 import { list, spanOf } from '../ast.ts';
+import { chromeNumber } from '../chrome-number.ts';
 import type { Rgba8 } from '../color.ts';
 import { parseColorValue, serializeColor } from '../color.ts';
+import { foldAbsoluteLength, mathInvalidity, parseMath, V1_MATH_FUNCTIONS } from '../math.ts';
 import type { PropertyAspect } from '../properties.ts';
 import type { LonghandValue, ParsedValue } from '../stylesheet.ts';
 import { normalizeUnit, unitEntry } from '../units.ts';
@@ -79,9 +81,26 @@ export function shadowValue(shadows: readonly Shadow[], withSpread = true): CssV
 
 type Read = { readonly ok: Shadow[] } | { readonly refused: ParsedValue } | { readonly invalid: string };
 
-/** One shadow length token: a length in a unit with a build-time px value, or 0. */
+/** Chrome clamps a negative blur from a calculation to 0, where a negative blur length is invalid. */
+const FROM_CALC = new WeakSet<ShadowLength>();
+
+/** A calculation as a shadow length: folded to px as Chrome serializes it when it holds px and absolute lengths only. */
+function calcLength(t: CssNode, refuse: (t: CssNode, m: string, manual?: string) => Read): ShadowLength | Read {
+  const text = generate(t);
+  const invalid = mathInvalidity(text, 'length');
+  if (invalid !== null) return { invalid: `${text} is not a shadow length: ${invalid}` };
+  const parsed = parseMath(text, { type: 'length', percent: true });
+  const px = parsed.ok ? foldAbsoluteLength(parsed.node) : null;
+  if (px === null) return refuse(t, `box-shadow: ${text} is unsupported: ${parsed.ok ? 'a calculation in a shadow is supported over px and the absolute lengths only, not em, rem or a viewport unit' : parsed.reason} (PNT1)`);
+  const length: ShadowLength = { value: Number(chromeNumber(px)), unit: 'px' };
+  FROM_CALC.add(length);
+  return length;
+}
+
+/** One shadow length token: a length in a unit with a build-time px value, 0, or a calculation calcLength folds. */
 function lengthToken(t: CssNode, refuse: (t: CssNode, m: string, manual?: string) => Read): ShadowLength | Read | null {
   if (t.type === 'Number') return Number(t['value']) === 0 ? ZERO : { invalid: 'a shadow length other than 0 needs a unit' };
+  if (t.type === 'Function' && V1_MATH_FUNCTIONS.has(String(t['name']).toLowerCase())) return calcLength(t, refuse);
   if (t.type === 'Function' && !isColorFunction(t)) return refuse(t, `box-shadow: ${generate(t)} is unsupported: a calculation in a shadow is not supported (PNT1 takes lengths)`);
   if (t.type !== 'Dimension') return null;
   const unit = normalizeUnit(String(t['unit']));
@@ -136,7 +155,8 @@ export function readShadows(tokens: readonly CssNode[], base: Span): Read {
       if (lengths.length > 0) lengthsDone = true;
     }
     if (lengths.length < 2 || lengths.length > 4) return { invalid: 'a shadow has two to four lengths' };
-    const [x, y, blur = ZERO, spread = ZERO] = lengths as [ShadowLength, ShadowLength, ShadowLength?, ShadowLength?];
+    const [x, y, authoredBlur = ZERO, spread = ZERO] = lengths as [ShadowLength, ShadowLength, ShadowLength?, ShadowLength?];
+    const blur = authoredBlur.value < 0 && FROM_CALC.has(authoredBlur) ? ZERO : authoredBlur;
     if (blur.value < 0) return { invalid: 'a shadow blur may not be negative' };
     out.push({ color: color ?? 'currentcolor', ...texts, x, y, blur, spread, inset });
   }

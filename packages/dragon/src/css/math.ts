@@ -1283,6 +1283,12 @@ export function foldLength(n: MathNode, bases: FoldBases): number {
   return evaluateOperator(n.args.map((a) => foldLength(a, bases)), n.op);
 }
 
+/** A length calculation of px and the absolute units only, folded to px in double; null when it holds any other unit. */
+export function foldAbsoluteLength(n: MathNode): number | null {
+  const absolute = (m: MathNode): boolean => (isLit(m) ? m.unit === '' || pxPer(m.unit) !== null : m.args.every(absolute));
+  return absolute(n) ? foldLength(n, { em: 0, rem: 0, percent: 0 }) : null;
+}
+
 /** A constant number calculation, folded in double (Blink CSSMathFunctionValue::ComputeNumber). */
 export function foldNumber(n: MathNode): number {
   if (isLit(n)) return n.value;
