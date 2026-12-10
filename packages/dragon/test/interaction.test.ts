@@ -111,7 +111,7 @@ function serialize(root: ResolvedElement): string {
 
 /**
  * The fault-free resolution of each case under each state, serialized: the reference completenessFailures compares against. It
- * does not depend on the faults, so the completeness test and both plants share it rather than resolve every state three times.
+ * does not depend on the faults, so the completeness test and the plants share it rather than resolve every state three times.
  */
 const DIRECT = new Map<string, string>();
 
@@ -206,6 +206,13 @@ describe('interaction states: compile', () => {
     expect(combo.length).toBeGreaterThan(0);
     // Only combinations of two or more dimensions resolve wrongly under the plant.
     expect(combo.every((f) => !/hover\(none\) active\(none\)/.test(f))).toBe(true);
+  });
+
+  it('catches the plant interactionKeyLastDropped: a state that differs from its case in one element is not taken for the case', () => {
+    const merged = completenessFailures({ interactionKeyLastDropped: true });
+    expect(merged.length).toBeGreaterThan(0);
+    // A plain hover on the card is lost.
+    expect(merged).toContain('[["doc","open","false"]] hover(card) active(none) none');
   });
 
   it('forces what a real pointer and focus give for a reachable state, and one element for a forced state', () => {
