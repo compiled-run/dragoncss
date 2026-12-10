@@ -33,7 +33,7 @@ describe('the compiler and the hit table agree on atomic inlines', () => {
     let contexts = 0;
     let contained = 0;
     for (const n of nativeCases()) {
-      const record = internalRecord(n.compiled);
+      const record = internalRecord(n.compile());
       const resolved = record?.cases.find((c) => c.resolved !== null)?.resolved ?? null;
       if (resolved === null) continue;
       const table = hitRefusal(n);
@@ -72,7 +72,7 @@ describe('the hit table refuses a contain: paint inline-block by name (HIT-INL2c
     const { hitFactsRefusal } = await import('../../layout/src/rt-hit.ts');
     const n = nativeCases().find((c) => c.case.id === 'containment-layout');
     if (n === undefined) throw new Error('no containment-layout case');
-    const facts = hitFacts(n.compiled, n.case.assignment);
+    const facts = hitFacts(n.compile(), n.case.assignment);
     const paint = facts?.get('ib-p');
     const layout = facts?.get('ib-l');
     if (facts == null || paint === undefined || layout === undefined) throw new Error('no ib-p or ib-l facts');

@@ -148,7 +148,7 @@ export function traceEmits(target: NativeTarget): InteractionEmit[] {
     const { inputs, ip } = programOf(d.group, backend);
     const first = d.group.cases[0] as NativeCase;
     const facts = d.group.cases.map((n, app) => [null, ...(inputs[app] as InteractionLevelInput).partition.states.map((s) => s.key)].map((key) => {
-      const f = hitFacts(n.compiled, n.case.assignment, key);
+      const f = hitFacts(n.compile(), n.case.assignment, key);
       if (f === null) throw new Error(`${n.case.id}: no hit facts for interaction state ${key ?? 'none'}`);
       return f;
     }));
@@ -156,7 +156,7 @@ export function traceEmits(target: NativeTarget): InteractionEmit[] {
       id: d.group.id,
       fixture: d.group.spec.id,
       direction: d.group.direction,
-      compilerDigest: first.compiled.digest,
+      compilerDigest: first.digest,
       viewport: first.case.environment.viewport,
       program: ip,
       facts,

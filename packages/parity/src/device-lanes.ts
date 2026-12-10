@@ -82,7 +82,7 @@ export function splitByLines(r: CheckResult, lineCompared: number): { readonly n
 export type CheckedCase = {
   readonly spec: { readonly id: string };
   readonly case: { readonly id: string; readonly environment: { readonly direction: 'ltr' | 'rtl'; readonly viewport: { readonly width: number; readonly height: number } } };
-  readonly compiled: { readonly digest: string };
+  readonly digest: string;
   readonly programs: { readonly [B in NativeBackend]?: NativeProgram };
 };
 
@@ -177,7 +177,7 @@ export function evaluateCase(target: NativeTarget, n: CheckedCase, dpr: number, 
   const env = n.case.environment;
   if (dump.case.fixture !== n.spec.id || dump.case.direction !== env.direction || dump.case.viewport.width !== env.viewport.width || dump.case.viewport.height !== env.viewport.height) everyLane('case-identity', `fixture ${dump.case.fixture}, ${dump.case.direction}, viewport ${dump.case.viewport.width}x${dump.case.viewport.height}; expected ${n.spec.id}, ${env.direction}, ${env.viewport.width}x${env.viewport.height}`);
   // The dump must come from the compile under test, not a stale app.
-  if (dump.case.compilerDigest !== n.compiled.digest) everyLane('compiler-digest', `compilerDigest ${dump.case.compilerDigest}, the compile under test ${n.compiled.digest}`);
+  if (dump.case.compilerDigest !== n.digest) everyLane('compiler-digest', `compilerDigest ${dump.case.compilerDigest}, the compile under test ${n.digest}`);
 
   // (a) and (d), split into nodes (device-frames) and lines (device-lines).
   // The line boxes each check actually compared: those present in both the reference and the dump.
@@ -632,7 +632,7 @@ export function evaluateStates(target: NativeTarget, dpr: number, dir: string, d
 
 /** A frame sample as a checked case: its frame case's fixture, environment and compile, under the sample's id. */
 export function sampleCase(target: NativeTarget, s: AnimSample): CheckedCase {
-  return { spec: { id: s.case.fixture.id }, case: { id: s.id, environment: { direction: s.case.direction, viewport: s.case.viewport } }, compiled: s.case.compiled, programs: { [BACKEND_OF[target]]: s.program } };
+  return { spec: { id: s.case.fixture.id }, case: { id: s.id, environment: { direction: s.case.direction, viewport: s.case.viewport } }, digest: s.case.compiled.digest, programs: { [BACKEND_OF[target]]: s.program } };
 }
 
 /**

@@ -388,57 +388,57 @@ export function referenceProof(targets: readonly TargetConfig[], all: ReturnType
   const measurer = referenceShapedMeasurer();
   // The device cases (targets.ts deviceCaseIds): every layout case, a shaped one in its bundled real faces since TXT1a-2 phase R.
   const device = new Set(deviceCaseIds());
-  return targets.map((t) => ({
-    target: t.target,
-    rows: t.dprs.map((dpr): ReferenceRow => {
-      let valid = 0;
-      let chrome = 0;
-      let engine = 0;
-      let chromeCompared = 0;
-      let engineCompared = 0;
-      const failures: string[] = [];
-      let cases = 0;
-      for (const f of all) {
-        for (const c of f.cases) {
-          if (!device.has(c.id)) continue;
-          cases++;
-          const comp = enforcedCompile(f.spec, c.environment.direction);
-          const env = atDpr(c.environment, dpr);
-          const p = t.projection(comp, env, c.assignment);
-          if (p.kind === 'blocked') {
-            failures.push(`${c.id}@${dpr}: projection blocked: ${p.reason}`);
-            continue;
-          }
-          const v = validateLayoutInput(JSON.parse(JSON.stringify(p.input)));
-          if (!v.ok) {
-            failures.push(`${c.id}@${dpr}: layout input rejected`);
-            continue;
-          }
-          const out = layoutWithFaults(v.input, measurer, NO_ENGINE_FAULTS);
-          if (out.kind !== 'ok') {
-            failures.push(`${c.id}@${dpr}: LayoutUnsupported ${out.unsupported.code}`);
-            continue;
-          }
-          const boxes: readonly LayoutRect[] = out.boxes;
-          const dump = referenceDump({ platform: t.target, caseId: c.id, fixture: f.spec.id, dpr, direction: c.environment.direction, compilerDigest: comp.digest, input: v.input, engine: boxes });
-          const checked = validateNativeDump(JSON.parse(JSON.stringify(dump)));
-          if (!checked.ok) {
-            failures.push(`${c.id}@${dpr}: dump invalid: ${checked.errors.slice(0, 3).map((e) => `${e.path} ${e.code}`).join('; ')}`);
-            continue;
-          }
-          valid++;
-          const cap = committedDprCapture(c.id, dpr);
-          const a = checkAgainstChrome(checked.dump, isShapedInput(v.input) ? joinHyphenRects(cap) : cap);
-          const d = checkAgainstEngine(checked.dump, boxes);
-          chromeCompared += a.compared;
-          engineCompared += d.compared;
-          if (a.pass) chrome++;
-          else failures.push(`${c.id}@${dpr} (a): ${a.problems.slice(0, 3).join('; ')}`);
-          if (d.pass) engine++;
-          else failures.push(`${c.id}@${dpr} (d): ${d.problems.slice(0, 3).join('; ')}`);
+  type Tally = { valid: number; chrome: number; engine: number; chromeCompared: number; engineCompared: number; cases: number; readonly failures: string[] };
+  const tallies = targets.map((t) => t.dprs.map((): Tally => ({ valid: 0, chrome: 0, engine: 0, chromeCompared: 0, engineCompared: 0, cases: 0, failures: [] })));
+  // Fixture by fixture, so each compile is read for every target and DPR while it is one of enforcedCompile's recent ones.
+  for (const f of all) {
+    for (const c of f.cases) {
+      if (!device.has(c.id)) continue;
+      const comp = enforcedCompile(f.spec, c.environment.direction);
+      targets.forEach((t, ti) => t.dprs.forEach((dpr, di) => {
+        const r = (tallies[ti] as Tally[])[di] as Tally;
+        r.cases++;
+        const env = atDpr(c.environment, dpr);
+        const p = t.projection(comp, env, c.assignment);
+        if (p.kind === 'blocked') {
+          r.failures.push(`${c.id}@${dpr}: projection blocked: ${p.reason}`);
+          return;
         }
-      }
-      return { dpr, role: SHARED_DPRS.includes(dpr) ? 'shared' : 'extra', cases, valid, chrome, engine, chromeCompared, engineCompared, failures };
+        const v = validateLayoutInput(JSON.parse(JSON.stringify(p.input)));
+        if (!v.ok) {
+          r.failures.push(`${c.id}@${dpr}: layout input rejected`);
+          return;
+        }
+        const out = layoutWithFaults(v.input, measurer, NO_ENGINE_FAULTS);
+        if (out.kind !== 'ok') {
+          r.failures.push(`${c.id}@${dpr}: LayoutUnsupported ${out.unsupported.code}`);
+          return;
+        }
+        const boxes: readonly LayoutRect[] = out.boxes;
+        const dump = referenceDump({ platform: t.target, caseId: c.id, fixture: f.spec.id, dpr, direction: c.environment.direction, compilerDigest: comp.digest, input: v.input, engine: boxes });
+        const checked = validateNativeDump(JSON.parse(JSON.stringify(dump)));
+        if (!checked.ok) {
+          r.failures.push(`${c.id}@${dpr}: dump invalid: ${checked.errors.slice(0, 3).map((e) => `${e.path} ${e.code}`).join('; ')}`);
+          return;
+        }
+        r.valid++;
+        const cap = committedDprCapture(c.id, dpr);
+        const a = checkAgainstChrome(checked.dump, isShapedInput(v.input) ? joinHyphenRects(cap) : cap);
+        const d = checkAgainstEngine(checked.dump, boxes);
+        r.chromeCompared += a.compared;
+        r.engineCompared += d.compared;
+        if (a.pass) r.chrome++;
+        else r.failures.push(`${c.id}@${dpr} (a): ${a.problems.slice(0, 3).join('; ')}`);
+        if (d.pass) r.engine++;
+        else r.failures.push(`${c.id}@${dpr} (d): ${d.problems.slice(0, 3).join('; ')}`);
+      }));
+    }
+  }
+  return targets.map((t, ti) => ({
+    target: t.target,
+    rows: t.dprs.map((dpr, di): ReferenceRow => {
+      const r = (tallies[ti] as Tally[])[di] as Tally;
+      return { dpr, role: SHARED_DPRS.includes(dpr) ? 'shared' : 'extra', cases: r.cases, valid: r.valid, chrome: r.chrome, engine: r.engine, chromeCompared: r.chromeCompared, engineCompared: r.engineCompared, failures: r.failures };
     }),
   }));
 }
