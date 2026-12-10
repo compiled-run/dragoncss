@@ -637,8 +637,8 @@ export const HIT_MODELLED: ReadonlyMap<Longhand, (v: CssValue) => boolean> = new
   // css-view-transitions-2: a name only captures its box once a transition starts, and the only one that compiles is the UA
   // sheet's :root { view-transition-name: root } (scroll-containment.ts VIEW_TRANSITION), so it changes no hit.
   ['view-transition-name', all],
-  // SVG-a1: the svg family paints only an <svg>'s shapes, never a box; an <svg> itself is an unmodelled fact (hitUnmodelledFact),
-  // as Chrome hits its painted shapes (pointer-events: visiblePainted), which the hit test does not model yet.
+  // SVG-a1: the svg family paints only an <svg>'s shapes, never a box; Chrome hits them inside a clipping <svg>'s box, which
+  // svgHitFact checks, and the table hits that box.
   ['fill', all],
   ['stroke', all],
   ['stroke-width', all],
@@ -743,8 +743,8 @@ export function hitUnmodelledBox(root: ResolvedElement, compiles: (v: ResolvedVa
     for (const a of lineAtomics(el)) {
       const other = hitFactContext(a) ? hitFactOtherContext(a) : '';
       if (other !== '') return { address: a.element.address, kind: 'atomic inline forming a stacking context', pkg: 'INL2c', reason: other };
-      // Only an inline <img> has a Chrome hit capture on a line (inline-replaced-img, hit-atomic-inline); an inline <svg> is refused as SVG.
-      if (isReplacedTag(a.element.tag) && a.element.tag !== 'img' && a.element.tag !== 'svg') return { address: a.element.address, kind: 'inline replaced element', pkg: 'INL2d' };
+      // Only an inline <img> has a Chrome hit capture on a line (inline-replaced-img, hit-atomic-inline).
+      if (isReplacedTag(a.element.tag) && a.element.tag !== 'img') return { address: a.element.address, kind: 'inline replaced element', pkg: 'INL2d' };
     }
     const block = key(el, 'display') === 'block' || key(el, 'display') === 'inline-block';
     for (const c of el.children) {
@@ -763,13 +763,48 @@ export function hitUnmodelledBox(root: ResolvedElement, compiles: (v: ResolvedVa
   return visit(root);
 }
 
-/** R13: the first paint fact of a resolved tree the hit test does not model and that compiles, in preorder and longhand order, or null. */
-export function hitUnmodelledFact(root: ResolvedElement, ua: UaDataset, compiles: (v: ResolvedValue) => boolean = () => true): { readonly property: Longhand; readonly address: string } | null {
+/** An unmodelled hit fact; `svg` says why an <svg> or what is inside it needs its shapes' geometry. */
+export type HitUnmodelledFact = { readonly property: Longhand; readonly address: string; readonly svg?: 'overflow' | 'shape state' | 'pointer-events' | 'visibility' };
+
+const keywordOf = (el: ResolvedElement, p: Longhand): string => {
+  const v = el.props.get(p);
+  return v !== undefined && v.value.kind === 'keyword' ? v.value.value : '';
+};
+
+/**
+ * Chrome hits an <svg> that clips anywhere in its border box and nowhere outside it, landing on the <svg> or a shape inside
+ * (parity svg-hit.test.ts), so a state on the <svg> or around it is reached as for any replaced box. It needs the shapes' geometry
+ * when the <svg> paints past its box, when a reachable state is on an element inside it, or when the <svg> takes pointer-events
+ * none and something inside it does not, which Chrome hits where the hit table has nothing; so does a hidden <svg> with something
+ * visible inside it. A shape with none, or hidden, inside an <svg> that is hit lets the point fall to the <svg>, as the table has it.
+ */
+export function svgHitFact(svg: ResolvedElement, reached: ReadonlySet<string>): HitUnmodelledFact | null {
+  for (const p of ['overflow-x', 'overflow-y'] as const) if (keywordOf(svg, p) === 'visible') return { property: p, address: svg.element.address, svg: 'overflow' };
+  const none = keywordOf(svg, 'pointer-events') === 'none';
+  const hidden = ['hidden', 'collapse'].includes(keywordOf(svg, 'visibility'));
+  const inside = (el: ResolvedElement): HitUnmodelledFact | null => {
+    for (const c of el.children) {
+      if (c.kind !== 'element') continue;
+      if (reached.has(c.element.address)) return { property: 'fill', address: c.element.address, svg: 'shape state' };
+      if (none && keywordOf(c, 'pointer-events') !== 'none') return { property: 'pointer-events', address: c.element.address, svg: 'pointer-events' };
+      if (hidden && keywordOf(c, 'visibility') === 'visible') return { property: 'visibility', address: c.element.address, svg: 'visibility' };
+      const found = inside(c);
+      if (found !== null) return found;
+    }
+    return null;
+  };
+  return inside(svg);
+}
+
+/**
+ * R13: the first paint fact of a resolved tree the hit test does not model and that compiles, in preorder and longhand order, or
+ * null. `reached` holds the address of every element a reachable interaction state hovers, presses or focuses.
+ */
+export function hitUnmodelledFact(root: ResolvedElement, ua: UaDataset, compiles: (v: ResolvedValue) => boolean = () => true, reached: ReadonlySet<string> = new Set()): HitUnmodelledFact | null {
   const initial = new Map<Longhand, string>();
   // css-overflow-3 §3.3: the element the viewport took its overflow from uses visible, so its overflow is no fact of its box.
   const propagated = propagatedFrom(root);
-  const visit = (el: ResolvedElement): { property: Longhand; address: string } | null => {
-    if (el.element.tag === 'svg') return { property: 'fill', address: el.element.address };
+  const visit = (el: ResolvedElement): HitUnmodelledFact | null => {
     if (emptyInlineBox(el)) return null;
     // An overflow value computed from its partner (computeOverflowPair) has no declaration: it compiles only when the partner does.
     const partner = (p: Longhand): ResolvedValue | undefined => (p === 'overflow-x' ? el.props.get('overflow-y') : p === 'overflow-y' ? el.props.get('overflow-x') : undefined);
@@ -793,6 +828,7 @@ export function hitUnmodelledFact(root: ResolvedElement, ua: UaDataset, compiles
       if (JSON.stringify(v.value) !== init) return { property: p, address: el.element.address };
     }
     if (oneBox) return null;
+    if (el.element.tag === 'svg') return svgHitFact(el, reached);
     for (const c of el.children) {
       if (c.kind !== 'element') continue;
       const found = visit(c);
