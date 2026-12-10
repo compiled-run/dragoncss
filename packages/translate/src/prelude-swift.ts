@@ -612,7 +612,7 @@ private struct HostJsonScan {
 func hostReadPlanScan(_ bytes: [UInt8], _ strs: JsArray<JsString>, _ nums: JsArray<Double>, _ places: JsArray<Double>) throws -> JsArray<Double> {
   func u32(_ at: Int) -> Int { Int(bytes[at]) | Int(bytes[at + 1]) << 8 | Int(bytes[at + 2]) << 16 | Int(bytes[at + 3]) << 24 }
   guard bytes.count >= 28, bytes[0] == 0x44, bytes[1] == 0x4D, bytes[2] == 0x50, bytes[3] == 0x53 else { throw JsError(message: JsString("not a scanned Markless plan")) }
-  guard u32(4) == 1 else { throw JsError(message: JsString("scanned plan version " + String(u32(4)) + ", this reader reads 1")) }
+  guard u32(4) == 1 || u32(4) == 2 else { throw JsError(message: JsString("scanned plan version " + String(u32(4)) + ", this reader reads 1 and 2")) }
   let values = u32(8), numbers = u32(12), uses = u32(16), placeCount = u32(20), distinct = u32(24)
   var ops: [Double] = []
   ops.reserveCapacity(values)

@@ -18,7 +18,7 @@ const harness = (await import(new URL('../../translate/harness/harness.ts', impo
   parseMarklessPlanScanned(ops: number[], strs: string[], nums: number[], places: number[]): Parsed & { readonly fault: string; readonly lazy: Map<string, { made: Map<string, unknown> }> };
 };
 const scan = (await import(new URL('../../translate/harness/plan-scan.ts', import.meta.url).href)) as {
-  writeMarklessPlanScan(text: string): Uint8Array;
+  writeMarklessPlanScan(text: string, version?: 1 | 2): Uint8Array;
   readMarklessPlanScan(bytes: Uint8Array, strs: string[], nums: number[], places: number[]): number[];
 };
 
@@ -211,5 +211,56 @@ describe('a Markless plan sent once', () => {
     const moved = [...places];
     moved[7] = (moved[7] as number) - 1;
     expect(harness.parseMarklessPlanScanned(ops, strs, nums, moved).fault).toBe('the plan places do not end variants where its reading does');
+  });
+
+  it('writes each repeated value without an id once, lays every assignment out as from the text, and reads a version 1 file the same', () => {
+    delete process.env['DRAGON_STATE_GROUPS'];
+    const read = (bytes: Uint8Array): { readonly ops: number[]; readonly sent: Parsed } => {
+      const strs: string[] = [];
+      const nums: number[] = [];
+      const places: number[] = [];
+      const ops = scan.readMarklessPlanScan(bytes, strs, nums, places);
+      return { ops, sent: harness.parseMarklessPlanScanned(ops, strs, nums, places) };
+    };
+    let shared = 0;
+    let compared = 0;
+    for (const input of INPUTS) {
+      for (const t of ['ios', 'android'] as const) {
+        const x = exportOf(`${DIR}/${input}`).targets[t];
+        if (x === undefined || x.plan === undefined || x.plan === null) continue;
+        const text = JSON.stringify(x.plan);
+        const v1 = read(scan.writeMarklessPlanScan(text, 1));
+        const v2 = read(scan.writeMarklessPlanScan(text));
+        expect(v1.ops.includes(10), `${input} ${t}`).toBe(false);
+        expect(scan.writeMarklessPlanScan(text).length, `${input} ${t}`).toBeLessThanOrEqual(scan.writeMarklessPlanScan(text, 1).length);
+        shared += v2.ops.filter((o) => o === 10).length;
+        const fromText = harness.parseMarklessPlan(text);
+        for (let k = 0; k < x.assignments.length; k++) {
+          const fields = { assignment: k, dpr: x.dpr, viewport: x.viewport, safeArea: SAFE, sticky: true, textAreas: true };
+          const want = harness.runMarklessLayoutWithPlan(without(fields), fromText);
+          expect(harness.runMarklessLayoutWithPlan(without(fields), v2.sent), `${input} ${t} assignment ${k}`).toBe(want);
+          expect(harness.runMarklessLayoutWithPlan(without(fields), v1.sent), `${input} ${t} assignment ${k}, version 1`).toBe(want);
+          compared++;
+        }
+      }
+    }
+    expect(shared).toBeGreaterThan(0);
+    expect(compared).toBeGreaterThan(100);
+  });
+
+  it('refuses a shared value named at or after the op that names it', () => {
+    const bytes = scan.writeMarklessPlanScan('{"faces":[{"a":[1]},{"a":[1]}],"variants":[],"assignments":[]}');
+    const strs: string[] = [];
+    const nums: number[] = [];
+    const places: number[] = [];
+    const ops = scan.readMarklessPlanScan(bytes, strs, nums, places);
+    const at = ops.indexOf(10);
+    expect(at).toBeGreaterThan(0);
+    expect(harness.parseMarklessPlanScanned(ops, strs, nums, places).fault).toBe('');
+    // The op 10's three numbers follow every number read before it: one per op 3, three per earlier op 10.
+    const first = ops.slice(0, at).reduce((n, o) => n + (o === 3 ? 1 : o === 10 ? 3 : 0), 0);
+    const forward = [...nums];
+    forward[first] = at;
+    expect(harness.parseMarklessPlanScanned(ops, strs, forward, places).fault).toBe(`the JSON reading names a shared value at op ${at}, not before op ${at}`);
   });
 });
