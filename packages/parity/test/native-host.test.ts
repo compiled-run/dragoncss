@@ -25,16 +25,19 @@ describe('the native generation compile (derive mode, ios and android)', () => {
     expect(cases.length + shapedCaseIds().size).toBe(declaredLayoutCaseCount());
     expect(cases.length).toBeGreaterThanOrEqual(MILESTONE_1_LAYOUT_CASES);
   });
-  it('keeps with each device case the digest, hit facts, svg addresses and interaction-state count its compile gives', () => {
+  it('keeps with each device case the digest, hit facts, svg addresses and interaction-state count its compile gives, a compile of ios and android kept analysis-only', () => {
     const differ = forcedAndPlain().filter((n) => {
       const c = n.compile();
+      expect(Object.keys(c.outputs).sort()).toEqual(['android', 'ios']);
+      expect(c.outputs.ios.kind).toBe('analysis-only');
+      expect(c.outputs.android.kind).toBe('analysis-only');
       return n.digest !== c.digest || JSON.stringify([...(n.hitFacts() ?? [])]) !== JSON.stringify([...(hitFacts(c, n.case.assignment) ?? [])]) || JSON.stringify(n.svgs()) !== JSON.stringify((svgScenes(c, n.case.assignment) ?? []).map((x) => x.address)) || n.interactionStates() !== (interactionPartitionOf(c, n.case.assignment)?.states.length ?? 0);
     });
     expect(differ.map((n) => n.case.id)).toEqual([]);
   });
   it('builds for the interaction groups, without every case, the device cases of each fixture and direction with an interaction state', () => {
     const at = (n: (typeof cases)[number]): string => `${n.spec.id}\0${n.case.environment.direction}`;
-    const withStates = new Set(cases.filter((n) => (interactionPartitionOf(n.compile(), n.case.assignment)?.states.length ?? 0) > 0).map(at));
+    const withStates = new Set(cases.filter((n) => n.interactionStates() > 0).map(at));
     expect(withStates.size).toBeGreaterThan(0);
     expect(interactionCandidates().map((n) => n.case.id)).toEqual(cases.filter((n) => withStates.has(at(n))).map((n) => n.case.id));
   });
@@ -54,13 +57,6 @@ describe('the native generation compile (derive mode, ios and android)', () => {
     }
     expect(equal).toBe(vectorCaseIds().length);
   }, 300_000);
-  it('the compile configures ios and android in derive mode and keeps both analysis-only', () => {
-    for (const n of cases) {
-      expect(Object.keys(n.compile().outputs).sort()).toEqual(['android', 'ios']);
-      expect(n.compile().outputs.ios.kind).toBe('analysis-only');
-      expect(n.compile().outputs.android.kind).toBe('analysis-only');
-    }
-  });
 });
 
 describe('expected dumps', () => {
