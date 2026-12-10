@@ -56,7 +56,7 @@ function caseSource(c: EmitCase, k: number): string {
     ...parts.map((_, j) => `  dragonCase${k}Build${j}(t)`),
     '}',
     `func dragonCase${k}Input(_ dpr: Double) -> LayoutInput {`,
-    `  return LayoutInput(Viewport(${doubleLit(c.viewport.width)}, ${doubleLit(c.viewport.height)}), dpr, ${environmentArgs(c.viewport, c.program.rootFontSize)}, ${input.root})`,
+    `  return LayoutInput(Viewport(${doubleLit(c.viewport.width)}, ${doubleLit(c.viewport.height)}), dpr, ${environmentArgs('swift', c.viewport, c.program.rootFontSize)}, ${input.root})`,
     '}',
     `let dragonCase${k} = DragonCase(id: ${q(c.id)}, fixture: ${q(c.fixture)}, direction: ${q(c.direction)}, compilerDigest: ${q(c.compilerDigest)}, viewport: (width: ${doubleLit(c.viewport.width)}, height: ${doubleLit(c.viewport.height)}), expectedDigests: [${digests}], input: dragonCase${k}Input, build: dragonCase${k}Build)`,
   ].join('\n');

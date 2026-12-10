@@ -197,6 +197,22 @@ public final class DragonInteractionMachine {
   @discardableResult public func setSafeArea(_ s: SafeAreaInsets) -> Bool {
     if dragonSameInsets(s, safeArea) { return false }
     safeArea = s
+    environmentChanged()
+    return true
+  }
+
+  /// env(titlebar-area-*): the host's titlebar area in CSS px, or nil for none, which the inputs the machine lays out and hit tests carry.
+  public private(set) var titlebarArea: TitlebarArea? = nil
+
+  /// env(titlebar-area-*): takes the host's titlebar area, as setSafeArea takes the insets. Returns whether it differed.
+  @discardableResult public func setTitlebarArea(_ t: TitlebarArea?) -> Bool {
+    if dragonSameTitlebarArea(t, titlebarArea) { return false }
+    titlebarArea = t
+    environmentChanged()
+    return true
+  }
+
+  private func environmentChanged() {
     hitTables = [:]
     if pointer.pointerIn, let l = last {
       step {
@@ -204,7 +220,6 @@ public final class DragonInteractionMachine {
         commit(dragonInteractionCall("layoutChanged") { try rtInteraction_layoutChanged(tables, pointer, h, faults) })
       }
     }
-    return true
   }
 
   private var tables: InteractionTables { return levels[app].tables }
@@ -358,7 +373,7 @@ public final class DragonInteractionMachine {
     if entry == nil {
       let map = JsStringMap<HitFact>()
       for r in facts[f] { map.set(JsString(r.id), HitFact(JsString(r.pointerEvents), r.inherited, r.activation, JsArray(r.radii), r.context, JsString(r.otherContext), JsArray(r.transform), r.origin, r.z)) }
-      let t = dragonInteractionCall("hit table") { try rtHit_hitTableOf(dragonWithSafeArea(variants[laidOut](scale), safeArea), measurer, map, HitTableFaults(false, false, false, false)) }
+      let t = dragonInteractionCall("hit table") { try rtHit_hitTableOf(dragonWithTitlebarArea(dragonWithSafeArea(variants[laidOut](scale), safeArea), titlebarArea), measurer, map, HitTableFaults(false, false, false, false)) }
       let prepared = dragonInteractionCall("prepare hit") { try rtHit_prepareHit(t.nodes, HitFaults(false, false)) }
       entry = (prepared, t.ids.items.map { $0.description })
       hitTables[key] = entry
@@ -411,7 +426,7 @@ public final class DragonInteractionMachine {
 
   /// The engine input last laid out.
   public func input(_ dpr: Double) -> LayoutInput {
-    return dragonWithSafeArea(variants[laidOut](dpr), safeArea)
+    return dragonWithTitlebarArea(dragonWithSafeArea(variants[laidOut](dpr), safeArea), titlebarArea)
   }
 }
 
@@ -568,12 +583,28 @@ class DragonInteractionMachine(
   fun setSafeArea(s: SafeAreaInsets): Boolean {
     if (dragonSameInsets(s, safeArea)) return false
     safeArea = s
+    environmentChanged()
+    return true
+  }
+
+  /** env(titlebar-area-*): the host's titlebar area in CSS px, or null for none, which the inputs the machine lays out and hit tests carry. */
+  var titlebarArea: TitlebarArea? = null
+    private set
+
+  /** env(titlebar-area-*): takes the host's titlebar area, as setSafeArea takes the insets. Returns whether it differed. */
+  fun setTitlebarArea(t: TitlebarArea?): Boolean {
+    if (dragonSameTitlebarArea(t, titlebarArea)) return false
+    titlebarArea = t
+    environmentChanged()
+    return true
+  }
+
+  private fun environmentChanged() {
     hitTables.clear()
     if (pointer.pointerIn && hasLast) step {
       val h = hitAt(lastX, lastY)
       commit(rtInteraction_layoutChanged(tables, pointer, h, faults))
     }
-    return true
   }
 
   private val tables: InteractionTables get() = levels[app].tables
@@ -708,7 +739,7 @@ class DragonInteractionMachine(
     val entry = hitTables.getOrPut(key) {
       val map = JsStringMap<HitFact>()
       for (r in facts[f]) map.set(r.id, HitFact(r.pointerEvents, r.inherited, r.activation, JsArray(r.radii.toMutableList()), r.context, r.otherContext, ArrayList(r.transform), r.origin, r.z))
-      val t = rtHit_hitTableOf(dragonWithSafeArea(variants[laidOut](scale), safeArea), measurer, map, HitTableFaults(false, false, false, false))
+      val t = rtHit_hitTableOf(dragonWithTitlebarArea(dragonWithSafeArea(variants[laidOut](scale), safeArea), titlebarArea), measurer, map, HitTableFaults(false, false, false, false))
       Pair(rtHit_prepareHit(t.nodes, HitFaults(false, false)), t.ids.toList())
     }
     val zoom = scale * 64.0
@@ -756,7 +787,7 @@ class DragonInteractionMachine(
   }
 
   /** The engine input last laid out. */
-  fun input(dpr: Double): LayoutInput = dragonWithSafeArea(variants[laidOut](dpr), safeArea)
+  fun input(dpr: Double): LayoutInput = dragonWithTitlebarArea(dragonWithSafeArea(variants[laidOut](dpr), safeArea), titlebarArea)
 }
 
 /**
@@ -919,8 +950,8 @@ function programSource(lang: Lang, e: InteractionEmit, k: number, faults: Intera
     const fn = `${p}Input${j}`;
     variantFns.push(sw ? fn : `::${fn}`);
     out.push(sw
-      ? `private func ${fn}(_ dpr: Double) -> LayoutInput {\n  return LayoutInput(Viewport(${doubleLit(e.viewport.width)}, ${doubleLit(e.viewport.height)}), dpr, ${environmentArgs(e.viewport, variant.rootFontSize)}, ${input.root})\n}`
-      : `private fun ${fn}(dpr: Double): LayoutInput = LayoutInput(Viewport(${doubleLit(e.viewport.width)}, ${doubleLit(e.viewport.height)}), dpr, ${environmentArgs(e.viewport, variant.rootFontSize)}, ${input.root})`);
+      ? `private func ${fn}(_ dpr: Double) -> LayoutInput {\n  return LayoutInput(Viewport(${doubleLit(e.viewport.width)}, ${doubleLit(e.viewport.height)}), dpr, ${environmentArgs('swift', e.viewport, variant.rootFontSize)}, ${input.root})\n}`
+      : `private fun ${fn}(dpr: Double): LayoutInput = LayoutInput(Viewport(${doubleLit(e.viewport.width)}, ${doubleLit(e.viewport.height)}), dpr, ${environmentArgs('kotlin', e.viewport, variant.rootFontSize)}, ${input.root})`);
   });
   const states = decl(`${p}States`, sw ? '[String]' : 'List<String>', list(lang, sp.states.map((s) => q(s.key))));
   const domains = decl(`${p}Domains`, sw ? '[[String]]' : 'List<List<String>>', list(lang, sp.states.map((s) => list(lang, s.domain.map((v) => q(valueKey(v)))))));

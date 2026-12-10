@@ -178,7 +178,7 @@ function followOutcome(tree: LayoutBox, rootFontSize: number, leaves: readonly s
     steps.push({ id, refuse: message });
   };
   const viewport = { width: d.width, height: d.height };
-  const at = (root: LayoutBox): DeviceLayout => d.layout({ viewport, devicePixelRatio: d.dpr, viewportUnits: { small: viewport, large: viewport, dynamic: viewport }, safeArea: { top: 0, right: 0, bottom: 0, left: 0 }, rootFontSize, root }, fontFallbacks);
+  const at = (root: LayoutBox): DeviceLayout => d.layout({ viewport, devicePixelRatio: d.dpr, viewportUnits: { small: viewport, large: viewport, dynamic: viewport }, safeArea: { top: 0, right: 0, bottom: 0, left: 0 }, titlebarArea: null, rootFontSize, root }, fontFallbacks);
   const stopped = (r: Extract<DeviceLayout, { kind: 'refused' }>, where: string): void => {
     if (r.code === 'runtime-image-size') refuse(r.nodeId, `<img> ${r.nodeId} has a src set at run time, and ${r.detail}`);
     // A layout stopped before the img proves nothing about it.

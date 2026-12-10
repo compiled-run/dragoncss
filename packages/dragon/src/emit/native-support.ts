@@ -804,12 +804,23 @@ public func dragonSafeArea(_ container: UIView) -> SafeAreaInsets {
 
 /// css-env-1: input with its safe-area insets replaced by a mount's measured ones.
 public func dragonWithSafeArea(_ input: LayoutInput, _ s: SafeAreaInsets) -> LayoutInput {
-  return LayoutInput(input.viewport, input.devicePixelRatio, input.viewportUnits, s, input.rootFontSize, input.root)
+  return LayoutInput(input.viewport, input.devicePixelRatio, input.viewportUnits, s, input.titlebarArea, input.rootFontSize, input.root)
 }
 
 /// css-env-1: whether two inset sets are equal side by side.
 public func dragonSameInsets(_ a: SafeAreaInsets, _ b: SafeAreaInsets) -> Bool {
   return a.top == b.top && a.right == b.right && a.bottom == b.bottom && a.left == b.left
+}
+
+/// env(titlebar-area-*): input with the host's titlebar area, or none (nil), where each name takes its fallback.
+public func dragonWithTitlebarArea(_ input: LayoutInput, _ t: TitlebarArea?) -> LayoutInput {
+  return LayoutInput(input.viewport, input.devicePixelRatio, input.viewportUnits, input.safeArea, t, input.rootFontSize, input.root)
+}
+
+/// env(titlebar-area-*): whether two titlebar areas are equal, none equal to none only.
+public func dragonSameTitlebarArea(_ a: TitlebarArea?, _ b: TitlebarArea?) -> Bool {
+  guard let a = a, let b = b else { return a == nil && b == nil }
+  return a.x == b.x && a.y == b.y && a.width == b.width && a.height == b.height
 }
 
 /// css-env-1: an empty view over a mount's stage that calls onChange whenever the stage's safe-area insets may have changed: the
@@ -864,6 +875,10 @@ public final class DragonTree {
   /// css-env-1 env(safe-area-inset-*): the root view's insets in CSS px, measured from its container (dragonSafeArea) by a host
   /// before apply, which then replace the case input's own; nil keeps the input's (a mount's machine puts its insets there).
   public var safeArea: SafeAreaInsets? = nil
+  /// env(titlebar-area-*): the host's titlebar area in CSS px from the root view's top left (beside the window controls), which
+  /// replaces the case input's; nil keeps the input's (none unless a mount's machine put one there). Dragon cannot measure the
+  /// window controls, so the host sets it.
+  public var titlebarArea: TitlebarArea? = nil
   /// D3: whether the root scroller has a scroll range after the last layout, so Chrome composites its sticky boxes.
   public private(set) var rootScrolls = false
   public init() {}
@@ -924,7 +939,8 @@ public final class DragonTree {
   /// Runs the translated engine at the device scale, snaps with the translated snapEdges and sets every frame relative to its
   /// native parent as CGFloat(edge - parentEdge) / scale. No Auto Layout.
   public func apply(_ given: LayoutInput, measurer: TextMeasurer, scale: Double, bridge: DragonBridge) throws {
-    let input = safeArea.map { dragonWithSafeArea(given, $0) } ?? given
+    let insets = safeArea.map { dragonWithSafeArea(given, $0) } ?? given
+    let input = titlebarArea.map { dragonWithTitlebarArea(insets, $0) } ?? insets
     let result = try layout_layout(input, measurer)
     if let refused = result as? LayoutResult_unsupported { fatalError("dragon: the engine refused the case: \(refused.unsupported.code) at \(refused.unsupported.nodeId): \(refused.unsupported.detail)") }
     guard let ok = result as? LayoutResult_ok else { fatalError("dragon: the engine gave no result") }
@@ -2300,10 +2316,18 @@ fun dragonSafeArea(container: android.view.View, scale: Double): SafeAreaInsets 
 
 /** css-env-1: input with its safe-area insets replaced by a mount's measured ones. */
 fun dragonWithSafeArea(input: LayoutInput, s: SafeAreaInsets): LayoutInput =
-  LayoutInput(input.viewport, input.devicePixelRatio, input.viewportUnits, s, input.rootFontSize, input.root)
+  LayoutInput(input.viewport, input.devicePixelRatio, input.viewportUnits, s, input.titlebarArea, input.rootFontSize, input.root)
 
 /** css-env-1: whether two inset sets are equal side by side. */
 fun dragonSameInsets(a: SafeAreaInsets, b: SafeAreaInsets): Boolean = a.top == b.top && a.right == b.right && a.bottom == b.bottom && a.left == b.left
+
+/** env(titlebar-area-*): input with the host's titlebar area, or none (null), where each name takes its fallback. */
+fun dragonWithTitlebarArea(input: LayoutInput, t: TitlebarArea?): LayoutInput =
+  LayoutInput(input.viewport, input.devicePixelRatio, input.viewportUnits, input.safeArea, t, input.rootFontSize, input.root)
+
+/** env(titlebar-area-*): whether two titlebar areas are equal, none equal to none only. */
+fun dragonSameTitlebarArea(a: TitlebarArea?, b: TitlebarArea?): Boolean =
+  if (a == null || b == null) a == null && b == null else a.x == b.x && a.y == b.y && a.width == b.width && a.height == b.height
 
 /**
  * css-env-1: an empty, zero-size view in a mount's stage that calls onChange (posted, never inside a dispatch) whenever the stage's
@@ -2360,6 +2384,11 @@ class DragonTree(val context: Context) {
    * before apply, which then replace the case input's own; null keeps the input's (a mount's machine puts its insets there).
    */
   var safeArea: SafeAreaInsets? = null
+  /**
+   * env(titlebar-area-*): the host's titlebar area in CSS px from the root view's top left (beside the window controls), which
+   * replaces the case input's; null keeps the input's (none unless a mount's machine put one there).
+   */
+  var titlebarArea: TitlebarArea? = null
   /** D3: whether the root scroller has a scroll range after the last layout, so Chrome composites its sticky boxes. */
   var rootScrolls = false
     private set
@@ -2434,7 +2463,8 @@ class DragonTree(val context: Context) {
 
   /** Runs the translated engine at the device scale, snaps with the translated snapEdges and stores every frame in device px. */
   fun apply(given: LayoutInput, measurer: TextMeasurer, scale: Double, bridge: DragonBridge) {
-    val input = safeArea?.let { dragonWithSafeArea(given, it) } ?: given
+    val insets = safeArea?.let { dragonWithSafeArea(given, it) } ?: given
+    val input = titlebarArea?.let { dragonWithTitlebarArea(insets, it) } ?: insets
     val result = layout_layout(input, measurer)
     val refused = result as? dev.dragon.layout.LayoutResult_unsupported
     if (refused != null) throw IllegalStateException("dragon: the engine refused the case: " + refused.unsupported.code + " at " + refused.unsupported.nodeId + ": " + refused.unsupported.detail)
@@ -3332,7 +3362,7 @@ function anchorValue(lang: Lang, v: unknown, str: (s: string) => string): string
 }
 
 /** The translated union of CalcExpr (V2 of the value model), named by the translator's unionName: its members' names pass 200 characters. */
-export const CALC_UNION = 'U_4133948d6cf9737b';
+export const CALC_UNION = 'U_9401aca002e22fe7';
 
 export const CALC_LISTS: Readonly<Record<string, string>> = { sum: 'CalcSum', product: 'CalcProduct', min: 'CalcMin', max: 'CalcMax' };
 
@@ -3432,9 +3462,9 @@ function fontSpecValue(lang: Lang, f: FontSpec): string {
  * The environment arguments of a case's LayoutInput, as explicit literals of the reference environment (V2a; hosts read the real
  * environment in V2b): every viewport unit reads the case viewport, no safe area, and the program's root font size.
  */
-export function environmentArgs(viewport: { readonly width: number; readonly height: number }, rootFontSize: number): string {
+export function environmentArgs(lang: Lang, viewport: { readonly width: number; readonly height: number }, rootFontSize: number): string {
   const v = `Viewport(${doubleLit(viewport.width)}, ${doubleLit(viewport.height)})`;
-  return `ViewportUnitSizes(${v}, ${v}, ${v}), SafeAreaInsets(0.0, 0.0, 0.0, 0.0), ${doubleLit(rootFontSize)}`;
+  return `ViewportUnitSizes(${v}, ${v}, ${v}), SafeAreaInsets(0.0, 0.0, 0.0, 0.0), ${lang === 'swift' ? 'nil' : 'null'}, ${doubleLit(rootFontSize)}`;
 }
 
 /** The translated union of a box's children (LayoutBox | ControlBox | TextLeaf | ReplacedLeaf). */
@@ -3458,9 +3488,9 @@ export const ENGINE_ARRAY_FIELDS: readonly { readonly cls: string; readonly fiel
  * MQ-R1 (T067 R5, R6): environmentArgs with the viewport the state machine holds (the media root's CSS size, in the generated
  * variables named), so a size change lays out again with the new viewport units. The small, large and dynamic sizes equal it, as decided.
  */
-export function liveEnvironmentArgs(width: string, height: string, rootFontSize: number): string {
+export function liveEnvironmentArgs(lang: Lang, width: string, height: string, rootFontSize: number): string {
   const v = `Viewport(${width}, ${height})`;
-  return `ViewportUnitSizes(${v}, ${v}, ${v}), SafeAreaInsets(0.0, 0.0, 0.0, 0.0), ${doubleLit(rootFontSize)}`;
+  return `ViewportUnitSizes(${v}, ${v}, ${v}), SafeAreaInsets(0.0, 0.0, 0.0, 0.0), ${lang === 'swift' ? 'nil' : 'null'}, ${doubleLit(rootFontSize)}`;
 }
 
 /**

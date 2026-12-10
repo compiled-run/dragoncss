@@ -1,11 +1,15 @@
-// css-env-1 env(): the four safe-area insets, wherever a length is accepted. Chrome substitutes env() before it parses the value
-// (CSSVariableParser and StyleEnvironmentVariables at 145.0.7632.6), so a declaration that holds one is valid at parse time and the
-// inset arrives as a px length. Chrome always defines the four safe-area-inset names (0 until the platform reports insets), so their
-// fallback is never used. Every other name is refused: Dragon does not substitute fallbacks or read any other environment variable.
+// css-env-1 env(): the four safe-area insets and the four titlebar-area values, wherever a length is accepted. Chrome substitutes
+// env() before it parses the value (CSSVariableParser and StyleEnvironmentVariables at 145.0.7632.6), so a declaration that holds
+// one is valid at parse time and the value arrives as a px length. Chrome always defines the four safe-area-inset names (0 until the
+// platform reports insets), so their fallback is never used. It defines the titlebar-area names only in an installed app's Window
+// Controls Overlay, and substitutes the fallback everywhere else, so those take a required px fallback the native host replaces
+// with its own titlebar area when it has one. Every other name is refused.
 import type { CssNode } from 'css-tree';
 import { generate } from 'css-tree';
+import type { TitlebarAreaName } from '@dragon/layout';
 import { list } from './ast.ts';
 import { asciiLower, decodeName } from './escapes.ts';
+import { unitEntry } from './units.ts';
 
 export type SafeAreaSide = 'top' | 'right' | 'bottom' | 'left';
 
@@ -17,23 +21,48 @@ export const SAFE_AREA_NAMES: ReadonlyMap<string, SafeAreaSide> = new Map([
   ['safe-area-inset-left', 'left'],
 ]);
 
+/** The Window Controls Overlay names (css-env-1 §3, titlebar-area-*): the area beside the window controls, in CSS px. */
+export const TITLEBAR_AREA_NAMES: ReadonlyMap<string, TitlebarAreaName> = new Map([
+  ['titlebar-area-x', 'x'],
+  ['titlebar-area-y', 'y'],
+  ['titlebar-area-width', 'width'],
+  ['titlebar-area-height', 'height'],
+]);
+
+/** The px a titlebar-area fallback substitutes: one non-negative absolute length (px, cm, mm, q, in, pt, pc), or why it is refused. */
+export function titlebarFallbackPx(fallback: readonly CssNode[]): { readonly ok: true; readonly px: number } | { readonly ok: false; readonly reason: string } {
+  const tokens = fallback.filter((n) => n.type !== 'WhiteSpace');
+  const only = tokens.length === 1 ? tokens[0] : undefined;
+  const why = `a titlebar-area fallback is supported only as one non-negative absolute length, such as 0px or 38px`;
+  if (only === undefined || only.type !== 'Dimension') return { ok: false, reason: why };
+  const unit = asciiLower(String(only['unit']));
+  const c = unit === 'px' ? null : unitEntry(unit)?.conversion;
+  const per = unit === 'px' ? 1 : c?.kind === 'absolute' ? c.pxPer : null;
+  const value = Number(only['value']);
+  if (per === null || !Number.isFinite(value) || value < 0) return { ok: false, reason: why };
+  return { ok: true, px: value * per };
+}
+
 /** The functions env() may sit inside: the math functions whose leaves Dragon lowers (css/math.ts). */
 const ENV_HOSTS: ReadonlySet<string> = new Set(['calc', 'min', 'max', 'clamp']);
 
-export const ENV_FIX = 'Write env(safe-area-inset-top), env(safe-area-inset-right), env(safe-area-inset-bottom) or env(safe-area-inset-left), alone or inside calc(), min(), max() or clamp().';
+export const ENV_FIX = 'Write env(safe-area-inset-top), env(safe-area-inset-right), env(safe-area-inset-bottom) or env(safe-area-inset-left), or env(titlebar-area-x, 0px) and the other titlebar-area names with a px fallback, alone or inside calc(), min(), max() or clamp().';
 
-/** One env() call: its safe-area side, or why Dragon refuses it. */
-export type EnvCall = { readonly ok: true; readonly side: SafeAreaSide } | { readonly ok: false; readonly reason: string };
+/** One env() call: accepted, or why Dragon refuses it. */
+export type EnvCall = { readonly ok: true } | { readonly ok: false; readonly reason: string };
 
 /** Why a name other than the four insets is refused. */
 function nameRefusal(name: string, hasFallback: boolean): string {
   if (name.startsWith('safe-area-max-inset-')) return `env(${name}) follows the browser's collapsing toolbars, which a native root view does not have, so it is not supported`;
   if (name.startsWith('keyboard-inset-')) return `env(${name}) reads the on-screen keyboard, which is not supported yet (package KBD)`;
-  if (SAFE_AREA_NAMES.has(asciiLower(name))) return `env() names are case-sensitive, so env(${name}) is not a safe-area inset${hasFallback ? ' and Chrome uses its fallback' : ''}; Dragon does not substitute fallbacks`;
-  return `env(${name}) is not a safe-area inset${hasFallback ? ', so Chrome uses its fallback, which Dragon does not substitute' : ', and Chrome 145 does not define it'}`;
+  if (SAFE_AREA_NAMES.has(asciiLower(name)) || TITLEBAR_AREA_NAMES.has(asciiLower(name))) return `env() names are case-sensitive, so env(${name}) is not a safe-area inset or titlebar-area value${hasFallback ? ' and Chrome uses its fallback' : ''}; Dragon does not substitute that fallback`;
+  return `env(${name}) is not a safe-area inset or titlebar-area value${hasFallback ? ', so Chrome uses its fallback, which Dragon does not substitute' : ', and Chrome 145 does not define it'}`;
 }
 
-/** An env() Function node: its name and an optional comma and fallback, which a safe-area name never uses. */
+/**
+ * An env() Function node: its name and an optional comma and fallback, which a safe-area name never uses and a titlebar-area name
+ * requires (titlebarFallbackPx).
+ */
 export function envCall(node: CssNode): EnvCall {
   const args = list(node, 'children').filter((n) => n.type !== 'WhiteSpace');
   const head = args[0];
@@ -41,9 +70,13 @@ export function envCall(node: CssNode): EnvCall {
   const name = decodeName(String(head['name']));
   const rest = args.slice(1);
   if (rest.length > 0 && !(rest[0]?.type === 'Operator' && rest[0]['value'] === ',')) return { ok: false, reason: `${generate(node)} indexes an environment variable, which Dragon does not support` };
-  const side = SAFE_AREA_NAMES.get(name);
-  if (side === undefined) return { ok: false, reason: nameRefusal(name, rest.length > 0) };
-  return { ok: true, side };
+  if (SAFE_AREA_NAMES.has(name)) return { ok: true };
+  if (TITLEBAR_AREA_NAMES.has(name)) {
+    if (rest.length === 0) return { ok: false, reason: `env(${name}) has no fallback, and Chrome defines it only in an installed app's Window Controls Overlay, so everywhere else the declaration is invalid at computed-value time; write a px fallback, such as env(${name}, 0px)` };
+    const fallback = titlebarFallbackPx(rest.slice(1));
+    return fallback.ok ? { ok: true } : { ok: false, reason: fallback.reason };
+  }
+  return { ok: false, reason: nameRefusal(name, rest.length > 0) };
 }
 
 const isEnv = (n: CssNode): boolean => n.type === 'Function' && asciiLower(String(n['name'])) === 'env';
@@ -95,8 +128,9 @@ export function firstEnv(tokens: readonly CssNode[]): CssNode | null {
 }
 
 /**
- * The value text the property grammar is matched against: each top-level env() replaced by 0px, the length every safe-area inset
- * substitutes (Chrome matches the grammar after substitution; an inset is never negative, so 0px has the same validity).
+ * The value text the property grammar is matched against: each top-level env() replaced by 0px (Chrome matches the grammar after
+ * substitution; an inset, a titlebar-area value and an accepted titlebar-area fallback are never negative, so 0px has the same
+ * validity).
  */
 export function grammarText(tokens: readonly CssNode[]): string {
   return tokens.map((t) => (isEnv(t) ? '0px' : generate(t))).join(' ');
@@ -141,9 +175,9 @@ export function envVarRefusal(source: string): string | null {
     const call = `env(${args})`;
     if (/^[ \t\n\r\f]*var\(/i.test(args)) return `${call} names its variable with var(), and Chrome takes only a literal name, so it drops the declaration (or, in a custom property, makes it invalid at computed-value time)`;
     const name = /^[ \t\n\r\f]*([A-Za-z0-9_-]+)/.exec(args)?.[1] ?? '';
-    return SAFE_AREA_NAMES.has(name)
-      ? `${call} holds var() in its fallback; Chrome never uses a safe-area name's fallback and renders the inset, but Dragon does not substitute var() inside env()`
-      : `${call} holds var() in its fallback, and Dragon does not substitute env() fallbacks`;
+    if (SAFE_AREA_NAMES.has(name)) return `${call} holds var() in its fallback; Chrome never uses a safe-area name's fallback and renders the inset, but Dragon does not substitute var() inside env()`;
+    if (TITLEBAR_AREA_NAMES.has(name)) return `${call} holds var() in its fallback, and Dragon does not substitute var() inside env(); write the fallback as a px length`;
+    return `${call} holds var() in its fallback, and Dragon does not substitute env() fallbacks`;
   }
   return null;
 }

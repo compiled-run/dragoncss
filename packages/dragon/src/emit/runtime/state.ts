@@ -235,7 +235,7 @@ public final class DragonStateMachine {
 
   /// Variant v's engine input at dpr and the current viewport, with the measured insets.
   private func laid(_ v: Int, _ dpr: Double) -> LayoutInput {
-    return dragonWithSafeArea(variants[v](dpr, viewport.0, viewport.1), safeArea)
+    return dragonWithTitlebarArea(dragonWithSafeArea(variants[v](dpr, viewport.0, viewport.1), safeArea), titlebarArea)
   }
 
   /// css-env-1: takes the mount's measured insets. Returns whether they differed, so the mount renders again. The animator keeps
@@ -244,6 +244,17 @@ public final class DragonStateMachine {
   @discardableResult public func setSafeArea(_ s: SafeAreaInsets) -> Bool {
     if dragonSameInsets(s, safeArea) { return false }
     safeArea = s
+    return true
+  }
+
+  /// env(titlebar-area-*): the host's titlebar area in CSS px, or nil for none, where each name takes its fallback.
+  public private(set) var titlebarArea: TitlebarArea? = nil
+
+  /// env(titlebar-area-*): takes the host's titlebar area. Returns whether it differed, so the mount renders again; the animator's
+  /// inputs stay, as for the insets (refuseAnimatedSafeAreaInsets refuses animating any env() value).
+  @discardableResult public func setTitlebarArea(_ t: TitlebarArea?) -> Bool {
+    if dragonSameTitlebarArea(t, titlebarArea) { return false }
+    titlebarArea = t
     return true
   }
 
@@ -439,6 +450,11 @@ public final class DragonStateMount {
   private func drive() {
     guard let d = driver, let a = machine.animator, a.busy else { return }
     d.start()
+  }
+
+  /// env(titlebar-area-*): the host's titlebar area in CSS px from the media root's top left, or nil for none; renders again when it changed.
+  public func setTitlebarArea(_ t: TitlebarArea?) {
+    if machine.setTitlebarArea(t) { render() }
   }
 
   /// A script's resize step: the media root takes the new size, and its own layoutSubviews hands it to the machine.
@@ -652,7 +668,7 @@ class DragonStateMachine(
     deltas.map { environment_resolveEnvironment(laid(it.variant, 1.0), block_NO_ENGINE_FAULTS, measurer) }
 
   /** Variant v's engine input at dpr and the current viewport, with the measured insets. */
-  private fun laid(v: Int, dpr: Double): LayoutInput = dragonWithSafeArea(variants[v](dpr, viewport.first, viewport.second), safeArea)
+  private fun laid(v: Int, dpr: Double): LayoutInput = dragonWithTitlebarArea(dragonWithSafeArea(variants[v](dpr, viewport.first, viewport.second), safeArea), titlebarArea)
 
   /**
    * css-env-1: takes the mount's measured insets. Returns whether they differed, so the mount renders again. The animator keeps
@@ -662,6 +678,20 @@ class DragonStateMachine(
   fun setSafeArea(s: SafeAreaInsets): Boolean {
     if (dragonSameInsets(s, safeArea)) return false
     safeArea = s
+    return true
+  }
+
+  /** env(titlebar-area-*): the host's titlebar area in CSS px, or null for none, where each name takes its fallback. */
+  var titlebarArea: TitlebarArea? = null
+    private set
+
+  /**
+   * env(titlebar-area-*): takes the host's titlebar area. Returns whether it differed, so the mount renders again; the animator's
+   * inputs stay, as for the insets (refuseAnimatedSafeAreaInsets refuses animating any env() value).
+   */
+  fun setTitlebarArea(t: TitlebarArea?): Boolean {
+    if (dragonSameTitlebarArea(t, titlebarArea)) return false
+    titlebarArea = t
     return true
   }
 
@@ -887,6 +917,11 @@ class DragonStateMount(val machine: DragonStateMachine, private val stage: ViewG
   private fun pxOf(css: Double): Int = kotlin.math.ceil(css * scale).toInt()
 
   /** A script's resize step: the media root takes the new size, and its own onSizeChanged hands it to the machine. */
+  /** env(titlebar-area-*): the host's titlebar area in CSS px from the media root's top left, or null for none; renders again when it changed. */
+  fun setTitlebarArea(t: TitlebarArea?) {
+    if (machine.setTitlebarArea(t)) render()
+  }
+
   fun resize(width: Double, height: Double) {
     requested = Pair(width, height)
     // The stage's own LayoutParams type is kept (a FrameLayout measures its children with MarginLayoutParams; a plain
@@ -1166,8 +1201,8 @@ function machineSource(lang: Lang, e: StateEmit, k: number, faults: StateFaults)
     variantFns.push(lang === 'swift' ? fn : `::${fn}`);
     // MQ-R1: the viewport is the machine's (the media root's CSS size), not a literal.
     out.push(lang === 'swift'
-      ? `private func ${fn}(_ dpr: Double, _ vw: Double, _ vh: Double) -> LayoutInput {\n  return LayoutInput(Viewport(vw, vh), dpr, ${liveEnvironmentArgs('vw', 'vh', variant.rootFontSize)}, ${input.root})\n}`
-      : `private fun ${fn}(dpr: Double, vw: Double, vh: Double): LayoutInput = LayoutInput(Viewport(vw, vh), dpr, ${liveEnvironmentArgs('vw', 'vh', variant.rootFontSize)}, ${input.root})`);
+      ? `private func ${fn}(_ dpr: Double, _ vw: Double, _ vh: Double) -> LayoutInput {\n  return LayoutInput(Viewport(vw, vh), dpr, ${liveEnvironmentArgs('swift', 'vw', 'vh', variant.rootFontSize)}, ${input.root})\n}`
+      : `private fun ${fn}(dpr: Double, vw: Double, vh: Double): LayoutInput = LayoutInput(Viewport(vw, vh), dpr, ${liveEnvironmentArgs('kotlin', 'vw', 'vh', variant.rootFontSize)}, ${input.root})`);
   });
   // Every table is its own typed constant, so no single literal grows past what the type checkers handle quickly.
   const decl = (name: string, type: string, value: string): string => (lang === 'swift' ? `private let ${name}: ${type} = ${value}` : `private val ${name}: ${type} = ${value}`);
