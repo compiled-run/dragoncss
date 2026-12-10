@@ -290,7 +290,7 @@ describe('paint-shadow: the device layers over a backdrop', () => {
 describe('paint-shadow: a text layer over earlier texts', () => {
   it('composites over an earlier text\'s shadows and opaque glyphs as Chrome paints them in tree order', () => {
     const own = [shadow({ y: 2, blur: 4, a: 128 })];
-    const under = { cps: [88, 88], xs: [4, 14], size: 10, baseline: 18, shadows: [shadow({ y: -2, blur: 3, r: 200, a: 160 })], r: 0, g: 0, b: 0 };
+    const under = { cps: [88, 88], xs: [4, 14], size: 10, baseline: 18, shadows: [shadow({ y: -2, blur: 3, r: 200, a: 160 })], r: 0, g: 0, b: 0, wide: false };
     // Far below the earlier text, nothing of it lies under the layer: the layer is textShadowLayerOver's.
     expect(textShadowLayerOverTexts([88, 88], [4, 14], 10, 70, own, 1, NO_SHADOW_FAULTS, [], [under])).toEqual(textShadowLayerOver([88, 88], [4, 14], 10, 70, own, 1, NO_SHADOW_FAULTS, []));
     const near = textShadowLayerOverTexts([88, 88], [4, 14], 10, 26, own, 1, NO_SHADOW_FAULTS, [], [under]);
