@@ -1412,7 +1412,8 @@ function hitModelRefusals(cases: readonly CaseResult[], rules: readonly Rule[], 
       const reachable = c.interaction.filter((i) => i.value.kind === 'reachable');
       if (c.resolved === null || reachable.length === 0) continue;
       const trees = [c.resolved, ...reachable.map((i) => i.resolved)];
-      const fact = trees.map((r) => hitUnmodelledFact(r, options.ua, compiles)).find((f) => f !== null) ?? null;
+      const reached = new Set(reachable.flatMap((i) => [...i.value.hover, ...i.value.active, ...[i.value.focus, i.value.focusVisible].filter((a) => a !== null)]));
+      const fact = trees.map((r) => hitUnmodelledFact(r, options.ua, compiles, reached)).find((f) => f !== null) ?? null;
       const control = fact === null ? (trees.map(hitUnmodelledControl).find((g) => g !== null) ?? null) : null;
       const unmodelled = fact === null && control === null ? (trees.map((r) => hitUnmodelledBox(r, compiles)).find((g) => g !== null) ?? null) : null;
       if (fact === null && control === null && unmodelled === null) continue;
@@ -1420,7 +1421,9 @@ function hitModelRefusals(cases: readonly CaseResult[], rules: readonly Rule[], 
         const pseudo = firstInteractionPseudo(r);
         if (pseudo === null) continue;
         const origin = interactionRuleOrigin(r, c.resolved.element.node.origin);
-        const message = fact !== null
+        const message = fact?.svg !== undefined
+          ? `:${pseudo} needs Dragon hit testing through the shapes of an <svg> ${fact.svg === 'overflow' ? `that paints past its box (${fact.property}: visible on ${fact.address})` : fact.svg === 'shape state' ? `for a state on ${fact.address} inside it` : `whose pointer-events differs inside it, on ${fact.address}`}, which is not built yet (package SELD-R2b)`
+          : fact !== null
           ? `:${pseudo} needs Dragon hit testing through ${fact.property === 'z-index' ? 'the negative z-index' : fact.property} on ${fact.address}, which is not built yet (package SELD-R2b)`
           : control !== null
             ? `:${pseudo} needs Dragon hit testing through the form control ${control}, which is not built yet (FORM-a)`
@@ -1428,7 +1431,13 @@ function hitModelRefusals(cases: readonly CaseResult[], rules: readonly Rule[], 
         const id = `${t}|${JSON.stringify(origin)}|${message}`;
         if (seen.has(id)) continue;
         seen.add(id);
-        const manual = fact !== null
+        const manual = fact?.svg !== undefined
+          ? fact.svg === 'overflow'
+            ? `Let ${fact.address} clip its content (the UA's overflow: hidden) in a document with :${pseudo} rules, or style the state with a component state until SELD-R2b.`
+            : fact.svg === 'shape state'
+              ? `Put the :${pseudo} state on the <svg> or an element around it, not on ${fact.address} inside it, or style the state with a component state until SELD-R2b.`
+              : `Give ${fact.address} the pointer-events of its <svg> in a document with :${pseudo} rules, or style the state with a component state until SELD-R2b.`
+          : fact !== null
           ? fact.property === 'z-index'
             ? `Give ${fact.address} z-index auto, 0 or a positive integer in a document with :${pseudo} rules, or style the state with a component state until SELD-R2b.`
             : `Keep ${fact.property} at its initial value in a document with :${pseudo} rules, or style the state with a component state until SELD-R2b.`
