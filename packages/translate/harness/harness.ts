@@ -186,7 +186,7 @@ import { animationEvents, animatorAdvance, animatorBusy, animatorEvent, animator
 import type { ForcedKind, InteractionFaults, InteractionPointer, InteractionTables } from '../../layout/src/rt-interaction.ts';
 import { activeMatches, checkInteractionTables, focusMatch, focusVisibleMatch, forcePseudo, hoverExitStarted, hoverMatches, interactionCombo, interactionFrame, interactionStart, interactionState, keyboardFocused, keyPressed, layoutChanged, mousePressed, mouseReleased, pointerExited, pointerMoved, remapPointer, touchCancelled, touchPressed, touchReleased } from '../../layout/src/rt-interaction.ts';
 import type { BackgroundLayer, BackgroundPaint, BoxKeyword, CssStop, GradientImage, LayerGeometry, LengthPct, RepeatKeyword, SizeComponent, StopColor, StopFloats } from '../../layout/src/paint-gradient.ts';
-import { backgroundRow, cbrtF32, decodeSrgb, encodeSrgb, fma64, gradientDesc, gradientFaults, hypotF32, planBackground, sqrtF64 } from '../../layout/src/paint-gradient.ts';
+import { backgroundRow, cbrtF32, compositedLayerOrigin, decodeSrgb, encodeSrgb, fma64, gradientDesc, gradientFaults, hypotF32, planBackground, sqrtF64 } from '../../layout/src/paint-gradient.ts';
 import type { BandAtom, BandComparison, BandEnvironment, BandFaults, BandFeature, BandKeyword, BandOp, BandTable } from '../../layout/src/rt-band.ts';
 import { androidPointerReadings, bandAtPx, mediaSize } from '../../layout/src/rt-band.ts';
 import { bitsHex, fromCodePoints, hexBits, scanJson } from './host.ts';
@@ -2478,6 +2478,8 @@ function gradientResult(name: string, a: readonly JsonValue[]): string | null {
       return `["ok",${h(decodeSrgb(arg(a, 1)))}]`;
     case 'paint:gradient:encodeSrgb':
       return `["ok",${h(encodeSrgb(arg(a, 1)))}]`;
+    case 'paint:gradient:compositedLayerOrigin':
+      return `["ok",${h(compositedLayerOrigin(arg(a, 1)))}]`;
     case 'paint:gradient:gradientDesc': {
       const d = gradientDesc(gradImage(item(a, 1, '$'), '$[1]'), arg(a, 2), arg(a, 3), arg(a, 4));
       let out = `["ok",${d.modelled ? 'true' : 'false'},${h(d.p0x)},${h(d.p0y)},${h(d.p1x)},${h(d.p1y)},${h(d.r0)},${h(d.r1)},${h(d.aspect)},[`;

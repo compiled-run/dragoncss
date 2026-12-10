@@ -10,7 +10,7 @@
 // corner. Chrome's pixel there is the box's paint times the raster's alpha byte over the canvas, which the native mask keeps exactly
 // over a canvas whose every channel is 0 or 255 (dragon analysis/mask.ts; packages/parity/test/mask-gradient.test.ts).
 import type { BackgroundLayer, BackgroundPaint, BackgroundPlan, GradientFaults, GradientImage, LayoutBox, LayoutRect } from '@dragon/layout';
-import { absoluteRects, backgroundPixelExact, LU_PER_PX, backgroundRow, fromCssPx, layout, measurerFor, NO_ENGINE_FAULTS, NO_GRADIENT_FAULTS, planBackground, referenceTileSize, resolveBorder, resolvePadding, snapEdges, zoomInput } from '@dragon/layout';
+import { absoluteRects, backgroundPixelExact, compositedLayerOrigin, LU_PER_PX, backgroundRow, fromCssPx, layout, measurerFor, NO_ENGINE_FAULTS, NO_GRADIENT_FAULTS, planBackground, referenceTileSize, resolveBorder, resolvePadding, snapEdges, zoomInput } from '@dragon/layout';
 import type { NativeProgram } from 'dragon';
 import { programInput } from 'dragon';
 import { REFERENCE_PLATFORM } from '../platform.ts';
@@ -28,7 +28,7 @@ type LoweredLayer = {
   readonly gradient: Omit<GradientImage, 'stops'> & { readonly stops: readonly { readonly color: Rgba; readonly unit: 'auto' | 'percent' | 'px'; readonly value: number }[] };
 };
 /** The gradient module's write, as the program holds it (dragon lower/paint/gradient.ts GradientWrite). */
-type GradientWrite = { readonly kind: 'background-layers'; readonly color: Rgba; readonly colorClip: BackgroundPaint['colorClip']; readonly obscures: readonly string[]; readonly layers: readonly LoweredLayer[]; readonly lastIsBottom: boolean; readonly layerOrigin: readonly [number, number] };
+type GradientWrite = { readonly kind: 'background-layers'; readonly color: Rgba; readonly colorClip: BackgroundPaint['colorClip']; readonly obscures: readonly string[]; readonly layers: readonly LoweredLayer[]; readonly lastIsBottom: boolean; readonly layerOrigin: readonly [number, number]; readonly ownLayer: boolean };
 /** The gradient module's mask write (dragon lower/paint/gradient.ts MaskLayerWrite). */
 type MaskWrite = { readonly kind: 'mask-layer'; readonly layer: LoweredLayer; readonly layerOrigin: readonly [number, number] };
 
@@ -127,8 +127,8 @@ export function backgroundPlans(p: NativeProgram, viewport: { readonly width: nu
       lastIsBottom: w.lastIsBottom,
       zoom: dpr,
       tileSize: referenceTileSize(dpr),
-      layerX: w.layerOrigin[0] + g.rootX,
-      layerY: w.layerOrigin[1],
+      layerX: w.ownLayer ? compositedLayerOrigin(box.x / LU_PER_PX) : w.layerOrigin[0] + g.rootX,
+      layerY: w.ownLayer ? compositedLayerOrigin(box.y / LU_PER_PX) : w.layerOrigin[1],
     };
     const plan = planBackground(paint, faults);
     // The checks refuse every background the plan does not model, so one here is a compiler fault, never an empty draw (a

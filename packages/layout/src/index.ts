@@ -89,7 +89,7 @@ export { serializeTransform } from './rt-interpolate.ts';
 export type { CheckboxMarks, MenuListArrow } from './controls.ts';
 export { buttonContentShift, checkboxMarks, controlAsBox, menuListArrow, menuListArrowBox, menuListInnerInsets, SLIDER_DEFAULT_TRACK_LENGTH, sliderIntrinsicInlineSize, sliderThumbInlineOffset, sliderThumbShift, zoomTrackLength } from './controls.ts';
 export type { BackgroundBox, BackgroundLayer, BackgroundPaint, BackgroundPlan, CssStop, GradientFaults, GradientImage, LayerGeometry, LengthPct, StopColor } from './paint-gradient.ts';
-export { backgroundPixelExact, backgroundRow, gradientFaults, NO_GRADIENT_FAULTS, planBackground, referenceTileSize } from './paint-gradient.ts';
+export { backgroundPixelExact, backgroundRow, compositedLayerOrigin, gradientFaults, NO_GRADIENT_FAULTS, planBackground, referenceTileSize } from './paint-gradient.ts';
 export type { SvgBounds, SvgMatrix, SvgSegment, SvgShape, ViewBox } from './svg-geometry.ts';
 export { objectBoundingBox, tightBounds, viewBoxTransform } from './svg-geometry.ts';
 export type { ScrollRange, ScrollRangeRefusal, ScrollRangesResult } from './overflow.ts';
