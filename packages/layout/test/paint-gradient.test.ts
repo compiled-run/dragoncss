@@ -116,7 +116,7 @@ describe('background tile geometry (background_image_geometry.cc)', () => {
   });
 });
 
-const linear = (o: Partial<GradientImage>): GradientImage => ({ radial: false, repeating: false, direction: 'angle', angleDeg: 110, slope: Math.fround(Math.tan(Math.fround(Math.fround(90 - 110) * Math.fround(Math.fround(Math.PI) / 180)))), sideX: 'none', sideY: 'none', circle: false, extent: 'farthest-corner', radiusX: { unit: 'px', value: 0 }, radiusY: { unit: 'px', value: 0 }, centerX: { unit: 'percent', value: 50 }, centerY: { unit: 'percent', value: 50 }, stops: [{ color: { r: 255, g: 0, b: 0, alpha: 255 }, unit: 'auto', value: 0 }, { color: { r: 0, g: 0, b: 255, alpha: 255 }, unit: 'auto', value: 0 }], ...o });
+const linear = (o: Partial<GradientImage>): GradientImage => ({ radial: false, repeating: false, direction: 'angle', angleDeg: 110, slope: Math.fround(Math.tan(Math.fround(Math.fround(90 - 110) * Math.fround(Math.fround(Math.PI) / 180)))), sideX: 'none', sideY: 'none', circle: false, extent: 'farthest-corner', radiusX: { unit: 'px', value: 0 }, radiusY: { unit: 'px', value: 0 }, centerX: { unit: 'percent', value: 50 }, centerY: { unit: 'percent', value: 50 }, stops: [{ color: { r: 255, g: 0, b: 0, alpha: 255 }, unit: 'auto', value: 0 }, { color: { r: 0, g: 0, b: 255, alpha: 255 }, unit: 'auto', value: 0 }], oklab: false, stopColors: [], ...o });
 
 describe('linear end points (EndPointsFromAngle with the slope as an input)', () => {
   it('takes the slope it is given: the end points follow it, and the right angles ignore it', () => {

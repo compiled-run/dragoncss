@@ -83,7 +83,9 @@ function gradientValue(tokens: readonly CssNode[]): CssValue | null {
   const t = tokens[0];
   if (tokens.length !== 1 || t === undefined || t.type !== 'Function') return null;
   const name = asciiLower(String(t['name']));
-  if (!MASK_GRADIENTS.has(name) || needsCompute(t) || !imageItem([t]).ok) return null;
+  const item = imageItem([t]);
+  // A mask's alpha in oklab has no Chrome pixel proof yet.
+  if (!MASK_GRADIENTS.has(name) || needsCompute(t) || !item.ok || (item.value.kind === 'gradient' && item.value.gradient.oklab)) return null;
   return { kind: 'other', type: `${name}()`, text: generate(t) };
 }
 

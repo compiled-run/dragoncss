@@ -3228,7 +3228,8 @@
         { "lines": "129-211", "symbol": "FillSkiaStops", "source": "located" }
       ],
       "dragon": [
-        { "file": "packages/layout/src/paint-dither.ts", "symbol": null, "use": "port" }
+        { "file": "packages/layout/src/paint-dither.ts", "symbol": null, "use": "port" },
+        { "file": "packages/dragon/src/css/color-space.ts", "symbol": "BlinkColor", "use": "port" }
       ]
     },
     {
@@ -4058,7 +4059,8 @@
       ],
       "dragon": [
         { "file": "packages/layout/src/paint-dither.ts", "symbol": null, "use": "port" },
-        { "file": "packages/layout/src/paint-group.ts", "symbol": "groupFilterComposite", "use": "port" }
+        { "file": "packages/layout/src/paint-group.ts", "symbol": "groupFilterComposite", "use": "port" },
+        { "file": "packages/layout/src/paint-gradient.ts", "symbol": "shadePixel", "use": "port" }
       ]
     },
     {
@@ -4101,10 +4103,14 @@
       "fileSha256": "7cb14441cb4d6deff0c3f13860e8cbf920d973ca6d771f0a2eabbe267fef8533",
       "headerSha256": "c3054c3ae5c4ecc8c3c7f6e86e1a62097d4609488b353b11604014606e62b613",
       "ranges": [
-        { "lines": "183-500", "symbol": null, "source": "cited" }
+        { "lines": "183-500", "symbol": null, "source": "cited" },
+        { "lines": "500-567", "symbol": "SkGradientBaseShader::AppendInterpolatedToDstStages", "source": "located" },
+        { "lines": "768-780", "symbol": "lin_srgb_to_oklab", "source": "located" },
+        { "lines": "840-1017", "symbol": "SkColor4fXformer::SkColor4fXformer", "source": "located" }
       ],
       "dragon": [
-        { "file": "packages/layout/src/paint-dither.ts", "symbol": null, "use": "port" }
+        { "file": "packages/layout/src/paint-dither.ts", "symbol": null, "use": "port" },
+        { "file": "packages/layout/src/paint-gradient.ts", "symbol": "linearSrgbToOklab", "use": "port" }
       ]
     },
     {

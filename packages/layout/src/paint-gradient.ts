@@ -291,7 +291,17 @@ export type GradientImage = {
   readonly centerX: LengthPct;
   readonly centerY: LengthPct;
   readonly stops: readonly CssStop[];
+  /** Interpolated in Oklab (`in oklab`); otherwise in sRGB, Chrome's default for legacy colours. */
+  readonly oklab: boolean;
+  /**
+   * Each stop's colour as Blink hands it to Skia, one per stop: ToGradientStopSkColor4f after the conversion to the interpolation
+   * space, which the compiler computes. Empty: each stop's 8-bit colour over 255, as for an sRGB gradient of legacy colours.
+   */
+  readonly stopColors: readonly StopFloats[];
 };
+
+/** A stop's colour as Blink hands it to Skia, written into a program by the compiler (GradientImage.stopColors). */
+export type StopFloats = { readonly r: number; readonly g: number; readonly b: number; readonly a: number };
 
 /** Skia's colour of a stop: a float per channel (Blink Color::ToGradientStopSkColor4f of a legacy colour). */
 export type Color4 = { readonly r: number; readonly g: number; readonly b: number; readonly a: number };
@@ -309,9 +319,14 @@ export type GradientDesc = {
   readonly aspect: number;
   readonly offsets: readonly number[];
   readonly colors: readonly Color4[];
+  readonly oklab: boolean;
   /** False when Blink or Skia would draw nothing or a solid colour through a path this port does not model. */
   readonly modelled: boolean;
 };
+
+function floatsColor4(c: StopFloats): Color4 {
+  return { r: c.r, g: c.g, b: c.b, a: c.a };
+}
 
 function stopColor4(c: StopColor): Color4 {
   return { r: f32(c.r / 255), g: f32(c.g / 255), b: f32(c.b / 255), a: f32(c.alpha / 255) };
@@ -488,7 +503,7 @@ export function gradientDesc(g: GradientImage, w: number, h: number, zoom: numbe
       const po = (stops[prev] as ResolvedStop).offset;
       if (offset < po) offset = po;
     }
-    stops.push({ offset, color: stopColor4(s.color), specified });
+    stops.push({ offset, color: g.stopColors.length > 0 ? floatsColor4(g.stopColors[i] as StopFloats) : stopColor4(s.color), specified });
   }
   if (n > 2) {
     let runStart = 0;
@@ -518,7 +533,7 @@ export function gradientDesc(g: GradientImage, w: number, h: number, zoom: numbe
       offsets.push(s.offset);
       colors.push(s.color);
     }
-    return { radial: g.radial, repeat: g.repeating, p0x, p0y, p1x, p1y, r0: 0, r1, aspect, offsets, colors, modelled };
+    return { radial: g.radial, repeat: g.repeating, p0x, p0y, p1x, p1y, r0: 0, r1, aspect, offsets, colors, oklab: g.oklab, modelled };
   }
   // A radial gradient that is not repeating clamps negative offsets with an interpolated colour; not modelled here.
   if (g.radial && !g.repeating && first < 0) modelled = false;
@@ -538,7 +553,7 @@ export function gradientDesc(g: GradientImage, w: number, h: number, zoom: numbe
       r1 = rr[1] as number;
     }
     // A single-offset stop list draws a solid colour or a degenerate gradient: not modelled here.
-    return { radial: g.radial, repeat: g.repeating, p0x, p0y, p1x, p1y, r0, r1, aspect, offsets, colors, modelled: false };
+    return { radial: g.radial, repeat: g.repeating, p0x, p0y, p1x, p1y, r0, r1, aspect, offsets, colors, oklab: g.oklab, modelled: false };
   }
   for (const s of stops) {
     offsets.push(f32(f32(s.offset - first) / span));
@@ -560,7 +575,7 @@ export function gradientDesc(g: GradientImage, w: number, h: number, zoom: numbe
     r0 = rr[0] as number;
     r1 = rr[1] as number;
   }
-  return { radial: g.radial, repeat: g.repeating, p0x, p0y, p1x, p1y, r0, r1, aspect, offsets, colors, modelled };
+  return { radial: g.radial, repeat: g.repeating, p0x, p0y, p1x, p1y, r0, r1, aspect, offsets, colors, oklab: g.oklab, modelled };
 }
 
 /** AdjustGradientRadiiForOffsetRange: radii for the offset range, shifted positive by whole periods (repeating). */
@@ -596,6 +611,8 @@ export type GradientShader = {
   readonly stages: readonly StopStage[];
   readonly ts: readonly number[];
   readonly opaque: boolean;
+  /** The stages hold premultiplied Oklab; each pixel is turned back to sRGB before the dither. */
+  readonly oklab: boolean;
   /** SkConicalGradient's concentric case (a radial gradient whose start radius is not 0): t = mad(radius, scale, bias). */
   readonly concentric: boolean;
   readonly conicalScale: number;
@@ -693,12 +710,15 @@ export function gradientShader(d: GradientDesc, local: Mat, faults: GradientFaul
   let opaque = true;
   for (const c of cols) if (c.a !== 1) opaque = false;
   const pm: Color4[] = [];
-  for (const c of cols) pm.push(faults.unpremultiplied ? c : premul(c));
+  for (const c of cols) {
+    const ic = d.oklab ? linearSrgbToOklab(c) : c;
+    pm.push(faults.unpremultiplied ? ic : premul(ic));
+  }
   if (uniform) {
     if (pm.length === 2) {
       const l = pm[0] as Color4;
       const r = pm[1] as Color4;
-      return { radial: d.radial, repeat: d.repeat, ptsToUnit, local: lm, kind: 'two', clampT: !d.repeat, stages: [{ factor: sub4(r, l), bias: l }], ts: [], opaque, concentric, conicalScale, conicalBias, drawable };
+      return { radial: d.radial, repeat: d.repeat, ptsToUnit, local: lm, kind: 'two', clampT: !d.repeat, stages: [{ factor: sub4(r, l), bias: l }], ts: [], opaque, oklab: d.oklab, concentric, conicalScale, conicalBias, drawable };
     }
     const gapCount = pm.length - 1;
     const stages: StopStage[] = [];
@@ -709,7 +729,7 @@ export function gradientShader(d: GradientDesc, local: Mat, faults: GradientFaul
       stages.push({ factor, bias: sub4(l, scale4(factor, t)) });
     }
     stages.push({ factor: ZERO4, bias: pm[gapCount] as Color4 });
-    return { radial: d.radial, repeat: d.repeat, ptsToUnit, local: lm, kind: 'even', clampT: !d.repeat, stages, ts: [], opaque, concentric, conicalScale, conicalBias, drawable };
+    return { radial: d.radial, repeat: d.repeat, ptsToUnit, local: lm, kind: 'even', clampT: !d.repeat, stages, ts: [], opaque, oklab: d.oklab, concentric, conicalScale, conicalBias, drawable };
   }
   // Dedupe: of a run of equal positions keep the leftmost and, if repeated, the rightmost; a repeating shader drops a
   // leftmost duplicate at 0 and a rightmost at 1.
@@ -760,7 +780,157 @@ export function gradientShader(d: GradientDesc, local: Mat, faults: GradientFaul
   }
   ts.push(tL);
   stages.push({ factor: ZERO4, bias: cL });
-  return { radial: d.radial, repeat: d.repeat, ptsToUnit, local: lm, kind: 'stops', clampT: false, stages, ts, opaque, concentric, conicalScale, conicalBias, drawable };
+  return { radial: d.radial, repeat: d.repeat, ptsToUnit, local: lm, kind: 'stops', clampT: false, stages, ts, opaque, oklab: d.oklab, concentric, conicalScale, conicalBias, drawable };
+}
+
+// ---------------------------------------------------------------------------------------------------------------------
+// in oklab (Blink ResolveSkInterpolation's kOKLab; BakedGamutMapping is off in Chrome 145). SkColor4fXformer moves each stop to
+// linear sRGB through the raster pipeline's parametric stage (SkConvertPixels), then to Oklab on the CPU (lin_srgb_to_oklab),
+// and premultiplies; per pixel, AppendInterpolatedToDstStages adds unpremul for translucent stops, css_oklab_to_linear_srgb,
+// and SkColorSpaceXformSteps' parametric encode and premul. approx_log2 and approx_pow2 read and write float32 bits, which are
+// built here from exact double arithmetic.
+
+const MAX_F32 = 3.4028234663852886e38;
+const TWO_23 = 8388608;
+
+/** 2^k for an integer k, exactly. */
+function pow2Exact(k: number): number {
+  let v = 1;
+  for (let i = 0; i < k; i++) v = v * 2;
+  for (let i = 0; i < -k; i++) v = v / 2;
+  return v;
+}
+
+/** sk_bit_cast<U32> of a float32 v >= 0. */
+function f32Bits(v: number): number {
+  if (v === 0) return 0;
+  let m = v;
+  let e = 0;
+  while (m >= 2) {
+    m = m / 2;
+    e = e + 1;
+  }
+  while (m < 1 && e > -126) {
+    m = m * 2;
+    e = e - 1;
+  }
+  if (m < 1) return m * TWO_23;
+  return (e + 127) * TWO_23 + (m - 1) * TWO_23;
+}
+
+/** sk_bit_cast<F> of the bits of a non-negative float32 (an exponent field of 255 is out of every range used here). */
+function f32FromBits(bits: number): number {
+  const ef = floorOf(bits / TWO_23);
+  const mf = bits - ef * TWO_23;
+  if (ef === 0) return mf * pow2Exact(-149);
+  return (1 + mf / TWO_23) * pow2Exact(ef - 127);
+}
+
+/** SkRasterPipeline_opts.h approx_log2 for x > 0; nmad is a fused float32 multiply-subtract. */
+function approxLog2(x: number): number {
+  const bits = f32Bits(x);
+  const e = f32(f32(bits) * (1 / TWO_23));
+  const m = f32FromBits(bits - floorOf(bits / TWO_23) * TWO_23 + 1056964608);
+  return f32(fma32(-m, f32(1.498030302), f32(e - f32(124.22551499))) - f32(f32(1.72587999) / f32(f32(0.3520887068) + m)));
+}
+
+/** approx_pow2: fract, nmad, the reciprocal term, the clamp to [0, infinity's bits] and round to the nearest integer. */
+function approxPow2(x: number): number {
+  const fr = f32(x - floorOf(x));
+  let approx = fma32(-fr, f32(1.49012907), f32(x + f32(121.2740575)));
+  approx = f32(approx + f32(f32(27.7280233) / f32(f32(4.84252568) - fr)));
+  approx = f32(approx * TWO_23);
+  approx = minNum(maxNum(approx, 0), 2139095040);
+  return f32FromBits(roundHalfEven(approx));
+}
+
+/** approx_powf: x itself at 0 and 1. */
+function approxPowf(x: number, y: number): number {
+  if (x === 0 || x === 1) return x;
+  return approxPow2(f32(approxLog2(x) * y));
+}
+
+/** The parametric stage of a transfer function {g, a, b, c, d, e, f}, sign-stripped. */
+function parametric(v: number, g: number, a: number, b: number, c: number, d: number, e: number, f: number): number {
+  const neg = v < 0;
+  const x = neg ? -v : v;
+  const r = x <= d ? fma32(c, x, f) : f32(approxPowf(fma32(a, x, b), g) + e);
+  return neg ? -r : r;
+}
+
+/** skcms's sRGB transfer function (SkNamedTransferFn::kSRGB). */
+export function decodeSrgb(v: number): number {
+  return parametric(v, f32(2.4), f32(1 / 1.055), f32(0.055 / 1.055), f32(1 / 12.92), f32(0.04045), 0, 0);
+}
+
+/** SkColorSpace::invTransferFn of sRGB: skcms_TransferFunction_invert gives skcms_sRGB_Inverse_TransferFunction's floats. */
+export function encodeSrgb(v: number): number {
+  return parametric(v, f32(0.416666657), f32(1.137283325), 0, f32(12.920000076), f32(0.003130805), f32(-0.054969788), 0);
+}
+
+/** cbrtf, correctly rounded: Newton's method in double, then the float whose rounding interval holds the exact root. */
+export function cbrtF32(x: number): number {
+  if (x === 0) return x;
+  const neg = x < 0;
+  const a = neg ? -x : x;
+  let s = a;
+  let k = 0;
+  while (s >= 8) {
+    s = s / 8;
+    k = k + 1;
+  }
+  while (s < 1) {
+    s = s * 8;
+    k = k - 1;
+  }
+  let y = 1.5;
+  for (let i = 0; i < 8; i++) y = y - (y * y * y - s) / (3 * y * y);
+  let r = f32(y * pow2Exact(k));
+  const bits = f32Bits(r);
+  if (cubeAbove(f32FromBits(bits + 1), r, a)) r = f32FromBits(bits + 1);
+  else if (!cubeAbove(r, f32FromBits(bits - 1), a)) r = f32FromBits(bits - 1);
+  return neg ? -r : r;
+}
+
+/** Whether the midpoint of floats lo < hi, cubed exactly, is at most a: then hi is nearer the cube root of a. */
+function cubeAbove(hi: number, lo: number, a: number): boolean {
+  const mid = (hi + lo) / 2;
+  const sq = mid * mid;
+  const p = sq * mid;
+  const err = fma64(sq, mid, -p);
+  return p < a || (p === a && err <= 0);
+}
+
+const OK_L1 = f32(0.3963377774);
+const OK_L2 = f32(0.2158037573);
+const OK_M1 = f32(0.1055613458);
+const OK_M2 = f32(0.0638541728);
+const OK_S1 = f32(0.0894841775);
+const OK_S2 = f32(1.291485548);
+const LR_L = f32(4.0767416621);
+const LR_M = f32(3.3077115913);
+const LR_S = f32(0.2309699292);
+const LG_L = f32(-1.2684380046);
+const LG_M = f32(2.6097574011);
+const LG_S = f32(0.3413193965);
+const LB_L = f32(-0.0041960863);
+const LB_M = f32(0.7034186147);
+const LB_S = f32(1.707614701);
+
+/** A stop in Oklab: the parametric decode to linear sRGB, then SkGradientBaseShader.cpp lin_srgb_to_oklab in float. */
+function linearSrgbToOklab(c: Color4): Color4 {
+  const r = decodeSrgb(c.r);
+  const g = decodeSrgb(c.g);
+  const b = decodeSrgb(c.b);
+  const l = cbrtF32(f32(f32(f32(f32(0.4122214708) * r) + f32(f32(0.5363325363) * g)) + f32(f32(0.0514459929) * b)));
+  const m = cbrtF32(f32(f32(f32(f32(0.2119034982) * r) + f32(f32(0.6806995451) * g)) + f32(f32(0.1073969566) * b)));
+  const s = cbrtF32(f32(f32(f32(f32(0.0883024619) * r) + f32(f32(0.2817188376) * g)) + f32(f32(0.6299787005) * b)));
+  return {
+    r: f32(f32(f32(f32(0.2104542553) * l) + f32(f32(0.793617785) * m)) - f32(f32(0.0040720468) * s)),
+    g: f32(f32(f32(f32(1.9779984951) * l) - f32(f32(2.428592205) * m)) + f32(f32(0.4505937099) * s)),
+    b: f32(f32(f32(f32(0.0259040371) * l) + f32(f32(0.7827717662) * m)) - f32(f32(0.808675766) * s)),
+    a: c.a,
+  };
 }
 
 /**
@@ -807,6 +977,28 @@ export function shadePixel(s: GradientShader, m: Mat, x: number, y: number, tile
   let cg = fma32(t, st.factor.g, st.bias.g);
   let cb = fma32(t, st.factor.b, st.bias.b);
   let ca = fma32(t, st.factor.a, st.bias.a);
+  if (s.oklab) {
+    if (!s.opaque && !faults.unpremultiplied) {
+      const scale = ca === 0 || f32(1 / ca) > MAX_F32 ? 0 : f32(1 / ca);
+      cr = f32(cr * scale);
+      cg = f32(cg * scale);
+      cb = f32(cb * scale);
+    }
+    const l = f32(f32(cr + f32(OK_L1 * cg)) + f32(OK_L2 * cb));
+    const m = f32(f32(cr - f32(OK_M1 * cg)) - f32(OK_M2 * cb));
+    const sv = f32(f32(cr - f32(OK_S1 * cg)) - f32(OK_S2 * cb));
+    const l3 = f32(f32(l * l) * l);
+    const m3 = f32(f32(m * m) * m);
+    const s3 = f32(f32(sv * sv) * sv);
+    cr = encodeSrgb(f32(f32(f32(LR_L * l3) - f32(LR_M * m3)) + f32(LR_S * s3)));
+    cg = encodeSrgb(f32(f32(f32(LG_L * l3) + f32(LG_M * m3)) - f32(LG_S * s3)));
+    cb = encodeSrgb(f32(f32(f32(LB_L * l3) - f32(LB_M * m3)) + f32(LB_S * s3)));
+    if (!s.opaque && !faults.unpremultiplied) {
+      cr = f32(cr * ca);
+      cg = f32(cg * ca);
+      cb = f32(cb * ca);
+    }
+  }
   if (faults.unpremultiplied && !s.opaque) {
     cr = f32(cr * ca);
     cg = f32(cg * ca);
