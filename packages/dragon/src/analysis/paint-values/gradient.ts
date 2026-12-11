@@ -792,6 +792,18 @@ export function ownsLayer(el: ResolvedElement): boolean {
   return v !== undefined && v.kind === 'keyword' && v.value === 'fixed';
 }
 
+const insetAuto = (el: ResolvedElement, p: 'top' | 'right' | 'bottom' | 'left'): boolean => {
+  const v = (el.props.get(p) as ResolvedValue).value;
+  return v.kind === 'keyword' && v.value === 'auto';
+};
+
+/** The sides of the viewport a fixed box is placed from, or null on an axis whose two insets are auto (its static position). */
+export function ownLayerAnchors(el: ResolvedElement): { readonly fromRight: boolean; readonly fromBottom: boolean } | null {
+  if (insetAuto(el, 'left') && insetAuto(el, 'right')) return null;
+  if (insetAuto(el, 'top') && insetAuto(el, 'bottom')) return null;
+  return { fromRight: insetAuto(el, 'left'), fromBottom: insetAuto(el, 'top') };
+}
+
 export function compositesSubtree(el: ResolvedElement, propagated: ResolvedElement | null = null): boolean {
   if (elementWillChange(el).some((f) => f === 'transform' || f === 'opacity')) return true;
   if (el === propagated) return false;
@@ -933,6 +945,10 @@ const checkBackgroundLayers: PaintCheck = (el, targets, diagnostics, reported, p
   }
   if (bleedAvoidanceOf(el) === 'layer') {
     refuse(el, image, native, 'background-layers-bleed-layer', `background-image on ${el.element.address}: Chrome paints the background of this rounded box into a bleed-avoidance layer (kBackgroundBleedClipLayer: a border radius with a border not every side of which is opaque and solid, or with a background colour or more than one layer), whose origin in each cc tile is the anti-aliased clip's coverage bounds; that origin starts the dither and the shader matrix, and the native targets do not model it (${BG2C})`, 'On a rounded box, give the gradient one layer over a transparent background-color, or a border whose every side is opaque and neither dotted, dashed nor hidden.', diagnostics, reported, 'DRAGON_UNPROVEN_CONTEXT');
+    return;
+  }
+  if (ownsLayer(el) && ownLayerAnchors(el) === null) {
+    refuse(el, image, native, 'background-layers-own-static', `background-image on ${el.element.address}: the position: fixed box has both insets auto on an axis, so it sits at its static position, from which Chrome's composited layer origin is not measured (${BG2C})`, 'Give the fixed box a left or right, and a top or bottom.', diagnostics, reported);
     return;
   }
   const colors = usedColors(el);

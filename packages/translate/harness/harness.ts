@@ -2479,7 +2479,7 @@ function gradientResult(name: string, a: readonly JsonValue[]): string | null {
     case 'paint:gradient:encodeSrgb':
       return `["ok",${h(encodeSrgb(arg(a, 1)))}]`;
     case 'paint:gradient:compositedLayerOrigin':
-      return `["ok",${h(compositedLayerOrigin(arg(a, 1)))}]`;
+      return `["ok",${h(compositedLayerOrigin(arg(a, 1), arg(a, 2), arg(a, 3) !== 0))}]`;
     case 'paint:gradient:gradientDesc': {
       const d = gradientDesc(gradImage(item(a, 1, '$'), '$[1]'), arg(a, 2), arg(a, 3), arg(a, 4));
       let out = `["ok",${d.modelled ? 'true' : 'false'},${h(d.p0x)},${h(d.p0y)},${h(d.p1x)},${h(d.p1y)},${h(d.r0)},${h(d.r1)},${h(d.aspect)},[`;

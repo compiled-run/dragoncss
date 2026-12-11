@@ -222,8 +222,10 @@ public struct DragonBoxShape {
   public var lu: [Double]
   public var padding: [Double]
   public var rootX: Double
-  public init(edges: [Double], borders: [Double], radii: [Double] = [0, 0, 0, 0, 0, 0, 0, 0], size: [Double] = [0, 0], lu: [Double] = [0, 0, 0, 0], padding: [Double] = [0, 0, 0, 0], rootX: Double = 0) {
-    self.edges = edges; self.borders = borders; self.radii = radii; self.size = size; self.lu = lu; self.padding = padding; self.rootX = rootX
+  /// The viewport in device px (width, height), which a fixed box's own layer origin reads (paint-gradient.ts compositedLayerOrigin).
+  public var viewport: [Double]
+  public init(edges: [Double], borders: [Double], radii: [Double] = [0, 0, 0, 0, 0, 0, 0, 0], size: [Double] = [0, 0], lu: [Double] = [0, 0, 0, 0], padding: [Double] = [0, 0, 0, 0], rootX: Double = 0, viewport: [Double] = [0, 0]) {
+    self.edges = edges; self.borders = borders; self.radii = radii; self.size = size; self.lu = lu; self.padding = padding; self.rootX = rootX; self.viewport = viewport
   }
 }
 
@@ -1078,7 +1080,7 @@ public final class DragonTree {
         bv.dragonScale = s
         // BG2: the unsnapped border box in LU.
         guard let a = abs.get(r.id) else { fatalError("dragon: no absolute rect for \(id)") }
-        bv.dragonShape = DragonBoxShape(edges: [e.left, e.top, e.right, e.bottom], borders: px, size: [r.width / lu, r.height / lu], lu: [a.x, a.y, a.width, a.height], padding: padding, rootX: rootX)
+        bv.dragonShape = DragonBoxShape(edges: [e.left, e.top, e.right, e.bottom], borders: px, size: [r.width / lu, r.height / lu], lu: [a.x, a.y, a.width, a.height], padding: padding, rootX: rootX, viewport: [input.viewport.width * scale, input.viewport.height * scale])
         bv.dragonScrollRange = scrollRanges[id]
         bv.dragonScrollRefusal = scrollRefusals[id]
         // GEN-c: a symbol marker's paint rect and coverage from the translated paint-marker.ts, at its box's absolute LU origin.
@@ -1654,7 +1656,7 @@ open class DragonClipView(ctx: Context) : DragonGroup(ctx) {
  * top-left first), zero until the radius module fills them (PNT1), and the layout border-box size (width, height) in device px
  * before snapping, which percentage radii resolve against.
  */
-class DragonBoxShape(val edges: DoubleArray, val borders: DoubleArray, val radii: DoubleArray = DoubleArray(8), val size: DoubleArray = DoubleArray(2), val lu: DoubleArray = DoubleArray(4), val padding: DoubleArray = DoubleArray(4), val rootX: Double = 0.0)
+class DragonBoxShape(val edges: DoubleArray, val borders: DoubleArray, val radii: DoubleArray = DoubleArray(8), val size: DoubleArray = DoubleArray(2), val lu: DoubleArray = DoubleArray(4), val padding: DoubleArray = DoubleArray(4), val rootX: Double = 0.0, val viewport: DoubleArray = DoubleArray(2))
 
 /** A box: the background is a native ColorDrawable; every other paint is a paint module's (views/paint), drawn in CSS stage order. */
 class DragonBoxView(ctx: Context, override val dragonId: String, override val dragonKind: String, override val dragonParent: String?) : DragonGroup(ctx), DragonNodeView {
@@ -2596,7 +2598,7 @@ class DragonTree(val context: Context) {
         // BG2: the unsnapped border box and the paddings (percentages of the containing block's content width), in LU.
         val a = abs.get(r.id) ?: throw IllegalStateException("dragon: no absolute rect for " + id)
         val padding = if (zs == null) DoubleArray(4) else { val pad = box_resolvePadding(zs, paddingBasis(id)); doubleArrayOf(pad.top, pad.right, pad.bottom, pad.left) }
-        v.dragonShape = DragonBoxShape(doubleArrayOf(e.left, e.top, e.right, e.bottom), px, DoubleArray(8), doubleArrayOf(r.width / lu, r.height / lu), doubleArrayOf(a.x, a.y, a.width, a.height), padding, rootX)
+        v.dragonShape = DragonBoxShape(doubleArrayOf(e.left, e.top, e.right, e.bottom), px, DoubleArray(8), doubleArrayOf(r.width / lu, r.height / lu), doubleArrayOf(a.x, a.y, a.width, a.height), padding, rootX, doubleArrayOf(input.viewport.width * scale, input.viewport.height * scale))
         v.dragonScrollRange = scrollRanges[id]
         v.dragonScrollRefusal = scrollRefusals[id]
         // GEN-c: a symbol marker's paint rect and coverage from the translated paint-marker.ts, at its box's absolute LU origin.
