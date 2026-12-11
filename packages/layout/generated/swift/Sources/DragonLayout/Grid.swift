@@ -759,7 +759,7 @@ public func grid_breadthEqual(_ a: U_Auto_Fr_LengthCalc_MaxContent_MinContent_Pe
 }
 
 // ts: packages/layout/src/grid.ts:429
-public func grid_calcEqual(_ a: U_4133948d6cf9737b, _ b: U_4133948d6cf9737b) throws -> Bool {
+public func grid_calcEqual(_ a: U_9401aca002e22fe7, _ b: U_9401aca002e22fe7) throws -> Bool {
   // ts: packages/layout/src/grid.ts:430
   if ((a.kind == S.s_pixels_and_percent) && (b.kind == S.s_pixels_and_percent)) {
     return (((a as! PixelsAndPercent).pixels == (b as! PixelsAndPercent).pixels) && ((a as! PixelsAndPercent).percent == (b as! PixelsAndPercent).percent))

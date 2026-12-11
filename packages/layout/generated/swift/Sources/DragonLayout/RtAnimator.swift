@@ -492,7 +492,7 @@ public func rtAnimator_lengthOfField(_ v: U_Auto_FitContent_LengthCalc_MaxConten
   }
   // ts: packages/layout/src/rt-animator.ts:251
   if (v.kind == S.s_calc) {
-    let e: U_4133948d6cf9737b = (v as! LengthCalc).expr
+    let e: U_9401aca002e22fe7 = (v as! LengthCalc).expr
     // ts: packages/layout/src/rt-animator.ts:253
     if (e.kind == S.s_pixels_and_percent) {
       return AnimatedValue(S.s_length, 0.0, LengthValue(S.s_calc, (e as! PixelsAndPercent).pixels, (e as! PixelsAndPercent).percent), rtInterpolate_TRANSPARENT, JsArray<TransformOp>([]))
@@ -1186,7 +1186,7 @@ public func rtAnimator_fieldOf(_ l: LengthValue, _ range: JsString) throws -> U_
   if (l.kind == S.s_percent) {
     return Percent(S.s_percent, l.percent)
   }
-  let terms: JsArray<U_4133948d6cf9737b> = JsArray<U_4133948d6cf9737b>([Percent(S.s_percent, l.percent), Px(S.s_px, l.px)])
+  let terms: JsArray<U_9401aca002e22fe7> = JsArray<U_9401aca002e22fe7>([Percent(S.s_percent, l.percent), Px(S.s_px, l.px)])
   return LengthCalc(S.s_calc, CalcSum(S.s_sum, terms), range)
 }
 
@@ -1384,7 +1384,7 @@ public func rtAnimator_patchInput(_ input: LayoutInput, _ frame: JsArray<FrameEn
   if (!`any`) {
     return input
   }
-  return try LayoutInput(input.viewport, input.devicePixelRatio, input.viewportUnits, input.safeArea, input.rootFontSize, rtAnimator_patchBox(input.root, frame, t))
+  return try LayoutInput(input.viewport, input.devicePixelRatio, input.viewportUnits, input.safeArea, input.titlebarArea, input.rootFontSize, rtAnimator_patchBox(input.root, frame, t))
 }
 
 // ts: packages/layout/src/rt-animator.ts:695
