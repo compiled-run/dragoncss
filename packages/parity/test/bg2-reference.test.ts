@@ -18,9 +18,10 @@ import { backgroundOnly, backgroundPlans, caseRootX } from '../src/paint-samples
 import { linearSlope } from '../../dragon/src/analysis/paint-values/gradient.ts';
 import type { NativeProgram } from 'dragon';
 import { caseBoxes, committedPixels, glyphLines } from '../src/pixel-reference.ts';
-import { DORMANT_PLANTS } from '../src/device-run.ts';
+import type { Rgba } from './paint-model.ts';
+import { boxes, modelAt } from './paint-model.ts';
+import { DORMANT_PLANTS, PLANT_CASES } from '../src/device-run.ts';
 import { imageItem, translucencyRefusal } from '../../dragon/src/analysis/paint-values/gradient.ts';
-import { isLonghand } from '../../dragon/src/css/properties.ts';
 import type { ElementLayer } from '../../dragon/src/analysis/paint-values/gradient.ts';
 import { parse } from 'css-tree';
 import type { CssNode } from 'css-tree';
@@ -116,6 +117,53 @@ describe('BG2 reference raster against Chrome 145 (host stage of the two-stage p
   }, 600_000);
 });
 
+describe('BG2 own-layer stacks over their backdrop (a position: fixed box, composited by the platform as Chrome composites its layer)', () => {
+  it('equal Chrome at every clean pixel of gradient-fixed-fade: the raster over transparent, then over the backdrop rounded to nearest', () => {
+    const engine = expectedEngine();
+    const tally: Tally = { pixels: 0, differing: 0, maxDelta: 0, first: null };
+    let cases = 0;
+    for (const n of nativeCases()) {
+      if (n.spec.id !== 'gradient-fixed-fade') continue;
+      cases++;
+      const program = n.programs['android-views'];
+      const viewport = n.case.environment.viewport;
+      for (const dpr of DPRS) {
+        const chrome = committedPixels(n.case.id, dpr);
+        if (chrome === null) throw new Error(`${n.case.id}: no committed Chrome PNG at DPR ${dpr} (pnpm run parity:pixel-capture)`);
+        const list = boxes(program, viewport, dpr);
+        const glyphs = glyphLines(program, viewport, dpr).flatMap((l) => l.glyphs);
+        const nearGlyph = (x: number, y: number): boolean => glyphs.some((g) => x + 1 > g.left - 1 && x < g.right + 1 && y + 1 > g.top - 1 && y < g.bottom + 1);
+        const flat = (x: number, y: number, c: Rgba): boolean => [[-1, 0], [1, 0], [0, -1], [0, 1]].every(([dx, dy]) => modelAt(list, x + (dx as number), y + (dy as number)).every((v, k) => v === c[k]));
+        for (const { id, plan } of backgroundPlans(program, viewport, dpr, borderDevicePx(engine, programInput(program, viewport, dpr), engine.measurer))) {
+          for (let y = plan.top; y < plan.bottom; y++) {
+            const row = backgroundRow(plan, y, gradientFaults('none'));
+            for (let x = plan.left; x < plan.right; x++) {
+              if (!backgroundPixelExact(plan, x, y) || x < 0 || y < 0 || x >= chrome.width || y >= chrome.height || nearGlyph(x, y)) continue;
+              const under = modelAt(list, x, y);
+              if (!flat(x, y, under)) continue;
+              const k = (x - plan.left) * 4;
+              const a = row[k + 3] as number;
+              const i = (y * chrome.width + x) * 4;
+              tally.pixels++;
+              let d = 0;
+              for (let c = 0; c < 3; c++) d = Math.max(d, Math.abs(Math.round((row[k + c] as number) + ((under[c] as number) * (255 - a)) / 255) - (chrome.data[i + c] as number)));
+              if (d > 0) {
+                tally.differing++;
+                if (tally.first === null) tally.first = `${n.case.id}@${dpr} ${id} (${x},${y}): Chrome ${[...chrome.data.subarray(i, i + 3)].join(',')}, layer ${row.slice(k, k + 4).join(',')} over ${under.slice(0, 3).join(',')}`;
+              }
+              tally.maxDelta = Math.max(tally.maxDelta, d);
+            }
+          }
+        }
+      }
+    }
+    console.log(`bg2-reference own layers: ${cases} cases, ${tally.pixels} pixels compared, ${tally.differing} differing, max per-channel difference ${tally.maxDelta}${tally.first === null ? '' : `; first ${tally.first}`}`);
+    expect(cases).toBe(2);
+    expect(tally.pixels).toBeGreaterThan(100_000);
+    expect(tally.maxDelta).toBe(GATE_CHANNEL_DELTA);
+  }, 600_000);
+});
+
 describe('the reference keeps to the pixels the background alone decides (backgroundOnly)', () => {
   it('leaves out the glyphs and the nested box Chrome paints over background-blend-initial\'s gradients, and keeps the rest of each box', () => {
     const n = nativeCases().find((c) => c.case.id === 'background-blend-initial');
@@ -158,32 +206,24 @@ describe('the reference keeps to the pixels the background alone decides (backgr
   }, 600_000);
 });
 
-describe('the dormant gradient-unpremultiplied-upload plant (DORMANT_PLANTS) is unobservable, and only while R6(b) and R6(c) are refused', () => {
+describe('the gradient-unpremultiplied-upload plant is live on the fixed boxes, the only translucent rasters the native targets draw', () => {
   const layer = (text: string): ElementLayer => {
     const tokens = (parse(text, { context: 'value' } as never) as unknown as { children: { toArray(): CssNode[] } }).children.toArray().filter((n) => n.type !== 'WhiteSpace');
     const item = imageItem(tokens);
     if (!item.ok) throw new Error(item.refusal.reason);
     return { image: item.value, geometry: { sizeKind: 'length', sizeX: { unit: 'auto', value: 0 }, sizeY: { unit: 'auto', value: 0 }, positionX: { unit: 'percent', value: 0 }, positionY: { unit: 'percent', value: 0 }, repeatX: 'repeat', repeatY: 'repeat', origin: 'padding-box', clip: 'border-box' } };
   };
-  const clear = { r: 0, g: 0, b: 0, alpha: 0 };
-  const red = { r: 255, g: 0, b: 0, alpha: 255 };
-  const widths = { borders: [0, 0, 0, 0], padding: [0, 0, 0, 0], obscures: [false, false, false, false] };
-  // R6(b): a translucent stack isolated by opacity below 1. PNT1 (#196) made opacity a longhand; translucencyRefusal takes no
-  // opacity, so an isolated translucent stack is refused like any other (paint-gradient.test.ts compiles it). Modelling R6(b)
-  // gives it an opacity input, and this guard then fails until the plant is run and caught. R6(c): a translucent stack over a
-  // backdrop (here, no colour).
-  const r6bRefused = isLonghand('opacity') && translucencyRefusal.length === 4;
-  const r6cRefused = translucencyRefusal([layer('linear-gradient(red, transparent)')], clear, red, widths) !== null;
-  it('is dormant exactly while both refusals are in force: lifting either one fails here until the plant is run and caught again', () => {
-    expect(r6bRefused && r6cRefused).toBe(DORMANT_PLANTS['gradient-unpremultiplied-upload'] !== undefined);
-    expect(DORMANT_PLANTS['gradient-unpremultiplied-upload']).toBe('unobservable while R6(b) and R6(c) are refused: every supported raster pixel has alpha 0 or 255');
+  it('runs on gradient-fixed-fade, and a translucent stack in no layer of its own stays refused (R6(c))', () => {
+    expect(DORMANT_PLANTS['gradient-unpremultiplied-upload']).toBeUndefined();
+    expect(PLANT_CASES['gradient-unpremultiplied-upload']).toEqual(['gradient-fixed-fade']);
+    expect(translucencyRefusal([layer('linear-gradient(red, transparent)')], { r: 0, g: 0, b: 0, alpha: 0 }, { r: 255, g: 0, b: 0, alpha: 255 }, { borders: [0, 0, 0, 0], padding: [0, 0, 0, 0], obscures: [false, false, false, false] })).not.toBeNull();
   });
-  it('draws what the unplanted upload draws on every gradient case at every DPR: every raster pixel has alpha 0 or 255', () => {
+  it('rasters alpha strictly between 0 and 255 on gradient-fixed-fade at every DPR, and only 0 or 255 on every other gradient case', () => {
     // CGImage premultipliedLast vs an unpremultiplied upload, and copyPixelsFromBuffer vs setPixels, read a pixel differently only
     // when its alpha is strictly between 0 and 255: an unpremultiplied reading of (r, g, b, a) composites r * a / 255.
     const engine = expectedEngine();
-    let pixels = 0;
-    const partial: string[] = [];
+    const partialOn = new Map<string, number>();
+    const elsewhere: string[] = [];
     for (const n of nativeCases()) {
       const program = n.programs['android-views'];
       if (!program.nodes.some((node) => node.writes.some((w) => w.kind === 'background-layers'))) continue;
@@ -193,15 +233,17 @@ describe('the dormant gradient-unpremultiplied-upload plant (DORMANT_PLANTS) is 
           for (let y = plan.top; y < plan.bottom; y++) {
             const row = backgroundRow(plan, y, gradientFaults('none'));
             for (let k = 3; k < row.length; k += 4) {
-              pixels++;
               const a = row[k] as number;
-              if (a !== 0 && a !== 255 && partial.length < 5) partial.push(`${n.case.id}@${dpr} ${id} (${plan.left + (k - 3) / 4},${y}) alpha ${a}`);
+              if (a === 0 || a === 255) continue;
+              const at = `${n.case.id}@${dpr}`;
+              if (n.spec.id === 'gradient-fixed-fade') partialOn.set(at, (partialOn.get(at) ?? 0) + 1);
+              else if (elsewhere.length < 5) elsewhere.push(`${at} ${id} (${plan.left + (k - 3) / 4},${y}) alpha ${a}`);
             }
           }
         }
       }
     }
-    expect(pixels).toBeGreaterThan(1_000_000);
-    expect(partial).toEqual([]);
+    expect([...partialOn.keys()].sort()).toEqual(DPRS.flatMap((d) => [`gradient-fixed-fade-rtl@${d}`, `gradient-fixed-fade@${d}`]).sort());
+    expect(elsewhere).toEqual([]);
   }, 600_000);
 });
