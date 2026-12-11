@@ -145,6 +145,14 @@ describe('FORM-a controls', () => {
     for (const d of ['border-radius: 2px;', 'background-clip: content-box;', 'background-position: 1px 1px;', 'background-size: 10px;', 'border-image-source: none;', 'background-color: initial;', 'background-color: inherit;']) expect(theme(d), d).toBe(false);
   });
 
+  it("reads appearance: button on a button as auto, as Tailwind's preflight writes it: devolved by an author background, theme-painted without", () => {
+    const theme = (decl: string): boolean => errors(compile(`${BODY}.b { display: block; font-family: Ahem; appearance: button; ${decl} }`, (r) => [button(r)]).diagnostics).some((e) => e.includes('painted by the platform theme'));
+    expect(theme('background-color: transparent; border: 0 solid;')).toBe(false);
+    expect(theme('')).toBe(true);
+    // Another element's compat keyword on a button stays refused: Chrome is not shown to draw it as auto.
+    expect(errors(compile(`${BODY}.b { display: block; font-family: Ahem; appearance: checkbox; background-color: transparent; }`, (r) => [button(r)]).diagnostics).some((e) => e.includes('painted by the platform theme'))).toBe(true);
+  });
+
   it('warns on native that a button or range is drawn without control behaviour or accessibility role, and compiles it', () => {
     for (const [kid, css] of [[button, BUTTON], [range, RANGE]] as const) {
       const out = compile(`${BODY}${css}`, (r) => [kid(r)], NATIVE);
