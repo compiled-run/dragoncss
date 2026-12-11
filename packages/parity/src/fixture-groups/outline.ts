@@ -25,6 +25,8 @@ export const OUTLINE: readonly FixtureSpec[] = [
   both('outline-transform'),
   // A clipping layer's own outline (transformed, rotated, positioned) is drawn beside its clip view, outside the clip, as Chrome does.
   both('outline-clip-layer'),
+  // COL4 outline colours: Tailwind's focus ring (color-mix(in oklab, var(--ring) 50%, transparent)), oklch(), lab() and an sRGB mix.
+  both('outline-color-mix'),
   reject('reject-outline-color', 'DRAGON_UNSUPPORTED_VALUE', 'Highlight', 'outline-color: Highlight is unsupported:'),
   reject('reject-outline-viewport', 'DRAGON_UNSUPPORTED_VALUE', '2vw', 'outline-offset: 2vw is unsupported: an outline length in a viewport unit'),
 ];

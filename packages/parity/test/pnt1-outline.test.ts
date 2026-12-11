@@ -40,8 +40,8 @@ const TWINS: Record<'outline-offset-1' | 'outline-dash-unfitted' | 'outline-tone
 const PLANTS = Object.keys(TWINS) as (keyof typeof TWINS)[];
 
 describe('PNT1 outline: the paint model at every sample point equals the committed Chrome pixels', () => {
-  it('covers the seven outline fixtures in both directions', () => {
-    expect(OUTLINE_FIXTURES.map((f) => f.id)).toEqual(['outline-values', 'outline-solid', 'outline-double', 'outline-rounded', 'outline-dashed', 'outline-3d', 'outline-web']);
+  it('covers the eight outline fixtures in both directions', () => {
+    expect(OUTLINE_FIXTURES.map((f) => f.id)).toEqual(['outline-values', 'outline-solid', 'outline-double', 'outline-rounded', 'outline-dashed', 'outline-3d', 'outline-web', 'outline-color-mix']);
     expect(PLANT_CASES['outline-offset-1']).toEqual(['outline-solid']);
     expect(PLANT_CASES['outline-dash-unfitted']).toEqual(['outline-dashed']);
     expect(PLANT_CASES['outline-tones-swapped']).toEqual(['outline-3d']);

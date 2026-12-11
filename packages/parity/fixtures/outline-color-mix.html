@@ -1,0 +1,25 @@
+<!DOCTYPE html>
+<html data-dragon-id="html">
+<head>
+<style>
+:root { --ring: oklch(70.8% 0 0); }
+body { margin: 0; }
+.stage { display: flex; flex-wrap: wrap; column-gap: 28px; row-gap: 28px; padding: 16px; background-color: rgb(236, 240, 244); }
+.b { width: 44px; height: 32px; background-color: rgb(40, 90, 200); }
+.ring { outline: 2px solid color-mix(in oklab, var(--ring) 50%, transparent); }
+.palette { outline: 3px solid oklch(62.3% 0.214 259.815); }
+.half { outline: 3px solid color-mix(in oklab, #336699 50%, transparent); outline-offset: 2px; }
+.srgb { outline: 2px solid color-mix(in srgb, #336699 40%, white); }
+.lab { outline: 4px solid lab(50% 40 -20); outline-offset: -2px; }
+</style>
+</head>
+<body data-dragon-id="body">
+<div data-dragon-id="stage" class="stage">
+<div data-dragon-id="ring" class="b ring"></div>
+<div data-dragon-id="palette" class="b palette"></div>
+<div data-dragon-id="half" class="b half"></div>
+<div data-dragon-id="srgb" class="b srgb"></div>
+<div data-dragon-id="lab" class="b lab"></div>
+</div>
+</body>
+</html>
