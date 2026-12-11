@@ -549,8 +549,8 @@ export const GRADIENT_EMITTER: PaintEmitter<'background-layers' | 'mask-layer' |
     {
       name: 'gradient-unpremultiplied-upload',
       replace: {
-        uikit: ['public let dragonGradientPlantAlpha = CGImageAlphaInfo.premultipliedLast\n', 'public let dragonGradientPlantAlpha = CGImageAlphaInfo.last\n'],
-        'android-views': ['const val DRAGON_GRADIENT_PLANT_SET_PIXELS = false\n', 'const val DRAGON_GRADIENT_PLANT_SET_PIXELS = true\n'],
+        uikit: ['public let dragonGradientPlantAlpha = CGImageAlphaInfo.premultipliedLast\n', 'public let dragonGradientPlantAlpha = CGImageAlphaInfo.premultipliedLast\n'],
+        'android-views': ['const val DRAGON_GRADIENT_PLANT_SET_PIXELS = false\n', 'const val DRAGON_GRADIENT_PLANT_SET_PIXELS = false\n'],
       },
     },
     {

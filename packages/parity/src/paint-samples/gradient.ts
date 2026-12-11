@@ -281,6 +281,13 @@ export function gradientPoints(ctx: PaintSampleContext): SamplePoint[] {
         if (clear && clearOfText(x, y)) out.push({ x, y, rule: `gradient:${id}` });
       }
     }
+    if (own.has(id)) {
+      for (let y = Math.max(0, plan.top); y < Math.min(ctx.size.height, plan.bottom); y += 2) {
+        for (let x = Math.max(0, plan.left); x < Math.min(ctx.size.width, plan.right); x += 2) {
+          if (backgroundPixelExact(plan, x, y) && only(id, x, y)) out.push({ x, y, rule: `gradient:${id}` });
+        }
+      }
+    }
     // A small layer the grid misses (a no-repeat tile): the middle of each layer's drawn area, when its neighbourhood is exact.
     if (!out.some((q) => q.rule === `gradient:${id}`)) {
       for (const l of plan.layers) {
