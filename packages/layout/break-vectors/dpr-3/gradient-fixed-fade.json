@@ -1,0 +1,18 @@
+{
+  "case": "gradient-fixed-fade",
+  "dpr": 3,
+  "texts": [
+    {"id":"a1:text0","lines":[[0,20]]},
+    {"id":"a2:text0","lines":[[0,20]]},
+    {"id":"a3:text0","lines":[[0,19]]},
+    {"id":"a4:text0","lines":[[0,20]]},
+    {"id":"a5:text0","lines":[[0,20]]},
+    {"id":"a6:text0","lines":[[0,20]]},
+    {"id":"a7:text0","lines":[[0,20]]},
+    {"id":"a8:text0","lines":[[0,19]]},
+    {"id":"a9:text0","lines":[[0,18]]},
+    {"id":"a10:text0","lines":[[0,19]]},
+    {"id":"a11:text0","lines":[[0,19]]},
+    {"id":"a12:text0","lines":[[0,18]]}
+  ]
+}

@@ -1,7 +1,7 @@
 {
   "note": "Written by pnpm run layout:paint-vectors from paint-gradient.ts through the harness (units mode); native runs must equal expected bit for bit.",
   "feature": "gradient",
-  "cases": 98,
+  "cases": 112,
   "lines": [
     "[\"paint:gradient:sqrtF64\",\"3f64f7059f800000\"]",
     "[\"paint:gradient:sqrtF64\",\"41143d4e00000000\"]",
@@ -100,7 +100,21 @@
     "[\"paint:gradient:decodeSrgb\",\"bfb99999a0000000\"]",
     "[\"paint:gradient:encodeSrgb\",\"bfb99999a0000000\"]",
     "[\"paint:gradient:decodeSrgb\",\"3ff3333340000000\"]",
-    "[\"paint:gradient:encodeSrgb\",\"3ff3333340000000\"]"
+    "[\"paint:gradient:encodeSrgb\",\"3ff3333340000000\"]",
+    "[\"paint:gradient:compositedLayerOrigin\",\"403499999999999a\",\"4089000000000000\",\"0000000000000000\"]",
+    "[\"paint:gradient:compositedLayerOrigin\",\"403ee66666666666\",\"4092c00000000000\",\"0000000000000000\"]",
+    "[\"paint:gradient:compositedLayerOrigin\",\"403b09999999999a\",\"4090680000000000\",\"0000000000000000\"]",
+    "[\"paint:gradient:compositedLayerOrigin\",\"402bd33333333333\",\"40889c0000000000\",\"0000000000000000\"]",
+    "[\"paint:gradient:compositedLayerOrigin\",\"408394b333333333\",\"40889c0000000000\",\"3ff0000000000000\"]",
+    "[\"paint:gradient:compositedLayerOrigin\",\"407dd80000000000\",\"4082c00000000000\",\"3ff0000000000000\"]",
+    "[\"paint:gradient:compositedLayerOrigin\",\"407dd66666666666\",\"4082c00000000000\",\"3ff0000000000000\"]",
+    "[\"paint:gradient:compositedLayerOrigin\",\"408660cccccccccd\",\"408c200000000000\",\"3ff0000000000000\"]",
+    "[\"paint:gradient:compositedLayerOrigin\",\"40859f999999999a\",\"40889c0000000000\",\"3ff0000000000000\"]",
+    "[\"paint:gradient:compositedLayerOrigin\",\"407f5a3333333333\",\"4090728000000000\",\"3ff0000000000000\"]",
+    "[\"paint:gradient:compositedLayerOrigin\",\"407f496666666666\",\"4090728000000000\",\"3ff0000000000000\"]",
+    "[\"paint:gradient:compositedLayerOrigin\",\"407f1f6666666666\",\"4090680000000000\",\"3ff0000000000000\"]",
+    "[\"paint:gradient:compositedLayerOrigin\",\"0000000000000000\",\"40889c0000000000\",\"3ff0000000000000\"]",
+    "[\"paint:gradient:compositedLayerOrigin\",\"0000000000000000\",\"4082c00000000000\",\"0000000000000000\"]"
   ],
   "expected": [
     "[\"ok\",\"3fa9e6bc1b9a8418\"]",
@@ -200,6 +214,20 @@
     "[\"ok\",\"bf8485c000000000\"]",
     "[\"ok\",\"bfd659a800000000\"]",
     "[\"ok\",\"3ff843e000000000\"]",
-    "[\"ok\",\"3ff1554000000000\"]"
+    "[\"ok\",\"3ff1554000000000\"]",
+    "[\"ok\",\"4034000000000000\"]",
+    "[\"ok\",\"403e000000000000\"]",
+    "[\"ok\",\"403b000000000000\"]",
+    "[\"ok\",\"402a000000000000\"]",
+    "[\"ok\",\"4083980000000000\"]",
+    "[\"ok\",\"407dd00000000000\"]",
+    "[\"ok\",\"407dd00000000000\"]",
+    "[\"ok\",\"4086600000000000\"]",
+    "[\"ok\",\"4085a00000000000\"]",
+    "[\"ok\",\"407f600000000000\"]",
+    "[\"ok\",\"407f400000000000\"]",
+    "[\"ok\",\"407f100000000000\"]",
+    "[\"ok\",\"0000000000000000\"]",
+    "[\"ok\",\"0000000000000000\"]"
   ]
 }
