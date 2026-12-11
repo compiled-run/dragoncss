@@ -1274,6 +1274,10 @@ function controlKind(v: JsonValue, path: string): ControlKind {
     obj(v, ['kind'], path);
     return { kind: 'button-block' };
   }
+  if (k === 'button-flex') {
+    obj(v, ['kind'], path);
+    return { kind: 'button-flex' };
+  }
   if (k === 'text-field') {
     const o = obj(v, ['kind', 'size', 'font', 'lineHeight', 'avgChar', 'cancelButton'], path);
     const avgChar = lit(field(o, 'avgChar', path), ['ahem', 'unmeasured'], `${path}.avgChar`) === 'ahem' ? 'ahem' : 'unmeasured';

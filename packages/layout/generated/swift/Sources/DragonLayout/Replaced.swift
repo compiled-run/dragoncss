@@ -127,11 +127,11 @@ public struct PixelRect {
 
 // ts: packages/layout/src/replaced.ts:61
 public func replaced_runtimeNaturalRead(_ nodeId: JsString, _ s: LayoutStyle, _ what: JsString, _ reader: JsString) throws -> Never {
-  let by: JsString = ((reader == S.s_used_size) ? S.s916 : ((reader == S.s_min_content) ? S.s915 : ((reader == S.s_max_content) ? S.s914 : S.s913)))
+  let by: JsString = ((reader == S.s_used_size) ? S.s917 : ((reader == S.s_min_content) ? S.s916 : ((reader == S.s_max_content) ? S.s915 : S.s914)))
   let axis: JsString = ((reader != S.s_used_size) ? S.s0 : ((s.height.kind == S.s_auto) ? S.s241 : ((s.width.kind == S.s_auto) ? S.s242 : S.s0)))
   let before: JsString = (((what == S.s_ratio) && (s.aspectRatio.kind == S.s_auto_ratio)) ? S.s244 : S.s0)
-  let fix: JsString = ((reader == S.s_flex_content) ? S.s852 : ((what == S.s_ratio) ? S.s851 : S.s853))
-  try unsupported_unsupported(S.s_runtime_image_size, nodeId, S.s752, jsConcat(by, S.s188, what, axis, before, S.s285, fix))
+  let fix: JsString = ((reader == S.s_flex_content) ? S.s853 : ((what == S.s_ratio) ? S.s852 : S.s854))
+  try unsupported_unsupported(S.s_runtime_image_size, nodeId, S.s753, jsConcat(by, S.s188, what, axis, before, S.s285, fix))
 }
 
 // ts: packages/layout/src/replaced.ts:73
@@ -507,7 +507,7 @@ public func replaced_replacedBlockBasis(_ leaf: ReplacedLeaf, _ basis: U_HeightB
   }
   // ts: packages/layout/src/replaced.ts:361
   if try ((basis.kind == S.s_flex_dependent) && replaced_blockLengthsHavePercent(leaf.style)) {
-    try unsupported_unsupported(S.s_percent_height_flex, leaf.id, S.s734, S.s1082)
+    try unsupported_unsupported(S.s_percent_height_flex, leaf.id, S.s735, S.s1083)
   }
   return nil
 }

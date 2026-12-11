@@ -3501,6 +3501,7 @@ export function inputFunctions(lang: Lang, root: import('@dragon/layout').Layout
       case 'range': return `ControlKind_range(${str('range')}, ${doubleLit(c.defaultInlineSize)})`;
       case 'slider-thumb': return `ControlKind_sliderThumb(${str('slider-thumb')}, ${doubleLit(c.ratio)})`;
       case 'button-block': return `ControlKind_buttonBlock(${str('button-block')})`;
+      case 'button-flex': return `ControlKind_buttonFlex(${str('button-flex')})`;
       case 'text-field': return `ControlKind_textField(${str('text-field')}, ${doubleLit(c.size)}, ${fontSpecValue(lang, c.font)}, ${lineHeightValue(lang, c.lineHeight)}, ${str(c.avgChar)}, ${c.cancelButton === null ? none : `CancelButton(${doubleLit(c.cancelButton.marginStart)}, ${doubleLit(c.cancelButton.marginEnd)})`})`;
       case 'text-area': return `ControlKind_textArea(${str('text-area')}, ${doubleLit(c.cols)}, ${doubleLit(c.rows)}, ${fontSpecValue(lang, c.font)}, ${lineHeightValue(lang, c.lineHeight)}, ${str(c.avgChar)}, ${doubleLit(c.scrollbarInline)}, ${doubleLit(c.scrollbarBlock)})`;
       case 'text-editor': return `ControlKind_textEditor(${str('text-editor')})`;

@@ -578,7 +578,7 @@ function layoutOwnContents(ctx: Ctx, node: LayoutBox | ControlBox, a: ContentsAr
   checkOutOfFlowSiblings(ctx, box);
   // A fieldset and its legend (LayoutFieldset) and a block button lay out positioned descendants as any block container does;
   // other controls do not yet.
-  if (control !== null && control.kind !== 'fieldset' && control.kind !== 'legend' && control.kind !== 'button-block') checkControlSubtree(ctx, box);
+  if (control !== null && control.kind !== 'fieldset' && control.kind !== 'legend' && control.kind !== 'button-block' && control.kind !== 'button-flex') checkControlSubtree(ctx, box);
   const pad = resolvePaddingWith(s, a.cbInline, ctx.faults);
   const bor = resolveBorder(s, ctx.devicePixelRatio);
   const hbp = sumEdges(bor.left, bor.right, pad.left, pad.right);
@@ -923,9 +923,9 @@ export function blockLevelInlineSize(ctx: Ctx, node: LayoutBox | ControlBox, cbI
   const keywordMin = keyword(s.minWidth.kind);
   const keywordMax = keyword(s.maxWidth.kind);
   const specified = keywordWidth !== null ? null : resolveInlineLengthWith(lengthWidth(box.id, s.width), cbInline, ctx.faults);
-  // A block button's or range's auto width fits its content (block_layout_algorithm.cc:3341-3352: a form control is never stretched
-  // by its block container), measured in Chrome 145 (packages/parity/fixtures/controls-button-block.html, controls-range-block.html).
-  const fits = node.kind === 'control' && (node.control.kind === 'button-block' || node.control.kind === 'range' || node.control.kind === 'text-field' || node.control.kind === 'text-area' || node.control.kind === 'select-menulist' || node.control.kind === 'legend');
+  // A block or flex button's or range's auto width fits its content (block_layout_algorithm.cc:3341-3352: a form control is never
+  // stretched by its block container), measured in Chrome 145 (controls-button-block.html, controls-button-flex-block.html, controls-range-block.html).
+  const fits = node.kind === 'control' && (node.control.kind === 'button-block' || node.control.kind === 'button-flex' || node.control.kind === 'range' || node.control.kind === 'text-field' || node.control.kind === 'text-area' || node.control.kind === 'select-menulist' || node.control.kind === 'legend');
   const auto = (): LU => (fits ? min(add(intrinsicContentInlineSize(ctx, node, 'max'), hbp), max(add(intrinsicContentInlineSize(ctx, node, 'min'), hbp), stretched)) : stretched);
   const raw = keywordWidth !== null ? keywordWidth : specified === null ? auto() : borderBoxFromSpecified(specified, hbp, s.boxSizing);
   const lengths = inlineMinMaxWith(s, keywordMin !== null ? AUTO : lengthMinWidth(box.id, s.minWidth), keywordMax !== null ? NONE : lengthMaxWidth(box.id, s.maxWidth), cbInline, hbp, ctx.faults);

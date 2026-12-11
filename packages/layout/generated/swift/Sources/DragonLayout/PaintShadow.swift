@@ -200,7 +200,7 @@ public func paintShadow_at(_ xs: JsArray<Double>, _ i: Double) throws -> Double 
   let v: Double? = jsAt(xs, i)
   // ts: packages/layout/src/paint-shadow.ts:125
   if (v == nil) {
-    throw JsError(message: jsConcat(S.s1073, jsNumberToString(i), S.s141, jsNumberToString(jsLength(xs)), S.s205))
+    throw JsError(message: jsConcat(S.s1074, jsNumberToString(i), S.s141, jsNumberToString(jsLength(xs)), S.s205))
   }
   return try jsUnwrap(v)
 }
@@ -258,7 +258,7 @@ public func paintShadow_sizeComponent(_ v: Double) throws -> Double {
 public func paintShadow_spreadShape(_ left: Double, _ top: Double, _ right: Double, _ bottom: Double, _ radii: JsArray<Double>, _ spread: Double, _ faults: ShadowFaults) throws -> ShadowShape {
   // ts: packages/layout/src/paint-shadow.ts:202
   if (jsLength(radii) != 8.0) {
-    throw JsError(message: jsConcat(S.s1066, jsNumberToString(jsLength(radii)), S.s184))
+    throw JsError(message: jsConcat(S.s1067, jsNumberToString(jsLength(radii)), S.s184))
   }
   let s: Double = (faults.spreadIgnored ? 0.0 : spread)
   let w: Double = try paintShadow_f32((right - left))
@@ -340,7 +340,7 @@ public func paintShadow_shadowTransform(_ ops: JsArray<TransformOp>, _ origin: T
   let m: Matrix2D = try paintTransform_paintTransformMatrix(ops, origin, ((right - left) / dpr), ((bottom - top) / dpr), trig)
   // ts: packages/layout/src/paint-shadow.ts:263
   if ((((m.b != 0.0) || (m.c != 0.0)) || (!(m.a > 0.0))) || (!(m.d > 0.0))) {
-    throw JsError(message: S.s1070)
+    throw JsError(message: S.s1071)
   }
   let fns: Matrix2D = try paintTransform_transformFunctionsMatrix(ops, ((right - left) / dpr), ((bottom - top) / dpr), trig)
   let layered: Bool = (((fns.e == 0.0) && (fns.f == 0.0)) && ((fns.a != 1.0) || (fns.d != 1.0)))
@@ -869,11 +869,11 @@ public func paintShadow_backdropAt(_ fills: JsArray<BackdropFill>, _ x: Double, 
       _i249 += 1
       // ts: packages/layout/src/paint-shadow.ts:634
       if (jsLength(f.radii) != 8.0) {
-        throw JsError(message: jsConcat(S.s1068, jsNumberToString(jsLength(f.radii)), S.s184))
+        throw JsError(message: jsConcat(S.s1069, jsNumberToString(jsLength(f.radii)), S.s184))
       }
       // ts: packages/layout/src/paint-shadow.ts:635
       if try ((((!paintShadow_isByte(f.r)) || (!paintShadow_isByte(f.g))) || (!paintShadow_isByte(f.b))) || (!paintShadow_isByte(f.a))) {
-        throw JsError(message: jsConcat(S.s1067, jsNumberToString(f.r), S.s234, jsNumberToString(f.g), S.s234, jsNumberToString(f.b), S.s234, jsNumberToString(f.a), S.s122))
+        throw JsError(message: jsConcat(S.s1068, jsNumberToString(f.r), S.s234, jsNumberToString(f.g), S.s234, jsNumberToString(f.b), S.s234, jsNumberToString(f.a), S.s122))
       }
       let shape: ShadowShape = ShadowShape(f.left, f.top, f.right, f.bottom, f.radii)
       // ts: packages/layout/src/paint-shadow.ts:637
@@ -944,7 +944,7 @@ public func paintShadow_platformOver(_ s: Double, _ a: Double, _ d: Double) thro
 public func paintShadow_encodeOver(_ cr: Double, _ cg: Double, _ cb: Double, _ br: Double, _ bg: Double, _ bb: Double, _ a: Double) throws -> JsArray<Double> {
   // ts: packages/layout/src/paint-shadow.ts:682
   if try (((((((!paintShadow_isByte(cr)) || (!paintShadow_isByte(cg))) || (!paintShadow_isByte(cb))) || (!paintShadow_isByte(br))) || (!paintShadow_isByte(bg))) || (!paintShadow_isByte(bb))) || (!paintShadow_isByte(a))) {
-    throw JsError(message: jsConcat(S.s1066, jsNumberToString(cr), S.s234, jsNumberToString(cg), S.s234, jsNumberToString(cb), S.s177, jsNumberToString(br), S.s234, jsNumberToString(bg), S.s234, jsNumberToString(bb), S.s22, jsNumberToString(a), S.s120))
+    throw JsError(message: jsConcat(S.s1067, jsNumberToString(cr), S.s234, jsNumberToString(cg), S.s234, jsNumberToString(cb), S.s177, jsNumberToString(br), S.s234, jsNumberToString(bg), S.s234, jsNumberToString(bb), S.s22, jsNumberToString(a), S.s120))
   }
   // ts: packages/layout/src/paint-shadow.ts:683
   do {
@@ -974,7 +974,7 @@ public func paintShadow_encodeOver(_ cr: Double, _ cg: Double, _ cb: Double, _ b
       d += 1.0
     }
   }
-  throw JsError(message: jsConcat(S.s1074, jsNumberToString(cr), S.s234, jsNumberToString(cg), S.s234, jsNumberToString(cb), S.s177, jsNumberToString(br), S.s234, jsNumberToString(bg), S.s234, jsNumberToString(bb)))
+  throw JsError(message: jsConcat(S.s1075, jsNumberToString(cr), S.s234, jsNumberToString(cg), S.s234, jsNumberToString(cb), S.s177, jsNumberToString(br), S.s234, jsNumberToString(bg), S.s234, jsNumberToString(bb)))
 }
 
 // ts: packages/layout/src/paint-shadow.ts:700
@@ -1179,7 +1179,7 @@ public func paintShadow_outerShadowLayerOverMapped(_ left: Double, _ top: Double
 public func paintShadow_outerLayer(_ left: Double, _ top: Double, _ right: Double, _ bottom: Double, _ radii: JsArray<Double>, _ opaqueBackground: Bool, _ shadows: JsArray<ShadowInput>, _ dpr: Double, _ faults: ShadowFaults, _ backdrop: JsArray<BackdropFill>?, _ map: ShadowTransform) throws -> ShadowLayer {
   // ts: packages/layout/src/paint-shadow.ts:835
   if ((!(map.sx > 0.0)) || (!(map.sy > 0.0))) {
-    throw JsError(message: S.s1069)
+    throw JsError(message: S.s1070)
   }
   let rounded: Bool = try paintRadius_hasRoundedCorner(radii)
   let border: ShadowShape = ShadowShape(left, top, right, bottom, (rounded ? radii : JsArray<Double>([0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0])))
@@ -1371,7 +1371,7 @@ public func paintShadow_insetShadowLayerOver(_ left: Double, _ top: Double, _ ri
 public func paintShadow_insetLayer(_ left: Double, _ top: Double, _ right: Double, _ bottom: Double, _ borders: JsArray<Double>, _ innerRadii: JsArray<Double>, _ shadows: JsArray<ShadowInput>, _ dpr: Double, _ faults: ShadowFaults, _ backdrop: JsArray<BackdropFill>?) throws -> ShadowLayer {
   // ts: packages/layout/src/paint-shadow.ts:960
   if (jsLength(borders) != 4.0) {
-    throw JsError(message: jsConcat(S.s1066, jsNumberToString(jsLength(borders)), S.s28))
+    throw JsError(message: jsConcat(S.s1067, jsNumberToString(jsLength(borders)), S.s28))
   }
   let pl: Double = try (left + paintShadow_at(borders, 3.0))
   let pt: Double = try (top + paintShadow_at(borders, 0.0))
@@ -1528,7 +1528,7 @@ public func paintShadow_textShadowLayerOverTexts(_ cps: JsArray<Double>, _ xs: J
         let sh: ShadowInput = try jsUnwrap(jsAt(shadows, k))
         // ts: packages/layout/src/paint-shadow.ts:1103
         if sh.inset {
-          throw JsError(message: S.s1072)
+          throw JsError(message: S.s1073)
         }
         // ts: packages/layout/src/paint-shadow.ts:1104
         if (sh.a == 0.0) {
@@ -1569,7 +1569,7 @@ public func paintShadow_textShadowLayerOverTexts(_ cps: JsArray<Double>, _ xs: J
       _i262 += 1
       // ts: packages/layout/src/paint-shadow.ts:1116
       if try (((!paintShadow_isByte(u.r)) || (!paintShadow_isByte(u.g))) || (!paintShadow_isByte(u.b))) {
-        throw JsError(message: jsConcat(S.s1071, jsNumberToString(u.r), S.s234, jsNumberToString(u.g), S.s234, jsNumberToString(u.b), S.s121))
+        throw JsError(message: jsConcat(S.s1072, jsNumberToString(u.r), S.s234, jsNumberToString(u.g), S.s234, jsNumberToString(u.b), S.s121))
       }
       let uInk: JsArray<GlyphInk> = try textDecoration_ahemLineInk(u.cps, u.xs, u.size, u.baseline)
       // ts: packages/layout/src/paint-shadow.ts:1118
@@ -1580,7 +1580,7 @@ public func paintShadow_textShadowLayerOverTexts(_ cps: JsArray<Double>, _ xs: J
             let sh: ShadowInput = try jsUnwrap(jsAt(u.shadows, k))
             // ts: packages/layout/src/paint-shadow.ts:1120
             if sh.inset {
-              throw JsError(message: S.s1072)
+              throw JsError(message: S.s1073)
             }
             // ts: packages/layout/src/paint-shadow.ts:1121
             if (sh.a == 0.0) {

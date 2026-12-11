@@ -233,7 +233,7 @@ public func layout_layoutWithEdges(_ given: LayoutInput, _ measurer: TextMeasure
     let offset: RelativeOffset = try position_relativeOffsetWith(root, icbWidth, HeightBasis_definite(S.s_definite, icbHeight), icbDirection, ctx.faults)
     // ts: packages/layout/src/layout.ts:131
     if (root.style.position == S.s_sticky) {
-      try unsupported_unsupported(S.s_sticky, root.id, S.s747, jsConcat(S.s1255, root.id, S.s57))
+      try unsupported_unsupported(S.s_sticky, root.id, S.s748, jsConcat(S.s1256, root.id, S.s57))
     }
     let sticky: JsStringMap<Sticky> = JsStringMap<Sticky>()
     try layout_collectSticky(root, nil, nil, sticky)
@@ -313,18 +313,18 @@ public func layout_collectSticky(_ b: LayoutBox, _ scroller: JsString?, _ within
       var sticky: JsString? = within
       // ts: packages/layout/src/layout.ts:174
       if (c.shared_style.position == S.s_sticky) {
-        let spec: JsString = S.s747
+        let spec: JsString = S.s748
         // ts: packages/layout/src/layout.ts:176
         if (scroller != nil) {
-          try unsupported_unsupported(S.s_sticky, c.shared_id, spec, jsConcat(S.s1256, c.shared_id, S.s89, jsUnwrap(scroller), S.s213))
+          try unsupported_unsupported(S.s_sticky, c.shared_id, spec, jsConcat(S.s1257, c.shared_id, S.s89, jsUnwrap(scroller), S.s213))
         }
         // ts: packages/layout/src/layout.ts:177
         if (within != nil) {
-          try unsupported_unsupported(S.s_sticky, c.shared_id, spec, jsConcat(S.s1256, c.shared_id, S.s90, jsUnwrap(within)))
+          try unsupported_unsupported(S.s_sticky, c.shared_id, spec, jsConcat(S.s1257, c.shared_id, S.s90, jsUnwrap(within)))
         }
         // ts: packages/layout/src/layout.ts:178
         if (((c.shared_style.display != S.s_block) && (c.shared_style.display != S.s_flex)) && (c.shared_style.display != S.s_grid)) {
-          try unsupported_unsupported(S.s_sticky, c.shared_id, spec, jsConcat(S.s1256, c.shared_id, S.s84, b.id))
+          try unsupported_unsupported(S.s_sticky, c.shared_id, spec, jsConcat(S.s1257, c.shared_id, S.s84, b.id))
         }
         let s: LayoutStyle = b.style
         // ts: packages/layout/src/layout.ts:180
@@ -392,7 +392,7 @@ public func layout_stickyConstraintOf(_ st: StickyIndex, _ s: Sticky, _ x: Doubl
   let r: AnchorRect? = out.absolute.get(s.parent.id)
   // ts: packages/layout/src/layout.ts:248
   if (r == nil) {
-    throw JsError(message: jsConcat(S.s716, s.parent.id, S.s172, s.box.shared_id, S.s135))
+    throw JsError(message: jsConcat(S.s717, s.parent.id, S.s172, s.box.shared_id, S.s135))
   }
   let ps: LayoutStyle = s.parent.style
   let bor: Edges = try box_resolveBorder(ps, ctx.devicePixelRatio)
@@ -464,7 +464,7 @@ public func layout_containingBlock(_ ctx: Ctx, _ box: LayoutBox, _ parentOf: JsS
   let r: AnchorRect? = try out.absolute.get(jsUnwrap(at).id)
   // ts: packages/layout/src/layout.ts:308
   if (r == nil) {
-    throw try JsError(message: jsConcat(S.s716, jsUnwrap(at).id, S.s170, box.id, S.s135))
+    throw try JsError(message: jsConcat(S.s717, jsUnwrap(at).id, S.s170, box.id, S.s135))
   }
   let bor: Edges = try box_resolveBorder(jsUnwrap(at).style, ctx.devicePixelRatio)
   let s: LayoutStyle = try jsUnwrap(at).style
@@ -503,7 +503,7 @@ public func layout_placeOutOfFlow(_ ctx: Ctx, _ input: LayoutInput, _ out: Place
         if try (!anchor_anchorsPlaced(p.oof.box.style, out.absolute)) {
           // ts: packages/layout/src/layout.ts:347
           if (p.deferredAt == placed) {
-            try unsupported_unsupported(S.s_anchor_order, p.oof.box.id, S.s728, jsConcat(S.s634, p.oof.box.id, S.s119))
+            try unsupported_unsupported(S.s_anchor_order, p.oof.box.id, S.s729, jsConcat(S.s634, p.oof.box.id, S.s119))
           }
           _ = jsPush(out.pending, Pending(p.oof, p.parent, p.originX, p.originY, placed))
           break loop29_body
@@ -516,7 +516,7 @@ public func layout_placeOutOfFlow(_ ctx: Ctx, _ input: LayoutInput, _ out: Place
         let staticY: StaticAxis = try StaticAxis(units_add(p.originY, p.oof.y.offset), p.oof.y.edge)
         // ts: packages/layout/src/layout.ts:358
         if ((p.oof.box.style.anchor != nil) && (area != nil)) {
-          try unsupported_unsupported(S.s_anchor_order, p.oof.box.id, S.s729, jsConcat(S.s1233, p.oof.box.id, S.s46))
+          try unsupported_unsupported(S.s_anchor_order, p.oof.box.id, S.s730, jsConcat(S.s1234, p.oof.box.id, S.s46))
         }
         let r: AbsoluteResult = try ((p.oof.box.style.anchor == nil) ? position_layoutAbsolute(ctx, p.oof.box, cb, staticX, staticY) : anchor_layoutAnchored(ctx, p.oof.box, cb, staticX, staticY, out.absolute))
         try layout_flatten(r.frag, p.parent, units_sub(r.x, p.originX), units_sub(r.y, p.originY), p.originX, p.originY, out)
@@ -535,7 +535,7 @@ public func layout_fixedConstraint(_ id: JsString, _ out: Placement, _ icb: Cont
   let r: AnchorRect? = out.absolute.get(id)
   // ts: packages/layout/src/layout.ts:375
   if (r == nil) {
-    throw JsError(message: jsConcat(S.s1241, id, S.s134))
+    throw JsError(message: jsConcat(S.s1242, id, S.s134))
   }
   return try StickyConstraint(id, jsUnwrap(r).x, jsUnwrap(r).y, jsUnwrap(r).width, jsUnwrap(r).height, jsUnwrap(r).x, jsUnwrap(r).y, layout_UNBOUNDED, layout_UNBOUNDED, icb.width, icb.height, jsUnwrap(r).y, nil, nil, jsUnwrap(r).x)
 }

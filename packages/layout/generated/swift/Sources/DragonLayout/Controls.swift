@@ -60,8 +60,8 @@ public func controls_controlAsBox(_ c: ControlBox) throws -> LayoutBox {
 }
 
 // ts: packages/layout/src/controls.ts:49
-public func controls_controlOf(_ box: U_ControlBox_LayoutBox) throws -> U_ControlKind_57c5cd1a1bb26daa? {
-  return ((box.kind == S.s_control) ? ((box as! ControlBox).control as U_ControlKind_57c5cd1a1bb26daa?) : (nil as U_ControlKind_57c5cd1a1bb26daa?))
+public func controls_controlOf(_ box: U_ControlBox_LayoutBox) throws -> U_ControlKind_866aa8f6a2bac4a8? {
+  return ((box.kind == S.s_control) ? ((box as! ControlBox).control as U_ControlKind_866aa8f6a2bac4a8?) : (nil as U_ControlKind_866aa8f6a2bac4a8?))
 }
 
 // ts: packages/layout/src/controls.ts:57
