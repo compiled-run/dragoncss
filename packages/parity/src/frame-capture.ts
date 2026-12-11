@@ -440,15 +440,39 @@ const STRING_COMPARED = (p: string): boolean => p === 'color' || p.endsWith('-co
 const multiply = (m1: Matrix2D, m2: Matrix2D): Matrix2D => ({ full: true, a: m1.a * m2.a + m1.c * m2.b, b: m1.b * m2.a + m1.d * m2.b, c: m1.a * m2.c + m1.c * m2.d, d: m1.b * m2.c + m1.d * m2.d, e: m1.a * m2.e + m1.c * m2.f + m1.e, f: m1.b * m2.e + m1.d * m2.f + m1.f });
 const shift = (x: number, y: number): Matrix2D => ({ full: true, a: 1, b: 0, c: 0, d: 1, e: x, f: y });
 
-/** Chrome's computed translate, in px, as the matrix of the one transform it rides (ANIM-b2); a percentage or 3D value throws. */
-function translateMatrix(computed: string | undefined): string {
-  if (computed === undefined || computed === 'none') return 'none';
-  const xy = computed.split(' ').map((part) => {
-    if (!part.endsWith('px') || !Number.isFinite(Number(part.slice(0, -2)))) throw new Error(`translate ${computed} is not one or two px lengths`);
-    return Number(part.slice(0, -2));
+const numbersOf = (p: string, computed: string, unit: string, most: number): number[] => {
+  const out = computed.split(' ').map((part) => {
+    if (!part.endsWith(unit) || !Number.isFinite(Number(part.slice(0, part.length - unit.length)))) throw new Error(`${p} ${computed} is not ${unit || 'number'} values`);
+    return Number(part.slice(0, part.length - unit.length));
   });
-  if (xy.length > 2) throw new Error(`translate ${computed} is not one or two px lengths`);
-  return rtInterpolate.serializeMatrix({ ...rtInterpolate.IDENTITY_MATRIX, e: xy[0] as number, f: xy[1] ?? 0 });
+  if (out.length > most) throw new Error(`${p} ${computed} has more than ${most} values`);
+  return out;
+};
+
+/**
+ * Chrome's computed translate, rotate and scale as the matrix of the one transform they ride (ANIM-b2): translate · rotate · scale
+ * (css-transforms-2 §4), 'none' where all are none; a percentage, an axis or a third value throws.
+ */
+function individualMatrix(computed: Readonly<Record<string, string>>, trig: { readonly sin: (x: number) => number; readonly cos: (x: number) => number }): string {
+  const t = computed['translate'] ?? 'none';
+  const r = computed['rotate'] ?? 'none';
+  const s = computed['scale'] ?? 'none';
+  if (t === 'none' && r === 'none' && s === 'none') return 'none';
+  let m: Matrix2D = rtInterpolate.IDENTITY_MATRIX;
+  if (t !== 'none') {
+    const [x, y] = numbersOf('translate', t, 'px', 2);
+    m = multiply(m, shift(x as number, y ?? 0));
+  }
+  if (r !== 'none') {
+    const [deg] = numbersOf('rotate', r, 'deg', 1);
+    const rad = ((deg as number) * Math.PI) / 180;
+    m = multiply(m, { full: true, a: trig.cos(rad), b: trig.sin(rad), c: -trig.sin(rad), d: trig.cos(rad), e: 0, f: 0 });
+  }
+  if (s !== 'none') {
+    const [sx, sy] = numbersOf('scale', s, '', 2);
+    m = multiply(m, { full: true, a: sx as number, b: 0, c: 0, d: sy ?? (sx as number), e: 0, f: 0 });
+  }
+  return rtInterpolate.serializeMatrix(m);
 }
 
 /** The transform of each node of a dump as the views write it: the animated ones, then every other node's static transform. */
@@ -522,7 +546,8 @@ export function animCaseReport(c: AnimCase, dprs: readonly number[] = [1, 2, 2.6
         const node = s.nodes.find((n) => n.id === t.node);
         if (node === undefined || !node.hasBox) continue;
         const computed = (node.computed ?? {})[t.property];
-        const want = t.property === 'translate' ? translateMatrix(computed) : computed;
+        // A riding rotate or scale is tracked with translate (trackedProperties), so the three compare once, under translate.
+        const want = t.property === 'translate' ? individualMatrix(node.computed ?? {}, trig) : computed;
         if (t.property === 'transform' || t.property === 'translate') {
           // The functions' matrix at the engine's border box of this frame (the views resolve percentages against it at use).
           const r = rects.get(t.node);

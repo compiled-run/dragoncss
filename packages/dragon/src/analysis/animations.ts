@@ -14,7 +14,7 @@ import { admitted, animationKind } from '../css/animation-kinds.ts';
 import type { Longhand } from '../css/properties.ts';
 import { isLonghand, isShorthand, LONGHANDS } from '../css/properties.ts';
 import type { TransformFnDecl, TransformLengthDecl } from '../css/properties/transform.ts';
-import { inFloatRange, TRANSFORM_LIST_TYPE, transformFunctionsOf, willChangeFeatures } from '../css/properties/transform.ts';
+import { individualTransformOf, INDIVIDUAL_TRANSFORM_TYPE, INDIVIDUAL_TRANSFORMS, inFloatRange, TRANSFORM_LIST_TYPE, transformFunctionsOf, willChangeFeatures } from '../css/properties/transform.ts';
 import { FONT_METRIC_LAYOUT_UNITS, lengthToPx } from '../css/units.ts';
 import type { AnimItem, AnimLonghand, AnimList, EasingValue, SubstitutedAnimation } from '../css/properties/animation.ts';
 import { ANIM_INITIAL, ANIM_LIST_PROPERTIES, substitutedAnimationValue } from '../css/properties/animation.ts';
@@ -33,7 +33,6 @@ import { stackingOf } from '../lower/paint/stacking.ts';
 import type { StackNode } from '../lower/paint/stacking.ts';
 import { propagatedFrom } from './computed-checks.ts';
 import { resolvedStackTree } from './paint-values/stacking.ts';
-import { elementIndividualTransforms } from './paint-values/transform.ts';
 import type { ResolvedElement } from './resolve.ts';
 import { resolvedCustoms } from './resolve.ts';
 import type { CustomProperties } from './variables.ts';
@@ -385,17 +384,42 @@ export function transformPairProblem(a: AnimValue, b: AnimValue): string | null 
   return null;
 }
 
+type Individual = (typeof INDIVIDUAL_TRANSFORMS)[number];
+const IDENTITY: { readonly [P in Individual]: TransformFnDecl } = {
+  translate: { kind: 'translate', fn: 'translate', x: { value: 0, unit: 'px' }, y: { value: 0, unit: 'px' }, text: '0px 0px' },
+  rotate: { kind: 'rotate', deg: 0, text: '0deg' },
+  scale: { kind: 'scale', fn: 'scale', sx: 1, sy: 1, text: '1 1' },
+};
+const isNone = (el: ResolvedElement, p: Longhand): boolean => {
+  const v = valueAt(el, p).value;
+  return v.kind === 'keyword' && v.value === 'none';
+};
+const individualOf = (el: ResolvedElement, p: Individual): TransformFnDecl | null => {
+  const v = valueAt(el, p).value;
+  return v.kind === 'other' && v.type === INDIVIDUAL_TRANSFORM_TYPE ? individualTransformOf(p, v.text) : null;
+};
+export const isIndividualTransform = (p: Longhand): p is Individual => (INDIVIDUAL_TRANSFORMS as readonly string[]).includes(p);
+
 /**
- * ANIM-b2: an element's transform as its translate alone, when its transform, rotate and scale are none; else null. There the
- * transform write is that one function (css-transforms-2 §4), and Chrome's interpolation of translate is that function's, so a
- * transition of translate rides the transform writer.
+ * ANIM-b2: an individual transform p rides the transform writer on an element whose transform is none in every tree and whose other
+ * two individual transforms keep one value in every tree. There the transform write is translate, rotate and scale in that order
+ * (css-transforms-2 §4) and only p moves, so Chrome's interpolation of p is that function's. Each tree's endpoint (null where the
+ * element is absent) lists the individual transforms some tree sets, p as its identity where it is none beside another, so the
+ * endpoints pair function by function; null where p does not ride.
  */
-export function translateAlone(el: ResolvedElement): AnimValue | null {
-  for (const p of ['transform', 'rotate', 'scale'] as const) {
-    const v = valueAt(el, p).value;
-    if (!(v.kind === 'keyword' && v.value === 'none')) return null;
-  }
-  return { kind: 'transform', fns: elementIndividualTransforms(el) };
+export function ridingTransforms(p: Longhand, els: readonly (ResolvedElement | undefined)[]): readonly (AnimValue | null)[] | null {
+  if (!isIndividualTransform(p)) return null;
+  const present = els.filter((e): e is ResolvedElement => e !== undefined);
+  if (present.some((e) => !isNone(e, 'transform'))) return null;
+  const others = INDIVIDUAL_TRANSFORMS.filter((q) => q !== p);
+  const first = present[0];
+  if (first !== undefined && present.some((e) => others.some((q) => JSON.stringify(valueAt(e, q).value) !== JSON.stringify(valueAt(first, q).value)))) return null;
+  const used = INDIVIDUAL_TRANSFORMS.filter((q) => present.some((e) => !isNone(e, q)));
+  return els.map((e) => {
+    if (e === undefined) return null;
+    const alone = used.every((q) => q === p || isNone(e, q));
+    return { kind: 'transform', fns: used.flatMap((q) => { const f = individualOf(e, q); return f !== null ? [f] : q === p && !alone ? [IDENTITY[p]] : []; }) };
+  });
 }
 
 /** A computed font size: computeLengths makes every font-size px, so anything else is a compiler error, not a default. */
@@ -655,15 +679,16 @@ export function analyzeAnimations(input: AnimationInput, diagnostics: Diagnostic
           if (inlineBoxAt(eb, [...tb.values()][0] as ResolvedElement) || inlineBoxAt(ea, [...ta.values()][0] as ResolvedElement)) {
             once(`inl-tr|${address}|${p}`, diagnostic('DRAGON_UNSUPPORTED_VALUE', { origin: authored(span), message: `a transition of ${p} on <${eb.element.tag}> ${address} animates an inline box, which Dragon does not animate yet: no frame fixture proves it (INL1a)`, manual: INLINE_ANIM_MANUAL }));
           }
-          const riding = p === 'translate' && trees.every((t) => { const e = t.get(address); return e === undefined || translateAlone(e) !== null; });
+          const riders = ridingTransforms(p, trees.map((t) => t.get(address)));
+          const riding = riders !== null;
           if (!admitted(kind) && !riding) {
-            const message = p === 'translate'
-              ? `translate cannot be animated yet on ${address}: its transform, rotate or scale is not none in a reachable state, and Dragon animates translate only as an element's one transform (package ANIM-b2)`
+            const message = isIndividualTransform(p)
+              ? `${p} cannot be animated yet on ${address}: its transform is not none, or another of translate, rotate and scale changes, in a reachable state, and Dragon animates ${p} only as the one function of its element's transform that moves (package ANIM-b2)`
               : `${p} cannot be animated yet: a transition on ${address} would start between two reachable states, and Dragon has no ${KIND_LABEL(kind)} animation writer (package ${PACKAGE_OF(p)})`;
             once(`tp|${p}|${span.start}`, refuse(span, message));
             continue;
           }
-          if (riding && ['transform', 'translate', 'rotate', 'scale'].some((q) => animated.has(`${address}|${q}`))) once(`tra|${address}`, refuse(span, `translate on ${address} is transitioned while an animation of its transform runs: both write its one transform, which is not built yet (package ANIM-b2)`));
+          if (riding && ['transform', 'translate', 'rotate', 'scale'].some((q) => animated.has(`${address}|${q}`))) once(`tra|${address}`, refuse(span, `${p} on ${address} is transitioned while an animation of its transform runs: both write its one transform, which is not built yet (package ANIM-b2)`));
           if (fontMetric(valueAt(ea, p).value) || fontMetric(valueAt(eb, p).value)) {
             once(`tfm|${p}|${address}|${span.start}`, refuse(span, `${p} on ${address}: a transition from or to an ex, ch or cap length is unsupported: Dragon's animation writer holds px and percentage endpoints, and does not resolve a font-metric length to one yet`));
             continue;
@@ -671,7 +696,7 @@ export function analyzeAnimations(input: AnimationInput, diagnostics: Diagnostic
           if (p === 'background-color' && (foldedOpacity(ea) !== null || foldedOpacity(eb) !== null)) once(`tfold|${address}|${span.start}`, refuse(span, FOLD_ANIMATED(address)));
           const stacking = p === 'transform' || riding ? (untransformedStacking(ea, [...ta.values()][0] as ResolvedElement) ?? untransformedStacking(eb, [...tb.values()][0] as ResolvedElement)) : null;
           if (stacking !== null) once(`tcb|${address}`, refuse(span, `a transition of ${p} on ${address} starts on an element whose transform is none, with ${stacking}: the containing block and stacking context it makes while it animates are not built yet (package ANIM-b2)`));
-          const problem = riding ? transformPairProblem(translateAlone(ea) as AnimValue, translateAlone(eb) as AnimValue) : transformPairProblem(from, to);
+          const problem = riding ? transformPairProblem(riders[i] as AnimValue, riders[j] as AnimValue) : transformPairProblem(from, to);
           if (problem !== null) once(`tm|${p}|${address}|${span.start}`, refuse(span, `${p} on ${address}: a transition between two reachable states: ${problem}`));
           const cc = (v: AnimValue): boolean => v.kind === 'keyword' && v.value === 'currentcolor';
           if (oklabColor(valueAt(ea, p).value) || oklabColor(valueAt(eb, p).value)) once(`tok|${p}|${span.start}`, refuse(span, `${p} on ${address}: a transition from or to a colour that Chrome mixes in oklab (a non-legacy colour space or a none component) is unsupported, and Dragon's animation writer mixes 8-bit sRGB (COL4)`));
