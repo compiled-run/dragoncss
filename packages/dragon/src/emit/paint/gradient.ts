@@ -306,6 +306,7 @@ import dev.dragon.layout.BackgroundPaint
 import dev.dragon.layout.JsArray
 import dev.dragon.layout.StopColor
 import dev.dragon.layout.paintGradient_backgroundRow
+import dev.dragon.layout.paintGradient_compositedLayerOrigin
 import dev.dragon.layout.paintGradient_gradientFaults
 import dev.dragon.layout.paintGradient_planBackground
 import dev.dragon.layout.paintGradient_referenceTileSize
