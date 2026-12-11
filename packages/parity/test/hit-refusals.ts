@@ -58,7 +58,7 @@ export const INLINE_OUT: readonly string[] = [
   'text-shadow-composite', 'text-shadow-composite-rtl', 'zoom-scaled', 'zoom-scaled-rtl',
 ];
 // FLT: the float cases, each holding a float (rt-hit.ts refuses a float by name).
-export const FLOAT_OUT: readonly string[] = ['float-left', 'float-left-rtl', 'float-right', 'float-right-rtl', 'float-row', 'float-row-rtl', 'float-zero-width', 'float-zero-width-rtl'];
+export const FLOAT_OUT: readonly string[] = ['float-left', 'float-left-rtl', 'float-right', 'float-right-rtl', 'float-row', 'float-row-rtl', 'float-zero-width', 'float-zero-width-rtl', 'controls-button-flex-block', 'controls-button-flex-block-rtl'];
 export const FLOAT_REASON = /^(?:hit test: )?\S+ is a float, which the hit table does not model yet \(FLT; no Chrome hit capture\)$/;
 // GEN-c: the cases with an outside text ::marker (decimal and string markers), through whose box Chrome hits the list item
 // (hit-capture.ts hitRefusal); list-markers-text holds an inline box (p1s) as well, and the marker reason comes first.
