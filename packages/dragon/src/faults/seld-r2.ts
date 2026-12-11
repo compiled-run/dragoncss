@@ -19,8 +19,10 @@ export type SeldR2Faults = {
   readonly stateCascadeInteractiveIgnored: boolean;
   /** An interaction state reuses its case's cascade and props of an element though its parent's props or custom properties differ (SELD-R2a). */
   readonly stateCascadeParentIgnored: boolean;
+  /** An interaction state's checks leave a subtree outside its region without looking in it for the fields and absolute boxes that read beyond it (SELD-R2a). */
+  readonly stateWalkReadersSkipped: boolean;
   /** An interaction state's key among its case's states leaves out the last element it resolves differently from the case (SELD-R2 R5). */
   readonly interactionKeyLastDropped: boolean;
 };
 
-export const SELD_R2_FAULTS: SeldR2Faults = { interactionRuleDropped: false, comboStateDropped: false, webHoverUngated: false, hitUnmodelledNotRefused: false, stateRegionAncestorsDropped: false, stateRegionReadsIgnored: false, stateRegionSideTablesIgnored: false, stateCascadeInteractiveIgnored: false, stateCascadeParentIgnored: false, interactionKeyLastDropped: false };
+export const SELD_R2_FAULTS: SeldR2Faults = { interactionRuleDropped: false, comboStateDropped: false, webHoverUngated: false, hitUnmodelledNotRefused: false, stateRegionAncestorsDropped: false, stateRegionReadsIgnored: false, stateRegionSideTablesIgnored: false, stateCascadeInteractiveIgnored: false, stateCascadeParentIgnored: false, interactionKeyLastDropped: false, stateWalkReadersSkipped: false };

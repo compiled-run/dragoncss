@@ -2647,7 +2647,7 @@ function checkInsideButton(el: ResolvedElement, button: ResolvedElement, targets
 }
 
 /** The computed-value refusals of a resolved tree. region: when given, only its elements' own checks run; null checks every element. */
-export function checkComputed(root: ResolvedElement, targets: readonly string[], diagnostics: Diagnostic[], reported: Set<string>, profileOf: ProfileOf, fonts: FamilyKeyContext, realFaceAt: (address: string) => boolean, shapedAt: (address: string) => boolean, faults: GenBFaults & TxtWFaults & TxtFvFaults & TxtFtFaults & TxtFstretchFaults & TxtFfFaults & TxtFsFaults & TxtFillFaults & TxtFxFaults & FxFaults & MaskFaults & TransformExtraFaults & BorderImageFaults & ScrollContainmentFaults & Txt2IFaults & Txt2dFaults & Txt2lbFaults & Txt2talFaults & TextBoxFaults & BoxDecorationFaults & BackgroundBlendFaults & MulticolFaults & ContainIntrinsicFaults & MotionFaults & FieldSizingFaults & FieldFontWidthFaults = { ...GEN_B_FAULTS, ...TXT_W_FAULTS, ...TXT_FV_FAULTS, ...TXT_FT_FAULTS, ...TXT_FSTRETCH_FAULTS, ...TXT_FF_FAULTS, ...TXT_FS_FAULTS, ...TXT_FILL_FAULTS, ...TXT_FX_FAULTS, ...FX_FAULTS, ...MASK_FAULTS, ...TRANSFORM_EXTRA_FAULTS, ...BORDER_IMAGE_FAULTS, ...SCROLL_CONTAINMENT_FAULTS, ...TXT2_I_FAULTS, ...TXT2_D_FAULTS, ...TXT2_LB_FAULTS, ...TXT2_TAL_FAULTS, ...TEXT_BOX_FAULTS, ...BOX_DECORATION_FAULTS, ...BACKGROUND_BLEND_FAULTS, ...MULTICOL_FAULTS, ...CONTAIN_INTRINSIC_FAULTS, ...MOTION_FAULTS, ...FIELD_SIZING_FAULTS, ...FIELD_FONT_WIDTH_FAULTS }, region: ReadonlySet<ResolvedElement> | null = null, regionFaults: Pick<SeldR2Faults, 'stateRegionReadsIgnored'> = { stateRegionReadsIgnored: false }): void {
+export function checkComputed(root: ResolvedElement, targets: readonly string[], diagnostics: Diagnostic[], reported: Set<string>, profileOf: ProfileOf, fonts: FamilyKeyContext, realFaceAt: (address: string) => boolean, shapedAt: (address: string) => boolean, faults: GenBFaults & TxtWFaults & TxtFvFaults & TxtFtFaults & TxtFstretchFaults & TxtFfFaults & TxtFsFaults & TxtFillFaults & TxtFxFaults & FxFaults & MaskFaults & TransformExtraFaults & BorderImageFaults & ScrollContainmentFaults & Txt2IFaults & Txt2dFaults & Txt2lbFaults & Txt2talFaults & TextBoxFaults & BoxDecorationFaults & BackgroundBlendFaults & MulticolFaults & ContainIntrinsicFaults & MotionFaults & FieldSizingFaults & FieldFontWidthFaults = { ...GEN_B_FAULTS, ...TXT_W_FAULTS, ...TXT_FV_FAULTS, ...TXT_FT_FAULTS, ...TXT_FSTRETCH_FAULTS, ...TXT_FF_FAULTS, ...TXT_FS_FAULTS, ...TXT_FILL_FAULTS, ...TXT_FX_FAULTS, ...FX_FAULTS, ...MASK_FAULTS, ...TRANSFORM_EXTRA_FAULTS, ...BORDER_IMAGE_FAULTS, ...SCROLL_CONTAINMENT_FAULTS, ...TXT2_I_FAULTS, ...TXT2_D_FAULTS, ...TXT2_LB_FAULTS, ...TXT2_TAL_FAULTS, ...TEXT_BOX_FAULTS, ...BOX_DECORATION_FAULTS, ...BACKGROUND_BLEND_FAULTS, ...MULTICOL_FAULTS, ...CONTAIN_INTRINSIC_FAULTS, ...MOTION_FAULTS, ...FIELD_SIZING_FAULTS, ...FIELD_FONT_WIDTH_FAULTS }, region: ReadonlySet<ResolvedElement> | null = null, regionFaults: Pick<SeldR2Faults, 'stateRegionReadsIgnored' | 'stateWalkReadersSkipped'> = { stateRegionReadsIgnored: false, stateWalkReadersSkipped: false }): void {
   const propagated = propagatedFrom(root);
   if (!faults.maskLayerAccepted) for (const m of [...maskBackdropRefusals(root), ...maskDecorationRefusals(root, analyzeDecorations(root).applied)]) refuseMask(m.el, targets, diagnostics, reported, m.refusal);
   const parents = parentsOf(root);
@@ -2669,7 +2669,20 @@ export function checkComputed(root: ResolvedElement, targets: readonly string[],
   const whole = region === null || (reads && [...parents.keys()].some((el) => topLayerAncestorsOf(el) !== undefined));
   const checked = (el: ResolvedElement): boolean =>
     whole || region.has(el) || (reads && ((el.element.tag === 'input' && isTextFieldType(el.element.attributes.get('type'))) || el.element.tag === 'textarea' || keywordOf(el.props.get('position') as ResolvedValue) === 'absolute'));
+  // A state's walk enters only subtrees holding a box it checks; the facts it carries down are read by nothing else.
+  const enters = whole ? null : new Set<ResolvedElement>();
+  if (enters !== null) {
+    const skipReaders = regionFaults.stateWalkReadersSkipped;
+    const mark = (el: ResolvedElement): boolean => {
+      let any = skipReaders ? region?.has(el) === true : checked(el);
+      for (const c of el.children) if (c.kind === 'element') any = mark(c) || any;
+      if (any) enters.add(el);
+      return any;
+    };
+    mark(root);
+  }
   const walk = (el: ResolvedElement, hidden: boolean, scroller: string | null, around: readonly NativePanner[], layoutParent: ResolvedElement | null, staleLh: ReadonlySet<Longhand>, button: ResolvedElement | null, parentDisplay: string | null, parentZoom: number, chain: readonly ResolvedElement[]): void => {
+    if (enters !== null && !enters.has(el)) return;
     const zoom = effectiveZoom(el, parentZoom);
     const inheritedZoom = parentZoomOf(el, parentZoom);
     const run = checked(el);

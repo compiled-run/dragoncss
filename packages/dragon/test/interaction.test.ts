@@ -246,6 +246,10 @@ describe('interaction states: compile', () => {
     const fieldsetCss = '.fs { position: relative; } .ab { position: absolute; top: 5px; width: 10px; height: 10px; } .l { float: left; } .l:hover { float: none; }';
     expect(refused({}, fieldsetCss, fieldset, 'top on the absolutely positioned ab')).toBe(true);
     expect(refused({ stateRegionReadsIgnored: true }, fieldsetCss, fieldset, 'top on the absolutely positioned ab')).toBe(false);
+    // The same absolute box inside a box the legend's hover leaves alone: the walk still enters that box to reach it.
+    const wrapped = (r: Body): ElementNode[] => [{ ...div(r, 'fs', ['fs'], [{ ...div(r, 'l', ['l'], [text(r, 'lt', 'XX')]), tag: 'legend' } as ElementNode, div(r, 'w', ['w'], [div(r, 'ab', ['ab'])])]), tag: 'fieldset' } as ElementNode];
+    expect(refused({}, fieldsetCss, wrapped, 'top on the absolutely positioned ab')).toBe(true);
+    expect(refused({ stateWalkReadersSkipped: true }, fieldsetCss, wrapped, 'top on the absolutely positioned ab')).toBe(false);
     // An img keeps its refused ::after beside the tree, so a sibling's hover changes that and leaves the img's own props the case's.
     const img = (r: Body): ElementNode[] => [div(r, 'a', ['a']), { ...div(r, 'i', ['i']), tag: 'img' } as ElementNode];
     const imgCss = '.a:hover { padding-left: 1px; } .a:hover + .i::after { content: "x"; }';
