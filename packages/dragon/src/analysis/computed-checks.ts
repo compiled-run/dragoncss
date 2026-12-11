@@ -81,7 +81,7 @@ import type { MaskFaults } from '../faults/mask.ts';
 import { MASK_FAULTS } from '../faults/mask.ts';
 import { isAcceptedMask, isDrawnMask, MASK_LONGHANDS } from '../css/properties/mask.ts';
 import { elementMaskGradient, maskBackdropRefusals, maskDecorationRefusals, maskRefusal, masksInside } from './mask.ts';
-import { compositesSubtree, transformsSubtree } from './paint-values/gradient.ts';
+import { compositesSubtree, ownsLayer, transformsSubtree } from './paint-values/gradient.ts';
 import type { BorderImageFaults } from '../faults/border-image.ts';
 import { BORDER_IMAGE_FAULTS } from '../faults/border-image.ts';
 import { checkBorderImage } from './border-image.ts';
@@ -1727,11 +1727,11 @@ function refuseMask(el: ResolvedElement, targets: readonly string[], diagnostics
 function checkMasksInside(el: ResolvedElement, targets: readonly string[], diagnostics: Diagnostic[], reported: Set<string>, faults: MaskFaults, propagated: ResolvedElement | null): void {
   if (faults.maskLayerAccepted) return;
   const transformed = transformsSubtree(el);
-  if (!transformed && !compositesSubtree(el, propagated)) return;
+  if (!transformed && !compositesSubtree(el, propagated) && !ownsLayer(el)) return;
   for (const m of masksInside(el)) {
     refuseMask(m, targets, diagnostics, reported, transformed
       ? { fact: `it is inside ${el.element.address}, whose transform is not the identity; Chrome rasterises the mask with the transform in the shader matrix, and the native targets would resample the raster`, manual: `Remove the transform from ${el.element.address}, or move the masked box out of it.` }
-      : { fact: `it rasters in the composited layer of ${el.element.address} (will-change, or a scroll container), whose origin starts the dither, which Dragon does not model`, manual: `Remove will-change: transform and opacity, and overflow auto and scroll, from ${el.element.address}, or move the masked box out of it.` });
+      : { fact: `it rasters in the composited layer of ${el.element.address} (will-change, a scroll container or position: fixed), whose origin starts the dither, which Dragon does not model`, manual: `Remove will-change: transform and opacity, overflow auto and scroll, and position: fixed from ${el.element.address}, or move the masked box out of it.` });
   }
 }
 

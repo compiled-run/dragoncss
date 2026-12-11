@@ -59,6 +59,13 @@ const SWIFT_MEMBERS = String.raw`  /// The gradient layers the case code wrote (
 
 const SWIFT = String.raw`import UIKit
 
+/// The layer of its own a position: fixed box rasters in, and the viewport sides it is placed from (paint-gradient.ts compositedLayerOrigin).
+public struct DragonOwnLayer {
+  public let fromRight: Bool
+  public let fromBottom: Bool
+  public init(fromRight: Bool, fromBottom: Bool) { self.fromRight = fromRight; self.fromBottom = fromBottom }
+}
+
 /// A box's gradient background (BG2), as the case code writes it: the colour, the colour's clip, which border sides hide the
 /// background ("always", "never", or "double": below 3 device px), the gradient layers, top first, and its layer origin.
 public final class DragonGradientLayers {
@@ -69,9 +76,10 @@ public final class DragonGradientLayers {
   public let lastIsBottom: Bool
   public let layerX: Double
   public let layerY: Double
-  public init(color: StopColor, colorClip: String, obscures: [String], layers: [BackgroundLayer], lastIsBottom: Bool, layerX: Double, layerY: Double) {
+  public let ownLayer: DragonOwnLayer?
+  public init(color: StopColor, colorClip: String, obscures: [String], layers: [BackgroundLayer], lastIsBottom: Bool, layerX: Double, layerY: Double, ownLayer: DragonOwnLayer?) {
     self.color = color; self.colorClip = colorClip; self.obscures = obscures; self.layers = layers; self.lastIsBottom = lastIsBottom
-    self.layerX = layerX; self.layerY = layerY
+    self.layerX = layerX; self.layerY = layerY; self.ownLayer = ownLayer
   }
 }
 
@@ -140,7 +148,9 @@ public func dragonAfterLayoutBackgroundLayers(_ v: DragonBoxView, _ shape: Drago
   if shape.lu[2] <= 0 || shape.lu[3] <= 0 { v.dragonGradientRaster = nil; return }
   do {
     let obscures = (0..<4).map { k in p.obscures[k] == "always" || (p.obscures[k] == "double" && shape.borders[k] < 3) }
-    let paint = BackgroundPaint(dragonBackgroundBox(shape, obscures), p.color, JsString(p.colorClip), JsArray(p.layers), p.lastIsBottom, scale, try paintGradient_referenceTileSize(scale), p.layerX + shape.rootX / units_LU_PER_PX, p.layerY)
+    let layerX = try p.ownLayer.map { o in try paintGradient_compositedLayerOrigin(shape.lu[0] / units_LU_PER_PX, shape.viewport[0], o.fromRight) } ?? (p.layerX + shape.rootX / units_LU_PER_PX)
+    let layerY = try p.ownLayer.map { o in try paintGradient_compositedLayerOrigin(shape.lu[1] / units_LU_PER_PX, shape.viewport[1], o.fromBottom) } ?? p.layerY
+    let paint = BackgroundPaint(dragonBackgroundBox(shape, obscures), p.color, JsString(p.colorClip), JsArray(p.layers), p.lastIsBottom, scale, try paintGradient_referenceTileSize(scale), layerX, layerY)
     v.dragonGradientRaster = try dragonRasterBackground(v, paint)
   } catch {
     fatalError("dragon: the gradient raster of \(v.dragonId) threw: \(error)")
@@ -296,6 +306,7 @@ import dev.dragon.layout.BackgroundPaint
 import dev.dragon.layout.JsArray
 import dev.dragon.layout.StopColor
 import dev.dragon.layout.paintGradient_backgroundRow
+import dev.dragon.layout.paintGradient_compositedLayerOrigin
 import dev.dragon.layout.paintGradient_gradientFaults
 import dev.dragon.layout.paintGradient_planBackground
 import dev.dragon.layout.paintGradient_referenceTileSize
@@ -306,7 +317,10 @@ import java.nio.ByteBuffer
  * A box's gradient background (BG2), as the case code writes it: the colour, the colour's clip, which border sides hide the
  * background ("always", "never", or "double": below 3 device px), the gradient layers, top first, and its layer origin.
  */
-class DragonGradientLayers(val color: StopColor, val colorClip: String, val obscures: Array<String>, val layers: List<BackgroundLayer>, val lastIsBottom: Boolean, val layerX: Double, val layerY: Double)
+/** The layer of its own a position: fixed box rasters in, and the viewport sides it is placed from (paint-gradient.ts compositedLayerOrigin). */
+class DragonOwnLayer(val fromRight: Boolean, val fromBottom: Boolean)
+
+class DragonGradientLayers(val color: StopColor, val colorClip: String, val obscures: Array<String>, val layers: List<BackgroundLayer>, val lastIsBottom: Boolean, val layerX: Double, val layerY: Double, val ownLayer: DragonOwnLayer?)
 
 /** A box's gradient mask (MASK-CLIP), as the case code writes it: its one layer (border-box, size auto, repeating) and its layer origin. */
 class DragonMaskLayer(val layer: BackgroundLayer, val layerX: Double, val layerY: Double)
@@ -364,7 +378,10 @@ fun dragonAfterLayoutBackgroundLayers(v: DragonBoxView, shape: DragonBoxShape, s
     return
   }
   val obscures = (0 until 4).map { k -> p.obscures[k] == "always" || (p.obscures[k] == "double" && shape.borders[k] < 3.0) }
-  val paint = BackgroundPaint(dragonBackgroundBox(shape, obscures), p.color, p.colorClip, JsArray(p.layers.toMutableList()), p.lastIsBottom, scale, paintGradient_referenceTileSize(scale), p.layerX + shape.rootX / units_LU_PER_PX, p.layerY)
+  val own = p.ownLayer
+  val layerX = if (own != null) paintGradient_compositedLayerOrigin(shape.lu[0] / units_LU_PER_PX, shape.viewport[0], own.fromRight) else p.layerX + shape.rootX / units_LU_PER_PX
+  val layerY = if (own != null) paintGradient_compositedLayerOrigin(shape.lu[1] / units_LU_PER_PX, shape.viewport[1], own.fromBottom) else p.layerY
+  val paint = BackgroundPaint(dragonBackgroundBox(shape, obscures), p.color, p.colorClip, JsArray(p.layers.toMutableList()), p.lastIsBottom, scale, paintGradient_referenceTileSize(scale), layerX, layerY)
   v.dragonGradientRaster = dragonRasterBackground(v, paint)
   v.invalidate()
 }
@@ -496,12 +513,12 @@ export const GRADIENT_EMITTER: PaintEmitter<'background-layers' | 'mask-layer' |
     uikit: (v, _n, w) => w.kind === 'background-image' ? [backgroundImageLine('swift', v, w)] : w.kind === 'mask-layer' ? [`  dragonSetMaskLayer(${v}, DragonMaskLayer(layer: ${layer('swift', w.layer)}, layerX: ${num(w.layerOrigin[0])}, layerY: ${num(w.layerOrigin[1])}))`] : [
       `  dragonSetBackgroundLayers(${v}, DragonGradientLayers(color: ${color(w.color)}, colorClip: ${keywordLit(w.colorClip)}, obscures: [${w.obscures.map(keywordLit).join(', ')}], layers: [`,
       ...w.layers.map((l) => `    ${layer('swift', l)},`),
-      `  ], lastIsBottom: ${w.lastIsBottom}, layerX: ${num(w.layerOrigin[0])}, layerY: ${num(w.layerOrigin[1])}))`,
+      `  ], lastIsBottom: ${w.lastIsBottom}, layerX: ${num(w.layerOrigin[0])}, layerY: ${num(w.layerOrigin[1])}, ownLayer: ${w.ownLayer === null ? 'nil' : `DragonOwnLayer(fromRight: ${w.ownLayer.fromRight}, fromBottom: ${w.ownLayer.fromBottom})`}))`,
     ],
     'android-views': (v, _n, w) => w.kind === 'background-image' ? [backgroundImageLine('kotlin', v, w)] : w.kind === 'mask-layer' ? [`  dragonSetMaskLayer(${v}, DragonMaskLayer(${layer('kotlin', w.layer)}, ${num(w.layerOrigin[0])}, ${num(w.layerOrigin[1])}))`] : [
       `  dragonSetBackgroundLayers(${v}, DragonGradientLayers(${color(w.color)}, ${keywordLit(w.colorClip)}, arrayOf(${w.obscures.map(keywordLit).join(', ')}), listOf(`,
       ...w.layers.map((l) => `    ${layer('kotlin', l)},`),
-      `  ), ${w.lastIsBottom}, ${num(w.layerOrigin[0])}, ${num(w.layerOrigin[1])}))`,
+      `  ), ${w.lastIsBottom}, ${num(w.layerOrigin[0])}, ${num(w.layerOrigin[1])}, ${w.ownLayer === null ? 'null' : `DragonOwnLayer(${w.ownLayer.fromRight}, ${w.ownLayer.fromBottom})`}))`,
     ],
   },
   applied: (_e, _b, w) => w.kind === 'background-image' ? backgroundImageApplied(w) : w.kind === 'mask-layer' ? {

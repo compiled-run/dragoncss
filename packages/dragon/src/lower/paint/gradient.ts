@@ -7,7 +7,7 @@
 // size auto that repeats, as Chrome paints the mask's fill layer, rasterised over transparent; the device masks the box view
 // with the raster's alpha.
 import type { BoxItem, GradientSpec, LayerGeometrySpec, Obscures } from '../../analysis/paint-values/gradient.ts';
-import { bleedAvoidanceOf, compositesSubtree, effectiveInterpolation, linearSlope, obscuresOf, resolvedLayers } from '../../analysis/paint-values/gradient.ts';
+import { bleedAvoidanceOf, compositesSubtree, effectiveInterpolation, linearSlope, obscuresOf, ownLayerAnchors, ownsLayer, resolvedLayers } from '../../analysis/paint-values/gradient.ts';
 import type { ResolvedElement, ResolvedValue } from '../../analysis/resolve.ts';
 import { elementMaskGradient } from '../../analysis/mask.ts';
 import type { Rgba8 } from '../../css/color.ts';
@@ -44,6 +44,8 @@ export type BackgroundLayersWrite = {
   readonly lastIsBottom: boolean;
   /** The composited layer's origin in page device px (R4): the root scroller's is (0, 0). */
   readonly layerOrigin: readonly [number, number];
+  /** A position: fixed box rasters in a layer of its own, whose origin the device takes from its corner and the viewport side it is placed from (compositedLayerOrigin); null in the root layer. */
+  readonly ownLayer: { readonly fromRight: boolean; readonly fromBottom: boolean } | null;
 };
 
 /** A gradient mask (MASK-CLIP): its one layer, and the origin of the composited layer it rasters in (R4), as background-layers'. */
@@ -129,6 +131,6 @@ export const GRADIENT_LOWERING: PaintLowering<GradientWrite | BackgroundImageWri
     if (compositesSubtree(el)) throw new ProgramError(`${id}: a gradient box in a composited layer the native check refuses (BG2c)`);
     const bleed = bleedAvoidanceOf(el);
     if (bleed === 'layer') throw new ProgramError(`${id}: a rounded box whose background Chrome paints into a bleed-avoidance layer, which the native check refuses (BG2c)`);
-    return [{ kind: 'background-layers', color: colors['background-color'], colorClip: bottom.geometry.clip, obscures, layers: lowered, lastIsBottom: bottom.image.kind === 'gradient' && bleed !== 'shrink', layerOrigin: [0, 0] }, ...masks];
+    return [{ kind: 'background-layers', color: colors['background-color'], colorClip: bottom.geometry.clip, obscures, layers: lowered, lastIsBottom: bottom.image.kind === 'gradient' && bleed !== 'shrink', layerOrigin: [0, 0], ownLayer: ownsLayer(el) ? ownLayerAnchors(el) : null }, ...masks];
   },
 };

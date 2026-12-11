@@ -41,9 +41,9 @@ describe('the gradient device plants', () => {
   const f = (lane: LaneFailure['lane'], kind: LaneFailure['kind'], node: string): LaneFailure => ({ lane, case: 'c', dpr: 2, node, kind, detail: '' });
   it('run on cases that hold their rules', () => {
     expect(PLANT_CASES['gradient-offset-1']).toEqual(['gradient-linear']);
-    expect(PLANT_CASES['gradient-unpremultiplied-upload']).toEqual(['gradient-backdrop']);
-    const backdrop = byId('gradient-backdrop').programs[BACKEND_OF.android];
-    const points = casePoints(backdrop, byId('gradient-backdrop').case.environment.viewport, 2);
+    expect(PLANT_CASES['gradient-unpremultiplied-upload']).toEqual(['gradient-fixed-fade']);
+    const fade = byId('gradient-fixed-fade').programs[BACKEND_OF.android];
+    const points = casePoints(fade, byId('gradient-fixed-fade').case.environment.viewport, 2);
     expect(points.some((q) => PLANT_RULES['gradient-unpremultiplied-upload'].test(q.rule))).toBe(true);
     const linear = byId('gradient-linear').programs[BACKEND_OF.ios];
     expect(casePoints(linear, byId('gradient-linear').case.environment.viewport, 3).some((q) => PLANT_RULES['gradient-offset-1'].test(q.rule))).toBe(true);
@@ -53,8 +53,7 @@ describe('the gradient device plants', () => {
     expect(plantVerdict([f('device-pixels', 'pixel', 'gradient:right')], null, rule).caught).toBe(true);
     expect(plantVerdict([f('device-pixels', 'pixel', 'interior:right')], null, rule).caught).toBe(false);
     expect(plantVerdict([f('device-pixels', 'pixel', 'gradient:right'), f('device-frames', 'frame-chrome', 'right')], null, rule).caught).toBe(false);
-    // Retargeted from interior:grad-group: gradient-backdrop lost its opacity groups when R6(b) was refused, and the dormant plant
-    // (DORMANT_PLANTS) now names the gradient points of the R6(a) stacks it would darken once a translucent raster returns.
+    // The plant names gradient points, which gradient-fixed-fade's translucent stacks darken.
     expect(plantVerdict([f('device-pixels', 'pixel', 'gradient:beneath')], null, PLANT_RULES['gradient-unpremultiplied-upload']).caught).toBe(true);
     expect(plantVerdict([f('device-pixels', 'pixel', 'interior:beneath')], null, PLANT_RULES['gradient-unpremultiplied-upload']).caught).toBe(false);
   });
