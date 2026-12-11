@@ -12,6 +12,8 @@
     {"id":"c2::editor:text0","lines":[[0,5]]},
     {"id":"r1::editor:text0","lines":[[0,5]]},
     {"id":"r3::editor:text0","lines":[[0,5]]},
+    {"id":"r5::editor:text0","lines":[[0,5]]},
+    {"id":"l1f::placeholder:text0","lines":[[0,6]]},
     {"id":"k1::editor:text0","lines":[[0,5]]},
     {"id":"k2::editor:text0","lines":[[0,5]]},
     {"id":"k3::editor:text0","lines":[[0,5]]}
