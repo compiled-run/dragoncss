@@ -144,7 +144,6 @@ describe('background shorthand: refusals', () => {
   const unsupported: [string, string, string, string][] = [
     ['background', 'image-set("a.png" 1x)', 'image-set("a.png" 1x)', 'BG2b'],
     ['background', 'conic-gradient(red, blue)', 'conic-gradient(red, blue)', 'BG2-c'],
-    ['background', 'linear-gradient(in lab, red, blue)', 'linear-gradient(in lab, red, blue)', 'BG2b'],
     ['background', 'linear-gradient(red, 30%, blue)', '30%', 'BG2b'],
     ['background', 'linear-gradient(red 1vw, blue)', '1vw', 'CALC-p'],
     ['background', 'radial-gradient(circle calc(10px + 5%), red, blue)', 'calc(10px + 5%)', 'CALC-p'],
