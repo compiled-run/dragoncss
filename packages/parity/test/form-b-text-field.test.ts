@@ -263,6 +263,9 @@ describe('FIELD-font-width FW1: a field outside Ahem is accepted natively only w
     ['fw-float-least', ...inBox('float: left;', 'input { width: 120px; min-width: 50%; }')],
     ['fw-row-basis', ...inRow('input { flex: 1 1 0; min-width: 0; }')],
     ['fw-row-basis-px', ...inRow('input { flex: 0 0 80px; min-width: 10px; max-width: 50%; }')],
+    ['fw-row-pct-basis', ...inRow('input { flex: 1 1 50%; min-width: 0; }')],
+    // Tailwind's flex-1 (flex: 1 1 0%) on agent-chat's sidebar search field and on the label around it.
+    ['fw-row-label-flex-1', '.r { display: flex; width: 200px; } .l { display: flex; flex: 1 1 0%; min-width: 0; } input { flex: 1 1 0%; min-width: 0; }', `<div data-dragon-id="r" class="r"><label data-dragon-id="l" class="l">${field}</label></div>`],
     ['fw-row-fill', ...inRow('input { width: 100%; min-width: 0; }')],
     ['fw-col', '.c { display: flex; flex-direction: column; } input { width: 100%; min-width: 0; }', `<div data-dragon-id="c" class="c">${field}</div>`],
     // FORM-text-font column flex (Chrome 145: 412px, or 372px for the notes shape, in Roboto, Inter and Ahem alike).
@@ -340,7 +343,6 @@ describe('FIELD-font-width FW1: a field outside Ahem is accepted natively only w
   // Refused by ruling, not because the engine reads the intrinsic width there, so no fault can make them throw.
   const RULED: readonly (readonly [string, string, string, string])[] = [
     ['fw-stretch', 'input { width: stretch; }', field, 'width: stretch on <input> t'],
-    ['fw-row-pct-basis', ...inRow('input { flex: 1 1 50%; min-width: 0; }'), 'width: auto on <input> t'],
     ['fw-basis-pct-shrink', ...inBox('display: inline-flex;', 'input { flex: 0 0 50%; width: 10px; min-width: 0; }'), 'flex-basis: 50% on <input> t is not supported here: <div> w takes its width from its content (display: inline-flex with an auto width)'],
   ];
   for (const [id, css, body, prefix] of RULED) {
