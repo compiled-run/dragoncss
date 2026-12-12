@@ -10,7 +10,7 @@ import { referenceShapedMeasurer } from '../text-shaper-host.ts';
 // TXT1a-2: every layout case, a shaped one (native refuses it until phase R) through its engine projection.
 // SELD-R2 PR 5: the forced device cases too (native-host.ts deviceEngineCases), whose lines the device lines check reads.
 const cases = deviceEngineCases();
-// The shaped cases lay out in their real faces, which the device measurer (native-host.ts referenceMeasurer, Ahem) does not bundle.
+// The shaped cases lay out in their real faces, which the device measurer (expected-engine.ts referenceMeasurer, Ahem) does not bundle.
 const m = referenceShapedMeasurer();
 let lines = 0;
 for (const dpr of DPRS) {

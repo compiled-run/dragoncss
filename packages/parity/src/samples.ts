@@ -65,7 +65,7 @@ export type GlyphSlant = { readonly k: number; readonly baseline: number; readon
  * One glyph's ink box in device px, from engine data only: the pen x and the font's glyph box scaled to the instance size. A sheared
  * glyph's box is the bounding box of its ink, and slant gives the slanted sides: clearance and the glyph scanlines follow those, since
  * a slanted side runs through the bounding box. A text stroke's ink is a ring: the box is its outer edge, and inner its inner edge
- * (the outline less half the stroke, pixel-reference.ts uprightGlyphLines), where the stroke meets the fill. Both are edges of the ink,
+ * (the outline less half the stroke, glyph-lines.ts uprightGlyphLines), where the stroke meets the fill. Both are edges of the ink,
  * so a colour point keeps clear of both (inkClearance).
  */
 export type GlyphBox = { readonly left: number; readonly top: number; readonly right: number; readonly bottom: number; readonly slant?: GlyphSlant; readonly inner?: GlyphBox };

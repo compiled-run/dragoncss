@@ -14,7 +14,7 @@ import type { NativeProgram } from 'dragon';
 import { programInput } from 'dragon';
 import { decodePng } from '../../../dragon/src/images/png.ts';
 import type { RgbaImage } from '../native-compare.ts';
-import { expectedEngine } from '../native-host.ts';
+import { expectedEngine } from '../expected-engine.ts';
 import { ALONG_POSITIONS, SAMPLE_INSET_DEVICE_PX } from '../samples.ts';
 import type { SamplePoint } from '../samples.ts';
 import { IMAGE_FLAT_MARGIN_SOURCE_PX } from './image.ts';

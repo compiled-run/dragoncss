@@ -384,7 +384,7 @@ export type ReferenceRow = { readonly dpr: number; readonly role: 'shared' | 'ex
  * projection, snapped by snapRect into a ts-reference dump, which must validate and pass (a) against Chrome at that DPR and (d) against the engine.
  */
 export function referenceProof(targets: readonly TargetConfig[], all: ReturnType<typeof layoutCases> = layoutCases()): { readonly target: NativeTarget; readonly rows: readonly ReferenceRow[] }[] {
-  // TXT1a-2: the engine the device mirrors measures every face through HarfBuzz (native-host.ts referenceMeasurer).
+  // TXT1a-2: the engine the device mirrors measures every face through HarfBuzz (expected-engine.ts referenceMeasurer).
   const measurer = referenceShapedMeasurer();
   // The device cases (targets.ts deviceCaseIds): every layout case, a shaped one in its bundled real faces since TXT1a-2 phase R.
   const device = new Set(deviceCaseIds());

@@ -8,9 +8,8 @@ import { existsSync, linkSync, mkdirSync, mkdtempSync, readdirSync, readFileSync
 import { dirname, join } from 'node:path';
 import { availableParallelism, tmpdir } from 'node:os';
 import type { LayoutBox, LayoutInput, LayoutRect, TextMeasurer } from '@dragon/layout';
-import type { LU } from '@dragon/layout';
-import { AHEM_FACE_ID, deviceShapedMeasurer, layout, LU_PER_PX, menuListArrows, NO_ENGINE_FAULTS, opacityAlpha8, outlineOffsetPx, outlineRings, outlineWidthPx, platformFontSize, replacedPaint, resolveBorder, resolvePadding, resolvedInput, roundedShape, runtimeImagePaint, scrollRanges, snapEdges, zoomFontSize, zoomInput } from '@dragon/layout';
-import type { Compiled, EmitCase, ExpectedEngine, GeneratedFile, NativeBackend, NativeProgram, SupportPlant } from 'dragon';
+import { AHEM_FACE_ID, layout } from '@dragon/layout';
+import type { Compiled, EmitCase, GeneratedFile, NativeBackend, NativeProgram, SupportPlant } from 'dragon';
 import { emitAndroidViewsCases, emitNativeSupport, emitUikitCases, engineLayoutProjection, expectedDigest, expectedDump, hitFacts, interactionPartitionOf, nativePrograms, programInput, SUPPORT_PLANTS, svgScenes } from 'dragon';
 import { emitStatePrograms } from 'dragon';
 import { stateEmits } from './state-cases.ts';
@@ -38,7 +37,7 @@ import { referenceShapedMeasurer } from './text-shaper-host.ts';
 import { deviceCaseIds, deviceDprs } from './targets.ts';
 import type { ShimFace } from './native-shim.ts';
 import { buildShim, SHIM_ANDROID_ABIS, SHIM_FACE_DIRS, SHIM_SWIFT_INCLUDE, shimFaces, shimModuleMapSha256, shimSources, shimToken } from './native-shim.ts';
-import { ahemFaceId, fontDataOf, hostShaper, vendoredFaceIds } from './text-shaper-host.ts';
+import { expectedEngine, glyphMeasurer, referenceMeasurer } from './expected-engine.ts';
 
 export const BACKEND_OF: { readonly [T in NativeTarget]: NativeBackend } = { ios: 'uikit', android: 'android-views' };
 export const ANDROID_TARGET_SDK = 36;
@@ -196,15 +195,6 @@ export function engineCases(): readonly EngineCase[] {
 }
 
 /**
- * The device apps' measurer on the host (TXT1a-2 phase R): deviceShapedMeasurer over the FontData of every face the apps bundle
- * (Ahem and the real faces, native-shim.ts shimFaces) and the WASM HarfBuzz, as each app's bridge composes it over its own shim. A
- * fresh measurer per call: its shaped items are cached per layout. `extra`: faces an app bundles beside those, registered (registerFace).
- */
-export function referenceMeasurer(extra: readonly string[] = []): TextMeasurer {
-  return deviceShapedMeasurer(new Map([...shimFaces().map((f) => f.id), ...extra].map((id) => [id, fontDataOf(id)] as const)), hostShaper);
-}
-
-/**
  * Every face a program measures or draws text in that the apps do not bundle (shimFaces), as "<case>: <face>": every font spec in it
  * (font writes, the layout tree's text leaves and struts, a state or frame program's), each of which the device reads.
  */
@@ -230,19 +220,7 @@ export function unbundledFaces(cases: readonly { readonly id: string; readonly p
   return [...out];
 }
 
-/**
- * referenceMeasurer with every vendored face bundled beside Ahem, as a phase R app bundles the faces its case names: the glyph rule's
- * measurer, which lays out a real-face case's lines before reading their shaped ink (pixel-reference.ts glyphLines).
- */
-export function glyphMeasurer(): TextMeasurer {
-  const ids = [ahemFaceId(), ...vendoredFaceIds()];
-  return deviceShapedMeasurer(new Map(ids.map((id) => [id, fontDataOf(id)] as const)), hostShaper);
-}
-
-/** The TS engine the expected dumps are projected with: the helpers the device runs translated, and the float a platform stores. */
-export function expectedEngine(): ExpectedEngine {
-  return { layout, measurer: referenceMeasurer(), snapEdges, zoomInput, resolvedInput, noFaults: NO_ENGINE_FAULTS, resolveBorder, resolvePadding: (st, cb) => resolvePadding(st, cb as LU), replacedPaint, runtimeImagePaint, opacityAlpha8, luPerPx: LU_PER_PX, platformFontSize, zoomFontSize, float32: Math.fround, scrollRanges, menuListArrows, paint: { roundedShape, outlineRings, outlineWidthPx, outlineOffsetPx } };
-}
+export { expectedEngine, glyphMeasurer, referenceMeasurer };
 
 const emitted = new Map<NativeTarget, EmitCase[]>();
 
