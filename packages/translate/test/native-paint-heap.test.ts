@@ -21,7 +21,7 @@ const bits = (x: number): string => {
   return view.getBigUint64(0).toString(16).padStart(16, '0');
 };
 const line = (name: string, args: readonly number[]): string => JSON.stringify([name, ...args.map(bits)]);
-const shadow = (inset: boolean, x: number, y: number, blur: number, spread: number, a: number): number[] => [inset ? 1 : 0, x, y, blur, spread, 0, 0, 0, a];
+const shadow = (inset: boolean, x: number, y: number, blur: number, spread: number, a: number): number[] => [inset ? 1 : 0, x, y, blur, spread, 0, 0, 0, a, 0];
 const radii = (r: number): number[] => [r, r, r, r, r, r, r, r];
 const NO = [0, 0, 0];
 const white = (r: number, b: number): number[] => [1, 0, 0, r, b, ...radii(0), 255, 255, 255, 255];

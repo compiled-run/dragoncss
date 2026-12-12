@@ -18,7 +18,7 @@ const num = (v: number): string => {
   return /[.eE]/.test(n) ? n : `${n}.0`;
 };
 
-const shadowLit = (s: ShadowValue): string => `ShadowInput(${s.inset ? 'true' : 'false'}, ${num(s.x)}, ${num(s.y)}, ${num(s.blur)}, ${num(s.spread)}, ${num(s.color.r)}, ${num(s.color.g)}, ${num(s.color.b)}, ${num(s.color.alpha)})`;
+const shadowLit = (s: ShadowValue): string => `ShadowInput(${s.inset ? 'true' : 'false'}, ${num(s.x)}, ${num(s.y)}, ${num(s.blur)}, ${num(s.spread)}, ${num(s.color.r)}, ${num(s.color.g)}, ${num(s.color.b)}, ${num(s.color.alpha)}, ${s.wide ? 'true' : 'false'})`;
 
 const SWIFT_MEMBERS = String.raw`  /// The computed shadows in list order (css px at zoom 1); empty for none.
   public var dragonShadows: [ShadowInput] = []

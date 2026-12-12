@@ -1,0 +1,297 @@
+{
+ "platform": "darwin-arm64",
+ "devicePixelRatio": 2,
+ "input": [
+  {
+   "id": "html",
+   "parent": null,
+   "x": 0,
+   "y": 0,
+   "width": 51200,
+   "height": 25600
+  },
+  {
+   "id": "body",
+   "parent": "html",
+   "x": 0,
+   "y": 0,
+   "width": 51200,
+   "height": 21760
+  },
+  {
+   "id": "d1",
+   "parent": "body",
+   "x": 0,
+   "y": 0,
+   "width": 51200,
+   "height": 14080
+  },
+  {
+   "id": "r1",
+   "parent": "d1",
+   "x": 5120,
+   "y": 2560,
+   "width": 40960,
+   "height": 5120
+  },
+  {
+   "id": "t1",
+   "parent": "r1",
+   "x": 30720,
+   "y": 0,
+   "width": 10240,
+   "height": 5120
+  },
+  {
+   "id": "t1:text0",
+   "parent": "t1",
+   "x": 0,
+   "y": 0,
+   "width": 10240,
+   "height": 5120
+  },
+  {
+   "id": "t1:text0:line0",
+   "parent": "t1:text0",
+   "x": 0,
+   "y": 0,
+   "width": 10240,
+   "height": 5120
+  },
+  {
+   "id": "t2",
+   "parent": "r1",
+   "x": 15360,
+   "y": 0,
+   "width": 10240,
+   "height": 5120
+  },
+  {
+   "id": "t2:text0",
+   "parent": "t2",
+   "x": 0,
+   "y": 0,
+   "width": 10240,
+   "height": 5120
+  },
+  {
+   "id": "t2:text0:line0",
+   "parent": "t2:text0",
+   "x": 0,
+   "y": 0,
+   "width": 10240,
+   "height": 5120
+  },
+  {
+   "id": "r2",
+   "parent": "body",
+   "x": 2560,
+   "y": 16640,
+   "width": 46080,
+   "height": 5120
+  },
+  {
+   "id": "t3",
+   "parent": "r2",
+   "x": 35840,
+   "y": 0,
+   "width": 10240,
+   "height": 5120
+  },
+  {
+   "id": "t3:text0",
+   "parent": "t3",
+   "x": 0,
+   "y": 0,
+   "width": 10240,
+   "height": 5120
+  },
+  {
+   "id": "t3:text0:line0",
+   "parent": "t3:text0",
+   "x": 0,
+   "y": 0,
+   "width": 10240,
+   "height": 5120
+  },
+  {
+   "id": "t4",
+   "parent": "r2",
+   "x": 20480,
+   "y": 0,
+   "width": 10240,
+   "height": 5120
+  },
+  {
+   "id": "t4:text0",
+   "parent": "t4",
+   "x": 0,
+   "y": 0,
+   "width": 10240,
+   "height": 5120
+  },
+  {
+   "id": "t4:text0:line0",
+   "parent": "t4:text0",
+   "x": 0,
+   "y": 0,
+   "width": 10240,
+   "height": 5120
+  }
+ ],
+ "output": [
+  {
+   "id": "html",
+   "left": 0,
+   "top": 0,
+   "right": 800,
+   "bottom": 400,
+   "width": 800,
+   "height": 400
+  },
+  {
+   "id": "body",
+   "left": 0,
+   "top": 0,
+   "right": 800,
+   "bottom": 340,
+   "width": 800,
+   "height": 340
+  },
+  {
+   "id": "d1",
+   "left": 0,
+   "top": 0,
+   "right": 800,
+   "bottom": 220,
+   "width": 800,
+   "height": 220
+  },
+  {
+   "id": "r1",
+   "left": 80,
+   "top": 40,
+   "right": 720,
+   "bottom": 120,
+   "width": 640,
+   "height": 80
+  },
+  {
+   "id": "t1",
+   "left": 560,
+   "top": 40,
+   "right": 720,
+   "bottom": 120,
+   "width": 160,
+   "height": 80
+  },
+  {
+   "id": "t1:text0",
+   "left": 560,
+   "top": 40,
+   "right": 720,
+   "bottom": 120,
+   "width": 160,
+   "height": 80
+  },
+  {
+   "id": "t1:text0:line0",
+   "left": 560,
+   "top": 40,
+   "right": 720,
+   "bottom": 120,
+   "width": 160,
+   "height": 80
+  },
+  {
+   "id": "t2",
+   "left": 320,
+   "top": 40,
+   "right": 480,
+   "bottom": 120,
+   "width": 160,
+   "height": 80
+  },
+  {
+   "id": "t2:text0",
+   "left": 320,
+   "top": 40,
+   "right": 480,
+   "bottom": 120,
+   "width": 160,
+   "height": 80
+  },
+  {
+   "id": "t2:text0:line0",
+   "left": 320,
+   "top": 40,
+   "right": 480,
+   "bottom": 120,
+   "width": 160,
+   "height": 80
+  },
+  {
+   "id": "r2",
+   "left": 40,
+   "top": 260,
+   "right": 760,
+   "bottom": 340,
+   "width": 720,
+   "height": 80
+  },
+  {
+   "id": "t3",
+   "left": 600,
+   "top": 260,
+   "right": 760,
+   "bottom": 340,
+   "width": 160,
+   "height": 80
+  },
+  {
+   "id": "t3:text0",
+   "left": 600,
+   "top": 260,
+   "right": 760,
+   "bottom": 340,
+   "width": 160,
+   "height": 80
+  },
+  {
+   "id": "t3:text0:line0",
+   "left": 600,
+   "top": 260,
+   "right": 760,
+   "bottom": 340,
+   "width": 160,
+   "height": 80
+  },
+  {
+   "id": "t4",
+   "left": 360,
+   "top": 260,
+   "right": 520,
+   "bottom": 340,
+   "width": 160,
+   "height": 80
+  },
+  {
+   "id": "t4:text0",
+   "left": 360,
+   "top": 260,
+   "right": 520,
+   "bottom": 340,
+   "width": 160,
+   "height": 80
+  },
+  {
+   "id": "t4:text0:line0",
+   "left": 360,
+   "top": 260,
+   "right": 520,
+   "bottom": 340,
+   "width": 160,
+   "height": 80
+  }
+ ]
+}

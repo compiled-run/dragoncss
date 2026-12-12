@@ -804,12 +804,12 @@ fun shaping_segmentText(text: String): U_SegmentResult_okFalse_SegmentResult_okT
   // ts: packages/layout/src/shaping.ts:281
   run {
     var pos: Double = 0.0
-    loop37@ while ((pos < jsLength(units))) {
-      loop37_body@ do {
+    loop38@ while ((pos < jsLength(units))) {
+      loop38_body@ do {
         val cp: Double = jsUnwrap(jsAt(units, pos))
         // ts: packages/layout/src/shaping.ts:283
         if ((cp < 0.0)) {
-          break@loop37_body
+          break@loop38_body
         }
         var next: JsArray<Double> = shaping_getScripts(cp)
         val b: Double = scriptData_bracketIndex(cp)
@@ -835,12 +835,12 @@ fun shaping_segmentText(text: String): U_SegmentResult_okFalse_SegmentResult_okT
           // ts: packages/layout/src/shaping.ts:297
           run {
             var k: Double = (jsLength(st.brackets) - 1.0)
-            loop38@ while ((k >= 0.0)) {
-              loop38_body@ do {
+            loop39@ while ((k >= 0.0)) {
+              loop39_body@ do {
                 val rec: BracketRec = jsUnwrap(jsAt(st.brackets, k))
                 // ts: packages/layout/src/shaping.ts:299
                 if ((rec.ch != pair)) {
-                  break@loop38_body
+                  break@loop39_body
                 }
                 var script: Double = rec.script
                 // ts: packages/layout/src/shaping.ts:301
@@ -876,7 +876,7 @@ fun shaping_segmentText(text: String): U_SegmentResult_okFalse_SegmentResult_okT
                 }
                 st.brackets = kept
                 st.fixupDepth = (if (((st.fixupDepth - popped) > 0.0)) (st.fixupDepth - popped) else 0.0)
-                break@loop38
+                break@loop39
               } while (false)
               k -= 1.0
             }
@@ -1297,11 +1297,11 @@ fun shaping_caseRanges(item: ShapeItem, start: Double, end: Double): JsArray<Cas
       // ts: packages/layout/src/shaping.ts:652
       run {
         var i: Double = (s + 1.0)
-        loop45@ while ((i <= e)) {
-          loop45_body@ do {
+        loop46@ while ((i <= e)) {
+          loop46_body@ do {
             // ts: packages/layout/src/shaping.ts:653
             if (((i < e) && (shaping_isSmallCapsLower(item, i) == shaping_isSmallCapsLower(item, from)))) {
-              break@loop45_body
+              break@loop46_body
             }
             jsPush(out, CaseRange(seg, from, i, shaping_isSmallCapsLower(item, from)))
             from = i
@@ -1328,11 +1328,11 @@ fun shaping_notdefRanges(g: JsArray<Double>, start: Double, end: Double): JsArra
   // ts: packages/layout/src/shaping.ts:672
   run {
     var o: Double = 0.0
-    loop46@ while ((o < jsLength(g))) {
-      loop46_body@ do {
+    loop47@ while ((o < jsLength(g))) {
+      loop47_body@ do {
         // ts: packages/layout/src/shaping.ts:673
         if ((jsUnwrap(jsAt(g, o)) != 0.0)) {
-          break@loop46_body
+          break@loop47_body
         }
         val cluster: Double = jsUnwrap(jsAt(g, (o + 1.0)))
         var next: Double = end
@@ -1384,12 +1384,12 @@ fun shaping_pushRun(item: ShapeItem, runs: JsArray<ShapingRun>, g: JsArray<Doubl
   // ts: packages/layout/src/shaping.ts:706
   run {
     var o: Double = 0.0
-    loop47@ while ((o < jsLength(g))) {
-      loop47_body@ do {
+    loop48@ while ((o < jsLength(g))) {
+      loop48_body@ do {
         val cluster: Double = jsUnwrap(jsAt(g, (o + 1.0)))
         // ts: packages/layout/src/shaping.ts:708
         if (((cluster < from) || (cluster >= to))) {
-          break@loop47_body
+          break@loop48_body
         }
         val gid: Double = jsUnwrap(jsAt(g, o))
         val flags: Double = jsUnwrap(jsAt(g, (o + 6.0)))
@@ -2284,13 +2284,13 @@ fun shaping_justifiedViewWidth(item: ShapeItem, view: LineView, base: Double, ex
           // ts: packages/layout/src/shaping.ts:1258
           run {
             var k: Double = 0.0
-            loop60@ while ((k < jsLength(run.glyphs))) {
-              loop60_body@ do {
+            loop61@ while ((k < jsLength(run.glyphs))) {
+              loop61_body@ do {
                 val g: ShapingGlyph = jsUnwrap(jsAt(run.glyphs, k))
                 val c: Double = (run.start + g.ci)
                 // ts: packages/layout/src/shaping.ts:1261
                 if (((c < s) || (c >= e))) {
-                  break@loop60_body
+                  break@loop61_body
                 }
                 val next: ShapingGlyph? = jsAt(run.glyphs, (k + 1.0))
                 val clusterEnd: Boolean = ((next == null) || (jsUnwrap(next).ci != g.ci))
@@ -2361,12 +2361,12 @@ fun shaping_breakMayShape(items: JsArray<U_BreakItem_br_BreakItem_close_BreakIte
   // ts: packages/layout/src/shaping.ts:1409
   run {
     var i: Double = 0.0
-    loop49@ while ((i < jsLength(items))) {
-      loop49_body@ do {
+    loop50@ while ((i < jsLength(items))) {
+      loop50_body@ do {
         val it: U_BreakItem_br_BreakItem_close_BreakItem_open_BreakItem_text = jsUnwrap(jsAt(items, i))
         // ts: packages/layout/src/shaping.ts:1411
         if (!jsStrEq(it.kind, "text")) {
-          break@loop49_body
+          break@loop50_body
         }
         val r: ShapeResult = (it as BreakItem_text).result
         val units: JsArray<Double> = (it as BreakItem_text).item.units
@@ -2478,17 +2478,17 @@ fun shaping_shapeEveryUnsafeEdge(items: JsArray<U_BreakItem_br_BreakItem_close_B
   // ts: packages/layout/src/shaping.ts:1452
   run {
     var i: Double = 0.0
-    loop50@ while ((i < jsLength(items))) {
-      loop50_body@ do {
+    loop51@ while ((i < jsLength(items))) {
+      loop51_body@ do {
         val it: U_BreakItem_br_BreakItem_close_BreakItem_open_BreakItem_text = jsUnwrap(jsAt(items, i))
         // ts: packages/layout/src/shaping.ts:1454
         if (!jsStrEq(it.kind, "text")) {
-          break@loop50_body
+          break@loop51_body
         }
         val r: ShapeResult = (it as BreakItem_text).result
         // ts: packages/layout/src/shaping.ts:1456
         if ((r.missing >= 0.0)) {
-          break@loop50_body
+          break@loop51_body
         }
         val units: JsArray<Double> = (it as BreakItem_text).item.units
         val breaks: JsArray<Double> = jsArrayOf<Double>(r.start, r.end)
@@ -2811,21 +2811,21 @@ fun shaping_rewindOverflow(b: LineBuild, newEnd: Double): Unit {
   // ts: packages/layout/src/shaping.ts:1610
   run {
     var index: Double = newEnd
-    loop70@ while ((index < jsLength(b.results))) {
-      loop70_body@ do {
+    loop71@ while ((index < jsLength(b.results))) {
+      loop71_body@ do {
         val r: MutableResult = jsUnwrap(jsAt(b.results, index))
         val it: U_BreakItem_br_BreakItem_close_BreakItem_open_BreakItem_text = jsUnwrap(jsAt(b.items, r.index))
         // ts: packages/layout/src/shaping.ts:1613
         if (jsStrEq(it.kind, "text")) {
           // ts: packages/layout/src/shaping.ts:1614
           if ((r.end == r.start)) {
-            break@loop70_body
+            break@loop71_body
           }
           // ts: packages/layout/src/shaping.ts:1615
           if ((b.wrap && shaping_isBreakableSpace(shaping_textUnit(it, r.start)))) {
             // ts: packages/layout/src/shaping.ts:1616
             if (shaping_isAllSpaces(it, (r.start + 1.0), r.end)) {
-              break@loop70_body
+              break@loop71_body
             }
             b.state = "trailing"
             shaping_rewindTo(b, index)
@@ -2837,13 +2837,13 @@ fun shaping_rewindOverflow(b: LineBuild, newEnd: Double): Unit {
             end = index
           }
           openCount += 1.0
-          break@loop70_body
+          break@loop71_body
         } else if (jsStrEq((it as U_BreakItem_br_BreakItem_close).kind, "close")) {
           // ts: packages/layout/src/shaping.ts:1626
           if ((openCount > 0.0)) {
             openCount -= 1.0
           }
-          break@loop70_body
+          break@loop71_body
         }
         b.state = "done"
         shaping_rewindTo(b, (if ((openCount > 0.0)) end else index))
@@ -2881,8 +2881,8 @@ fun shaping_handleOverflow(b: LineBuild): Unit {
   // ts: packages/layout/src/shaping.ts:1656
   run {
     var i: Double = jsLength(b.results)
-    loop64@ while ((i > 0.0)) {
-      loop64_body@ do {
+    loop65@ while ((i > 0.0)) {
+      loop65_body@ do {
         i -= 1.0
         val r: MutableResult = jsUnwrap(jsAt(b.results, i))
         // ts: packages/layout/src/shaping.ts:1659
@@ -2897,12 +2897,12 @@ fun shaping_handleOverflow(b: LineBuild): Unit {
         toRewind = (toRewind - r.width)
         // ts: packages/layout/src/shaping.ts:1667
         if ((toRewind > 0.0)) {
-          break@loop64_body
+          break@loop65_body
         }
         val it: U_BreakItem_br_BreakItem_close_BreakItem_open_BreakItem_text = jsUnwrap(jsAt(b.items, r.index))
         // ts: packages/layout/src/shaping.ts:1669
         if ((!jsStrEq(it.kind, "text") || (r.end == r.start))) {
-          break@loop64_body
+          break@loop65_body
         }
         // ts: packages/layout/src/shaping.ts:1670
         if (((toRewind < 0.0) && r.mayBreakInside)) {
@@ -3111,20 +3111,20 @@ fun shaping_breakOneLine(b: LineBuild): BrokenLine {
   // ts: packages/layout/src/shaping.ts:1827
   run {
     var i: Double = (jsLength(b.results) - 1.0)
-    loop57@ while (((i >= 0.0) && (!b.preserve))) {
-      loop57_body@ do {
+    loop58@ while (((i >= 0.0) && (!b.preserve))) {
+      loop58_body@ do {
         val r: MutableResult = jsUnwrap(jsAt(b.results, i))
         val it: U_BreakItem_br_BreakItem_close_BreakItem_open_BreakItem_text = jsUnwrap(jsAt(b.items, r.index))
         // ts: packages/layout/src/shaping.ts:1830
         if ((!jsStrEq(it.kind, "text") || (r.end == r.start))) {
-          break@loop57_body
+          break@loop58_body
         }
         // ts: packages/layout/src/shaping.ts:1831
         if (((shaping_textUnit(it, (r.end - 1.0)) == 32.0) && (r.view != null))) {
           hang = i
           hangWidth = (if (((r.end - 1.0) > r.start)) shaping_viewSnappedWidth((it as BreakItem_text).item, shaping_subView(jsUnwrap(r.view), r.start, (r.end - 1.0))) else units_ZERO)
         }
-        break@loop57
+        break@loop58
       } while (false)
       i -= 1.0
     }

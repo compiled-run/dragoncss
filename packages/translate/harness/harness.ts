@@ -2110,13 +2110,13 @@ function shadowShape(a: readonly JsonValue[], i: number): ShadowShape {
   return { left: arg(a, i), top: arg(a, i + 1), right: arg(a, i + 2), bottom: arg(a, i + 3), radii: argList(a, i + 4, 8) };
 }
 
-/** A count at argument i, then that many shadows of nine arguments each (inset, x, y, blur, spread, r, g, b, a). */
+/** A count at argument i, then that many shadows of ten arguments each (inset, x, y, blur, spread, r, g, b, a, wide). */
 function shadowInputs(a: readonly JsonValue[], i: number): ShadowInput[] {
   const n = arg(a, i);
   const out: ShadowInput[] = [];
   for (let k = 0; k < n; k++) {
-    const at = i + 1 + 9 * k;
-    out.push({ inset: arg(a, at) !== 0, x: arg(a, at + 1), y: arg(a, at + 2), blur: arg(a, at + 3), spread: arg(a, at + 4), r: arg(a, at + 5), g: arg(a, at + 6), b: arg(a, at + 7), a: arg(a, at + 8) });
+    const at = i + 1 + 10 * k;
+    out.push({ inset: arg(a, at) !== 0, x: arg(a, at + 1), y: arg(a, at + 2), blur: arg(a, at + 3), spread: arg(a, at + 4), r: arg(a, at + 5), g: arg(a, at + 6), b: arg(a, at + 7), a: arg(a, at + 8), wide: arg(a, at + 9) !== 0 });
   }
   return out;
 }
@@ -2240,26 +2240,26 @@ function paintResult(name: string, a: readonly JsonValue[]): string | null {
     const m = blurredCoverage(shadowShape(a, 1), arg(a, 13), { left: arg(a, 14), top: arg(a, 15), right: arg(a, 16), bottom: arg(a, 17) });
     return layerResult({ left: m.bounds.left, top: m.bounds.top, right: m.bounds.right, bottom: m.bounds.bottom, rgba: m.data });
   }
-  if (name === 'paint:shadow:outerShadowLayer') return layerResult(outerShadowLayer(arg(a, 1), arg(a, 2), arg(a, 3), arg(a, 4), argList(a, 5, 8), arg(a, 13) !== 0, shadowInputs(a, 14), arg(a, 15 + 9 * arg(a, 14)), shadowFaults(a, 16 + 9 * arg(a, 14))));
-  if (name === 'paint:shadow:insetShadowLayer') return layerResult(insetShadowLayer(arg(a, 1), arg(a, 2), arg(a, 3), arg(a, 4), argList(a, 5, 4), argList(a, 9, 8), shadowInputs(a, 17), arg(a, 18 + 9 * arg(a, 17)), shadowFaults(a, 19 + 9 * arg(a, 17))));
-  if (name === 'paint:shadow:outerShadowLayerOver') return layerResult(outerShadowLayerOver(arg(a, 1), arg(a, 2), arg(a, 3), arg(a, 4), argList(a, 5, 8), arg(a, 13) !== 0, shadowInputs(a, 14), arg(a, 15 + 9 * arg(a, 14)), shadowFaults(a, 16 + 9 * arg(a, 14)), backdropFills(a, 19 + 9 * arg(a, 14))));
-  if (name === 'paint:shadow:outerShadowLayerMapped') return layerResult(outerShadowLayerMapped(arg(a, 1), arg(a, 2), arg(a, 3), arg(a, 4), argList(a, 5, 8), arg(a, 13) !== 0, shadowInputs(a, 14), arg(a, 15 + 9 * arg(a, 14)), shadowFaults(a, 16 + 9 * arg(a, 14)), shadowTransformArg(a, 19 + 9 * arg(a, 14))));
+  if (name === 'paint:shadow:outerShadowLayer') return layerResult(outerShadowLayer(arg(a, 1), arg(a, 2), arg(a, 3), arg(a, 4), argList(a, 5, 8), arg(a, 13) !== 0, shadowInputs(a, 14), arg(a, 15 + 10 * arg(a, 14)), shadowFaults(a, 16 + 10 * arg(a, 14))));
+  if (name === 'paint:shadow:insetShadowLayer') return layerResult(insetShadowLayer(arg(a, 1), arg(a, 2), arg(a, 3), arg(a, 4), argList(a, 5, 4), argList(a, 9, 8), shadowInputs(a, 17), arg(a, 18 + 10 * arg(a, 17)), shadowFaults(a, 19 + 10 * arg(a, 17))));
+  if (name === 'paint:shadow:outerShadowLayerOver') return layerResult(outerShadowLayerOver(arg(a, 1), arg(a, 2), arg(a, 3), arg(a, 4), argList(a, 5, 8), arg(a, 13) !== 0, shadowInputs(a, 14), arg(a, 15 + 10 * arg(a, 14)), shadowFaults(a, 16 + 10 * arg(a, 14)), backdropFills(a, 19 + 10 * arg(a, 14))));
+  if (name === 'paint:shadow:outerShadowLayerMapped') return layerResult(outerShadowLayerMapped(arg(a, 1), arg(a, 2), arg(a, 3), arg(a, 4), argList(a, 5, 8), arg(a, 13) !== 0, shadowInputs(a, 14), arg(a, 15 + 10 * arg(a, 14)), shadowFaults(a, 16 + 10 * arg(a, 14)), shadowTransformArg(a, 19 + 10 * arg(a, 14))));
   if (name === 'paint:shadow:outerShadowLayerOverMapped') {
     const n = arg(a, 14);
-    const fills = 19 + 9 * n;
-    return layerResult(outerShadowLayerOverMapped(arg(a, 1), arg(a, 2), arg(a, 3), arg(a, 4), argList(a, 5, 8), arg(a, 13) !== 0, shadowInputs(a, 14), arg(a, 15 + 9 * n), shadowFaults(a, 16 + 9 * n), backdropFills(a, fills), shadowTransformArg(a, fills + 1 + 16 * arg(a, fills))));
+    const fills = 19 + 10 * n;
+    return layerResult(outerShadowLayerOverMapped(arg(a, 1), arg(a, 2), arg(a, 3), arg(a, 4), argList(a, 5, 8), arg(a, 13) !== 0, shadowInputs(a, 14), arg(a, 15 + 10 * n), shadowFaults(a, 16 + 10 * n), backdropFills(a, fills), shadowTransformArg(a, fills + 1 + 16 * arg(a, fills))));
   }
   if (name === 'paint:shadow:shadowTransform') {
     const m = shadowTransform(decodeOps(item(a, 1, '$'), '$[1]'), decodeOrigin(item(a, 2, '$'), '$[2]'), arg(a, 3), arg(a, 4), arg(a, 5), arg(a, 6), arg(a, 7), tableTrig(item(a, 8, '$'), '$[8]'));
     return numList([m.sx, m.sy, m.tx, m.ty, m.layered ? 1 : 0]);
   }
-  if (name === 'paint:shadow:insetShadowLayerOver') return layerResult(insetShadowLayerOver(arg(a, 1), arg(a, 2), arg(a, 3), arg(a, 4), argList(a, 5, 4), argList(a, 9, 8), shadowInputs(a, 17), arg(a, 18 + 9 * arg(a, 17)), shadowFaults(a, 19 + 9 * arg(a, 17)), backdropFills(a, 22 + 9 * arg(a, 17))));
+  if (name === 'paint:shadow:insetShadowLayerOver') return layerResult(insetShadowLayerOver(arg(a, 1), arg(a, 2), arg(a, 3), arg(a, 4), argList(a, 5, 4), argList(a, 9, 8), shadowInputs(a, 17), arg(a, 18 + 10 * arg(a, 17)), shadowFaults(a, 19 + 10 * arg(a, 17)), backdropFills(a, 22 + 10 * arg(a, 17))));
   if (name === 'paint:shadow:textShadowLayerOver') {
     // A glyph count n, n code points, n pen xs, size, baseline, the shadows, dpr, the faults and the backdrop.
     const n = arg(a, 1);
     const at = 4 + 2 * n;
     const k = arg(a, at);
-    return layerResult(textShadowLayerOver(argList(a, 2, n), argList(a, 2 + n, n), arg(a, 2 + 2 * n), arg(a, 3 + 2 * n), shadowInputs(a, at), arg(a, at + 1 + 9 * k), shadowFaults(a, at + 2 + 9 * k), backdropFills(a, at + 5 + 9 * k)));
+    return layerResult(textShadowLayerOver(argList(a, 2, n), argList(a, 2 + n, n), arg(a, 2 + 2 * n), arg(a, 3 + 2 * n), shadowInputs(a, at), arg(a, at + 1 + 10 * k), shadowFaults(a, at + 2 + 10 * k), backdropFills(a, at + 5 + 10 * k)));
   }
   if (name === 'paint:shadow:backdropAt') {
     const fills = backdropFills(a, 1);
