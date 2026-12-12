@@ -15,6 +15,10 @@ export type SeldR2Faults = {
   readonly stateRegionReadsIgnored: boolean;
   /** An interaction state's checks skip a box whose ::marker, options, hidden placeholder or refused ::before/::after alone differ from its case's (SELD-R2a). */
   readonly stateRegionSideTablesIgnored: boolean;
+  /** An interaction state reuses its case's cascade of an element without matching the rules that test an interaction pseudo-class again (SELD-R2a). */
+  readonly stateCascadeInteractiveIgnored: boolean;
+  /** An interaction state reuses its case's cascade and props of an element though its parent's props or custom properties differ (SELD-R2a). */
+  readonly stateCascadeParentIgnored: boolean;
 };
 
-export const SELD_R2_FAULTS: SeldR2Faults = { interactionRuleDropped: false, comboStateDropped: false, webHoverUngated: false, hitUnmodelledNotRefused: false, stateRegionAncestorsDropped: false, stateRegionReadsIgnored: false, stateRegionSideTablesIgnored: false };
+export const SELD_R2_FAULTS: SeldR2Faults = { interactionRuleDropped: false, comboStateDropped: false, webHoverUngated: false, hitUnmodelledNotRefused: false, stateRegionAncestorsDropped: false, stateRegionReadsIgnored: false, stateRegionSideTablesIgnored: false, stateCascadeInteractiveIgnored: false, stateCascadeParentIgnored: false };
