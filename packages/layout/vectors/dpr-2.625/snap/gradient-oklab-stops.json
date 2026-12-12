@@ -1,0 +1,229 @@
+{
+ "platform": "darwin-arm64",
+ "devicePixelRatio": 2.625,
+ "input": [
+  {
+   "id": "html",
+   "parent": null,
+   "x": 0,
+   "y": 0,
+   "width": 67200,
+   "height": 8736
+  },
+  {
+   "id": "body",
+   "parent": "html",
+   "x": 0,
+   "y": 0,
+   "width": 67200,
+   "height": 8736
+  },
+  {
+   "id": "row",
+   "parent": "body",
+   "x": 0,
+   "y": 0,
+   "width": 67200,
+   "height": 8736
+  },
+  {
+   "id": "palette",
+   "parent": "row",
+   "x": 0,
+   "y": 0,
+   "width": 7392,
+   "height": 4704
+  },
+  {
+   "id": "explicit",
+   "parent": "row",
+   "x": 8064,
+   "y": 0,
+   "width": 7392,
+   "height": 4704
+  },
+  {
+   "id": "fade",
+   "parent": "row",
+   "x": 16128,
+   "y": 0,
+   "width": 7392,
+   "height": 4704
+  },
+  {
+   "id": "mix",
+   "parent": "row",
+   "x": 24192,
+   "y": 0,
+   "width": 7392,
+   "height": 4704
+  },
+  {
+   "id": "spaces",
+   "parent": "row",
+   "x": 32256,
+   "y": 0,
+   "width": 7392,
+   "height": 4704
+  },
+  {
+   "id": "vivid",
+   "parent": "row",
+   "x": 40320,
+   "y": 0,
+   "width": 7392,
+   "height": 4704
+  },
+  {
+   "id": "mixed",
+   "parent": "row",
+   "x": 48384,
+   "y": 0,
+   "width": 7392,
+   "height": 4704
+  },
+  {
+   "id": "half",
+   "parent": "row",
+   "x": 56448,
+   "y": 0,
+   "width": 7392,
+   "height": 4704
+  },
+  {
+   "id": "ramp",
+   "parent": "row",
+   "x": 0,
+   "y": 5376,
+   "width": 50400,
+   "height": 1344
+  },
+  {
+   "id": "palette3",
+   "parent": "row",
+   "x": 0,
+   "y": 7392,
+   "width": 50400,
+   "height": 1344
+  }
+ ],
+ "output": [
+  {
+   "id": "html",
+   "left": 0,
+   "top": 0,
+   "right": 1050,
+   "bottom": 137,
+   "width": 1050,
+   "height": 137
+  },
+  {
+   "id": "body",
+   "left": 0,
+   "top": 0,
+   "right": 1050,
+   "bottom": 137,
+   "width": 1050,
+   "height": 137
+  },
+  {
+   "id": "row",
+   "left": 0,
+   "top": 0,
+   "right": 1050,
+   "bottom": 137,
+   "width": 1050,
+   "height": 137
+  },
+  {
+   "id": "palette",
+   "left": 0,
+   "top": 0,
+   "right": 116,
+   "bottom": 74,
+   "width": 116,
+   "height": 74
+  },
+  {
+   "id": "explicit",
+   "left": 126,
+   "top": 0,
+   "right": 242,
+   "bottom": 74,
+   "width": 116,
+   "height": 74
+  },
+  {
+   "id": "fade",
+   "left": 252,
+   "top": 0,
+   "right": 368,
+   "bottom": 74,
+   "width": 116,
+   "height": 74
+  },
+  {
+   "id": "mix",
+   "left": 378,
+   "top": 0,
+   "right": 494,
+   "bottom": 74,
+   "width": 116,
+   "height": 74
+  },
+  {
+   "id": "spaces",
+   "left": 504,
+   "top": 0,
+   "right": 620,
+   "bottom": 74,
+   "width": 116,
+   "height": 74
+  },
+  {
+   "id": "vivid",
+   "left": 630,
+   "top": 0,
+   "right": 746,
+   "bottom": 74,
+   "width": 116,
+   "height": 74
+  },
+  {
+   "id": "mixed",
+   "left": 756,
+   "top": 0,
+   "right": 872,
+   "bottom": 74,
+   "width": 116,
+   "height": 74
+  },
+  {
+   "id": "half",
+   "left": 882,
+   "top": 0,
+   "right": 998,
+   "bottom": 74,
+   "width": 116,
+   "height": 74
+  },
+  {
+   "id": "ramp",
+   "left": 0,
+   "top": 84,
+   "right": 788,
+   "bottom": 105,
+   "width": 788,
+   "height": 21
+  },
+  {
+   "id": "palette3",
+   "left": 0,
+   "top": 116,
+   "right": 788,
+   "bottom": 137,
+   "width": 788,
+   "height": 21
+  }
+ ]
+}

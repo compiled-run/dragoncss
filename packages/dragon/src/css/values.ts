@@ -3,6 +3,7 @@ import { generate } from 'css-tree';
 import type { CssNode } from 'css-tree';
 import type { ColorSyntax, Rgba8 } from './color.ts';
 import { parseColorValue } from './color.ts';
+import type { ColorModel } from './color-space.ts';
 import { asciiLower, decodeName, serializeString } from './escapes.ts';
 import type { Longhand } from './properties.ts';
 import { foldableUnits, fontSizeUnits, foldNumber, mathContextFor, mathHasEnv, mathHasTitlebarArea, parseMath, V1_MATH_FUNCTIONS } from './math.ts';
@@ -25,7 +26,7 @@ export type CssValue =
    * A resolved colour as the 8-bit sRGB colour Chrome paints; transparent and currentcolor stay keywords. css is Chrome's computed
    * serialization when it is not rgb()/rgba() of value (the COL4 colour functions: color-mix(), relative colours, lab() and so on).
    */
-  | { readonly kind: 'color'; readonly value: Rgba8; readonly syntax: ColorSyntax; readonly css?: string; readonly web?: string; readonly oklab?: true; readonly fractional?: true }
+  | { readonly kind: 'color'; readonly value: Rgba8; readonly syntax: ColorSyntax; readonly css?: string; readonly web?: string; readonly oklab?: true; readonly fractional?: true; readonly model?: ColorModel }
   | { readonly kind: 'other'; readonly type: string; readonly text: string };
 
 /** One computed <position> axis: px or a percentage of the free space. */
@@ -114,7 +115,7 @@ export function tokenValue(node: CssNode, property: string): CssValue | string {
   const c = parseColorValue(node);
   if (!c.ok) return c.reason;
   if (c.kind === 'keyword') return { kind: 'keyword', value: c.keyword };
-  return { kind: 'color', value: c.value, syntax: c.syntax, ...(c.css === undefined ? {} : { css: c.css }), ...(c.web === undefined ? {} : { web: c.web }), ...(c.oklab === undefined ? {} : { oklab: c.oklab }), ...(c.fractional === undefined ? {} : { fractional: c.fractional }) };
+  return { kind: 'color', value: c.value, syntax: c.syntax, ...(c.css === undefined ? {} : { css: c.css }), ...(c.web === undefined ? {} : { web: c.web }), ...(c.oklab === undefined ? {} : { oklab: c.oklab }), ...(c.fractional === undefined ? {} : { fractional: c.fractional }), ...(c.model === undefined ? {} : { model: c.model }) };
 }
 
 export function toValue(node: CssNode, property: string): CssValue {
