@@ -9,6 +9,7 @@ import { TEXT, exportOf, expectCombines, expectProduct } from './markless-state-
 
 afterEach(() => {
   delete process.env['DRAGON_STATE_GROUPS'];
+  delete process.env['DRAGON_PRODUCT_LEVEL_FAULT'];
 });
 
 describe('factored states', { timeout: 600_000 }, () => {
@@ -42,4 +43,15 @@ describe('factored states', { timeout: 600_000 }, () => {
       expect(expectProduct(readFileSync(repoPath(`examples/markless-styles/input/${name}.native-style-input.json`), 'utf8'))).toBeGreaterThan(0);
     });
   }
+
+  it("combines a combination's levels by every table's level, not by the page's alone (DRAGON_PRODUCT_LEVEL_FAULT=page-only)", () => {
+    process.env['DRAGON_PRODUCT_LEVEL_FAULT'] = 'page-only';
+    let failed = '';
+    try {
+      expectProduct(TEXT);
+    } catch (e) {
+      failed = (e as Error).message;
+    }
+    expect(failed).toMatch(/ (hover|touch|focus) /);
+  });
 });
