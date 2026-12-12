@@ -133,7 +133,7 @@ jobs:
         run: |
           set -o pipefail
           mkdir -p "$RUNNER_TEMP/report"
-          [ "$RUNNER_ENVIRONMENT" != self-hosted ] || export VITEST_MAX_WORKERS=2
+          [ "$RUNNER_ENVIRONMENT" != self-hosted ] || export VITEST_MAX_WORKERS=${DRAGON_SLOT_WORKERS:-2}
           read -ra files <<< "$FILES"
           npx vitest run "${files[@]}" --reporter=default --reporter=json --outputFile="$RUNNER_TEMP/report/$GITHUB_JOB.json" 2>&1 | tee "$RUNNER_TEMP/shard.log"
       - &blocked
