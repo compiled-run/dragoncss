@@ -136,7 +136,9 @@
       "dragon": [
         { "file": "packages/dragon/src/css/color-space.ts", "symbol": "evalTf", "use": "port" },
         { "file": "packages/dragon/src/css/color-space.ts", "symbol": "invertTf", "use": "port" },
-        { "file": "packages/dragon/src/css/color-space.ts", "symbol": "apply", "use": "port" }
+        { "file": "packages/dragon/src/css/color-space.ts", "symbol": "apply", "use": "port" },
+        { "file": "packages/layout/src/rt-interpolate.ts", "symbol": "encodeSrgb", "use": "port" },
+        { "file": "packages/layout/src/rt-interpolate.ts", "symbol": "applyRow", "use": "port" }
       ]
     },
     {
@@ -3205,7 +3207,8 @@
         { "lines": "580-843", "symbol": "Color::ConvertToColorSpace", "source": "located" },
         { "lines": "864-895", "symbol": "Color::PremultiplyColor", "source": "located" },
         { "lines": "997-1117", "symbol": "Color::SerializeAsCSSColor", "source": "located" },
-        { "lines": "1258-1267", "symbol": "Color::GetColorInterpolationSpace", "source": "located" }
+        { "lines": "1258-1267", "symbol": "Color::GetColorInterpolationSpace", "source": "located" },
+        { "lines": "844-847", "symbol": "Color::toSkColor4f", "source": "located" }
       ],
       "dragon": [
         { "file": "packages/dragon/src/css/color.ts", "symbol": "darkColor", "use": "port" },
@@ -3213,7 +3216,9 @@
         { "file": "packages/dragon/src/css/color-space.ts", "symbol": "BlinkColor", "use": "port" },
         { "file": "packages/dragon/src/css/color-space.ts", "symbol": "hueInterpolation", "use": "port" },
         { "file": "packages/dragon/src/css/color-space.ts", "symbol": "chromeFixedPrecision", "use": "port" },
-        { "file": "packages/dragon/src/analysis/animations.ts", "symbol": "oklabColor", "use": "reference" }
+        { "file": "packages/dragon/src/analysis/animations.ts", "symbol": "oklabColor", "use": "reference" },
+        { "file": "packages/layout/src/rt-interpolate.ts", "symbol": "oklabColor", "use": "port" },
+        { "file": "packages/layout/src/rt-interpolate.ts", "symbol": "interpolateOklab", "use": "port" }
       ]
     },
     {

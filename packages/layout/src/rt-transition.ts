@@ -49,6 +49,8 @@ function lengthsEqual(a: LengthValue, b: LengthValue): boolean {
 }
 
 function colorsEqual(a: LegacyColor, b: LegacyColor): boolean {
+  if (a.oklab !== b.oklab) return false;
+  if (a.oklab) return a.okL === b.okL && a.okA === b.okA && a.okB === b.okB && a.alpha === b.alpha && a.css === b.css;
   return a.r === b.r && a.g === b.g && a.b === b.b && a.alpha === b.alpha;
 }
 

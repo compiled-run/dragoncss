@@ -6,12 +6,14 @@
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { launchChrome } from '../packages/parity/src/chrome.ts';
+import { parseStylesheet } from '../packages/dragon/src/css/stylesheet.ts';
+import { BlinkColor } from '../packages/dragon/src/css/color-space.ts';
 import { repoPath } from '../packages/parity/src/paths.ts';
 import { runAnimationScript } from '../packages/layout/src/rt-animations.ts';
 import type { Easing, EasingSpec, RtFaults, StepPosition } from '../packages/layout/src/rt-easing.ts';
 import { cubicBezier, easingFromSpec, LINEAR, NO_RT_FAULTS, solveBezier } from '../packages/layout/src/rt-easing.ts';
 import type { AnimatedValue, LegacyColor, LengthValue, TransformOp, ValueRange } from '../packages/layout/src/rt-interpolate.ts';
-import { interpolateValue, legacyColorFromCss, lengthPercent, lengthPx, rotateOp, scaleOp, serializeValue, TRANSPARENT, translateOp, ZERO_PX } from '../packages/layout/src/rt-interpolate.ts';
+import { endpointColor, interpolateValue, legacyColorFromCss, lengthPercent, lengthPx, rotateOp, scaleOp, serializeValue, TRANSPARENT, translateOp, ZERO_PX } from '../packages/layout/src/rt-interpolate.ts';
 import type { RuleKeyframe } from '../packages/layout/src/rt-keyframes.ts';
 import { groupFromRule, sampleKeyframeEffect } from '../packages/layout/src/rt-keyframes.ts';
 import type { EffectTimingSpec, FillMode, PlaybackDirection, SecondsTiming } from '../packages/layout/src/rt-timing.ts';
@@ -149,6 +151,20 @@ type InterpCase = {
   readonly keyframeEasing: EasingSpec;
 };
 
+/** A CSS colour as the compiler hands it to the runtime: its channels, and the oklab parameters InterpolableColor would use. */
+function endpointOf(css: string): LegacyColor {
+  const text = `.x { background-color: ${css}; }`;
+  const diagnostics: unknown[] = [];
+  const rules = parseStylesheet(text, { source: { uri: 'rt-oracle', revision: '', hash: '' }, start: 0, end: text.length }, { id: 's', owner: 'o', scope: 'document' }, 0, diagnostics as never);
+  const v = rules[0]?.declarations[0]?.longhands[0]?.value;
+  if (v === undefined || diagnostics.length > 0) throw new Error(`${css} does not parse as a colour`);
+  if (v.kind === 'keyword' && v.value === 'transparent') return TRANSPARENT;
+  if (v.kind !== 'color') throw new Error(`${css} is not a colour`);
+  const blink = v.model === undefined ? BlinkColor.rgba32(v.value.r, v.value.g, v.value.b, v.value.alpha) : BlinkColor.fromModel(v.model);
+  const [l, a, b] = blink.interpolationOklab(v.oklab === true);
+  return endpointColor(v.value.r, v.value.g, v.value.b, v.model === undefined ? v.value.alpha / 255 : v.model.alpha, v.oklab === true, l, a, b, v.css ?? '');
+}
+
 const EMPTY: AnimatedValue = { kind: 'opacity', number: 0, length: ZERO_PX, color: TRANSPARENT, ops: [] };
 function opacity(v: number): AnimatedValue {
   return { ...EMPTY, kind: 'opacity', number: v };
@@ -208,6 +224,13 @@ function interpCases(): InterpCase[] {
     [rgba(10, 20, 30, 0.3), clear], [rgba(18, 52, 86, 1), rgba(250, 128, 114, 1)], [rgba(0, 128, 0, 0.8), rgba(200, 100, 50, 0.1)],
   ];
   for (const [a, b] of colors) withOvershoot(`color ${a.css} ${b.css}`, 'color', color(a.c), color(b.c), a.css, b.css);
+  // Colours Chrome interpolates in oklab (Tailwind's palette, its fades), with the endpoints the compiler gives the runtime.
+  const oklabPairs: readonly (readonly [string, string])[] = [
+    ['oklch(62.3% 0.214 259.815)', 'oklch(79.5% 0.184 86.047)'], ['transparent', 'oklch(62.3% 0.214 259.815)'],
+    ['oklch(70% 0.1 200 / 0.5)', 'oklch(79.5% 0.184 86.047)'], ['color-mix(in oklab, oklch(70% 0.1 200) 50%, transparent)', 'oklch(70% 0.1 200)'],
+    ['oklab(1 0 0 / 0)', 'oklch(62.3% 0.214 259.815)'], ['oklch(98.5% 0.002 247.839)', 'oklch(20.8% 0.042 265.755)'], ['lab(50% 40 -20)', 'oklch(70% 0.1 200)'],
+  ];
+  for (const [a, b] of oklabPairs) withOvershoot(`color ${a} ${b}`, 'color', color(endpointOf(a)), color(endpointOf(b)), a, b);
   const pct = lengthPercent;
   const px = lengthPx;
   const lists: readonly (readonly [readonly TransformOp[], readonly TransformOp[]])[] = [
@@ -845,9 +868,23 @@ function compare(cap: Awaited<ReturnType<typeof capture>>): { counts: Record<str
   return { counts, failures };
 }
 
+/**
+ * `-- --reuse-anim`: the ANIM-b readings from the committed oracle files instead of a fresh capture, for when only the seek-based
+ * files need capturing; the reference is still compared with every committed Chrome reading.
+ */
+function committedAnim(): AnimCapture {
+  const read = (name: string): { records: unknown[][] } => JSON.parse(readFileSync(join(ORACLE_DIR, name), 'utf8')) as { records: unknown[][] };
+  return {
+    advance: read('advance.json').records.map((r) => r[1] as (string | null)[]),
+    keyframes: read('keyframes.json').records.map((r) => ({ case: r[0] as number, timeMs: r[1] as number, progress: r[2] as string | null, value: r[3] as string })),
+    transitions: read('transitions.json').records.map((r) => ({ case: r[0] as number, readings: r[1] as (readonly [string, string | null])[] })),
+    animations: read('animations.json').records.map((r) => ({ case: r[0] as number, readings: r[1] as AnimCapture['animations'][number]['readings'] })),
+  };
+}
+
 const check = process.argv.includes('--check');
 const cap = await capture();
-const animCap = await captureAnim();
+const animCap = process.argv.includes('--reuse-anim') ? committedAnim() : await captureAnim();
 const oracle = oracleFiles(cap);
 const vectors = vectorFiles();
 for (const [name, text] of animFiles(animCap)) oracle.set(name, text);

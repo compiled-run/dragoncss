@@ -170,7 +170,7 @@ import { cubicBezier, easingFromSpec, froundOf, LINEAR, solveBezier } from '../.
 import type { TransformOrigin } from '../../layout/src/paint-transform.ts';
 import { mapPoint, paintTransformMatrix, resolveTransformOrigin, transformAboutPoint, transformFunctionsMatrix } from '../../layout/src/paint-transform.ts';
 import type { AnimatedValue, LegacyColor, LengthValue, Matrix2D, TransformFn, TransformOp, Trig, ValueRange } from '../../layout/src/rt-interpolate.ts';
-import { interpolateValue, serializeValue } from '../../layout/src/rt-interpolate.ts';
+import { endpointColor, interpolateValue, serializeValue } from '../../layout/src/rt-interpolate.ts';
 import type { RuleKeyframe } from '../../layout/src/rt-keyframes.ts';
 import { groupFromRule, sampleKeyframeEffect } from '../../layout/src/rt-keyframes.ts';
 import type { EffectTimingSpec, FillMode, PlaybackDirection, SecondsTiming } from '../../layout/src/rt-timing.ts';
@@ -2825,8 +2825,9 @@ function rtLength(v: JsonValue, path: string): LengthValue {
 
 function rtColor(v: JsonValue, path: string): LegacyColor {
   const a = arr(v, path);
-  if (a.length !== 4) return fail(`${path}: expected [r, g, b, alpha]`);
-  return { r: rtFinite(a, 0, path), g: rtFinite(a, 1, path), b: rtFinite(a, 2, path), alpha: rtFinite(a, 3, path) };
+  if (a.length === 8) return endpointColor(rtFinite(a, 0, path), rtFinite(a, 1, path), rtFinite(a, 2, path), rtFinite(a, 3, path), rtFinite(a, 4, path) === 1, rtFinite(a, 5, path), rtFinite(a, 6, path), rtFinite(a, 7, path), '');
+  if (a.length !== 4) return fail(`${path}: expected [r, g, b, alpha] or [r, g, b, alpha, oklab, L, a, b]`);
+  return { r: rtFinite(a, 0, path), g: rtFinite(a, 1, path), b: rtFinite(a, 2, path), alpha: rtFinite(a, 3, path), oklab: false, known: false, okL: 0, okA: 0, okB: 0, css: '' };
 }
 
 function rtTransformFn(v: JsonValue, path: string): TransformFn {
@@ -2951,7 +2952,7 @@ function rtSeconds(v: JsonValue, path: string): SecondsTiming {
 }
 
 /** The value a block that does not set the property carries; groupFromRule never reads it. */
-const RT_UNSET: AnimatedValue = { kind: 'opacity', number: 0, length: { kind: 'px', px: 0, percent: 0 }, color: { r: 0, g: 0, b: 0, alpha: 0 }, ops: [] };
+const RT_UNSET: AnimatedValue = { kind: 'opacity', number: 0, length: { kind: 'px', px: 0, percent: 0 }, color: { r: 0, g: 0, b: 0, alpha: 0, oklab: false, known: false, okL: 0, okA: 0, okB: 0, css: '' }, ops: [] };
 
 /** An @keyframes rule's blocks [[offset, easing or null, value or null], ...]. */
 function rtRule(v: JsonValue, path: string): RuleKeyframe[] {
@@ -3177,8 +3178,8 @@ function anOp(v: JsonValue, path: string): TransformOp {
 }
 
 function anValue(v: JsonValue, path: string): ValueCode {
-  const o = obj(v, ['kind', 'r', 'g', 'b', 'alpha', 'px', 'percent', 'calc', 'ops'], path);
-  return { kind: anValueKind(field(o, 'kind', path), `${path}.kind`), r: numField(o, 'r', path), g: numField(o, 'g', path), b: numField(o, 'b', path), alpha: numField(o, 'alpha', path), px: numField(o, 'px', path), percent: numField(o, 'percent', path), calc: bool(field(o, 'calc', path), `${path}.calc`), ops: arr(field(o, 'ops', path), `${path}.ops`).map((x, i): TransformOp => anOp(x, `${path}.ops[${i}]`)) };
+  const o = obj(v, ['kind', 'r', 'g', 'b', 'alpha', 'oklab', 'okL', 'okA', 'okB', 'css', 'px', 'percent', 'calc', 'ops'], path);
+  return { kind: anValueKind(field(o, 'kind', path), `${path}.kind`), r: numField(o, 'r', path), g: numField(o, 'g', path), b: numField(o, 'b', path), alpha: numField(o, 'alpha', path), oklab: bool(field(o, 'oklab', path), `${path}.oklab`), okL: numField(o, 'okL', path), okA: numField(o, 'okA', path), okB: numField(o, 'okB', path), css: str(field(o, 'css', path), `${path}.css`), px: numField(o, 'px', path), percent: numField(o, 'percent', path), calc: bool(field(o, 'calc', path), `${path}.calc`), ops: arr(field(o, 'ops', path), `${path}.ops`).map((x, i): TransformOp => anOp(x, `${path}.ops[${i}]`)) };
 }
 
 function anMode(v: JsonValue, path: string): ListingMode {
