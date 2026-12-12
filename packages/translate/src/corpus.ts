@@ -336,10 +336,10 @@ function randomInput(r: Rng): LayoutInput {
 
 /**
  * The environment inputs of the reference environment, drawing nothing from the generator so the P1 inputs keep their shape:
- * every viewport unit reads the viewport, no safe area, a 16px root font size (V2 of the value model).
+ * every viewport unit reads the viewport, no safe area or titlebar area, a 16px root font size (V2 of the value model).
  */
-export function referenceEnvironment(viewport: { readonly width: number; readonly height: number }): Pick<LayoutInput, 'viewportUnits' | 'safeArea' | 'rootFontSize'> {
-  return { viewportUnits: { small: viewport, large: viewport, dynamic: viewport }, safeArea: { top: 0, right: 0, bottom: 0, left: 0 }, rootFontSize: 16 };
+export function referenceEnvironment(viewport: { readonly width: number; readonly height: number }): Pick<LayoutInput, 'viewportUnits' | 'safeArea' | 'titlebarArea' | 'rootFontSize'> {
+  return { viewportUnits: { small: viewport, large: viewport, dynamic: viewport }, safeArea: { top: 0, right: 0, bottom: 0, left: 0 }, titlebarArea: null, rootFontSize: 16 };
 }
 
 // ---------------------------------------------------------------- library corpus

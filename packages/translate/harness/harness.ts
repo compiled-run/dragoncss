@@ -70,6 +70,8 @@ import type {
   Px,
   SafeAreaSide,
   SizeValue,
+  TitlebarArea,
+  TitlebarAreaName,
   TextAlign,
   TextOverflow,
   TextWrapStyle,
@@ -622,6 +624,10 @@ function calcExpr(v: JsonValue, path: string): CalcExpr {
     const o = obj(v, ['kind', 'value', 'side'], path);
     return { kind: 'env', value: numField(o, 'value', path), side: safeAreaSide(field(o, 'side', path), `${path}.side`) };
   }
+  if (k === 'titlebar-area') {
+    const o = obj(v, ['kind', 'value', 'name', 'fallback'], path);
+    return { kind: 'titlebar-area', value: numField(o, 'value', path), name: titlebarAreaName(field(o, 'name', path), `${path}.name`), fallback: numField(o, 'fallback', path) };
+  }
   if (k === 'font-percent') {
     const o = obj(v, ['kind', 'value', 'parent'], path);
     return { kind: 'font-percent', value: numField(o, 'value', path), parent: calcExpr(field(o, 'parent', path), `${path}.parent`) };
@@ -668,6 +674,22 @@ function viewportSize(v: JsonValue, path: string): ViewportSize {
   if (a === 'small') return 'small';
   if (a === 'large') return 'large';
   return 'dynamic';
+}
+
+function titlebarAreaName(v: JsonValue, path: string): TitlebarAreaName {
+  const a = lit(v, ['x', 'y', 'width', 'height'], path);
+  if (a === 'x') return 'x';
+  if (a === 'y') return 'y';
+  if (a === 'width') return 'width';
+  return 'height';
+}
+
+/** An optional "titlebarArea" key of o: {x, y, width, height} in CSS px, or null when the key is absent or null. */
+function titlebarAreaOf(o: JsonObj, path: string): TitlebarArea | null {
+  const v = o.values.get('titlebarArea');
+  if (v === undefined || v.kind === 'null') return null;
+  const a = obj(v, ['x', 'y', 'width', 'height'], `${path}.titlebarArea`);
+  return { x: numField(a, 'x', `${path}.titlebarArea`), y: numField(a, 'y', `${path}.titlebarArea`), width: numField(a, 'width', `${path}.titlebarArea`), height: numField(a, 'height', `${path}.titlebarArea`) };
 }
 
 function safeAreaSide(v: JsonValue, path: string): SafeAreaSide {
@@ -1430,7 +1452,9 @@ function decodeViewport(v: JsonValue, path: string): Viewport {
 }
 
 function decodeInput(v: JsonValue): LayoutInput {
-  const o = obj(v, ['viewport', 'devicePixelRatio', 'viewportUnits', 'safeArea', 'rootFontSize', 'root'], '$');
+  const keys: string[] = ['viewport', 'devicePixelRatio', 'viewportUnits', 'safeArea', 'rootFontSize', 'root'];
+  if (v.kind === 'obj' && v.values.has('titlebarArea')) keys.push('titlebarArea');
+  const o = obj(v, keys, '$');
   const units = obj(field(o, 'viewportUnits', '$'), ['small', 'large', 'dynamic'], '$.viewportUnits');
   const safe = obj(field(o, 'safeArea', '$'), ['top', 'right', 'bottom', 'left'], '$.safeArea');
   const root = field(o, 'root', '$');
@@ -1444,6 +1468,7 @@ function decodeInput(v: JsonValue): LayoutInput {
       dynamic: decodeViewport(field(units, 'dynamic', '$.viewportUnits'), '$.viewportUnits.dynamic'),
     },
     safeArea: { top: numField(safe, 'top', '$.safeArea'), right: numField(safe, 'right', '$.safeArea'), bottom: numField(safe, 'bottom', '$.safeArea'), left: numField(safe, 'left', '$.safeArea') },
+    titlebarArea: titlebarAreaOf(o, '$'),
     rootFontSize: numField(o, 'rootFontSize', '$'),
     root: decodeBox(root, '$.root', null),
   };
@@ -1454,7 +1479,7 @@ const FAULT_KEYS: readonly string[] = [
   'staticPosLtr', 'relativeShiftsFlow', 'metricHalfUp', 'untruncatedFontSize', 'halfLeadingSpec', 'minMaxEndMarginSpec',
   'wrapReverseBaselineSpec', 'initialLineWidthZoomed', 'calcPercentPlainOrder', 'calcDoubleEval', 'calcNoNonNegClamp',
   'calcPercentIndefiniteAsLength', 'clampMaxWins', 'divideDirect', 'calcLeafUnzoomed', 'viewportUnitsUnceiled', 'lhUnsnapped',
-  'exUntruncatedFontSize', 'rootFontSizeIgnored', 'safeAreaIgnored', 'lhNormalUnrounded', 'viewportSizeKindIgnored', 'minimumFontSizeIgnored',
+  'exUntruncatedFontSize', 'rootFontSizeIgnored', 'safeAreaIgnored', 'titlebarAreaIgnored', 'lhNormalUnrounded', 'viewportSizeKindIgnored', 'minimumFontSizeIgnored',
   'spaceOnlyBreaks', 'fitWithoutEpsilon', 'breakAfterSolidus', 'noHyphenDigitBreak', 'lineHeightIgnoresInlineBoxes',
   'halfLeadingUnflooredPerBox', 'brIgnored', 'breakAtBoxBoundary', 'fragmentFromLineTop',
   'advanceNot16_16', 'doubleAccumulation', 'noReshapeAtBreak', 'kerningDropped', 'wholePixelPositions', 'softHyphenWidthMissing',
@@ -1500,6 +1525,7 @@ function decodeFaults(v: JsonValue): EngineFaults {
     exUntruncatedFontSize: b('exUntruncatedFontSize'),
     rootFontSizeIgnored: b('rootFontSizeIgnored'),
     safeAreaIgnored: b('safeAreaIgnored'),
+    titlebarAreaIgnored: b('titlebarAreaIgnored'),
     lhNormalUnrounded: b('lhNormalUnrounded'),
     viewportSizeKindIgnored: b('viewportSizeKindIgnored'),
     minimumFontSizeIgnored: b('minimumFontSizeIgnored'),
@@ -4413,7 +4439,8 @@ export function checkMarklessPlan(line: string): string {
 }
 
 /**
- * One Markless layout: {"assignment", "dpr", "viewport": {width, height}, "safeArea": {top, right, bottom, left}, "plan"}. The
+ * One Markless layout: {"assignment", "dpr", "viewport": {width, height}, "safeArea": {top, right, bottom, left}, "plan"}, and
+ * optionally "titlebarArea": {x, y, width, height} (absent or null: none, so env(titlebar-area-*) takes its fallback). The
  * result is ["ok", pageScroll, nodes] with every number as its bit pattern: pageScroll [minX, maxX, minY, maxY] or ["undecided",
  * nodeId, detail]; per box and text node [id, [x, y, width, height] relative to its parent, borderWidths [top, right, bottom,
  * left] or null, lines or null, borderOps or null, scrollRange or null]; on a slotted page ("slots" given), then the slot
@@ -4432,6 +4459,7 @@ export function runMarklessLayout(line: string): string {
 /** The keys of a runMarklessLayout line. */
 function layoutObj(parsed: JsonValue): JsonObj {
   const keys: string[] = ['assignment', 'dpr', 'viewport', 'safeArea', 'plan'];
+  if (parsed.kind === 'obj' && parsed.values.has('titlebarArea')) keys.push('titlebarArea');
   if (parsed.kind === 'obj' && parsed.values.has('slots')) keys.push('slots');
   if (parsed.kind === 'obj' && parsed.values.has('sticky')) keys.push('sticky');
   if (parsed.kind === 'obj' && parsed.values.has('textAreas')) keys.push('textAreas');
@@ -4770,7 +4798,7 @@ function marklessAnimation(o: JsonObj): string {
       for (let gi = 1; gi < tuple.length; gi++) entries.push(item(tuple, gi, at));
       v = groupedVariant(plan, planAssignment(plan, num(item(tuple, 0, at), at)), { kind: 'arr', items: entries }, null);
     }
-    inputs.push(resolvedInput({ viewport: viewport, devicePixelRatio: 1, viewportUnits: { small: viewport, large: viewport, dynamic: viewport }, safeArea: { top: 0, right: 0, bottom: 0, left: 0 }, rootFontSize: v.rootFontSize, root: v.root }, measurer, NO_ENGINE_FAULTS));
+    inputs.push(resolvedInput({ viewport: viewport, devicePixelRatio: 1, viewportUnits: { small: viewport, large: viewport, dynamic: viewport }, safeArea: { top: 0, right: 0, bottom: 0, left: 0 }, titlebarArea: null, rootFontSize: v.rootFontSize, root: v.root }, measurer, NO_ENGINE_FAULTS));
   }
   const initial = numField(o, 'initial', '$');
   if (!Number.isInteger(initial) || initial < 0 || initial >= count) fail(`$.initial: ${initial} is not an assignment`);
@@ -5011,7 +5039,9 @@ function densityMeasurer(plan: JsonObj, dpr: number, live: GlyphShaper | null, s
 /** The layouts the session keeps for this measurer and environment. */
 function sessionLayouts(session: MarklessSession, live: GlyphShaper | null, input: LayoutInput): KeptLayouts {
   const s = input.safeArea;
-  const key = `${measurerKey(input.devicePixelRatio, live)} ${h(input.viewport.width)} ${h(input.viewport.height)} ${h(s.top)} ${h(s.right)} ${h(s.bottom)} ${h(s.left)} ${h(input.rootFontSize)}`;
+  const t = input.titlebarArea;
+  const titlebar = t === null ? 'none' : `${h(t.x)} ${h(t.y)} ${h(t.width)} ${h(t.height)}`;
+  const key = `${measurerKey(input.devicePixelRatio, live)} ${h(input.viewport.width)} ${h(input.viewport.height)} ${h(s.top)} ${h(s.right)} ${h(s.bottom)} ${h(s.left)} ${titlebar} ${h(input.rootFontSize)}`;
   const had = session.layouts.get(key);
   if (had !== undefined) return had;
   // A window resized goes through a new viewport each step: past the bound, each one's layouts go, and what they share stays.
@@ -5031,6 +5061,7 @@ function sessionLayouts(session: MarklessSession, live: GlyphShaper | null, inpu
 /** The keys of a runMarklessRowsLayout line. */
 function rowsLayoutObj(parsed: JsonValue): JsonObj {
   const keys: string[] = ['assignment', 'dpr', 'viewport', 'safeArea', 'plan', 'rows'];
+  if (parsed.kind === 'obj' && parsed.values.has('titlebarArea')) keys.push('titlebarArea');
   if (parsed.kind === 'obj' && parsed.values.has('slots')) keys.push('slots');
   if (parsed.kind === 'obj' && parsed.values.has('texts')) keys.push('texts');
   if (parsed.kind === 'obj' && parsed.values.has('sticky')) keys.push('sticky');
@@ -5635,6 +5666,7 @@ function marklessLayout(o: JsonObj, live: GlyphShaper | null, session: MarklessS
       devicePixelRatio: dpr,
       viewportUnits: { small: viewport, large: viewport, dynamic: viewport },
       safeArea: { top: numField(safe, 'top', '$.safeArea'), right: numField(safe, 'right', '$.safeArea'), bottom: numField(safe, 'bottom', '$.safeArea'), left: numField(safe, 'left', '$.safeArea') },
+      titlebarArea: titlebarAreaOf(o, '$'),
       rootFontSize: variant.rootFontSize,
       root: variant.root,
     };
@@ -5643,6 +5675,7 @@ function marklessLayout(o: JsonObj, live: GlyphShaper | null, session: MarklessS
       devicePixelRatio: dpr,
       viewportUnits: { small: viewport, large: viewport, dynamic: viewport },
       safeArea: { top: numField(safe, 'top', '$.safeArea'), right: numField(safe, 'right', '$.safeArea'), bottom: numField(safe, 'bottom', '$.safeArea'), left: numField(safe, 'left', '$.safeArea') },
+      titlebarArea: titlebarAreaOf(o, '$'),
       rootFontSize: variant.rootFontSize,
       root: hasNaturals ? withFollowedNaturals(variant.root, given) : variant.root,
     };

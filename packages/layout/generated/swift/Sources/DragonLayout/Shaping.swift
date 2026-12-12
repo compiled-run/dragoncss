@@ -2127,7 +2127,7 @@ public func shaping_hyphenWidth(_ item: ShapeItem) throws -> U_LineResult_okFals
     }
     return try shaping_shapeItem((made as! ItemResult_okTrue).item)
   }
-  var r: ShapeResult = try own(S.s1311)
+  var r: ShapeResult = try own(S.s1312)
   // ts: packages/layout/src/shaping.ts:940
   if ((r.missing >= 0.0) || (jsLength(r.runs) == 0.0)) {
     try r = own(S.s261)

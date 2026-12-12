@@ -38,6 +38,7 @@ export function calcHasPercent(e: CalcExpr): boolean {
     case 'font-metric':
     case 'lh':
     case 'env':
+    case 'titlebar-area':
     case 'font-percent':
     case 'font-calc':
       return false;
@@ -87,6 +88,7 @@ export function evaluateCalc(e: CalcExpr, maxValue: number, faults: EngineFaults
     case 'font-metric':
     case 'lh':
     case 'env':
+    case 'titlebar-area':
     case 'font-percent':
     case 'font-calc':
       throw new Error(`a ${e.kind} leaf reached layout; the environment pass resolves it`);

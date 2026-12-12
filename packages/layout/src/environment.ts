@@ -51,6 +51,8 @@ import type {
   Px,
   ReplacedLeaf,
   SafeAreaInsets,
+  TitlebarArea,
+  TitlebarAreaLength,
   SizeValue,
   TextLeaf,
   TextWrapStyle,
@@ -123,6 +125,7 @@ type Env = {
   readonly large: ViewportBase;
   readonly dynamic: ViewportBase;
   readonly safeArea: SafeAreaInsets;
+  readonly titlebarArea: TitlebarArea | null;
   readonly rootFontSize: number;
   readonly measurer: TextMeasurer;
   readonly faults: EngineFaults;
@@ -177,6 +180,7 @@ export function resolveEnvironmentKept(input: LayoutInput, faults: EngineFaults,
     large,
     dynamic: faults.viewportSizeKindIgnored ? large : viewportBase(u.dynamic.width, u.dynamic.height, z, faults),
     safeArea: input.safeArea,
+    titlebarArea: input.titlebarArea,
     rootFontSize: faults.rootFontSizeIgnored ? INITIAL_FONT_SIZE : input.rootFontSize,
     measurer,
     faults,
@@ -185,7 +189,7 @@ export function resolveEnvironmentKept(input: LayoutInput, faults: EngineFaults,
     shared,
   };
   const viewport = z === 1 ? input.viewport : { width: zoomViewportPx(input.viewport.width, z), height: zoomViewportPx(input.viewport.height, z) };
-  return { viewport, devicePixelRatio: 1, viewportUnits: input.viewportUnits, safeArea: input.safeArea, rootFontSize: input.rootFontSize, root: resolveBox(input.root, env) };
+  return { viewport, devicePixelRatio: 1, viewportUnits: input.viewportUnits, safeArea: input.safeArea, titlebarArea: input.titlebarArea, rootFontSize: input.rootFontSize, root: resolveBox(input.root, env) };
 }
 
 /**
@@ -313,7 +317,7 @@ function boxReadsViewport(b: LayoutBox | ControlBox, shared: SharedLayouts): boo
     } else if (c.kind === 'replaced') styleDependencies(c.style, out);
     else inlineDependencies(c, out);
   }
-  if (out.small || out.large || out.dynamic || out.safeArea) reads = true;
+  if (out.small || out.large || out.dynamic || out.safeArea || out.titlebarArea) reads = true;
   shared.readsViewport.set(b, reads);
   return reads;
 }
@@ -852,6 +856,16 @@ function safeAreaInset(side: 'top' | 'right' | 'bottom' | 'left', env: Env): num
   return env.safeArea.left;
 }
 
+/** The px env(titlebar-area-<name>, <fallback>) substitutes: the input's area, or the fallback without one; planted fault titlebarAreaIgnored always reads the fallback. */
+function titlebarAreaPx(e: TitlebarAreaLength, env: Env): number {
+  const a = env.titlebarArea;
+  if (a === null || env.faults.titlebarAreaIgnored) return e.fallback;
+  if (e.name === 'x') return a.x;
+  if (e.name === 'y') return a.y;
+  if (e.name === 'width') return a.width;
+  return a.height;
+}
+
 /** A length leaf in zoomed px, in double; null for a percentage or a number. em and rem read specified font sizes at zoom 1. */
 function leafPx(e: CalcExpr, env: Env): number | null {
   const z = leafZoom(env);
@@ -870,6 +884,8 @@ function leafPx(e: CalcExpr, env: Env): number | null {
       return metricLeafPx(e.value, unzoomMetric(computedLineHeightPx(e.lineHeight, e.font, env), env.fontZoom, z));
     case 'env':
       return zoomCssPx(e.value * safeAreaInset(e.side, env), z);
+    case 'titlebar-area':
+      return zoomCssPx(e.value * titlebarAreaPx(e, env), z);
     case 'font-percent':
     case 'font-calc':
       throw new Error(`a ${e.kind} node is a font size; it resolves only as a specified font size`);
@@ -901,6 +917,7 @@ function computeDouble(e: CalcExpr, env: Env): number {
     case 'font-metric':
     case 'lh':
     case 'env':
+    case 'titlebar-area':
     case 'font-percent':
     case 'font-calc':
       return leafPx(e, env) as number;
@@ -963,6 +980,7 @@ function hasLength(e: CalcExpr): boolean {
     case 'font-metric':
     case 'lh':
     case 'env':
+    case 'titlebar-area':
     case 'font-percent':
     case 'font-calc':
       return true;
@@ -1020,6 +1038,7 @@ function toPixelsAndPercent(e: CalcExpr, env: Env): PixelsAndPercent | null {
     case 'font-metric':
     case 'lh':
     case 'env':
+    case 'titlebar-area':
     case 'font-percent':
     case 'font-calc':
       return pp(float32(leafPx(e, env) as number), 0, true, false);
@@ -1080,6 +1099,7 @@ function toCalcExpression(e: CalcExpr, env: Env): CalcExpr {
     case 'font-metric':
     case 'lh':
     case 'env':
+    case 'titlebar-area':
     case 'font-percent':
     case 'font-calc':
     case 'percent':
@@ -1192,14 +1212,15 @@ export type EnvironmentDependencies = {
   readonly largeViewport: boolean;
   readonly dynamicViewport: boolean;
   readonly safeArea: boolean;
+  readonly titlebarArea: boolean;
   readonly rootFontSize: boolean;
 };
 
 /** measured: a length is measured in a font (ex, ch, cap, lh) whose size reads the viewport. */
-type DependencyFlags = { small: boolean; large: boolean; dynamic: boolean; safeArea: boolean; rootFontSize: boolean; measured: boolean };
+type DependencyFlags = { small: boolean; large: boolean; dynamic: boolean; safeArea: boolean; titlebarArea: boolean; rootFontSize: boolean; measured: boolean };
 
 function noDependencies(): DependencyFlags {
-  return { small: false, large: false, dynamic: false, safeArea: false, rootFontSize: false, measured: false };
+  return { small: false, large: false, dynamic: false, safeArea: false, titlebarArea: false, rootFontSize: false, measured: false };
 }
 
 /** A measured length's font size: its dependencies, and measured when it reads the viewport. */
@@ -1210,6 +1231,7 @@ function measuredFontDependencies(size: CalcExpr, out: DependencyFlags): void {
   if (inner.large) out.large = true;
   if (inner.dynamic) out.dynamic = true;
   if (inner.safeArea) out.safeArea = true;
+  if (inner.titlebarArea) out.titlebarArea = true;
   if (inner.rootFontSize) out.rootFontSize = true;
   if (inner.measured || inner.small || inner.large || inner.dynamic) out.measured = true;
 }
@@ -1226,6 +1248,9 @@ function calcDependencies(e: CalcExpr, out: DependencyFlags): void {
       return;
     case 'env':
       out.safeArea = true;
+      return;
+    case 'titlebar-area':
+      out.titlebarArea = true;
       return;
     case 'em':
       calcDependencies(e.fontSize, out);
@@ -1345,7 +1370,7 @@ function tracksDependencies(ts: readonly TrackSize[], out: DependencyFlags): voi
 export function environmentDependencies(input: LayoutInput): EnvironmentDependencies {
   const out = noDependencies();
   boxDependencies(input.root, out);
-  return { smallViewport: out.small, largeViewport: out.large, dynamicViewport: out.dynamic, safeArea: out.safeArea, rootFontSize: out.rootFontSize };
+  return { smallViewport: out.small, largeViewport: out.large, dynamicViewport: out.dynamic, safeArea: out.safeArea, titlebarArea: out.titlebarArea, rootFontSize: out.rootFontSize };
 }
 
 /**

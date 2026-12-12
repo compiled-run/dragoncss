@@ -22,12 +22,22 @@ function measurer() {
   return m.measurer;
 }
 
-/** The case's engine input with the insets a host would inject. */
+/** The environment values each env() fixture's names read, so the host re-lays out when exactly those change. */
+const READS: Record<string, { readonly safeArea: boolean; readonly titlebarArea: boolean }> = {
+  'env-safe-area-portrait': { safeArea: true, titlebarArea: false },
+  'env-safe-area-landscape': { safeArea: true, titlebarArea: false },
+  'env-safe-area-zero': { safeArea: true, titlebarArea: false },
+  'env-safe-area-math': { safeArea: true, titlebarArea: false },
+  'env-titlebar-area-fallback': { safeArea: false, titlebarArea: true },
+  'env-titlebar-area-defined': { safeArea: false, titlebarArea: true },
+};
+
+/** The case's engine input with the insets a host would inject, and the fixture's titlebar area. */
 function injected(f: EnvFixture, c: ParityCase, insets: SafeAreaInsets, faults: CompilerFaults = NO_FAULTS): LayoutInput {
   const { compiled } = compileFixture(f.spec, faults, 'derive', c.environment.direction);
   const p = iosLayoutProjection(compiled, c.environment, c.assignment);
   if (p.kind !== 'ready') throw new Error(`${c.id}: ${p.reason}`);
-  const v = validateLayoutInput(JSON.parse(JSON.stringify({ ...p.input, safeArea: insets })));
+  const v = validateLayoutInput(JSON.parse(JSON.stringify({ ...p.input, safeArea: insets, ...(f.titlebarArea && { titlebarArea: f.titlebarArea }) })));
   if (!v.ok) throw new Error(`${c.id}: ${v.errors.map((e) => `${e.path} ${e.code}`).join('; ')}`);
   return v.input;
 }
@@ -49,8 +59,10 @@ describe('env(safe-area-inset-*): the engine with injected insets against Chrome
       expect(cases.length).toBe(2);
       for (const c of cases) {
         const input = injected(f, c, f.safeArea);
-        // The host re-lays out when the insets change (rotation): the input says it reads them.
-        expect(environmentDependencies(input).safeArea, c.id).toBe(true);
+        // The host re-lays out when what the page reads changes (rotation, a title bar shown or hidden): the input says which.
+        expect(READS[f.spec.id], `${f.spec.id} declares what it reads`).toBeDefined();
+        const { safeArea, titlebarArea } = environmentDependencies(input);
+        expect({ safeArea, titlebarArea }, c.id).toEqual(READS[f.spec.id]);
         expect(await problems(f, c, input), c.id).toEqual([]);
       }
     });

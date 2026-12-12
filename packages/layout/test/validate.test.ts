@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import type { LayoutInput, TextLeaf } from '../src/index.ts';
-import { ahemMeasurer, layout, validateLayoutInput } from '../src/index.ts';
+import { ahemMeasurer, layout, layoutInputJson, layoutWithFaults, NO_ENGINE_FAULTS, validateLayoutInput } from '../src/index.ts';
 import { box, neutralEnvironment, text } from './helpers.ts';
 
 const good = { viewport: { width: 400, height: 300 }, devicePixelRatio: 1, ...neutralEnvironment({ width: 400, height: 300 }), root: box('root', {}, [box('a', {})]) };
@@ -167,5 +167,68 @@ describe('V2 value-model inputs the engine cannot lay out are rejected (validate
       const mixed = { ...clone(good), root: { ...box('root', {}), children: [leaf(), text('t', 'x')] } };
       expect(codes(mixed)).toContain('mixed-children $.root.children');
     });
+  });
+});
+
+describe('validateLayoutInput: the titlebar area', () => {
+  it('reads an input without titlebarArea (written before it existed) as having none, and keeps an area or null as given', () => {
+    const without = clone(good) as unknown as Record<string, unknown>;
+    delete without['titlebarArea'];
+    const r = validateLayoutInput(without);
+    expect(r.ok).toBe(true);
+    if (r.ok) expect(r.input.titlebarArea).toBeNull();
+    for (const titlebarArea of [null, { x: 78, y: 4, width: 1022, height: 38 }]) {
+      const v = validateLayoutInput({ ...clone(good), titlebarArea });
+      expect(v.ok).toBe(true);
+      if (v.ok) expect(v.input.titlebarArea).toEqual(titlebarArea);
+    }
+  });
+
+  it('rejects an area with a missing, extra or negative field, and a titlebar-area leaf with a negative fallback or an unknown name', () => {
+    for (const titlebarArea of [{ x: 1, y: 2, width: 3 }, { x: 1, y: 2, width: 3, height: 4, z: 5 }, { x: -1, y: 2, width: 3, height: 4 }, 'none']) {
+      expect(validateLayoutInput({ ...clone(good), titlebarArea }).ok, JSON.stringify(titlebarArea)).toBe(false);
+    }
+    const leaf = (expr: unknown) => {
+      const bad = clone(good) as unknown as { root: { style: Record<string, unknown> } };
+      bad.root.style['paddingLeft'] = { kind: 'calc', expr, range: 'non-negative' };
+      return validateLayoutInput(bad).ok;
+    };
+    expect(leaf({ kind: 'titlebar-area', value: 1, name: 'x', fallback: 0 })).toBe(true);
+    expect(leaf({ kind: 'titlebar-area', value: 1, name: 'x', fallback: -2 })).toBe(false);
+    expect(leaf({ kind: 'titlebar-area', value: 1, name: 'left', fallback: 0 })).toBe(false);
+    expect(leaf({ kind: 'titlebar-area', value: 1, name: 'x' })).toBe(false);
+  });
+
+  it('lays out a titlebar-area leaf at the area\'s value, at its fallback without one, and planted titlebarAreaIgnored takes the fallback', () => {
+    const at = (titlebarArea: LayoutInput['titlebarArea'], faults = NO_ENGINE_FAULTS): number => {
+      const input = clone(good) as unknown as { root: { children: { style: Record<string, unknown> }[] } };
+      (input.root.children[0] as { style: Record<string, unknown> }).style['height'] = { kind: 'calc', expr: { kind: 'titlebar-area', value: 2, name: 'height', fallback: 7 }, range: 'non-negative' };
+      const v = validateLayoutInput({ ...input, titlebarArea });
+      if (!v.ok) throw new Error(JSON.stringify(v.errors));
+      const r = layoutWithFaults(v.input, ahemMeasurer, faults);
+      if (r.kind !== 'ok') throw new Error(r.unsupported.detail);
+      return (r.boxes.find((b) => b.id === 'a') as { height: number }).height;
+    };
+    expect(at(null)).toBe(14 * 64);
+    expect(at({ x: 1, y: 2, width: 3, height: 38 })).toBe(76 * 64);
+    expect(at({ x: 1, y: 2, width: 3, height: 38 }, { ...NO_ENGINE_FAULTS, titlebarAreaIgnored: true })).toBe(14 * 64);
+  });
+});
+
+describe('layoutInputJson: the committed vector form', () => {
+  it('leaves titlebarArea out when the input has none, keeps an area, and both read back as given', () => {
+    const none = { ...clone(good), titlebarArea: null } as LayoutInput;
+    const written = clone(layoutInputJson(none)) as Record<string, unknown>;
+    expect(Object.prototype.hasOwnProperty.call(written, 'titlebarArea')).toBe(false);
+    const back = validateLayoutInput(written);
+    expect(back.ok).toBe(true);
+    if (back.ok) expect(back.input).toEqual(none);
+    const area = { x: 78, y: 4, width: 1022, height: 38 };
+    const withArea = { ...clone(good), titlebarArea: area } as LayoutInput;
+    const kept = clone(layoutInputJson(withArea)) as Record<string, unknown>;
+    expect(kept['titlebarArea']).toEqual(area);
+    const read = validateLayoutInput(kept);
+    expect(read.ok).toBe(true);
+    if (read.ok) expect(read.input.titlebarArea).toEqual(area);
   });
 });
