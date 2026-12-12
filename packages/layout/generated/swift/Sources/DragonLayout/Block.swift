@@ -647,7 +647,7 @@ public func block_layoutOwnContents(_ ctx: Ctx, _ node: U_ControlBox_LayoutBox, 
   let s: LayoutStyle = box.style
   // ts: packages/layout/src/block.ts:575
   if ((s.containSize == S.s_size) && ((s.display != S.s_block) || (!s.containLayout))) {
-    try unsupported_unsupported(S.s_size_containment, box.id, S.s730, jsConcat(S.s1155, box.id, S.s4, s.display, (s.containLayout ? S.s0 : S.s260), S.s229))
+    try unsupported_unsupported(S.s_size_containment, box.id, S.s730, jsConcat(S.s1156, box.id, S.s4, s.display, (s.containLayout ? S.s0 : S.s260), S.s229))
   }
   try position_checkOutOfFlowSiblings(ctx, box)
   // ts: packages/layout/src/block.ts:581
@@ -1116,7 +1116,7 @@ public func block_layoutBlockFlow(_ ctx: Ctx, _ box: LayoutBox, _ a: FlowArgs) t
   let kids: JsArray<U_ControlBox_InlineBox_LayoutBox_LineBreak_ReplacedLeaf_TextLeaf> = box.children
   // ts: packages/layout/src/block.ts:1084
   if ((box.style.multicol != nil) && (((box.strut == nil) && (jsLength(kids) > 0.0)) || (a.marker != nil))) {
-    try unsupported_unsupported(S.s_multicol, box.id, S.s743, jsConcat(S.s1248, box.id, S.s3, ((a.marker != nil) ? S.s912 : S.s880), S.s249))
+    try unsupported_unsupported(S.s_multicol, box.id, S.s743, jsConcat(S.s1249, box.id, S.s3, ((a.marker != nil) ? S.s912 : S.s880), S.s249))
   }
   // ts: packages/layout/src/block.ts:1087
   if (box.strut != nil) {
@@ -1138,7 +1138,7 @@ public func block_layoutBlockFlow(_ ctx: Ctx, _ box: LayoutBox, _ a: FlowArgs) t
   }
   // ts: packages/layout/src/block.ts:1100
   if ((box.style.textBoxTrim != nil) && (jsLength(kids) > 0.0)) {
-    try unsupported_unsupported(S.s_text_box_trim, box.id, S.s742, jsConcat(S.s1210, box.id, S.s247))
+    try unsupported_unsupported(S.s_text_box_trim, box.id, S.s742, jsConcat(S.s1211, box.id, S.s247))
   }
   let direction: JsString = try block_directionOf(ctx, box)
   let placed: JsArray<Box_Placed> = JsArray<Box_Placed>([])
