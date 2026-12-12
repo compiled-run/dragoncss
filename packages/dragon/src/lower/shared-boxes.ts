@@ -2,6 +2,7 @@
 // that every style, equal to the case's node of the same id is the case's object: the trees are readonly, so sharing changes no value.
 import type { LayoutBox } from '@dragon/layout';
 import type { NativeProgram } from './native-program.ts';
+import type { SeldR2Faults } from '../faults/seld-r2.ts';
 
 type Node = { readonly id: string; readonly style?: unknown; readonly children?: readonly Node[] };
 
@@ -49,10 +50,15 @@ export function sharedWith(base: LayoutBox, tree: LayoutBox): LayoutBox {
   return share(tree as Node) as LayoutBox;
 }
 
+// A state's program is shared with its case's once, however many targets and tables read it.
+const SHARED = new WeakMap<NativeProgram, { readonly base: NativeProgram; readonly shared: NativeProgram }>();
+
 /** program, with its layout tree shared with base's (sharedWith) and each node equal to base's node of its id replaced by base's. */
-export function sharedProgram(base: NativeProgram, program: NativeProgram): NativeProgram {
+export function sharedProgram(base: NativeProgram, program: NativeProgram, faults: Pick<SeldR2Faults, 'stateProgramBaseIgnored'> = { stateProgramBaseIgnored: false }): NativeProgram {
+  const known = SHARED.get(program);
+  if (known !== undefined && (known.base === base || faults.stateProgramBaseIgnored)) return known.shared;
   const nodes = new Map(base.nodes.map((n) => [n.id, n] as const));
-  return {
+  const shared: NativeProgram = {
     ...program,
     root: sharedWith(base.root, program.root),
     nodes: program.nodes.map((n) => {
@@ -60,4 +66,6 @@ export function sharedProgram(base: NativeProgram, program: NativeProgram): Nati
       return b !== undefined && same(n, b) ? b : n;
     }),
   };
+  SHARED.set(program, { base, shared });
+  return shared;
 }

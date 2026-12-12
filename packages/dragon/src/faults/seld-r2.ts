@@ -21,6 +21,8 @@ export type SeldR2Faults = {
   readonly stateCascadeParentIgnored: boolean;
   /** An interaction state's key among its case's states leaves out the last element it resolves differently from the case (SELD-R2 R5). */
   readonly interactionKeyLastDropped: boolean;
+  /** A state's program already shared with one case's program is given again when shared with another's, holding the first case's objects (SELD-R2). */
+  readonly stateProgramBaseIgnored: boolean;
 };
 
-export const SELD_R2_FAULTS: SeldR2Faults = { interactionRuleDropped: false, comboStateDropped: false, webHoverUngated: false, hitUnmodelledNotRefused: false, stateRegionAncestorsDropped: false, stateRegionReadsIgnored: false, stateRegionSideTablesIgnored: false, stateCascadeInteractiveIgnored: false, stateCascadeParentIgnored: false, interactionKeyLastDropped: false };
+export const SELD_R2_FAULTS: SeldR2Faults = { interactionRuleDropped: false, comboStateDropped: false, webHoverUngated: false, hitUnmodelledNotRefused: false, stateRegionAncestorsDropped: false, stateRegionReadsIgnored: false, stateRegionSideTablesIgnored: false, stateCascadeInteractiveIgnored: false, stateCascadeParentIgnored: false, interactionKeyLastDropped: false, stateProgramBaseIgnored: false };
