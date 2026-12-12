@@ -98,6 +98,8 @@ export type EngineFaults = {
   readonly rootFontSizeIgnored: boolean;
   /** env(safe-area-inset-*) reads 0 instead of the input's safe-area insets. */
   readonly safeAreaIgnored: boolean;
+  /** env(titlebar-area-*) reads its fallback even when the input has a titlebar area. */
+  readonly titlebarAreaIgnored: boolean;
   /** lh of line-height normal sums the unrounded ascent, descent and line gap instead of the rounded line spacing. */
   readonly lhNormalUnrounded: boolean;
   /** Small and dynamic viewport units read the large viewport. */
@@ -272,6 +274,7 @@ export const NO_ENGINE_FAULTS: EngineFaults = {
   exUntruncatedFontSize: false,
   rootFontSizeIgnored: false,
   safeAreaIgnored: false,
+  titlebarAreaIgnored: false,
   lhNormalUnrounded: false,
   viewportSizeKindIgnored: false,
   minimumFontSizeIgnored: false,

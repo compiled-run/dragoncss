@@ -596,7 +596,8 @@ function staticValue(c: AnimCase, d: FrameDump, node: string, property: string):
     const source = c.ap.closure.find((x) => x.writes.some((w) => w.node === node && w.property === property))?.source;
     return source === undefined ? null : staticValue(c, d, source.node, source.property);
   }
-  if (v.kind === 'color') return { kind: 'color', number: 0, length: rtInterpolate.ZERO_PX, color: rtInterpolate.legacyColor(v.r, v.g, v.b, v.alpha), ops: [] };
+  // The colour as the runtime decodes a table value (an oklab one keeps its computed serialization while nothing mixes it).
+  if (v.kind === 'color') return { kind: 'color', number: 0, length: rtInterpolate.ZERO_PX, color: rtInterpolate.endpointColor(v.r, v.g, v.b, v.alpha, v.oklab, v.okL, v.okA, v.okB, v.css), ops: [] };
   if (v.kind === 'length' && !v.calc) return { kind: 'length', number: 0, length: v.percent !== 0 ? rtInterpolate.lengthPercent(v.percent) : rtInterpolate.lengthPx(v.px), color: rtInterpolate.TRANSPARENT, ops: [] };
   return null;
 }

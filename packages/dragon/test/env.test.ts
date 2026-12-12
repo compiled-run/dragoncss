@@ -1,5 +1,6 @@
 // css-env-1 env(safe-area-inset-*) (ENV-SAFE): accepted wherever a length is, emitted as written for web, lowered to the engine's
 // EnvLength for native, keyed <env()> so only its own profile rows prove it, and every other environment variable refused by name.
+// env(titlebar-area-*, <px fallback>): the same, lowered to a TitlebarAreaLength with its fallback and keyed <env(titlebar-area)>.
 import { describe, expect, it } from 'vitest';
 import type { CalcExpr, LayoutBox } from '@dragon/layout';
 import type { CompilerFaults } from '../src/internal.ts';
@@ -104,7 +105,7 @@ describe('what env() refuses, by name', () => {
   it('every name but the four insets, a misplaced call, and a calculation the inset cannot complete', () => {
     expect(refusal('.x { width: env(safe-area-max-inset-top); }')).toMatch(/^DRAGON_UNSUPPORTED_VALUE width: env\(safe-area-max-inset-top\) is unsupported: .*collapsing toolbars/);
     expect(refusal('.x { width: env(keyboard-inset-height, 0px); }')).toMatch(/^DRAGON_UNSUPPORTED_VALUE .*on-screen keyboard.*KBD/);
-    expect(refusal('.x { width: env(nope, 5px); }')).toMatch(/^DRAGON_UNSUPPORTED_VALUE .*env\(nope\) is not a safe-area inset, so Chrome uses its fallback/);
+    expect(refusal('.x { width: env(nope, 5px); }')).toMatch(/^DRAGON_UNSUPPORTED_VALUE .*env\(nope\) is not a safe-area inset or titlebar-area value, so Chrome uses its fallback/);
     expect(refusal('.x { width: env(nope); }')).toMatch(/Chrome 145 does not define it/);
     expect(refusal('.x { width: env(SAFE-AREA-INSET-TOP, 5px); }')).toMatch(/case-sensitive/);
     expect(refusal('.x { width: calc(1px + env(safe-area-max-inset-left)); }')).toMatch(/^DRAGON_UNSUPPORTED_VALUE width: env\(safe-area-max-inset-left\)/);
@@ -143,5 +144,75 @@ describe('ENV-SAFE: native refuses animating a value that reads a safe-area inse
   });
   it('keeps a transition of a value without env(), and env() on a property nothing animates', () => {
     expect(refusals('.x { padding-top: 4px; margin-top: env(safe-area-inset-top); transition: padding-top 0.3s; }')).toEqual([]);
+  });
+});
+
+const titlebar = (name: 'x' | 'y' | 'width' | 'height', fallback: number, value = 1): CalcExpr => ({ kind: 'titlebar-area', value, name, fallback });
+
+describe('env(titlebar-area-*, <fallback>) is accepted wherever a length is', () => {
+  it('alone and inside calc(), min(), max() and clamp(): a leaf with its fallback folded to px', () => {
+    const s = styleOf('.x { height: env(titlebar-area-height, 30px); padding-left: env(titlebar-area-x, 0.25in); width: calc(env(titlebar-area-width, 400px) / 4 - 10px); margin-top: max(env(titlebar-area-y, 2px), 5px); padding-bottom: clamp(4px, env(titlebar-area-height, 1cm), 40px); margin-left: calc(env(titlebar-area-x, 6px) * 2 - env(titlebar-area-x, 6px)); }');
+    expect(s.height).toEqual({ kind: 'calc', expr: titlebar('height', 30), range: 'non-negative' });
+    expect(s.paddingLeft).toEqual({ kind: 'calc', expr: titlebar('x', 24), range: 'non-negative' });
+    expect(s.width).toEqual({ kind: 'calc', expr: { kind: 'sum', terms: [{ kind: 'product', terms: [titlebar('width', 400), { kind: 'invert', term: { kind: 'number', value: 4 } }] }, { kind: 'px', value: -10 }] }, range: 'non-negative' });
+    expect(s.marginTop).toEqual({ kind: 'calc', expr: { kind: 'max', terms: [titlebar('y', 2), { kind: 'px', value: 5 }] }, range: 'all' });
+    expect(s.paddingBottom).toEqual({ kind: 'calc', expr: { kind: 'clamp', min: { kind: 'px', value: 4 }, value: titlebar('height', 96 / 2.54), max: { kind: 'px', value: 40 } }, range: 'non-negative' });
+    // A product by a number stays a product, as a safe-area leaf's does; the subtracted leaf is negated exactly.
+    expect(s.marginLeft).toEqual({ kind: 'calc', expr: { kind: 'sum', terms: [{ kind: 'product', terms: [titlebar('x', 6), { kind: 'number', value: 2 }] }, titlebar('x', 6, -1)] }, range: 'all' });
+  });
+
+  it('two fallbacks of one name stay two leaves, since either may be the one Chrome uses', () => {
+    const s = styleOf('.x { margin-left: calc(env(titlebar-area-x, 6px) + env(titlebar-area-x, 7px)); }');
+    expect(s.marginLeft).toEqual({ kind: 'calc', expr: { kind: 'sum', terms: [titlebar('x', 6), titlebar('x', 7)] }, range: 'all' });
+  });
+
+  it('web output keeps env() as written; the feature key is <env(titlebar-area)>, never <env()> or <calc()>', () => {
+    const css = '.x { width: env(titlebar-area-width, 20px); padding-top: calc(env(titlebar-area-height, 0px) + env(safe-area-inset-top)); height: 10px; }';
+    const out = webCss(css);
+    expect(out).toContain('width: env(titlebar-area-width,20px);');
+    expect(out).toContain('padding-top: calc(env(titlebar-area-height,0px) + env(safe-area-inset-top));');
+    const c = compile(css);
+    for (const t of ['ios', 'web'] as const) {
+      const keys = compiledFeatures(c, t, []);
+      expect(keys.some((k) => k.startsWith('width:<env(titlebar-area)>@')), t).toBe(true);
+      expect(keys.some((k) => k.startsWith('padding-top:<env(titlebar-area)>@')), t).toBe(true);
+      expect(keys.some((k) => k.startsWith('width:<env()>@') || k.startsWith('padding-top:<calc()>@')), t).toBe(false);
+    }
+  });
+
+  it('through var(): a custom property holding env(titlebar-area-*) substitutes it', () => {
+    const s = styleOf(':root { --x: env(titlebar-area-x, 12px); } .x { padding-left: var(--x); }');
+    expect(s.paddingLeft).toEqual({ kind: 'calc', expr: titlebar('x', 12), range: 'non-negative' });
+  });
+});
+
+describe('what env(titlebar-area-*) refuses', () => {
+  const refusal = (css: string): string => {
+    const c = compile(css, NO_FAULTS, 'enforce');
+    const d = c.diagnostics.find((x) => x.severity === 'error');
+    if (d === undefined) throw new Error(`no error for ${css}`);
+    return `${d.code} ${d.message}`;
+  };
+  it('a missing fallback, and a fallback that is not one non-negative absolute length', () => {
+    expect(refusal('.x { width: env(titlebar-area-width); }')).toMatch(/^DRAGON_UNSUPPORTED_VALUE width: env\(titlebar-area-width\) is unsupported: env\(titlebar-area-width\) has no fallback/);
+    for (const f of ['100%', '-2px', '1em', '2vw', '0', '1px 2px', 'calc(1px + 2px)', 'auto']) {
+      expect(refusal(`.x { width: env(titlebar-area-width, ${f}); }`), f).toMatch(/a titlebar-area fallback is supported only as one non-negative absolute length/);
+    }
+    expect(refusal('.x { width: calc(1px + env(titlebar-area-width)); }')).toMatch(/env\(titlebar-area-width\) has no fallback/);
+    expect(refusal('.x { width: calc(1px + env(titlebar-area-width, 5%)); }')).toMatch(/one non-negative absolute length/);
+    expect(refusal('.x { width: env(titlebar-area-width, var(--w)); }')).toMatch(/holds var\(\) in its fallback, and Dragon does not substitute var\(\) inside env\(\); write the fallback as a px length/);
+    expect(refusal('.x { width: env(TITLEBAR-AREA-WIDTH, 5px); }')).toMatch(/case-sensitive/);
+    expect(refusal('.x { transform: translateX(env(titlebar-area-x, 0px)); }')).toMatch(/env\(\) in transform is not supported/);
+    expect(refusal('.x { font-size: env(titlebar-area-height, 10px); }')).toMatch(/^DRAGON_UNSUPPORTED_VALUE .*font-size/);
+    expect(refusal('.x { animation: k 1s; } @keyframes k { from { width: env(titlebar-area-x, 0px); } to { width: 100px; } }')).toMatch(/in @keyframes k is unsupported: no frame fixture proves a keyframe that reads env\(\)/);
+  });
+
+  it('native refuses a transition of a value that reads a titlebar-area value, naming it', () => {
+    const r = compile('.x { padding-left: env(titlebar-area-x, 0px); transition: padding-left 0.3s; }').diagnostics.filter((d) => d.message.includes('whose value reads env(titlebar-area-*)'));
+    expect(r.map((d) => d.target)).toEqual(['ios']);
+  });
+
+  it('planted envResolvedToZero writes 0px for a titlebar-area call too', () => {
+    expect(webCss('.x { width: env(titlebar-area-width, 20px); }', { ...NO_FAULTS, envResolvedToZero: true })).toContain('width: 0px;');
   });
 });

@@ -21,7 +21,7 @@ export class AnimEmitError extends Error {}
  */
 export const TABLE_FIELDS = {
   EasingCode: ['kind', 'x1', 'y1', 'x2', 'y2', 'steps', 'position'],
-  ValueCode: ['kind', 'r', 'g', 'b', 'alpha', 'px', 'percent', 'calc', 'ops'],
+  ValueCode: ['kind', 'r', 'g', 'b', 'alpha', 'oklab', 'okL', 'okA', 'okB', 'css', 'px', 'percent', 'calc', 'ops'],
   ListingCode: ['present', 'mode', 'delay', 'duration', 'easing'],
   SlotTable: ['node', 'property', 'kind', 'range', 'values', 'listings'],
   EntryCode: ['name', 'hasKeyframes', 'paused', 'delay', 'duration', 'iterations', 'direction', 'fill', 'easing'],

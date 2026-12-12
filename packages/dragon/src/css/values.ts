@@ -3,9 +3,10 @@ import { generate } from 'css-tree';
 import type { CssNode } from 'css-tree';
 import type { ColorSyntax, Rgba8 } from './color.ts';
 import { parseColorValue } from './color.ts';
+import type { ColorModel } from './color-space.ts';
 import { asciiLower, decodeName, serializeString } from './escapes.ts';
 import type { Longhand } from './properties.ts';
-import { foldableUnits, fontSizeUnits, foldNumber, mathContextFor, mathHasEnv, parseMath, V1_MATH_FUNCTIONS } from './math.ts';
+import { foldableUnits, fontSizeUnits, foldNumber, mathContextFor, mathHasEnv, mathHasTitlebarArea, parseMath, V1_MATH_FUNCTIONS } from './math.ts';
 import { CANONICAL_LENGTH_UNIT, lengthFeatureType, normalizeUnit } from './units.ts';
 import { GENERIC_FAMILY_KEYWORDS } from '../fonts/font-face.ts';
 import type { FontMap } from '../fonts/font-map.ts';
@@ -25,7 +26,7 @@ export type CssValue =
    * A resolved colour as the 8-bit sRGB colour Chrome paints; transparent and currentcolor stay keywords. css is Chrome's computed
    * serialization when it is not rgb()/rgba() of value (the COL4 colour functions: color-mix(), relative colours, lab() and so on).
    */
-  | { readonly kind: 'color'; readonly value: Rgba8; readonly syntax: ColorSyntax; readonly css?: string; readonly web?: string; readonly oklab?: true; readonly fractional?: true }
+  | { readonly kind: 'color'; readonly value: Rgba8; readonly syntax: ColorSyntax; readonly css?: string; readonly web?: string; readonly oklab?: true; readonly fractional?: true; readonly model?: ColorModel }
   | { readonly kind: 'other'; readonly type: string; readonly text: string };
 
 /** One computed <position> axis: px or a percentage of the free space. */
@@ -51,11 +52,25 @@ export const MATH_VALUE_FUNCTIONS: ReadonlySet<string> = new Set([...V1_MATH_FUN
  */
 export const ENV_VALUE_TYPE = 'env()';
 
+/**
+ * The feature type of a calculation that reads a titlebar-area value (env(titlebar-area-*, <fallback>)): its own profile rows,
+ * proven against Chrome rendering the substituted px values, since Chrome never reports these values outside an installed app.
+ */
+export const TITLEBAR_VALUE_TYPE = 'env(titlebar-area)';
+
+/** Whether a value reads env(): a safe-area inset or a titlebar-area value (ENV_VALUE_TYPE, TITLEBAR_VALUE_TYPE). */
+export const readsEnvironment = (v: CssValue): boolean => v.kind === 'other' && (v.type === ENV_VALUE_TYPE || v.type === TITLEBAR_VALUE_TYPE);
+
 /** A math function value (calc(), min(), max(), clamp(), env(), or one V1 refuses), which a border shorthand assigns to the width. */
 export function isMathValue(v: CssValue): boolean {
   if (v.kind !== 'other') return false;
   const name = v.type.startsWith(REFUSED_MATH_PREFIX) ? v.type.slice(REFUSED_MATH_PREFIX.length) : v.type;
-  return name.endsWith('()') && MATH_VALUE_FUNCTIONS.has(name.slice(0, -2));
+  return isMathValueType(name);
+}
+
+/** Whether an 'other' value's type is a calculation the math parser reads: calc(), min(), max(), clamp() or env() of either kind. */
+export function isMathValueType(type: string): boolean {
+  return type === TITLEBAR_VALUE_TYPE || (type.endsWith('()') && MATH_VALUE_FUNCTIONS.has(type.slice(0, -2)));
 }
 
 export const COLOR_FIX = 'Use a named colour, a 3, 4, 6 or 8 digit hex colour, rgb(), rgba(), hsl(), hsla(), transparent or currentcolor.';
@@ -100,7 +115,7 @@ export function tokenValue(node: CssNode, property: string): CssValue | string {
   const c = parseColorValue(node);
   if (!c.ok) return c.reason;
   if (c.kind === 'keyword') return { kind: 'keyword', value: c.keyword };
-  return { kind: 'color', value: c.value, syntax: c.syntax, ...(c.css === undefined ? {} : { css: c.css }), ...(c.web === undefined ? {} : { web: c.web }), ...(c.oklab === undefined ? {} : { oklab: c.oklab }), ...(c.fractional === undefined ? {} : { fractional: c.fractional }) };
+  return { kind: 'color', value: c.value, syntax: c.syntax, ...(c.css === undefined ? {} : { css: c.css }), ...(c.web === undefined ? {} : { web: c.web }), ...(c.oklab === undefined ? {} : { oklab: c.oklab }), ...(c.fractional === undefined ? {} : { fractional: c.fractional }), ...(c.model === undefined ? {} : { model: c.model }) };
 }
 
 export function toValue(node: CssNode, property: string): CssValue {
@@ -175,7 +190,7 @@ function mathValue(node: CssNode, name: string, property: string): CssValue {
     const value = property === 'flex-grow' || property === 'flex-shrink' || property === 'stroke-miterlimit' ? nonNegative(folded) : folded;
     return { kind: 'number', value };
   }
-  return { kind: 'other', type: mathHasEnv(parsed.node) ? ENV_VALUE_TYPE : `${name}()`, text };
+  return { kind: 'other', type: mathHasTitlebarArea(parsed.node) ? TITLEBAR_VALUE_TYPE : mathHasEnv(parsed.node) ? ENV_VALUE_TYPE : `${name}()`, text };
 }
 
 /** The properties whose value may be a two-keyword <baseline-position>. */

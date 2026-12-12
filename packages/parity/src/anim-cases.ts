@@ -7,7 +7,7 @@
 import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import type { LayoutInput, TextMeasurer } from '@dragon/layout';
-import { NO_ENGINE_FAULTS, resolveEnvironment, rtAnimations, rtAnimator, rtEasing, rtInterpolate, rtTiming, rtTransition } from '@dragon/layout';
+import { layoutInputJson, NO_ENGINE_FAULTS, resolveEnvironment, rtAnimations, rtAnimator, rtEasing, rtInterpolate, rtTiming, rtTransition } from '@dragon/layout';
 import type { AnimProgram, Compiled, NativeBackend, NativeProgram, ProgramNode, Rgba8, Scalar, StateEmit, StateProgram } from 'dragon';
 import { animProgramOf, animTablesOf, compiledCases, deriveStateProgram, nativePrograms, programAt, stateKey, StateRuntime, VOCABULARY, WRITE_CSS } from 'dragon';
 import { tree } from './fixture-groups/define.ts';
@@ -220,7 +220,8 @@ export type PixelFaults = { readonly edgeMs: number; readonly settle: boolean };
 export const NO_PIXEL_FAULTS: PixelFaults = { edgeMs: 1, settle: true };
 
 /** At most this many pixel samples per device DPR over every frame case (R18). */
-export const FRAME_PIXEL_CAP = 400;
+// 410 from 400 for anim-color-oklab's 9 samples: at most 1.3 to 3.2 s per device anim job against 14 to 75 min jobs (measured, #642).
+export const FRAME_PIXEL_CAP = 410;
 
 /** R18's pixel offsets (ms from now), each an expression interestingOffsets also pushes: keyframe offsets + 1 ms, midpoints, active ends + 1 ms. */
 export function pixelOffsets(records: ReturnType<Animator['records']>, faults: PixelFaults = NO_PIXEL_FAULTS): number[] {
@@ -376,7 +377,7 @@ export function resolvedInputs(sp: StateProgram, viewport: { readonly width: num
   return sp.assignments.map((_, i) => {
     const p = programAt(sp, i);
     const v = { width: viewport.width, height: viewport.height };
-    return resolveEnvironment({ viewport: v, devicePixelRatio: 1, viewportUnits: { small: v, large: v, dynamic: v }, safeArea: { top: 0, right: 0, bottom: 0, left: 0 }, rootFontSize: p.rootFontSize, root: p.root }, NO_ENGINE_FAULTS, measurer);
+    return resolveEnvironment({ viewport: v, devicePixelRatio: 1, viewportUnits: { small: v, large: v, dynamic: v }, safeArea: { top: 0, right: 0, bottom: 0, left: 0 }, titlebarArea: null, rootFontSize: p.rootFontSize, root: p.root }, NO_ENGINE_FAULTS, measurer);
   });
 }
 
@@ -522,7 +523,7 @@ export function animatorVector(c: AnimCase): AnimatorVector {
 
 /** The vectors file: JSON has no infinity, so an infinite iteration count is "infinite" (the harness decodes it back). */
 export function animatorVectorsJson(cases: readonly AnimCase[]): string {
-  const vectors = cases.map(animatorVector);
+  const vectors = cases.map(animatorVector).map((v) => ({ ...v, inputs: v.inputs.map(layoutInputJson) }));
   const text = JSON.stringify({ schema: 'dragon-animator-vectors/1', cases: vectors }, (k, v: unknown) => {
     if (typeof v === 'number' && !Number.isFinite(v)) {
       if (k !== 'iterations' || v !== Infinity) throw new Error(`the animator vectors hold ${String(v)} at ${k}`);

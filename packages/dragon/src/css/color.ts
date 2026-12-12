@@ -4,6 +4,7 @@ import { generate, parse } from 'css-tree';
 import type { CssNode, List } from 'css-tree';
 import type { ColorSpace, HueMethod } from './color-space.ts';
 import { BlinkColor, isLegacySpace } from './color-space.ts';
+import type { ColorModel } from './color-space.ts';
 import { asciiLower } from './escapes.ts';
 
 /** 8-bit sRGB channels and alpha, each an integer in [0, 255], as Chrome stores legacy colours. */
@@ -21,7 +22,7 @@ export type ColorParse =
    * output writes so Chrome paints the same bytes. oklab: Chrome animates it in oklab (Color::GetColorInterpolationSpace).
    * fractional: an hsl() or hwb() colour Chrome interpolates in float sRGB between 8-bit steps.
    */
-  | { readonly ok: true; readonly kind: 'rgba'; readonly value: Rgba8; readonly syntax: ColorSyntax; readonly css?: string; readonly web?: string; readonly oklab?: true; readonly fractional?: true }
+  | { readonly ok: true; readonly kind: 'rgba'; readonly value: Rgba8; readonly syntax: ColorSyntax; readonly css?: string; readonly web?: string; readonly oklab?: true; readonly fractional?: true; readonly model?: ColorModel }
   | { readonly ok: true; readonly kind: 'keyword'; readonly keyword: 'transparent' | 'currentcolor' }
   | { readonly ok: false; readonly reason: string };
 
@@ -244,6 +245,15 @@ const PREDEFINED_SPACE: { readonly [name: string]: ColorSpace } = {
 const MIX_SPACE: { readonly [name: string]: ColorSpace } = { ...PREDEFINED_SPACE, lab: 'lab', oklab: 'oklab', lch: 'lch', oklch: 'oklch', hsl: 'hsl', hwb: 'hwb' };
 const POLAR: ReadonlySet<ColorSpace> = new Set(['hsl', 'hwb', 'lch', 'oklch']);
 const HUE_METHODS: ReadonlySet<string> = new Set(['shorter', 'longer', 'increasing', 'decreasing']);
+
+/** A <color-interpolation-method>'s space keyword as Chrome 145 parses it (color-mix() and gradients share the parser), or null. */
+export function interpolationSpace(name: string): { readonly space: ColorSpace; readonly polar: boolean } | null {
+  const space = MIX_SPACE[name];
+  return space === undefined ? null : { space, polar: POLAR.has(space) };
+}
+
+/** A <hue-interpolation-method> keyword (before hue). */
+export const isHueMethod = (name: string): boolean => HUE_METHODS.has(name);
 
 /** ColorFunction::MetadataForColorSpace: each channel's keyword and the number 100% stands for (NaN: percentages do not apply). */
 function channelMetadata(space: ColorSpace): { readonly names: readonly [string, string, string]; readonly percent: readonly [number, number, number] } {
@@ -616,7 +626,7 @@ const syntaxOf = (node: CssNode, p: Parsed): ColorSyntax =>
  * A property's <color>: the legacy forms as parseColorNode resolves them, and the COL4 colour functions in Chrome's colour model,
  * carrying Chrome's computed serialization (css) and the 8-bit colour Chrome paints.
  */
-export function parseColorValue(node: CssNode): ColorParse {
+export function parseColorValue(node: CssNode, floats = false): ColorParse {
   if (node.type !== 'Function') return parseColorNode(node);
   const name = asciiLower(String(node['name']));
   const relative = ident(list(node, 'children').find((c) => c.type !== 'WhiteSpace')) === 'from';
@@ -636,10 +646,11 @@ export function parseColorValue(node: CssNode): ColorParse {
   if ((p.relative || p.mix) && (color.space === 'rgb' || color.space === 'hsl' || color.space === 'hwb')) color.convert('srgb', color.space !== 'rgb');
   if (!color.finite()) return { ok: false, reason: 'the colour has an infinite or NaN channel, which Dragon does not carry (COL4)' };
   // Probed on Chrome 145: a translucent colour outside the sRGB gamut blends before it clamps, so its 8-bit colour paints differently.
-  if (color.alpha < 1 && color.alpha > 0 && color.toSrgb().some((v) => v < 0 || v > 1)) {
+  // floats: the caller paints from model's floats (a gradient stop), not the 8-bit colour.
+  if (!floats && color.alpha < 1 && color.alpha > 0 && color.toSrgb().some((v) => v < 0 || v > 1)) {
     return { ok: false, reason: `${color.serialize()} is translucent and outside the sRGB gamut; Chrome blends it before clamping, which an 8-bit colour cannot reproduce (COL4)` };
   }
-  const value = { ok: true, kind: 'rgba', value: color.paintChannels(), syntax: syntaxOf(node, p), css: color.serialize(), web: color.serialize(9) } as const;
+  const value = { ok: true, kind: 'rgba', value: color.paintChannels(), syntax: syntaxOf(node, p), css: color.serialize(), web: color.serialize(9), model: color.model() } as const;
   if (!isLegacySpace(color.space) || color.none.some((n) => n) || color.alphaNone) return { ...value, oklab: true };
   return fractionalSrgb(color) ? { ...value, fractional: true } : value;
 }

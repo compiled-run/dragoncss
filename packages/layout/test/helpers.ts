@@ -109,6 +109,6 @@ export function ahemFont(size: number): FontSpec {
 }
 
 /** The environment inputs of a case at a viewport: every viewport unit reads it, no safe area, and a 16px root font size. */
-export function neutralEnvironment(viewport: Viewport): { readonly viewportUnits: ViewportUnitSizes; readonly safeArea: SafeAreaInsets; readonly rootFontSize: number } {
-  return { viewportUnits: { small: viewport, large: viewport, dynamic: viewport }, safeArea: { top: 0, right: 0, bottom: 0, left: 0 }, rootFontSize: 16 };
+export function neutralEnvironment(viewport: Viewport): { readonly viewportUnits: ViewportUnitSizes; readonly safeArea: SafeAreaInsets; readonly titlebarArea: null; readonly rootFontSize: number } {
+  return { viewportUnits: { small: viewport, large: viewport, dynamic: viewport }, safeArea: { top: 0, right: 0, bottom: 0, left: 0 }, titlebarArea: null, rootFontSize: 16 };
 }

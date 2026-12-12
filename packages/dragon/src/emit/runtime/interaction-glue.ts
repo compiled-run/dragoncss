@@ -215,6 +215,11 @@ public final class DragonInteractionMount {
   /// The views on screen.
   public var tree: DragonTree { shown }
 
+  /// env(titlebar-area-*): the host's titlebar area in CSS px from the stage's top left, or nil for none; renders again when it changed.
+  public func setTitlebarArea(_ t: TitlebarArea?) {
+    if machine.setTitlebarArea(t) { render() }
+  }
+
   /// Takes the root, and with it the views, off the stage.
   public func unmount() {
     machine.onChange = nil
@@ -253,6 +258,7 @@ import android.view.MotionEvent
 import android.view.ViewGroup
 import android.widget.FrameLayout
 import dev.dragon.layout.TextMeasurer
+import dev.dragon.layout.TitlebarArea
 
 /** Where a script's pointer steps go: the machine's entry points (DragonMachinePointer), or real MotionEvents dispatched on the mount's root. */
 interface DragonPointerInput {
@@ -355,6 +361,11 @@ class DragonInteractionMount(val machine: DragonInteractionMachine, stage: ViewG
     probe = DragonSafeAreaProbe(stage, this) { m -> if (m.machine.setSafeArea(dragonSafeArea(stage, m.scale))) m.render() }
     render()
     machine.onChange = { render() }
+  }
+
+  /** env(titlebar-area-*): the host's titlebar area in CSS px from the stage's top left, or null for none; renders again when it changed. */
+  fun setTitlebarArea(t: TitlebarArea?) {
+    if (machine.setTitlebarArea(t)) render()
   }
 
   /** Takes the root, and with it the views, off the stage. */

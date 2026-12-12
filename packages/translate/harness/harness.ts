@@ -70,6 +70,8 @@ import type {
   Px,
   SafeAreaSide,
   SizeValue,
+  TitlebarArea,
+  TitlebarAreaName,
   TextAlign,
   TextOverflow,
   TextWrapStyle,
@@ -170,7 +172,7 @@ import { cubicBezier, easingFromSpec, froundOf, LINEAR, solveBezier } from '../.
 import type { TransformOrigin } from '../../layout/src/paint-transform.ts';
 import { mapPoint, paintTransformMatrix, resolveTransformOrigin, transformAboutPoint, transformFunctionsMatrix } from '../../layout/src/paint-transform.ts';
 import type { AnimatedValue, LegacyColor, LengthValue, Matrix2D, TransformFn, TransformOp, Trig, ValueRange } from '../../layout/src/rt-interpolate.ts';
-import { interpolateValue, serializeValue } from '../../layout/src/rt-interpolate.ts';
+import { endpointColor, interpolateValue, serializeValue } from '../../layout/src/rt-interpolate.ts';
 import type { RuleKeyframe } from '../../layout/src/rt-keyframes.ts';
 import { groupFromRule, sampleKeyframeEffect } from '../../layout/src/rt-keyframes.ts';
 import type { EffectTimingSpec, FillMode, PlaybackDirection, SecondsTiming } from '../../layout/src/rt-timing.ts';
@@ -185,8 +187,8 @@ import type { AnimationTable, AnimatorFaults, AnimatorState, AnimTables, BaseTab
 import { animationEvents, animatorAdvance, animatorBusy, animatorEvent, animatorFrame, animatorStart, frameColors, frameTransforms } from '../../layout/src/rt-animator.ts';
 import type { ForcedKind, InteractionFaults, InteractionPointer, InteractionTables } from '../../layout/src/rt-interaction.ts';
 import { activeMatches, checkInteractionTables, focusMatch, focusVisibleMatch, forcePseudo, hoverExitStarted, hoverMatches, interactionCombo, interactionFrame, interactionStart, interactionState, keyboardFocused, keyPressed, layoutChanged, mousePressed, mouseReleased, pointerExited, pointerMoved, remapPointer, touchCancelled, touchPressed, touchReleased } from '../../layout/src/rt-interaction.ts';
-import type { BackgroundLayer, BackgroundPaint, BoxKeyword, CssStop, GradientImage, LayerGeometry, LengthPct, RepeatKeyword, SizeComponent, StopColor } from '../../layout/src/paint-gradient.ts';
-import { backgroundRow, fma64, gradientDesc, gradientFaults, hypotF32, planBackground, sqrtF64 } from '../../layout/src/paint-gradient.ts';
+import type { BackgroundLayer, BackgroundPaint, BoxKeyword, CssStop, GradientImage, LayerGeometry, LengthPct, RepeatKeyword, SizeComponent, StopColor, StopFloats } from '../../layout/src/paint-gradient.ts';
+import { backgroundRow, cbrtF32, decodeSrgb, encodeSrgb, fma64, gradientDesc, gradientFaults, hypotF32, planBackground, sqrtF64 } from '../../layout/src/paint-gradient.ts';
 import type { BandAtom, BandComparison, BandEnvironment, BandFaults, BandFeature, BandKeyword, BandOp, BandTable } from '../../layout/src/rt-band.ts';
 import { androidPointerReadings, bandAtPx, mediaSize } from '../../layout/src/rt-band.ts';
 import { bitsHex, fromCodePoints, hexBits, scanJson } from './host.ts';
@@ -622,6 +624,10 @@ function calcExpr(v: JsonValue, path: string): CalcExpr {
     const o = obj(v, ['kind', 'value', 'side'], path);
     return { kind: 'env', value: numField(o, 'value', path), side: safeAreaSide(field(o, 'side', path), `${path}.side`) };
   }
+  if (k === 'titlebar-area') {
+    const o = obj(v, ['kind', 'value', 'name', 'fallback'], path);
+    return { kind: 'titlebar-area', value: numField(o, 'value', path), name: titlebarAreaName(field(o, 'name', path), `${path}.name`), fallback: numField(o, 'fallback', path) };
+  }
   if (k === 'font-percent') {
     const o = obj(v, ['kind', 'value', 'parent'], path);
     return { kind: 'font-percent', value: numField(o, 'value', path), parent: calcExpr(field(o, 'parent', path), `${path}.parent`) };
@@ -668,6 +674,22 @@ function viewportSize(v: JsonValue, path: string): ViewportSize {
   if (a === 'small') return 'small';
   if (a === 'large') return 'large';
   return 'dynamic';
+}
+
+function titlebarAreaName(v: JsonValue, path: string): TitlebarAreaName {
+  const a = lit(v, ['x', 'y', 'width', 'height'], path);
+  if (a === 'x') return 'x';
+  if (a === 'y') return 'y';
+  if (a === 'width') return 'width';
+  return 'height';
+}
+
+/** An optional "titlebarArea" key of o: {x, y, width, height} in CSS px, or null when the key is absent or null. */
+function titlebarAreaOf(o: JsonObj, path: string): TitlebarArea | null {
+  const v = o.values.get('titlebarArea');
+  if (v === undefined || v.kind === 'null') return null;
+  const a = obj(v, ['x', 'y', 'width', 'height'], `${path}.titlebarArea`);
+  return { x: numField(a, 'x', `${path}.titlebarArea`), y: numField(a, 'y', `${path}.titlebarArea`), width: numField(a, 'width', `${path}.titlebarArea`), height: numField(a, 'height', `${path}.titlebarArea`) };
 }
 
 function safeAreaSide(v: JsonValue, path: string): SafeAreaSide {
@@ -1430,7 +1452,9 @@ function decodeViewport(v: JsonValue, path: string): Viewport {
 }
 
 function decodeInput(v: JsonValue): LayoutInput {
-  const o = obj(v, ['viewport', 'devicePixelRatio', 'viewportUnits', 'safeArea', 'rootFontSize', 'root'], '$');
+  const keys: string[] = ['viewport', 'devicePixelRatio', 'viewportUnits', 'safeArea', 'rootFontSize', 'root'];
+  if (v.kind === 'obj' && v.values.has('titlebarArea')) keys.push('titlebarArea');
+  const o = obj(v, keys, '$');
   const units = obj(field(o, 'viewportUnits', '$'), ['small', 'large', 'dynamic'], '$.viewportUnits');
   const safe = obj(field(o, 'safeArea', '$'), ['top', 'right', 'bottom', 'left'], '$.safeArea');
   const root = field(o, 'root', '$');
@@ -1444,6 +1468,7 @@ function decodeInput(v: JsonValue): LayoutInput {
       dynamic: decodeViewport(field(units, 'dynamic', '$.viewportUnits'), '$.viewportUnits.dynamic'),
     },
     safeArea: { top: numField(safe, 'top', '$.safeArea'), right: numField(safe, 'right', '$.safeArea'), bottom: numField(safe, 'bottom', '$.safeArea'), left: numField(safe, 'left', '$.safeArea') },
+    titlebarArea: titlebarAreaOf(o, '$'),
     rootFontSize: numField(o, 'rootFontSize', '$'),
     root: decodeBox(root, '$.root', null),
   };
@@ -1454,7 +1479,7 @@ const FAULT_KEYS: readonly string[] = [
   'staticPosLtr', 'relativeShiftsFlow', 'metricHalfUp', 'untruncatedFontSize', 'halfLeadingSpec', 'minMaxEndMarginSpec',
   'wrapReverseBaselineSpec', 'initialLineWidthZoomed', 'calcPercentPlainOrder', 'calcDoubleEval', 'calcNoNonNegClamp',
   'calcPercentIndefiniteAsLength', 'clampMaxWins', 'divideDirect', 'calcLeafUnzoomed', 'viewportUnitsUnceiled', 'lhUnsnapped',
-  'exUntruncatedFontSize', 'rootFontSizeIgnored', 'safeAreaIgnored', 'lhNormalUnrounded', 'viewportSizeKindIgnored', 'minimumFontSizeIgnored',
+  'exUntruncatedFontSize', 'rootFontSizeIgnored', 'safeAreaIgnored', 'titlebarAreaIgnored', 'lhNormalUnrounded', 'viewportSizeKindIgnored', 'minimumFontSizeIgnored',
   'spaceOnlyBreaks', 'fitWithoutEpsilon', 'breakAfterSolidus', 'noHyphenDigitBreak', 'lineHeightIgnoresInlineBoxes',
   'halfLeadingUnflooredPerBox', 'brIgnored', 'breakAtBoxBoundary', 'fragmentFromLineTop',
   'advanceNot16_16', 'doubleAccumulation', 'noReshapeAtBreak', 'kerningDropped', 'wholePixelPositions', 'softHyphenWidthMissing',
@@ -1500,6 +1525,7 @@ function decodeFaults(v: JsonValue): EngineFaults {
     exUntruncatedFontSize: b('exUntruncatedFontSize'),
     rootFontSizeIgnored: b('rootFontSizeIgnored'),
     safeAreaIgnored: b('safeAreaIgnored'),
+    titlebarAreaIgnored: b('titlebarAreaIgnored'),
     lhNormalUnrounded: b('lhNormalUnrounded'),
     viewportSizeKindIgnored: b('viewportSizeKindIgnored'),
     minimumFontSizeIgnored: b('minimumFontSizeIgnored'),
@@ -2370,7 +2396,7 @@ function gradStop(v: JsonValue, path: string): CssStop {
   return { color: gradColor(field(o, 'color', path), `${path}.color`), unit: lit(field(o, 'unit', path), ['auto', 'percent', 'px'], `${path}.unit`) as 'auto' | 'percent' | 'px', value: numField(o, 'value', path) };
 }
 
-const GRADIENT_KEYS: readonly string[] = ['radial', 'repeating', 'direction', 'angleDeg', 'slope', 'sideX', 'sideY', 'circle', 'extent', 'radiusX', 'radiusY', 'centerX', 'centerY', 'stops'];
+const GRADIENT_KEYS: readonly string[] = ['radial', 'repeating', 'direction', 'angleDeg', 'slope', 'sideX', 'sideY', 'circle', 'extent', 'radiusX', 'radiusY', 'centerX', 'centerY', 'stops', 'oklab', 'stopColors'];
 
 function gradImage(v: JsonValue, path: string): GradientImage {
   const o = obj(v, GRADIENT_KEYS, path);
@@ -2379,6 +2405,12 @@ function gradImage(v: JsonValue, path: string): GradientImage {
     stops.push(gradStop(s, `${path}.stops[${i}]`));
   });
   if (stops.length < 2) fail(`${path}.stops: a gradient has at least two stops`);
+  const stopColors: StopFloats[] = [];
+  arr(field(o, 'stopColors', path), `${path}.stopColors`).forEach((c, i) => {
+    const q4 = obj(c, ['r', 'g', 'b', 'a'], `${path}.stopColors[${i}]`);
+    stopColors.push({ r: numField(q4, 'r', path), g: numField(q4, 'g', path), b: numField(q4, 'b', path), a: numField(q4, 'a', path) });
+  });
+  if (stopColors.length !== 0 && stopColors.length !== stops.length) fail(`${path}.stopColors: one per stop, or none`);
   return {
     radial: bool(field(o, 'radial', path), `${path}.radial`),
     repeating: bool(field(o, 'repeating', path), `${path}.repeating`),
@@ -2394,6 +2426,8 @@ function gradImage(v: JsonValue, path: string): GradientImage {
     centerX: gradLength(field(o, 'centerX', path), `${path}.centerX`),
     centerY: gradLength(field(o, 'centerY', path), `${path}.centerY`),
     stops,
+    oklab: bool(field(o, 'oklab', path), `${path}.oklab`),
+    stopColors,
   };
 }
 
@@ -2464,6 +2498,12 @@ function gradientResult(name: string, a: readonly JsonValue[]): string | null {
       return `["ok",${h(hypotF32(arg(a, 1), arg(a, 2)))}]`;
     case 'paint:gradient:fma64':
       return `["ok",${h(fma64(arg(a, 1), arg(a, 2), arg(a, 3)))}]`;
+    case 'paint:gradient:cbrtF32':
+      return `["ok",${h(cbrtF32(arg(a, 1)))}]`;
+    case 'paint:gradient:decodeSrgb':
+      return `["ok",${h(decodeSrgb(arg(a, 1)))}]`;
+    case 'paint:gradient:encodeSrgb':
+      return `["ok",${h(encodeSrgb(arg(a, 1)))}]`;
     case 'paint:gradient:gradientDesc': {
       const d = gradientDesc(gradImage(item(a, 1, '$'), '$[1]'), arg(a, 2), arg(a, 3), arg(a, 4));
       let out = `["ok",${d.modelled ? 'true' : 'false'},${h(d.p0x)},${h(d.p0y)},${h(d.p1x)},${h(d.p1y)},${h(d.r0)},${h(d.r1)},${h(d.aspect)},[`;
@@ -2811,8 +2851,9 @@ function rtLength(v: JsonValue, path: string): LengthValue {
 
 function rtColor(v: JsonValue, path: string): LegacyColor {
   const a = arr(v, path);
-  if (a.length !== 4) return fail(`${path}: expected [r, g, b, alpha]`);
-  return { r: rtFinite(a, 0, path), g: rtFinite(a, 1, path), b: rtFinite(a, 2, path), alpha: rtFinite(a, 3, path) };
+  if (a.length === 8) return endpointColor(rtFinite(a, 0, path), rtFinite(a, 1, path), rtFinite(a, 2, path), rtFinite(a, 3, path), rtFinite(a, 4, path) === 1, rtFinite(a, 5, path), rtFinite(a, 6, path), rtFinite(a, 7, path), '');
+  if (a.length !== 4) return fail(`${path}: expected [r, g, b, alpha] or [r, g, b, alpha, oklab, L, a, b]`);
+  return { r: rtFinite(a, 0, path), g: rtFinite(a, 1, path), b: rtFinite(a, 2, path), alpha: rtFinite(a, 3, path), oklab: false, known: false, okL: 0, okA: 0, okB: 0, css: '' };
 }
 
 function rtTransformFn(v: JsonValue, path: string): TransformFn {
@@ -2937,7 +2978,7 @@ function rtSeconds(v: JsonValue, path: string): SecondsTiming {
 }
 
 /** The value a block that does not set the property carries; groupFromRule never reads it. */
-const RT_UNSET: AnimatedValue = { kind: 'opacity', number: 0, length: { kind: 'px', px: 0, percent: 0 }, color: { r: 0, g: 0, b: 0, alpha: 0 }, ops: [] };
+const RT_UNSET: AnimatedValue = { kind: 'opacity', number: 0, length: { kind: 'px', px: 0, percent: 0 }, color: { r: 0, g: 0, b: 0, alpha: 0, oklab: false, known: false, okL: 0, okA: 0, okB: 0, css: '' }, ops: [] };
 
 /** An @keyframes rule's blocks [[offset, easing or null, value or null], ...]. */
 function rtRule(v: JsonValue, path: string): RuleKeyframe[] {
@@ -3163,8 +3204,8 @@ function anOp(v: JsonValue, path: string): TransformOp {
 }
 
 function anValue(v: JsonValue, path: string): ValueCode {
-  const o = obj(v, ['kind', 'r', 'g', 'b', 'alpha', 'px', 'percent', 'calc', 'ops'], path);
-  return { kind: anValueKind(field(o, 'kind', path), `${path}.kind`), r: numField(o, 'r', path), g: numField(o, 'g', path), b: numField(o, 'b', path), alpha: numField(o, 'alpha', path), px: numField(o, 'px', path), percent: numField(o, 'percent', path), calc: bool(field(o, 'calc', path), `${path}.calc`), ops: arr(field(o, 'ops', path), `${path}.ops`).map((x, i): TransformOp => anOp(x, `${path}.ops[${i}]`)) };
+  const o = obj(v, ['kind', 'r', 'g', 'b', 'alpha', 'oklab', 'okL', 'okA', 'okB', 'css', 'px', 'percent', 'calc', 'ops'], path);
+  return { kind: anValueKind(field(o, 'kind', path), `${path}.kind`), r: numField(o, 'r', path), g: numField(o, 'g', path), b: numField(o, 'b', path), alpha: numField(o, 'alpha', path), oklab: bool(field(o, 'oklab', path), `${path}.oklab`), okL: numField(o, 'okL', path), okA: numField(o, 'okA', path), okB: numField(o, 'okB', path), css: str(field(o, 'css', path), `${path}.css`), px: numField(o, 'px', path), percent: numField(o, 'percent', path), calc: bool(field(o, 'calc', path), `${path}.calc`), ops: arr(field(o, 'ops', path), `${path}.ops`).map((x, i): TransformOp => anOp(x, `${path}.ops[${i}]`)) };
 }
 
 function anMode(v: JsonValue, path: string): ListingMode {
@@ -4413,7 +4454,8 @@ export function checkMarklessPlan(line: string): string {
 }
 
 /**
- * One Markless layout: {"assignment", "dpr", "viewport": {width, height}, "safeArea": {top, right, bottom, left}, "plan"}. The
+ * One Markless layout: {"assignment", "dpr", "viewport": {width, height}, "safeArea": {top, right, bottom, left}, "plan"}, and
+ * optionally "titlebarArea": {x, y, width, height} (absent or null: none, so env(titlebar-area-*) takes its fallback). The
  * result is ["ok", pageScroll, nodes] with every number as its bit pattern: pageScroll [minX, maxX, minY, maxY] or ["undecided",
  * nodeId, detail]; per box and text node [id, [x, y, width, height] relative to its parent, borderWidths [top, right, bottom,
  * left] or null, lines or null, borderOps or null, scrollRange or null]; on a slotted page ("slots" given), then the slot
@@ -4432,6 +4474,7 @@ export function runMarklessLayout(line: string): string {
 /** The keys of a runMarklessLayout line. */
 function layoutObj(parsed: JsonValue): JsonObj {
   const keys: string[] = ['assignment', 'dpr', 'viewport', 'safeArea', 'plan'];
+  if (parsed.kind === 'obj' && parsed.values.has('titlebarArea')) keys.push('titlebarArea');
   if (parsed.kind === 'obj' && parsed.values.has('slots')) keys.push('slots');
   if (parsed.kind === 'obj' && parsed.values.has('sticky')) keys.push('sticky');
   if (parsed.kind === 'obj' && parsed.values.has('textAreas')) keys.push('textAreas');
@@ -4770,7 +4813,7 @@ function marklessAnimation(o: JsonObj): string {
       for (let gi = 1; gi < tuple.length; gi++) entries.push(item(tuple, gi, at));
       v = groupedVariant(plan, planAssignment(plan, num(item(tuple, 0, at), at)), { kind: 'arr', items: entries }, null);
     }
-    inputs.push(resolvedInput({ viewport: viewport, devicePixelRatio: 1, viewportUnits: { small: viewport, large: viewport, dynamic: viewport }, safeArea: { top: 0, right: 0, bottom: 0, left: 0 }, rootFontSize: v.rootFontSize, root: v.root }, measurer, NO_ENGINE_FAULTS));
+    inputs.push(resolvedInput({ viewport: viewport, devicePixelRatio: 1, viewportUnits: { small: viewport, large: viewport, dynamic: viewport }, safeArea: { top: 0, right: 0, bottom: 0, left: 0 }, titlebarArea: null, rootFontSize: v.rootFontSize, root: v.root }, measurer, NO_ENGINE_FAULTS));
   }
   const initial = numField(o, 'initial', '$');
   if (!Number.isInteger(initial) || initial < 0 || initial >= count) fail(`$.initial: ${initial} is not an assignment`);
@@ -5011,7 +5054,9 @@ function densityMeasurer(plan: JsonObj, dpr: number, live: GlyphShaper | null, s
 /** The layouts the session keeps for this measurer and environment. */
 function sessionLayouts(session: MarklessSession, live: GlyphShaper | null, input: LayoutInput): KeptLayouts {
   const s = input.safeArea;
-  const key = `${measurerKey(input.devicePixelRatio, live)} ${h(input.viewport.width)} ${h(input.viewport.height)} ${h(s.top)} ${h(s.right)} ${h(s.bottom)} ${h(s.left)} ${h(input.rootFontSize)}`;
+  const t = input.titlebarArea;
+  const titlebar = t === null ? 'none' : `${h(t.x)} ${h(t.y)} ${h(t.width)} ${h(t.height)}`;
+  const key = `${measurerKey(input.devicePixelRatio, live)} ${h(input.viewport.width)} ${h(input.viewport.height)} ${h(s.top)} ${h(s.right)} ${h(s.bottom)} ${h(s.left)} ${titlebar} ${h(input.rootFontSize)}`;
   const had = session.layouts.get(key);
   if (had !== undefined) return had;
   // A window resized goes through a new viewport each step: past the bound, each one's layouts go, and what they share stays.
@@ -5031,6 +5076,7 @@ function sessionLayouts(session: MarklessSession, live: GlyphShaper | null, inpu
 /** The keys of a runMarklessRowsLayout line. */
 function rowsLayoutObj(parsed: JsonValue): JsonObj {
   const keys: string[] = ['assignment', 'dpr', 'viewport', 'safeArea', 'plan', 'rows'];
+  if (parsed.kind === 'obj' && parsed.values.has('titlebarArea')) keys.push('titlebarArea');
   if (parsed.kind === 'obj' && parsed.values.has('slots')) keys.push('slots');
   if (parsed.kind === 'obj' && parsed.values.has('texts')) keys.push('texts');
   if (parsed.kind === 'obj' && parsed.values.has('sticky')) keys.push('sticky');
@@ -5635,6 +5681,7 @@ function marklessLayout(o: JsonObj, live: GlyphShaper | null, session: MarklessS
       devicePixelRatio: dpr,
       viewportUnits: { small: viewport, large: viewport, dynamic: viewport },
       safeArea: { top: numField(safe, 'top', '$.safeArea'), right: numField(safe, 'right', '$.safeArea'), bottom: numField(safe, 'bottom', '$.safeArea'), left: numField(safe, 'left', '$.safeArea') },
+      titlebarArea: titlebarAreaOf(o, '$'),
       rootFontSize: variant.rootFontSize,
       root: variant.root,
     };
@@ -5643,6 +5690,7 @@ function marklessLayout(o: JsonObj, live: GlyphShaper | null, session: MarklessS
       devicePixelRatio: dpr,
       viewportUnits: { small: viewport, large: viewport, dynamic: viewport },
       safeArea: { top: numField(safe, 'top', '$.safeArea'), right: numField(safe, 'right', '$.safeArea'), bottom: numField(safe, 'bottom', '$.safeArea'), left: numField(safe, 'left', '$.safeArea') },
+      titlebarArea: titlebarAreaOf(o, '$'),
       rootFontSize: variant.rootFontSize,
       root: hasNaturals ? withFollowedNaturals(variant.root, given) : variant.root,
     };

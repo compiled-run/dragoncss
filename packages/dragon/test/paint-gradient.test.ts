@@ -7,7 +7,7 @@ import { parse } from 'css-tree';
 import type { CssNode } from 'css-tree';
 import { describe, expect, it } from 'vitest';
 import type { BoxWidths, ElementLayer, LayerGeometrySpec } from '../src/analysis/paint-values/gradient.ts';
-import { colourClipRefusal, commaItems, elementLayers, GRADIENT_VALUES, gradient, imageItem, linearSlope, obscuresOf, position, positionAxisItem, repeatItem, tilingRefusal, transformsSubtree, translucencyRefusal, valueItems } from '../src/analysis/paint-values/gradient.ts';
+import { colourClipRefusal, commaItems, effectiveInterpolation, elementLayers, GRADIENT_VALUES, gradient, imageItem, linearSlope, obscuresOf, position, positionAxisItem, repeatItem, tilingRefusal, transformsSubtree, translucencyRefusal, valueItems } from '../src/analysis/paint-values/gradient.ts';
 import type { Diagnostic } from '../src/types.ts';
 import type { CssValue } from '../src/css/values.ts';
 import { emitNativeSupport, SUPPORT_PLANTS } from '../src/emit/native-support.ts';
@@ -73,9 +73,31 @@ describe('gradient syntax (css-images-3 §3)', () => {
     expect(ok(imageItem(tokens('URL("a b.png")')))).toEqual({ kind: 'url', url: 'a b.png' });
     expect(ok(imageItem(tokens("url('data:image/png;base64,AAAA')")))).toEqual({ kind: 'url', url: 'data:image/png;base64,AAAA' });
   });
+  it("reads every interpolation method Chrome 145 parses, before or after the direction or shape, and refuses any other", () => {
+    const g = (v: string) => { const i = ok(imageItem(tokens(v))); return i.kind === 'gradient' ? i.gradient : null; };
+    expect(g('linear-gradient(to right in oklab, red, blue)')).toMatchObject({ interpolation: 'oklab', direction: 'side', sideX: 'right' });
+    expect(g('linear-gradient(in oklab to right, red, blue)')).toMatchObject({ interpolation: 'oklab', direction: 'side', sideX: 'right' });
+    expect(g('linear-gradient(45deg in oklab, red, blue)')).toMatchObject({ interpolation: 'oklab', direction: 'angle', angleDeg: 45 });
+    expect(g('linear-gradient(in OKLab, red, blue)')).toMatchObject({ interpolation: 'oklab', direction: 'default', stops: [{ unit: 'auto' }, { unit: 'auto' }] });
+    expect(g('radial-gradient(circle in oklab, red, blue)')).toMatchObject({ interpolation: 'oklab', radial: true, circle: true });
+    expect(g('linear-gradient(in lab, red, red)')).toMatchObject({ interpolation: 'lab' });
+    expect(g('linear-gradient(to right in oklch longer hue, red, blue)')).toMatchObject({ interpolation: 'oklch longer hue', sideX: 'right' });
+    expect(g('linear-gradient(red, blue)')).toMatchObject({ interpolation: null });
+    for (const v of ['linear-gradient(in rec2100-linear, red, blue)', 'linear-gradient(in lab longer hue, red, blue)', 'linear-gradient(in oklch longer, red, blue)', 'radial-gradient(circle in oklab at center, red, blue)', 'linear-gradient(red in oklab, blue)', 'linear-gradient(in oklab red, blue)', 'radial-gradient(#f0f 10% in oklab, #0ff)', 'linear-gradient(red in lab, blue)']) expect(reason(imageItem(tokens(v))), v).toContain('BG2b');
+  });
+  it("keeps a COL4 stop colour's exact parts, and interpolates a gradient holding one in oklab by default, as Chrome does", () => {
+    const g = (v: string) => { const i = ok(imageItem(tokens(v))); if (i.kind !== 'gradient') throw new Error(v); return i.gradient; };
+    const palette = g('linear-gradient(to right, oklch(62.3% 0.214 259.815 / 0.5), #fff)');
+    expect(palette.stops[0]?.color).toMatchObject({ kind: 'rgba', oklab: true, model: { space: 'oklch', alpha: 0.5 } });
+    expect([palette.interpolation, effectiveInterpolation(palette)]).toEqual([null, 'oklab']);
+    expect(effectiveInterpolation(g('linear-gradient(red, color-mix(in oklab, #fff 0%, transparent))'))).toBe('oklab');
+    expect(effectiveInterpolation(g('linear-gradient(red, rgb(0 0 255))'))).toBeNull();
+    expect(effectiveInterpolation(g('linear-gradient(in lab, oklch(70% 0.1 200), red)'))).toBe('lab');
+    for (const v of ['linear-gradient(rgb(none 0 0), red)', 'linear-gradient(hwb(none 0% 0%), red)', 'linear-gradient(oklch(70% 0.1 none), red)', 'linear-gradient(oklch(70% 0.1 200 / none), red)']) expect(reason(imageItem(tokens(v))), v).toContain('neighbouring stop');
+  });
   it('refuses what Dragon does not draw on any target, naming the package that lifts it', () => {
     expect(reason(imageItem(tokens('conic-gradient(red, blue)')))).toContain('BG2-c');
-    expect(reason(imageItem(tokens('linear-gradient(in oklab, red, blue)')))).toContain('BG2b');
+    expect(reason(imageItem(tokens('linear-gradient(in rec2100-linear, red, blue)')))).toContain('BG2b');
     expect(reason(imageItem(tokens('linear-gradient(red, 30%, blue)')))).toContain('BG2b');
     expect(reason(imageItem(tokens('linear-gradient(red 2vw, blue)')))).toContain('CALC-p');
     expect(reason(imageItem(tokens('linear-gradient(red calc(5px + 1%), blue)')))).toContain('CALC-p');
@@ -181,6 +203,23 @@ describe('the native element check (R3, R6, R8) and the targets each refusal blo
   it('compiles an opaque angled stack on the grid for every target', () => {
     expect(compile('background: linear-gradient(110deg, red, blue);')).toEqual([]);
     expect(compile('background: linear-gradient(12.34deg, red, blue), red;')).toEqual([]);
+  });
+  it('draws in oklab on every target, and refuses any other interpolation method on ios and android only (BG2b)', () => {
+    expect(compile('background: linear-gradient(110deg in oklab, red, blue);')).toEqual([]);
+    expect(compile('background: linear-gradient(110deg, oklch(62.3% 0.214 259.815 / 0.5), lab(50% 40 -20)) #fff;')).toEqual([]);
+    // A currentcolor stop that is a non-legacy colour: Chrome interpolates it in oklab from its floats, which currentcolor does not carry.
+    for (const g of ['linear-gradient(110deg, currentcolor, #fff)', 'linear-gradient(110deg in oklab, currentcolor, #fff)']) {
+      const out = compile(`color: oklch(62% 0.2 260); background: ${g};`);
+      expect(out.map((o) => o.split(' ').slice(0, 2).join(' ')), g).toEqual(['DRAGON_UNSUPPORTED_VALUE android', 'DRAGON_UNSUPPORTED_VALUE ios']);
+      expect(compile(`color: oklch(62% 0.2 260); background: ${g};`, { web: {} }), g).toEqual([]);
+    }
+    expect(compile('color: #336699; background: linear-gradient(110deg, currentcolor, #fff);')).toEqual([]);
+    for (const m of ['lab', 'srgb', 'oklch longer hue']) {
+      const out = compile(`background: linear-gradient(110deg in ${m}, red, blue);`);
+      expect(out.map((o) => o.split(' ').slice(0, 2).join(' ')), m).toEqual(['DRAGON_UNSUPPORTED_VALUE android', 'DRAGON_UNSUPPORTED_VALUE ios']);
+      expect(out[0], m).toContain(`interpolated in ${m}`);
+      expect(compile(`background: linear-gradient(110deg in ${m}, red, blue);`, { web: {} }), m).toEqual([]);
+    }
   });
   it('R4: refuses on ios and android a gradient box under will-change: transform or opacity, which rasters in its own layer', () => {
     for (const wc of ['transform', 'opacity']) {

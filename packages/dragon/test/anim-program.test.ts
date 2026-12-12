@@ -31,7 +31,7 @@ function program(css: string, child?: (r: SourceRef) => TreeNode[], knownPropert
   const sources: KeyframesSource[] = [];
   const source = input.snapshot.sources[0] as { ref: SourceRef };
   const rules = parseStylesheet(css, { source: source.ref, start: 0, end: css.length }, { id: 's', owner: DOC, scope: 'document' }, 0, diagnostics, [], [], sources);
-  const analysis = analyzeAnimations({ cases, rules, allRules: rules, keyframes: parseKeyframesRules(sources, diagnostics), faults: NO_FAULTS, knownProperty }, diagnostics);
+  const analysis = analyzeAnimations({ cases, rules, allRules: rules, keyframes: parseKeyframesRules(sources, diagnostics), faults: NO_FAULTS, knownProperty, nativeTargets: ['ios', 'android'] }, diagnostics);
   expect(diagnostics).toEqual([]);
   return lowerAnimProgram(analysis, cases);
 }
@@ -67,7 +67,7 @@ describe('lowerAnimProgram', () => {
     );
     expect(p.animations.map((a) => [a.node, a.lists.map((l) => l?.map((e) => [e.name, e.paused, e.duration, e.iterations]))])).toEqual([['a', [[['k', true, 2, Infinity]], [['k', false, 2, Infinity]]]]]);
     expect(p.keyframes).toEqual([{ name: 'k', blocks: [
-      { offsets: [0], easing: null, values: [{ property: 'color', value: { kind: 'color', r: 1, g: 2, b: 3, alpha: 1 } }] },
+      { offsets: [0], easing: null, values: [{ property: 'color', value: { kind: 'color', r: 1, g: 2, b: 3, alpha: 1, oklab: false, okL: 0.0823080986738205, okA: -0.003922387957572937, okB: -0.007009029388427734, css: '' } }] },
       { offsets: [0.5], easing: expect.objectContaining({ text: 'ease-in' }), values: [{ property: 'width', value: { kind: 'length', px: 32, percent: 0, calc: false } }] },
     ] }]);
     // Every border colour computes to currentcolor here (its initial value), so each follows the animated colour.
