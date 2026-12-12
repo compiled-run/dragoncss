@@ -12,9 +12,8 @@ import { containsDescendants } from '../containment.ts';
 import { isReplacedTag } from '../elements/replaced.ts';
 import type { ResolvedElement } from '../resolve.ts';
 import { opacityOf, zIndexOf } from '../../css/properties/effects.ts';
-import { stackingOf } from '../../lower/paint/stacking.ts';
 import { stackingContextOf, stackingContextsOf } from '../text-shadow.ts';
-import { resolvedStackTree } from './stacking.ts';
+import { resolvedStacking } from './stacking.ts';
 import { elementTransform, elementWillChange, hasPerspective } from './transform.ts';
 import type { PaintCheck, PaintValueContext, PaintValues } from './types.ts';
 
@@ -139,7 +138,7 @@ function layerItemOf(el: ResolvedElement): string | null {
  */
 function transformedOverUnheld(root: ResolvedElement, propagated: ResolvedElement | null): [ResolvedElement, ResolvedElement, string][] {
   const out: [ResolvedElement, ResolvedElement, string][] = [];
-  const native = new Map(stackingOf(resolvedStackTree(root, propagated)).native.map((id, i) => [id, i]));
+  const native = new Map(resolvedStacking(root, propagated).stacking.native.map((id, i) => [id, i]));
   const paintIndex = (el: ResolvedElement): number => {
     const i = native.get(el.element.address);
     if (i === undefined) throw new Error(`${el.element.address}: a box the stacking order does not paint`);

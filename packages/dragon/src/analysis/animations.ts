@@ -32,7 +32,7 @@ import { foldedOpacity } from '../lower/paint/background.ts';
 import { stackingOf } from '../lower/paint/stacking.ts';
 import type { StackNode } from '../lower/paint/stacking.ts';
 import { propagatedFrom } from './computed-checks.ts';
-import { resolvedStackTree } from './paint-values/stacking.ts';
+import { resolvedStacking } from './paint-values/stacking.ts';
 import { elementIndividualTransforms } from './paint-values/transform.ts';
 import type { ResolvedElement } from './resolve.ts';
 import { resolvedCustoms } from './resolve.ts';
@@ -452,9 +452,9 @@ function untransformedStacking(el: ResolvedElement, root: ResolvedElement): stri
   const positioned = (e: ResolvedElement): boolean => e.children.some((c) => c.kind === 'element' && (!isStatic(c) || positioned(c)));
   if (positioned(el)) return 'a positioned descendant, whose containing block it becomes';
   // The paint order with the element a stacking context (as a transformed box is) against the static one (Appendix E).
-  const tree = resolvedStackTree(root, propagatedFrom(root));
+  const { tree, stacking } = resolvedStacking(root, propagatedFrom(root));
   const marked = (n: StackNode): StackNode => ({ ...n, transformed: n.transformed || n.id === el.element.address, children: n.children.map(marked) });
-  return stackingOf(marked(tree)).order.join() === stackingOf(tree).order.join() ? null : 'content its stacking context would paint in another order';
+  return stackingOf(marked(tree)).order.join() === stacking.order.join() ? null : 'content its stacking context would paint in another order';
 }
 
 const INLINE_ANIM_MANUAL = 'Animate a block-level element instead (display: block or inline-block on a wrapper), or remove the declaration.';

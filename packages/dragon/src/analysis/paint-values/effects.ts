@@ -27,8 +27,8 @@ import { outlineColor, paintedOutlineStyle, rounds } from './outline.ts';
 import type { PaintValues } from './types.ts';
 import type { AnimationAnalysis } from '../animations.ts';
 import { elementTransform, elementWillChange } from './transform.ts';
-import { stackingOf, transformedForStacking } from '../../lower/paint/stacking.ts';
-import { resolvedStackTree } from './stacking.ts';
+import { transformedForStacking } from '../../lower/paint/stacking.ts';
+import { resolvedStacking } from './stacking.ts';
 
 /** The fractional-opacity refusal above, on every element of a case that generates a box (display: none subtrees do not). */
 export function checkTranslucent(root: ResolvedElement, targets: readonly string[], diagnostics: Diagnostic[], reported: Set<string>): void {
@@ -293,7 +293,7 @@ export function opacityGroupPlans(root: ResolvedElement): ReadonlyMap<string, Gr
   const visible = (el: ResolvedElement): boolean => !clipsAt(el) && (keywordAt(el, 'overflow-y') ?? 'visible') === 'visible';
   const body = root.children.find((c): c is ResolvedElement => c.kind === 'element' && c.element.tag === 'body');
   const propagated = !visible(root) ? root : body !== undefined && !visible(body) ? body : null;
-  const order = stackingOf(resolvedStackTree(root, propagated)).order;
+  const order = resolvedStacking(root, propagated).stacking.order;
   const index = new Map(order.map((id, k) => [id, k]));
   const ancestors = (el: ResolvedElement): ResolvedElement[] => {
     const out: ResolvedElement[] = [];

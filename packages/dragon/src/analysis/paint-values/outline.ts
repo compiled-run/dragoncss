@@ -19,9 +19,8 @@ import type { Diagnostic } from '../../types.ts';
 import type { ResolvedValue } from '../computed.ts';
 import type { ResolvedElement } from '../resolve.ts';
 import { opacityOf, zIndexOf } from '../../css/properties/effects.ts';
-import { stackingOf } from '../../lower/paint/stacking.ts';
 import { isTopLayer } from '../top-layer.ts';
-import { resolvedStackTree } from './stacking.ts';
+import { resolvedStacking } from './stacking.ts';
 import { elementWillChange, transformsDescendants, transformWord } from './transform.ts';
 import type { PaintCheck, PaintValues } from './types.ts';
 
@@ -162,7 +161,7 @@ export function checkOutlinePlacement(root: ResolvedElement, propagated: Resolve
   walk(root, null, []);
   if (outlined.length === 0) return;
   // The stacking tree is built only for a case with a painting outline.
-  const stacking = stackingOf(resolvedStackTree(root, propagated));
+  const { stacking } = resolvedStacking(root, propagated);
   const facts = stacking.facts;
   // A layer item kept under a clip (lower/paint/stacking.ts underClip) sits in the clip's view among its flow, so it paints before its
   // layer's outlines on the device; Chrome paints it after them.

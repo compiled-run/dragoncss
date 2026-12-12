@@ -3,7 +3,7 @@
 // so it is refused on the native targets. So is a layer item deeper inside a flex or grid container whose items set order than
 // Blink sorts layers by order (lower/paint/stacking.ts unorderedItems). The web target paints both itself.
 import { opacityOf, zIndexOf } from '../../css/properties/effects.ts';
-import type { StackNode } from '../../lower/paint/stacking.ts';
+import type { Stacking, StackNode } from '../../lower/paint/stacking.ts';
 import { FLEX_OR_GRID, stackingOf, transformedForStacking, unorderedItems } from '../../lower/paint/stacking.ts';
 import { backfaceHidden } from '../../css/properties/transform-extra.ts';
 import { authored, diagnostic } from '../../diagnostics/catalogue.ts';
@@ -56,6 +56,18 @@ export function resolvedStackTree(root: ResolvedElement, propagated: ResolvedEle
   return node(root, false);
 }
 
+const STACKINGS = new WeakMap<ResolvedElement, { readonly propagated: ResolvedElement | null; readonly tree: StackNode; readonly stacking: Stacking }>();
+
+/** resolvedStackTree and its stackingOf, made once per resolved tree: an interaction state's checks read them in several passes. */
+export function resolvedStacking(root: ResolvedElement, propagated: ResolvedElement | null): { readonly tree: StackNode; readonly stacking: Stacking } {
+  const known = STACKINGS.get(root);
+  if (known !== undefined && known.propagated === propagated) return known;
+  const tree = resolvedStackTree(root, propagated);
+  const made = { propagated, tree, stacking: stackingOf(tree) };
+  STACKINGS.set(root, made);
+  return made;
+}
+
 /** Where to report a stacking refusal: the declaration that makes the box a layer item (z-index, position, opacity, transform, isolation, FX). */
 function itemOrigin(el: ResolvedElement): ReturnType<typeof authored> | ResolvedElement['element']['node']['origin'] {
   for (const p of ['z-index', 'position', 'opacity', 'transform', 'translate', 'rotate', 'scale', 'will-change', 'isolation', 'clip-path', 'backface-visibility', 'contain', 'backdrop-filter', 'mix-blend-mode'] as const) {
@@ -80,7 +92,7 @@ export function checkStackingClips(el: ResolvedElement, propagated: ResolvedElem
     for (const c of e.children) if (c.kind === 'element') walk(c);
   };
   walk(el);
-  const tree = resolvedStackTree(el, propagated);
+  const { tree, stacking } = resolvedStacking(el, propagated);
   const inlineLevel = (n: StackNode): boolean => ['inline', 'inline-block', 'inline-flex', 'inline-grid'].includes(keyword(byId.get(n.id) ?? el, 'display'));
   for (const { id, container, kind: reason } of unorderedItems(tree, (n, parent) => (!n.text && inlineLevel(n)) || FLEX_OR_GRID.includes(keyword(byId.get(parent.id) ?? el, 'display')))) {
     const at = byId.get(id);
@@ -105,7 +117,7 @@ export function checkStackingClips(el: ResolvedElement, propagated: ResolvedElem
       }));
     }
   }
-  for (const { id, clip, kind } of stackingOf(tree).clipped) {
+  for (const { id, clip, kind } of stacking.clipped) {
     const at = byId.get(id);
     if (at === undefined) throw new Error(`${id}: a clipped stacking item that is not an element`);
     for (const t of targets) {
