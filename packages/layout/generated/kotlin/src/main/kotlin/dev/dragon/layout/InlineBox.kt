@@ -21,7 +21,7 @@ fun inlineBox_isAtomicInline(node: U_ControlBox_LayoutBox_ReplacedLeaf): Boolean
   }
   // ts: packages/layout/src/inline-box.ts:30
   if (jsStrEq((node as U_ControlBox_LayoutBox).kind, "control")) {
-    return (((jsStrEq((node as ControlBox).control.kind, "text-field") || jsStrEq(((node as ControlBox).control as U_ControlKind_f2458316df6f3b3e).kind, "button-block")) || jsStrEq(((node as ControlBox).control as U_ControlKind_04205fec6e24d4a8).kind, "theme-leaf")) && jsStrEq(d, "inline-block"))
+    return (((jsStrEq((node as ControlBox).control.kind, "text-field") || jsStrEq(((node as ControlBox).control as U_ControlKind_5f66618a95747211).kind, "button-block")) || jsStrEq(((node as ControlBox).control as U_ControlKind_3079bb7b74cccfe7).kind, "theme-leaf")) && jsStrEq(d, "inline-block"))
   }
   return ((jsStrEq(d, "inline-block") || jsStrEq(d, "inline-flex")) || jsStrEq(d, "inline-grid"))
 }
@@ -107,7 +107,7 @@ fun inlineBox_controlBaseline(ctx: Ctx, box: ControlBox, frag: Frag, last: Doubl
     return (if (ctx.faults.themeLeafMarginBaseline) null else frag.height)
   }
   // ts: packages/layout/src/inline-box.ts:122
-  if (!jsStrEq((box.control as U_ControlKind_d084c13b74a53fa6).kind, "button-block")) {
+  if (!jsStrEq((box.control as U_ControlKind_5210d0ee9ecbfe95).kind, "button-block")) {
     return last
   }
   // ts: packages/layout/src/inline-box.ts:123

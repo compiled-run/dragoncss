@@ -1790,7 +1790,7 @@ const BUTTON_RESETS: readonly (readonly [Longhand, (v: CssValue, buttonText: Rgb
  * an empty inline-flex one; any other display; an absolutely positioned one (the engine's control-out-of-flow); and one whose font
  * is Chrome's UA control font (R13).
  */
-function checkButton(el: ResolvedElement, parentDisplay: string | null, targets: readonly string[], diagnostics: Diagnostic[], reported: Set<string>, ua: UaDataset): void {
+function checkButton(el: ResolvedElement, targets: readonly string[], diagnostics: Diagnostic[], reported: Set<string>, ua: UaDataset): void {
   const tag = el.element.tag;
   const address = el.element.address;
   const refuse = (v: ResolvedValue | null, what: string, message: string, manual: string, code: 'DRAGON_UNSUPPORTED_VALUE' | 'DRAGON_UNSUPPORTED_FONT' = 'DRAGON_UNSUPPORTED_VALUE'): void =>
@@ -1813,13 +1813,6 @@ function checkButton(el: ResolvedElement, parentDisplay: string | null, targets:
   }
   const position = el.props.get('position') as ResolvedValue;
   const pos = keywordOf(position);
-  // Chrome sizes a block-level flex button in block flow to its content, as it does a block one (Dragon's button-block), but
-  // the engine lays out a flex button as a plain flex container, which would stretch.
-  const width = el.props.get('width') as ResolvedValue;
-  const inBlockFlow = parentDisplay !== null && parentDisplay !== 'flex' && parentDisplay !== 'inline-flex' && parentDisplay !== 'grid' && parentDisplay !== 'inline-grid';
-  if (d === 'flex' && inBlockFlow && keywordOf(width) === 'auto') {
-    refuse(width, 'flex-width', `<${tag}> ${address} is a flex button with an auto width in block flow, which Chrome sizes to its content; Dragon lays out a flex button as a plain flex container, which would stretch`, `Set a width on <${tag}> ${address}, use display: block, or make it a flex item.`);
-  }
   if (pos === 'absolute' || pos === 'fixed') {
     refuse(position, 'position', `position: ${pos} on <${tag}> ${address} is not supported on a form control yet`, `Position a wrapper element and keep <${tag}> ${address} in its flow.`);
   }
@@ -2750,7 +2743,7 @@ export function checkComputed(root: ResolvedElement, targets: readonly string[],
     if (!here) checkInsideFieldset(el, chain, targets, diagnostics, reported);
     if (!here && isReplacedTag(el.element.tag)) checkReplaced(el, targets, diagnostics, reported);
     else if (!here && el.element.tag === 'button') {
-      checkButton(el, parentDisplay, targets, diagnostics, reported, environmentOf(root).ua);
+      checkButton(el, targets, diagnostics, reported, environmentOf(root).ua);
       checkInline(el, targets, diagnostics, reported, shapedAt, environmentOf(root).ua);
     } else if (!here && el.element.tag === 'select') {
       checkSelect(el, parentDisplay, chain, targets, diagnostics, reported, environmentOf(root).ua);

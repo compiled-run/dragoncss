@@ -264,7 +264,7 @@ export const replacedLeafSchema = obj({
 });
 
 /** A control box's facts (input.ts ControlKind); the ratio is also checked to be at most 1. */
-export const controlKindSchema = tagged({ range: { defaultInlineSize: num(0) }, 'slider-thumb': { ratio: num(0) }, 'button-block': {}, 'text-field': { size: num(1), font: fontSpecSchema, lineHeight: lineHeightSchema, avgChar: lit('ahem', 'unmeasured'), cancelButton: nullable(obj({ marginStart: num(0), marginEnd: num(0) })) }, 'text-area': { cols: num(1), rows: num(1), font: fontSpecSchema, lineHeight: lineHeightSchema, avgChar: lit('ahem', 'unmeasured'), scrollbarInline: num(0), scrollbarBlock: num(0) }, 'text-editor': {}, 'text-placeholder': {}, fieldset: {}, legend: {}, 'theme-leaf': {}, 'select-menulist': { font: fontSpecSchema, lineHeight: lineHeightSchema, arrowWidth: num(0), options: arr(textLeafSchema, 0) }, 'select-inner': {} });
+export const controlKindSchema = tagged({ range: { defaultInlineSize: num(0) }, 'slider-thumb': { ratio: num(0) }, 'button-block': {}, 'button-flex': {}, 'text-field': { size: num(1), font: fontSpecSchema, lineHeight: lineHeightSchema, avgChar: lit('ahem', 'unmeasured'), cancelButton: nullable(obj({ marginStart: num(0), marginEnd: num(0) })) }, 'text-area': { cols: num(1), rows: num(1), font: fontSpecSchema, lineHeight: lineHeightSchema, avgChar: lit('ahem', 'unmeasured'), scrollbarInline: num(0), scrollbarBlock: num(0) }, 'text-editor': {}, 'text-placeholder': {}, fieldset: {}, legend: {}, 'theme-leaf': {}, 'select-menulist': { font: fontSpecSchema, lineHeight: lineHeightSchema, arrowWidth: num(0), options: arr(textLeafSchema, 0) }, 'select-inner': {} });
 
 /** A <br> (input.ts LineBreak). */
 export const lineBreakSchema = obj({ kind: lit('br'), id: str, font: fontSpecSchema, lineHeight: lineHeightSchema });
@@ -622,8 +622,8 @@ function checkNode(value: unknown, path: string, errors: ValidationError[], ids:
   const children = childrenOf(value, path, errors);
   if (children === null) return;
   const controlKind = isControl && isRecord(value['control']) ? value['control']['kind'] : null;
-  // A fieldset, its legend and a block button hold positioned descendants as any block container does; the other controls fence theirs.
-  const fences = isControl && controlKind !== 'fieldset' && controlKind !== 'legend' && controlKind !== 'button-block';
+  // A fieldset, its legend and a block or flex button hold positioned descendants as any container does; the other controls fence theirs.
+  const fences = isControl && controlKind !== 'fieldset' && controlKind !== 'legend' && controlKind !== 'button-block' && controlKind !== 'button-flex';
   const searchField = controlKind === 'text-field' && isRecord(value['control']) && value['control']['cancelButton'] !== null;
   children.forEach((child: unknown, i: number) => checkNode(child, `${path}.children[${i}]`, errors, ids, typeof id === 'string' ? id : null, inControl || fences, searchField));
   // The rendered legend is the one first in-flow legend of its fieldset (block.ts layoutFieldset).
@@ -865,6 +865,7 @@ function checkControl(value: Record<string, unknown>, path: string, errors: Vali
   };
   if (control['kind'] === 'range' && style['display'] !== 'flex') bad('style.display', 'a range control is a flex container');
   if (control['kind'] === 'button-block' && style['display'] !== 'block' && style['display'] !== 'inline-block') bad('style.display', 'a block button control is a block container, block-level or inline-block');
+  if (control['kind'] === 'button-flex' && (style['display'] !== 'flex' || style['float'] !== 'none')) bad('style.display', 'a flex button control is a block-level flex container that does not float');
   if (control['kind'] === 'text-field' && style['display'] !== 'block' && style['display'] !== 'inline-block') bad('style.display', 'a text field is a block container, block-level or inline-block');
   if ((control['kind'] === 'text-editor' || control['kind'] === 'text-placeholder') && style['display'] !== 'block') bad('style.display', 'the parts of a text field are block containers');
   if (control['kind'] === 'text-area' && style['display'] !== 'block') bad('style.display', 'a textarea is a block container');

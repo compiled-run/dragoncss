@@ -462,7 +462,7 @@ public func environment_resolveControl(_ b: ControlBox, _ parent: Env) throws ->
 // ts: packages/layout/src/environment.ts:340
 public func environment_resolveControlOnce(_ b: ControlBox, _ parent: Env) throws -> ControlBox {
   let env: Env = try environment_atElement(parent, b.id, b.style)
-  let c: U_ControlKind_57c5cd1a1bb26daa = b.control
+  let c: U_ControlKind_866aa8f6a2bac4a8 = b.control
   let style: LayoutStyle = try environment_resolveStyle(b.style, env)
   // ts: packages/layout/src/environment.ts:344
   if (c.kind == S.s_text_field) {
@@ -493,7 +493,7 @@ public func environment_resolveControlOnce(_ b: ControlBox, _ parent: Env) throw
     return try environment_resolveText(o, env)
 })), environment_resolveStrutOf(b, env), inset)
   }
-  let control: U_ControlKind_57c5cd1a1bb26daa = try ((c.kind == S.s_range) ? (ControlKind_range(S.s_range, controls_zoomTrackLength((c as! ControlKind_range).defaultInlineSize, env.zoom)) as U_ControlKind_57c5cd1a1bb26daa) : (c as U_ControlKind_57c5cd1a1bb26daa))
+  let control: U_ControlKind_866aa8f6a2bac4a8 = try ((c.kind == S.s_range) ? (ControlKind_range(S.s_range, controls_zoomTrackLength((c as! ControlKind_range).defaultInlineSize, env.zoom)) as U_ControlKind_866aa8f6a2bac4a8) : (c as U_ControlKind_866aa8f6a2bac4a8))
   return try ControlBox(S.s_control, b.id, b.boxType, style, control, environment_resolveStrutOf(b, env), environment_resolveChildren(b.children, env))
 }
 
@@ -618,7 +618,7 @@ public func environment_resolveSpacing(_ property: JsString, _ e: U_4133948d6cf9
   }
   // ts: packages/layout/src/environment.ts:486
   if try calc_calcHasPercent(e) {
-    try unsupported_unsupported(property, env.node, ((property == S.s_letter_spacing) ? S.s763 : S.s762), jsConcat(S.s601, property, S.s173, env.node, S.s9))
+    try unsupported_unsupported(property, env.node, ((property == S.s_letter_spacing) ? S.s764 : S.s763), jsConcat(S.s601, property, S.s173, env.node, S.s9))
   }
   return try Px(S.s_px, units_cssLengthFixed(environment_lengthDouble(LengthCalc(S.s_calc, e, S.s_all), env)))
 }
@@ -1017,7 +1017,7 @@ public func environment_fontLengths(_ font: FontSpec, _ env: Env) throws -> Font
 public func environment_refuseUnknownFace(_ m: TextMeasurer, _ font: FontSpec, _ env: Env) throws -> Void {
   // ts: packages/layout/src/environment.ts:773
   if try (!m.hasFace(font.family)) {
-    try unsupported_unsupported(S.s_text_glyph, env.node, S.s736, jsConcat(env.node, S.s164, font.family, S.s254))
+    try unsupported_unsupported(S.s_text_glyph, env.node, S.s737, jsConcat(env.node, S.s164, font.family, S.s254))
   }
 }
 
@@ -1997,7 +1997,7 @@ public func environment_textDependencies(_ b: U_ControlBox_LayoutBox, _ out: Dep
 }
 
 // ts: packages/layout/src/environment.ts:1374
-public func environment_controlTextDependencies(_ c: U_ControlKind_57c5cd1a1bb26daa, _ out: DependencyFlags) throws -> Void {
+public func environment_controlTextDependencies(_ c: U_ControlKind_866aa8f6a2bac4a8, _ out: DependencyFlags) throws -> Void {
   // ts: packages/layout/src/environment.ts:1375
   if ((c.kind == S.s_text_field) || (c.kind == S.s_text_area)) {
     try environment_calcDependencies(c.shared_font.specifiedSize, out)

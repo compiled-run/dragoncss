@@ -193,7 +193,7 @@ public func position_blockInset(_ box: U_ControlBox_LayoutBox_ReplacedLeaf, _ v:
   }
   // ts: packages/layout/src/position.ts:91
   if (basis.kind == S.s_flex_dependent) {
-    try unsupported_unsupported(S.s_percent_height_flex, box.shared_id, S.s734, S.s1084)
+    try unsupported_unsupported(S.s_percent_height_flex, box.shared_id, S.s735, S.s1085)
   }
   return try box_resolveLengthOrNull(v, nil, faults)
 }
@@ -317,11 +317,11 @@ public func position_layoutAbsolute(_ ctx: Ctx, _ box: LayoutBox, _ cb: Containi
   }
   // ts: packages/layout/src/position.ts:234
   if try (ratio_hasAspectRatio(s, ctx.faults) && (sizeKeyword(s.width.kind) || sizeKeyword(s.height.kind))) {
-    try unsupported_unsupported(S.s_intrinsic_size_keyword, box.id, S.s752, jsConcat(S.s641, box.id))
+    try unsupported_unsupported(S.s_intrinsic_size_keyword, box.id, S.s753, jsConcat(S.s641, box.id))
   }
   // ts: packages/layout/src/position.ts:235
   if (s.height.kind == S.s_stretch) {
-    try unsupported_unsupported(S.s_intrinsic_size_keyword, box.id, S.s751, jsConcat(S.s873, box.id))
+    try unsupported_unsupported(S.s_intrinsic_size_keyword, box.id, S.s752, jsConcat(S.s874, box.id))
   }
   let specified: Double? = try (sizeKeyword(s.width.kind) ? (nil as Double?) : (box_resolveInlineLengthWith(box_lengthWidth(box.id, s.width), cb.width, ctx.faults) as Double?))
   var width: Double

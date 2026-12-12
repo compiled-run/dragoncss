@@ -1223,7 +1223,7 @@ public func grid_resolveAgainstOpposite(_ a: GridAxisTracks, _ opposite: Double,
   if (pos.kind == S.s_span) {
     return (start ? (GridSpan_definite(S.s_definite, (opposite - (pos as! GridLine_span).n), opposite) as U_GridSpan_auto_GridSpan_definite_GridSpan_endLine_GridSpan_lines_GridSpan_startLine) : (GridSpan_definite(S.s_definite, opposite, (opposite + (pos as! GridLine_span).n)) as U_GridSpan_auto_GridSpan_definite_GridSpan_endLine_GridSpan_lines_GridSpan_startLine))
   }
-  throw JsError(message: S.s1030)
+  throw JsError(message: S.s1031)
 }
 
 // ts: packages/layout/src/grid.ts:709
@@ -1507,7 +1507,7 @@ public func grid_newCursor(_ list: GridPlacedList) throws -> GridCursor {
 public func grid_clampSpan(_ s: U_GridSpan_auto_GridSpan_definite_GridSpan_endLine_GridSpan_lines_GridSpan_startLine) throws -> GridAxisPosition {
   // ts: packages/layout/src/grid.ts:882
   if (s.kind == S.s_lines) {
-    throw JsError(message: S.s856)
+    throw JsError(message: S.s857)
   }
   // ts: packages/layout/src/grid.ts:883
   if ((s.kind == S.s_start_line) || (s.kind == S.s_end_line)) {
@@ -1547,7 +1547,7 @@ public func grid_runPlacement(_ g: GridContainerStyle, _ boxes: JsArray<U_Contro
       let rs: U_GridSpan_auto_GridSpan_definite_GridSpan_endLine_GridSpan_lines_GridSpan_startLine = try grid_itemSpan(rowTracks, jsUnwrap(gi).row, ctx.gridFaults)
       // ts: packages/layout/src/grid.ts:909
       if ((((cs.kind == S.s_start_line) || (cs.kind == S.s_end_line)) || (rs.kind == S.s_start_line)) || (rs.kind == S.s_end_line)) {
-        try unsupported_unsupported(S.s_abspos_grid_lines, b.shared_id, S.s740, jsConcat(b.shared_id, S.s80))
+        try unsupported_unsupported(S.s_abspos_grid_lines, b.shared_id, S.s741, jsConcat(b.shared_id, S.s80))
       }
       let c: GridAxisPosition = try grid_clampSpan(cs)
       let r: GridAxisPosition = try grid_clampSpan(rs)
@@ -2993,11 +2993,11 @@ public func grid_axisEdge(_ ctx: Ctx, _ grid: LayoutBox, _ box: U_ControlBox_Lay
     return GridAlignment(S.s_start, false, true, S.s_none)
   }
   // ts: packages/layout/src/grid.ts:1721
-  if ((align == S.s_baseline) || ((align == S.s933) && ctx.gridFaults.lastBaselineAsFirst)) {
+  if ((align == S.s_baseline) || ((align == S.s934) && ctx.gridFaults.lastBaselineAsFirst)) {
     return GridAlignment(S.s_start, false, false, S.s_first)
   }
   // ts: packages/layout/src/grid.ts:1722
-  if (align == S.s933) {
+  if (align == S.s934) {
     return GridAlignment(S.s_end, false, false, S.s_last)
   }
   return try grid_selfEdge(ctx, grid, box, axis, align)
@@ -3034,7 +3034,7 @@ public func grid_selfEdge(_ ctx: Ctx, _ grid: LayoutBox, _ box: U_ControlBox_Lay
     return GridAlignment((rtl ? S.s_start : S.s_end), false, false, S.s_none)
   case S.s_baseline:
     return GridAlignment(S.s_start, false, false, S.s_none)
-  case S.s933:
+  case S.s934:
     return GridAlignment(S.s_end, false, false, S.s_none)
   default:
     break
@@ -3241,7 +3241,7 @@ public func grid_itemBaseline(_ ctx: Ctx, _ box: U_ControlBox_LayoutBox_Replaced
 public func grid_lastBaselineOf(_ item: GridItemData, _ r: GridItemLayout) throws -> Double? {
   // ts: packages/layout/src/grid.ts:2005
   if (r.lastBaselineFlex != S.s0) {
-    try unsupported_unsupported(S.s_grid_last_baseline, item.box.shared_id, S.s726, jsConcat(S.s1246, r.lastBaselineFlex, S.s216, item.box.shared_id, S.s8))
+    try unsupported_unsupported(S.s_grid_last_baseline, item.box.shared_id, S.s727, jsConcat(S.s1247, r.lastBaselineFlex, S.s216, item.box.shared_id, S.s8))
   }
   let b: Double? = r.lastBaseline
   // ts: packages/layout/src/grid.ts:2007
@@ -3384,7 +3384,7 @@ public func grid_baselineOffset(_ ctx: Ctx, _ grid: GridState, _ item: GridItemD
 public func grid_contributionFor(_ ctx: Ctx, _ grid: GridState, _ c: GridCollection, _ type: JsString, _ item: GridItemData) throws -> Double {
   // ts: packages/layout/src/grid.ts:2126
   if (type == S.s_free_space) {
-    throw JsError(message: S.s849)
+    throw JsError(message: S.s850)
   }
   let s: LayoutStyle = item.box.shared_style
   let columns: Bool = (c.axis == S.s_columns)
@@ -3542,7 +3542,7 @@ public func grid_buildGrid(_ ctx: Ctx, _ box: LayoutBox, _ pad: Edges, _ bor: Ed
       }
       // ts: packages/layout/src/grid.ts:2232
       if try ((k.kind == S.s_control) && (!grid_gridPlacesControl((k as! ControlBox)))) {
-        try unsupported_unsupported(S.s_grid_control, (k as! ControlBox).id, S.s739, jsConcat(S.s585, (k as! ControlBox).control.kind, S.s35))
+        try unsupported_unsupported(S.s_grid_control, (k as! ControlBox).id, S.s740, jsConcat(S.s585, (k as! ControlBox).control.kind, S.s35))
       }
       // ts: packages/layout/src/grid.ts:2234
       if try (!position_isOutOfFlow(ctx, k)) {
@@ -3572,7 +3572,7 @@ public func grid_buildGrid(_ ctx: Ctx, _ box: LayoutBox, _ pad: Edges, _ bor: Ed
     let rowAlign: GridAlignment = try grid_axisEdge(ctx, box, b, S.s_rows, grid_selfAlignOf(jsUnwrap(g), b, S.s_rows, s))
     // ts: packages/layout/src/grid.ts:2248
     if ((b.kind == S.s_replaced) && ((columnAlign.baseline != S.s_none) || (rowAlign.baseline != S.s_none))) {
-      try unsupported_unsupported(S.s_grid_replaced, (b as! ReplacedLeaf).id, S.s726, jsConcat(S.s1234, (b as! ReplacedLeaf).id, S.s8))
+      try unsupported_unsupported(S.s_grid_replaced, (b as! ReplacedLeaf).id, S.s727, jsConcat(S.s1235, (b as! ReplacedLeaf).id, S.s8))
     }
     return try GridItemData(b, i, jsUnwrap(jsAt(placement.columns, i)), jsUnwrap(jsAt(placement.rows, i)), GridSetIndices(0.0, 0.0), GridSetIndices(0.0, 0.0), grid_NO_PROPS(), grid_NO_PROPS(), columnAlign.edge, rowAlign.edge, columnAlign.safe, rowAlign.safe, columnAlign.stretch, rowAlign.stretch, columnAlign.baseline, rowAlign.baseline, false, false, false)
 })
@@ -3646,7 +3646,7 @@ public func grid_layoutGridContainer(_ ctx: Ctx, _ box: LayoutBox, _ a: GridArgs
     }
     // ts: packages/layout/src/grid.ts:2339
     if ((followed != nil) && (ratioItem != nil)) {
-      try unsupported_unsupported(S.s_runtime_image_size, jsUnwrap(followed), S.s738, jsConcat(S.s855, box.id, S.s192, jsUnwrap(followed), S.s223, jsUnwrap(ratioItem), S.s118))
+      try unsupported_unsupported(S.s_runtime_image_size, jsUnwrap(followed), S.s739, jsConcat(S.s856, box.id, S.s192, jsUnwrap(followed), S.s223, jsUnwrap(ratioItem), S.s118))
     }
   }
   // ts: packages/layout/src/grid.ts:2341
@@ -3773,11 +3773,11 @@ public func grid_checkInsetAlignment(_ box: LayoutBox) throws -> Void {
   let inline: JsString = try ((gi == nil) ? S.s_auto : jsUnwrap(gi).justifySelf)
   // ts: packages/layout/src/grid.ts:2454
   if ((((s.left.kind != S.s_auto) && (s.right.kind != S.s_auto)) && (inline != S.s_auto)) && (inline != S.s_normal)) {
-    try unsupported_unsupported(S.s_abspos_self_alignment, box.id, S.s748, jsConcat(S.s921, inline, S.s27))
+    try unsupported_unsupported(S.s_abspos_self_alignment, box.id, S.s749, jsConcat(S.s922, inline, S.s27))
   }
   // ts: packages/layout/src/grid.ts:2455
   if ((((s.top.kind != S.s_auto) && (s.bottom.kind != S.s_auto)) && (s.alignSelf != S.s_auto)) && (s.alignSelf != S.s_normal)) {
-    try unsupported_unsupported(S.s_abspos_self_alignment, box.id, S.s748, jsConcat(S.s631, s.alignSelf, S.s27))
+    try unsupported_unsupported(S.s_abspos_self_alignment, box.id, S.s749, jsConcat(S.s631, s.alignSelf, S.s27))
   }
 }
 
@@ -3855,7 +3855,7 @@ public func grid_outOfFlowLines(_ ctx: Ctx, _ span: U_GridSpan_auto_GridSpan_def
   case S.s_end_line:
     return try GridLines(grid_NOT_FOUND, within(((span as! GridSpan_endLine).line + startOffset)))
   case S.s_lines:
-    throw JsError(message: S.s1034)
+    throw JsError(message: S.s1035)
   default:
     break
   }

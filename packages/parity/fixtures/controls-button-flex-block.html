@@ -1,0 +1,25 @@
+<!DOCTYPE html>
+<html data-dragon-id="html">
+<head>
+<style>
+body { margin: 0; font-family: Ahem; font-size: 10px; }
+button { display: flex; font-family: inherit; font-size: inherit; appearance: none; background-color: #cdf; border: 2px solid #036; padding: 1px 6px; }
+.c { width: 200px; margin-bottom: 4px; background-color: #eee; }
+.narrow { width: 50px; }
+.ctr { margin: 0 auto; }
+.gap { gap: 4px; align-items: center; }
+.min { min-width: 120px; }
+.max { max-width: 30px; }
+.fl { float: left; }
+.inner { width: 20px; height: 8px; background-color: #f80; }
+</style>
+</head>
+<body data-dragon-id="body">
+<div data-dragon-id="c1" class="c"><button data-dragon-id="b1">XX</button></div>
+<div data-dragon-id="c2" class="c"><button data-dragon-id="b2" class="gap"><div data-dragon-id="b2-i" class="inner"></div>XX XX</button></div>
+<div data-dragon-id="c3" class="c narrow"><button data-dragon-id="b3">XX XX XX</button></div>
+<div data-dragon-id="c4" class="c"><button data-dragon-id="b4" class="ctr">XXX</button></div>
+<div data-dragon-id="c5" class="c"><button data-dragon-id="b5" class="min">X</button><button data-dragon-id="b6" class="max">XX XX</button></div>
+<div data-dragon-id="c6" class="c"><button data-dragon-id="b7" class="fl">XX</button></div>
+</body>
+</html>

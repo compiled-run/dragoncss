@@ -1270,6 +1270,8 @@
     "fieldset-legend-rtl": "f1 is a form control, which the hit table does not model yet (FORM-a; Chrome retargets its parts to the control, no Chrome hit capture)",
     "fieldset-positioned": "f1 is a form control, which the hit table does not model yet (FORM-a; Chrome retargets its parts to the control, no Chrome hit capture)",
     "fieldset-positioned-rtl": "f1 is a form control, which the hit table does not model yet (FORM-a; Chrome retargets its parts to the control, no Chrome hit capture)",
+    "controls-button-flex-block": "b7 is a float, which the hit table does not model yet (FLT; no Chrome hit capture)",
+    "controls-button-flex-block-rtl": "b7 is a float, which the hit table does not model yet (FLT; no Chrome hit capture)",
     "grid-button-block": "b6-t is an inline box, which the hit table does not model yet (INL1a; no Chrome hit capture)",
     "grid-button-block-rtl": "b6-t is an inline box, which the hit table does not model yet (INL1a; no Chrome hit capture)",
     "controls-range-block": "r1 is a form control, which the hit table does not model yet (FORM-a; Chrome retargets its parts to the control, no Chrome hit capture)",

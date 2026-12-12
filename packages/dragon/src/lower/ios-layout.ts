@@ -995,7 +995,7 @@ function withRenderedLegend(kids: readonly (ResolvedElement | ResolvedText)[], c
   });
 }
 
-function lowerBox(given: ResolvedElement, l: Lowerer, gridParent: GridContainer | null): LayoutBox | ControlBox {
+function lowerBox(given: ResolvedElement, l: Lowerer, gridParent: GridContainer | null, inBlockFlow = false): LayoutBox | ControlBox {
   const id = given.element.address;
   const el = withAnchorFacts(given, l);
   const kids = boxChildren(el);
@@ -1029,7 +1029,7 @@ function lowerBox(given: ResolvedElement, l: Lowerer, gridParent: GridContainer 
   for (const c of kids) {
     if (!isInlineLevel(c)) {
       flush();
-      children.push(isReplacedTag((c as ResolvedElement).element.tag) ? lowerReplaced(c as ResolvedElement, lc, grid) : lowerBox(c as ResolvedElement, lc, grid));
+      children.push(isReplacedTag((c as ResolvedElement).element.tag) ? lowerReplaced(c as ResolvedElement, lc, grid) : lowerBox(c as ResolvedElement, lc, grid, !container));
     } else if (wrap) {
       if (l.faults.inlineWrapperPerElement && c.kind === 'element') flush();
       run.push(c);
@@ -1050,6 +1050,8 @@ function lowerBox(given: ResolvedElement, l: Lowerer, gridParent: GridContainer 
   // FORM-a: a block button centres its contents (Blink AlignBlockContent), and so does an inline-block one, which Blink lays out with
   // the same BlockLayoutAlgorithm (RF-INL); a flex or inline-flex button is the plain flex container it is.
   if (el.element.tag === 'button' && (style.display === 'block' || style.display === 'inline-block')) return { kind: 'control', id, boxType: 'element', style, control: { kind: 'button-block' }, strut, children };
+  // A flex button in block flow is never stretched by its block container either; a floated one shrinks to fit as a float.
+  if (el.element.tag === 'button' && inBlockFlow && style.display === 'flex' && style.float === 'none') return { kind: 'control', id, boxType: 'element', style, control: { kind: 'button-flex' }, strut, children };
   if (el.element.tag === 'input' && (isCheckboxType(el.element.attributes.get('type')) || isRadioType(el.element.attributes.get('type')))) {
     // FORM-checkbox: Chrome's theme gives an auto width or height the part size, 13px for a checkbox and a radio (LayoutTheme,
     // native_theme_base.cc kCheckboxSize); an inline-block one is a theme leaf on its line.

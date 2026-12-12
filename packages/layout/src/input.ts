@@ -613,6 +613,8 @@ export type CancelButton = { readonly marginStart: number; readonly marginEnd: n
  *   width), ratio being the input's (value - min) / (max - min) in [0, 1] (AdjustSliderThumbInlineOffset);
  * - button-block: a button laid out as a block container, whose in-flow contents are centred safely in the block axis
  *   (AlignBlockContent): block-level (display block), or inline-block, an atomic inline among inline content (RF-INL);
+ * - button-flex: a display: flex button in block flow, the plain flex container it is except that its auto width fits its content
+ *   as a block button's does (Blink never stretches a form control in its block container);
  * - text-field (FORM-b): a single-line text field, a block container of its placeholder (if any) and its inner editor. Its intrinsic
  *   content inline size is size x the advance of 0 in its font, rounded up to a whole px, read only when avgChar is ahem; its auto
  *   content height is the editor's, which it centres unsafely in the block axis, and the placeholder's baseline is put on the
@@ -652,6 +654,7 @@ export type ControlKind =
   | { readonly kind: 'range'; readonly defaultInlineSize: number }
   | { readonly kind: 'slider-thumb'; readonly ratio: number }
   | { readonly kind: 'button-block' }
+  | { readonly kind: 'button-flex' }
   | { readonly kind: 'text-field'; readonly size: number; readonly font: FontSpec; readonly lineHeight: LineHeightValue; readonly avgChar: TextFieldAvgChar; readonly cancelButton: CancelButton | null }
   | { readonly kind: 'text-area'; readonly cols: number; readonly rows: number; readonly font: FontSpec; readonly lineHeight: LineHeightValue; readonly avgChar: TextFieldAvgChar; readonly scrollbarInline: number; readonly scrollbarBlock: number }
   | { readonly kind: 'text-editor' }

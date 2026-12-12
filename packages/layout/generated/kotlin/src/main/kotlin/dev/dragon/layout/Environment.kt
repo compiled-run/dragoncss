@@ -86,7 +86,7 @@ fun environment_resolveEnvironmentKept(input: LayoutInput, faults: EngineFaults,
 // ts: packages/layout/src/environment.ts:195
 fun environment_boxNeedsEnvironment(b: U_ControlBox_LayoutBox, faults: EngineFaults): Boolean {
   // ts: packages/layout/src/environment.ts:197
-  if ((jsStrEq(b.kind, "control") && (jsStrEq((b as ControlBox).control.kind, "text-field") || jsStrEq(((b as ControlBox).control as U_ControlKind_f2458316df6f3b3e).kind, "select-menulist")))) {
+  if ((jsStrEq(b.kind, "control") && (jsStrEq((b as ControlBox).control.kind, "text-field") || jsStrEq(((b as ControlBox).control as U_ControlKind_5f66618a95747211).kind, "select-menulist")))) {
     return true
   }
   // ts: packages/layout/src/environment.ts:199
@@ -430,7 +430,7 @@ fun environment_resolveControl(b: ControlBox, parent: Env): ControlBox {
 // ts: packages/layout/src/environment.ts:340
 fun environment_resolveControlOnce(b: ControlBox, parent: Env): ControlBox {
   val env: Env = environment_atElement(parent, b.id, b.style)
-  val c: U_ControlKind_57c5cd1a1bb26daa = b.control
+  val c: U_ControlKind_866aa8f6a2bac4a8 = b.control
   val style: LayoutStyle = environment_resolveStyle(b.style, env)
   // ts: packages/layout/src/environment.ts:344
   if (jsStrEq(c.kind, "text-field")) {
@@ -442,12 +442,12 @@ fun environment_resolveControlOnce(b: ControlBox, parent: Env): ControlBox {
     return ControlBox("control", b.id, b.boxType, style, ControlKind_textField("text-field", (c as ControlKind_textField).size, own.font, own.lineHeight, (c as ControlKind_textField).avgChar, (if (((c as ControlKind_textField).cancelButton == null)) null else CancelButton(units_zoomCssPx(jsUnwrap((c as ControlKind_textField).cancelButton).marginStart, env.zoom), units_zoomCssPx(jsUnwrap((c as ControlKind_textField).cancelButton).marginEnd, env.zoom)))), environment_resolveStrutOf(b, env), environment_resolveChildren(children, env))
   }
   // ts: packages/layout/src/environment.ts:351
-  if (jsStrEq((c as U_ControlKind_f2458316df6f3b3e).kind, "text-area")) {
+  if (jsStrEq((c as U_ControlKind_5f66618a95747211).kind, "text-area")) {
     val own: LineStrut = environment_resolveStrut(LineStrut((c as ControlKind_textArea).font, (c as ControlKind_textArea).lineHeight), env)
     return ControlBox("control", b.id, b.boxType, style, ControlKind_textArea("text-area", (c as ControlKind_textArea).cols, (c as ControlKind_textArea).rows, own.font, own.lineHeight, (c as ControlKind_textArea).avgChar, controls_textAreaScrollbar((c as ControlKind_textArea).scrollbarInline, env.device), controls_textAreaScrollbar((c as ControlKind_textArea).scrollbarBlock, env.device)), environment_resolveStrutOf(b, env), environment_resolveChildren(b.children, env))
   }
   // ts: packages/layout/src/environment.ts:355
-  if (jsStrEq((c as U_ControlKind_a6b9a3a1b54fa608).kind, "select-menulist")) {
+  if (jsStrEq((c as U_ControlKind_c27b435c5db0b51c).kind, "select-menulist")) {
     val own: LineStrut = environment_resolveStrut(LineStrut((c as ControlKind_selectMenulist).font, (c as ControlKind_selectMenulist).lineHeight), env)
     val children: JsArray<U_ControlBox_InlineBox_LayoutBox_LineBreak_ReplacedLeaf_TextLeaf> = environment_resolveChildren(b.children, env)
     val lh: U_LineHeightCalc_NormalValue_NumberValue_Percent_Px? = (if (jsStrEq(own.lineHeight.kind, "normal")) environment_menuListLineHeight(own.font, env) else null)
@@ -461,8 +461,8 @@ fun environment_resolveControlOnce(b: ControlBox, parent: Env): ControlBox {
     return environment_resolveText(o, env)
 })), environment_resolveStrutOf(b, env), inset)
   }
-  val control: U_ControlKind_57c5cd1a1bb26daa = (if (jsStrEq((c as U_ControlKind_7090d88b641171f7).kind, "range")) ControlKind_range("range", controls_zoomTrackLength((c as ControlKind_range).defaultInlineSize, env.zoom)) else ((c as U_ControlKind_buttonBlock_ControlKind_fieldset_ControlKind_legend_ControlKind_selectInner_ControlKind_sliderThumb_ControlKind_textEditor_ControlKind_textPlaceholder_ControlKind_themeLeaf) as U_ControlKind_57c5cd1a1bb26daa))
-  return ControlBox("control", b.id, b.boxType, style, ((control as U_ControlKind_7090d88b641171f7) as U_ControlKind_57c5cd1a1bb26daa), environment_resolveStrutOf(b, env), environment_resolveChildren(b.children, env))
+  val control: U_ControlKind_866aa8f6a2bac4a8 = (if (jsStrEq((c as U_ControlKind_19640cd2bd508099).kind, "range")) ControlKind_range("range", controls_zoomTrackLength((c as ControlKind_range).defaultInlineSize, env.zoom)) else ((c as U_ControlKind_8d7a00916ae20294) as U_ControlKind_866aa8f6a2bac4a8))
+  return ControlBox("control", b.id, b.boxType, style, ((control as U_ControlKind_19640cd2bd508099) as U_ControlKind_866aa8f6a2bac4a8), environment_resolveStrutOf(b, env), environment_resolveChildren(b.children, env))
 }
 
 // ts: packages/layout/src/environment.ts:375
@@ -2020,9 +2020,9 @@ fun environment_textDependencies(b: U_ControlBox_LayoutBox, out: DependencyFlags
 }
 
 // ts: packages/layout/src/environment.ts:1374
-fun environment_controlTextDependencies(c: U_ControlKind_57c5cd1a1bb26daa, out: DependencyFlags): Unit {
+fun environment_controlTextDependencies(c: U_ControlKind_866aa8f6a2bac4a8, out: DependencyFlags): Unit {
   // ts: packages/layout/src/environment.ts:1375
-  if ((jsStrEq(c.kind, "text-field") || jsStrEq((c as U_ControlKind_f2458316df6f3b3e).kind, "text-area"))) {
+  if ((jsStrEq(c.kind, "text-field") || jsStrEq((c as U_ControlKind_5f66618a95747211).kind, "text-area"))) {
     environment_calcDependencies((c as U_ControlKind_textArea_ControlKind_textField).font.specifiedSize, out)
   }
   // ts: packages/layout/src/environment.ts:1376

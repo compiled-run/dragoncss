@@ -198,7 +198,7 @@ public func flex_layoutFlexContainer(_ ctx: Ctx, _ box: LayoutBox, _ a: FlexArgs
   if (mainInner == nil) {
     // ts: packages/layout/src/flex.ts:169
     if (!singleLine) {
-      try unsupported_unsupported(S.s_flex_wrap_indefinite_main, box.id, S.s733, S.s982)
+      try unsupported_unsupported(S.s_flex_wrap_indefinite_main, box.id, S.s734, S.s983)
     }
     let hypo: Double = try units_add(units_sum(jsMap(items, { (i: Flex_Item) throws -> Double in
     return try flex_outerHypothetical(i)
@@ -473,7 +473,7 @@ public func flex_gapValue(_ box: LayoutBox, _ v: U_LengthCalc_NormalValue_Percen
   }
   // ts: packages/layout/src/flex.ts:395
   if try box_hasPercent(v) {
-    try unsupported_unsupported(S.s_percent_gap, box.id, S.s725, S.s1081)
+    try unsupported_unsupported(S.s_percent_gap, box.id, S.s726, S.s1082)
   }
   return try box_resolveLength(v, units_ZERO, faults)
 }
@@ -509,8 +509,8 @@ public func flex_effectiveAlign(_ ctx: Ctx, _ container: LayoutBox, _ item: U_Co
     return S.s_center
   case S.s_baseline:
     return S.s_baseline
-  case S.s933:
-    try unsupported_unsupported(S.s_flex_baseline, item.shared_id, S.s727, S.s934)
+  case S.s934:
+    try unsupported_unsupported(S.s_flex_baseline, item.shared_id, S.s728, S.s935)
   default:
     break
   }
@@ -603,12 +603,12 @@ public func flex_buildItem(_ ctx: Ctx, _ container: LayoutBox, _ box: U_ControlB
   let basis: U_Auto_ContentValue_LengthCalc_Percent_Px = s.flexBasis
   // ts: packages/layout/src/flex.ts:548
   if (basis.kind == S.s_content) {
-    try unsupported_unsupported(S.s_flex_basis_content, box.shared_id, S.s732, S.s822)
+    try unsupported_unsupported(S.s_flex_basis_content, box.shared_id, S.s733, S.s823)
   } else if (basis.kind != S.s_auto) {
     let resolved: Double? = try box_resolveLengthOrNull(basis, mainInner, ctx.faults)
     // ts: packages/layout/src/flex.ts:552
     if (resolved == nil) {
-      try unsupported_unsupported(S.s_flex_basis_content, box.shared_id, S.s732, S.s1080)
+      try unsupported_unsupported(S.s_flex_basis_content, box.shared_id, S.s733, S.s1081)
     }
     try base = box_contentBox(box_borderBoxFromSpecified(jsUnwrap(resolved), mainBp, s.boxSizing), mainBp)
   } else {
@@ -666,7 +666,7 @@ public func flex_columnIntrinsicBlockSize(_ ctx: Ctx, _ box: U_ControlBox_Layout
       let ks: LayoutStyle = k.shared_style
       // ts: packages/layout/src/flex.ts:624
       if try (((pct(ks.height) || pct(ks.minHeight)) || pct(ks.maxHeight)) || (columnFlex && pct(ks.flexBasis))) {
-        try unsupported_unsupported(S.s_percent_height_flex, k.shared_id, S.s731, S.s1083)
+        try unsupported_unsupported(S.s_percent_height_flex, k.shared_id, S.s732, S.s1084)
       }
     }
   }
@@ -697,7 +697,7 @@ public func flex_percentMainHeight(_ box: U_ControlBox_LayoutBox_ReplacedLeaf, _
   if (basis.kind == S.s_definite) {
     return (basis as! HeightBasis_definite).value
   }
-  try unsupported_unsupported(S.s_percent_height_flex, box.shared_id, S.s734, jsConcat(prop, S.s179))
+  try unsupported_unsupported(S.s_percent_height_flex, box.shared_id, S.s735, jsConcat(prop, S.s179))
 }
 
 // ts: packages/layout/src/flex.ts:660
@@ -978,7 +978,7 @@ public func flex_alignContent(_ box: LayoutBox, _ axes: Axes, _ lines: JsArray<F
   let v: JsString = box.style.alignContent
   // ts: packages/layout/src/flex.ts:865
   if (v == S.s_baseline) {
-    try unsupported_unsupported(S.s_flex_baseline, box.id, S.s727, S.s630)
+    try unsupported_unsupported(S.s_flex_baseline, box.id, S.s728, S.s630)
   }
   let flowLines: JsArray<Flex_Line> = (axes.wrapReverse ? jsReverse(jsCopy(lines)) : lines)
   let n: Double = jsLength(flowLines)
