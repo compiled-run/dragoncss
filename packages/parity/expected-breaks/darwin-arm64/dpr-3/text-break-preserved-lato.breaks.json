@@ -1,0 +1,11 @@
+{
+  "case": "text-break-preserved-lato",
+  "chrome": "145.0.7632.6",
+  "dpr": 3,
+  "texts": [
+    {"id":"a:text0","data":"Extraordinary  words","lines":3,"units":[0,0,0,0,0,0,0,1,1,1,1,1,1,1,1,2,2,2,2,2],"blank":[]},
+    {"id":"b:text0","data":"  go https://example.com/a/long/path","lines":6,"units":[0,0,0,0,0,1,1,1,1,1,1,1,1,1,2,2,2,2,2,2,2,3,3,3,3,3,3,3,4,4,4,4,4,4,4,5],"blank":[]},
+    {"id":"c:text0","data":"Hi\nthere   friend","lines":3,"units":[0,0,0,1,1,1,1,1,1,1,1,2,2,2,2,2,2],"blank":[2]},
+    {"id":"r1:text0","data":"Breaking  it","lines":3,"units":[0,0,0,0,1,1,1,1,1,1,2,2],"blank":[]}
+  ]
+}

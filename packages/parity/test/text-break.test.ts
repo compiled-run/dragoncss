@@ -44,7 +44,7 @@ const PLANTS = ['anywhereMinContentIgnored', 'breakWordShrinksMinContent', 'brea
 describe('the text-break fixtures', () => {
   // DRAGON_LIVE_AUTHORED=1 captures Chrome live instead of reading the committed capture (before the first regen of a new fixture).
   const authored = () => (process.env['DRAGON_LIVE_AUTHORED'] === '1' ? liveAuthored(browser) : committedAuthored);
-  for (const [id, directions] of [['text-break-ahem', ['ltr', 'rtl']], ['text-break-lato', ['ltr']]] as const) {
+  for (const [id, directions] of [['text-break-ahem', ['ltr', 'rtl']], ['text-break-lato', ['ltr']], ['text-break-preserved-ahem', ['ltr']], ['text-break-preserved-lato', ['ltr']]] as const) {
     it(`${id} passes chrome-dual and linux-dragon-layout in ${directions.join(' and ')}`, async () => {
       const out = await runFixture(specOf(id), browser, { authored: authored(), faults: NO_FAULTS, engineFaults: NO_ENGINE_FAULTS, profiles: 'enforce' });
       expect(out.reason).toBeNull();
