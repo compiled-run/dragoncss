@@ -492,15 +492,21 @@ export function analyzeAnimations(input: AnimationInput, diagnostics: Diagnostic
   for (const r of input.keyframes) if (keyframesOverride(r, keyframes.get(r.name))) keyframes.set(r.name, r);
   const cases = input.cases.flatMap((c) => (c.resolved === null ? [] : [caseAnimations(c.key, c.resolved, input.rules, keyframes, input.faults)]));
   const trees = input.cases.flatMap((c) => (c.resolved === null ? [] : [byAddress(c.resolved)]));
-  // The native animator mixes in oklab from the parameters the compiler gives each endpoint, so a property is admitted there when
-  // every reachable value is an oklab colour with no none component or a transparent one: a running transition then never holds
-  // a legacy colour the runtime would have to convert (that conversion needs Apple's cube root, measured on #642).
-  const convertible = (v: CssValue): boolean =>
-    (v.kind === 'color' && v.oklab === true && v.model !== undefined && !v.model.none.some((n) => n) && !v.model.alphaNone) ||
-    (v.kind === 'color' && v.model === undefined && v.value.alpha === 0) ||
-    (v.kind === 'keyword' && v.value === 'transparent');
-  const nativeOklab = (address: string, p: Longhand, extra: readonly CssValue[]): boolean =>
-    [...trees.flatMap((t) => { const e = t.get(address); return e === undefined ? [] : [(e.props.get(p) as ResolvedValue).value]; }), ...extra].every(convertible);
+  // The native animator mixes in oklab from the parameters the compiler gives each endpoint (a legacy one's through Blink's cube
+  // root, whose limit #642 measured), so a property is admitted there when every reachable value is an oklab colour with no none
+  // component or one legacy colour: two legacy values could mix in sRGB, and a transition interrupted there would start from a
+  // colour the runtime would have to convert itself.
+  const oklabParts = (v: CssValue): boolean => v.kind === 'color' && v.oklab === true && v.model !== undefined && !v.model.none.some((n) => n) && !v.model.alphaNone;
+  const legacyKey = (v: CssValue): string | null => {
+    if (v.kind === 'keyword' && v.value === 'transparent') return '0,0,0,0';
+    if (v.kind !== 'color' || v.oklab === true || v.model !== undefined || v.fractional === true) return null;
+    return v.value.alpha === 0 ? '0,0,0,0' : `${v.value.r},${v.value.g},${v.value.b},${v.value.alpha}`;
+  };
+  const nativeOklab = (address: string, p: Longhand, extra: readonly CssValue[]): boolean => {
+    const values = [...trees.flatMap((t) => { const e = t.get(address); return e === undefined ? [] : [(e.props.get(p) as ResolvedValue).value]; }), ...extra];
+    if (!values.every((v) => oklabParts(v) || legacyKey(v) !== null)) return false;
+    return new Set(values.flatMap((v) => { const k = legacyKey(v); return k === null ? [] : [k]; })).size <= 1;
+  };
   const reported = new Set<string>();
   const once = (id: string, d: Diagnostic): void => {
     if (reported.has(id)) return;
@@ -620,7 +626,7 @@ export function analyzeAnimations(input: AnimationInput, diagnostics: Diagnostic
             if (v.property === 'background-color' && foldedOpacity(el) !== null) once(`kffold|${ea.address}|${a.name}`, refuse(v.valueSpan, FOLD_ANIMATED(ea.address)));
             if (kind.kind === 'color' && value.kind === 'keyword' && value.value === 'currentcolor') once(`kfcc|${v.span.start}`, refuse(v.valueSpan, `${v.property}: currentcolor in @keyframes ${a.name} is unsupported: a keyframe pair between currentcolor and a colour is not built yet (package ANIM-cc)`));
             const frames = rule.blocks.flatMap((x) => x.values.filter((y) => y.property === v.property).map((y) => y.value));
-            if (kind.kind === 'color' && (oklabColor(v.value) || oklabColor(valueAt(el, v.property).value)) && !nativeOklab(ea.address, v.property, frames)) onceNative(`kfok|${v.span.start}|${ea.address}`, refuse(v.valueSpan, `${v.property}: @keyframes ${a.name} on ${ea.address} interpolates a colour that Chrome mixes in oklab beside one the native animator cannot convert there (a legacy colour other than transparent, or a none component) (COL4)`), [v.value, valueAt(el, v.property).value]);
+            if (kind.kind === 'color' && (oklabColor(v.value) || oklabColor(valueAt(el, v.property).value)) && !nativeOklab(ea.address, v.property, frames)) onceNative(`kfok|${v.span.start}|${ea.address}`, refuse(v.valueSpan, `${v.property}: @keyframes ${a.name} on ${ea.address} interpolates a colour that Chrome mixes in oklab beside one the native animator cannot convert there (a second legacy colour, or a none component) (COL4)`), [v.value, valueAt(el, v.property).value]);
             if (kind.kind === 'color' && (fractionalColor(v.value) || fractionalColor(valueAt(el, v.property).value))) onceNative(`kffr|${v.span.start}|${ea.address}`, refuse(v.valueSpan, `${v.property}: @keyframes ${a.name} on ${ea.address} interpolates an hsl() or hwb() colour whose sRGB channels fall between 8-bit steps, which Chrome mixes in float; Dragon's animation writer mixes 8-bit sRGB (COL4)`), [v.value, valueAt(el, v.property).value]);
             const id = `${a.name}|${v.span.start}|${v.property}`;
             const text = JSON.stringify(value);
@@ -699,7 +705,7 @@ export function analyzeAnimations(input: AnimationInput, diagnostics: Diagnostic
           const problem = riding ? transformPairProblem(translateAlone(ea) as AnimValue, translateAlone(eb) as AnimValue) : transformPairProblem(from, to);
           if (problem !== null) once(`tm|${p}|${address}|${span.start}`, refuse(span, `${p} on ${address}: a transition between two reachable states: ${problem}`));
           const cc = (v: AnimValue): boolean => v.kind === 'keyword' && v.value === 'currentcolor';
-          if ((oklabColor(valueAt(ea, p).value) || oklabColor(valueAt(eb, p).value)) && !nativeOklab(address, p, [])) onceNative(`tok|${p}|${span.start}`, refuse(span, `${p} on ${address}: a transition from or to a colour that Chrome mixes in oklab, where a reachable value is one the native animator cannot convert there (a legacy colour other than transparent, or a none component) (COL4)`), [valueAt(ea, p).value, valueAt(eb, p).value]);
+          if ((oklabColor(valueAt(ea, p).value) || oklabColor(valueAt(eb, p).value)) && !nativeOklab(address, p, [])) onceNative(`tok|${p}|${span.start}`, refuse(span, `${p} on ${address}: a transition from or to a colour that Chrome mixes in oklab, where a reachable value is one the native animator cannot convert there (a second legacy colour, or a none component) (COL4)`), [valueAt(ea, p).value, valueAt(eb, p).value]);
           if (fractionalColor(valueAt(ea, p).value) || fractionalColor(valueAt(eb, p).value)) onceNative(`tfr|${p}|${span.start}`, refuse(span, `${p} on ${address}: a transition from or to an hsl() or hwb() colour whose sRGB channels fall between 8-bit steps is unsupported: Chrome mixes them in float, and Dragon's animation writer mixes 8-bit sRGB (COL4)`), [valueAt(ea, p).value, valueAt(eb, p).value]);
           if (cc(from) !== cc(to)) once(`tcc|${p}|${span.start}`, refuse(span, `${p} on ${address}: a transition between currentcolor and a colour is unsupported (package ANIM-cc)`));
           if (animated.has(`${address}|${p}`)) once(`to|${p}|${span.start}`, refuse(span, `${p} on ${address} is both transitioned and animated: Chrome blocks transitions on animated properties (package ANIM-o)`));

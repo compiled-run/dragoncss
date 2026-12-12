@@ -200,6 +200,19 @@ function stated(css: string, extra: (r: SourceRef) => TreeNode[] = () => []): Fr
   return { ...input, tree: { ...tree, components: [{ ...root, states: [{ id: 'open', domain: [false, true], initial: false, origin: root.origin }] }] } };
 }
 
+/** Element a with class on in state mode b and class off in state mode c: three reachable values of a property. */
+function stated3(css: string): FrontEndResult {
+  const input = inputFor(css, (r) => {
+    const d = div(r, 'a', ['a']);
+    const on = { value: [{ when: eq('mode', 'b'), value: { owner: DOC, sheet: 's', name: 'on' } }, { when: not(eq('mode', 'b')), value: null }], origin: d.origin };
+    const off = { value: [{ when: eq('mode', 'c'), value: { owner: DOC, sheet: 's', name: 'off' } }, { when: not(eq('mode', 'c')), value: null }], origin: d.origin };
+    return [{ ...d, classes: [...d.classes, on, off] }];
+  });
+  const tree = input.tree as DraftTree;
+  const root = tree.components[0] as DraftTree['components'][number];
+  return { ...input, tree: { ...tree, components: [{ ...root, states: [{ id: 'mode', domain: ['a', 'b', 'c'], initial: 'a', origin: root.origin }] }] } };
+}
+
 const compile = (css: string, profiles: 'derive' | 'enforce' = 'derive', extra?: (r: SourceRef) => TreeNode[]): readonly Diagnostic[] =>
   createProjectWith({ projectId: 'test', targets: { ios: { minimum: '15.0' }, web: {} } }, { faults: NO_FAULTS, profiles, direction: 'ltr' }).compile(stated(css, extra)).diagnostics;
 const packages = (ds: readonly Diagnostic[]): string[] => ds.flatMap((d) => (/\(package ([A-Za-z0-9-]+)\)/.exec(d.message)?.[1] ?? []));
@@ -246,17 +259,23 @@ describe('animation analysis', () => {
     // Between oklab colours, or an oklab colour and transparent, the native animator mixes in oklab too: nothing is refused.
     expect(mixes(compile('.a { background-color: oklch(62.3% 0.214 259.815); transition: background-color 1s; } .a.on { background-color: oklch(79.5% 0.184 86.047); }'))).toEqual([]);
     expect(mixes(compile('.a { background-color: transparent; transition: background-color 1s; } .a.on { background-color: oklch(79.5% 0.184 86.047); }'))).toEqual([]);
-    // Beside a legacy colour other than transparent, which the runtime would have to convert to oklab, native refuses it.
-    expect(mixes(compile('.a { background-color: oklch(62.3% 0.214 259.815); transition: background-color 1s; } .a.on { background-color: white; }'))).toEqual(['ios']);
-    expect(mixes(compile('.a { animation: k 1s infinite; } @keyframes k { to { color: oklch(70% 0.1 200) } }'))).toEqual(['ios']);
+    // Beside one legacy colour, whose oklab parameters the compiler gives, it mixes in oklab too.
+    expect(mixes(compile('.a { background-color: oklch(62.3% 0.214 259.815); transition: background-color 1s; } .a.on { background-color: white; }'))).toEqual([]);
+    expect(mixes(compile('.a { animation: k 1s infinite; } @keyframes k { to { color: oklch(70% 0.1 200) } }'))).toEqual([]);
+    // Beside two, which may mix in sRGB and leave a running transition at a colour the runtime would have to convert, native refuses it.
+    const three = (css: string): readonly Diagnostic[] => createProjectWith({ projectId: 'test', targets: { ios: { minimum: '15.0' }, web: {} } }, { faults: NO_FAULTS, profiles: 'derive', direction: 'ltr' }).compile(stated3(css)).diagnostics;
+    expect(mixes(three('.a { background-color: oklch(62.3% 0.214 259.815); transition: background-color 1s; } .a.on { background-color: white; } .a.off { background-color: black; }'))).toEqual(['ios']);
+    expect(mixes(three('.a { background-color: oklch(62.3% 0.214 259.815); transition: background-color 1s; } .a.on { background-color: white; } .a.off { background-color: transparent; }'))).toEqual(['ios']);
+    expect(mixes(three('.a { background-color: oklch(62.3% 0.214 259.815); transition: background-color 1s; } .a.on { background-color: white; } .a.off { background-color: oklch(79.5% 0.184 86.047); }'))).toEqual([]);
+    expect(mixes(compile('.a { animation: k 1s infinite; } @keyframes k { 50% { color: white } to { color: oklch(70% 0.1 200) } }'))).toEqual(['ios']);
     expect(mixes(compile('.a { background-color: hwb(10 20% 30%); transition: background-color 1s; } .a.on { background-color: black; }'))).toEqual(['ios']);
     // A legacy rgb() with none or an hsl() between 8-bit steps has no float serialization: web writes its 8-bit colour, so web refuses it too.
     expect(mixes(compile('.a { background-color: rgb(none 0 0); transition: background-color 1s; } .a.on { background-color: blue; }'))).toEqual(['all']);
     expect(mixes(compile('.a { background-color: hsl(120 100% 25%); transition: background-color 1s; } .a.on { background-color: black; }'))).toEqual(['all']);
   });
 
-  it('refuses an oklab-mixed colour transition beside a legacy colour on both native targets, android included', () => {
-    const out = createProjectWith({ projectId: 'test', targets: { ios: { minimum: '15.0' }, android: { minSdk: 31 }, web: {} } }, { faults: NO_FAULTS, profiles: 'derive', direction: 'ltr' }).compile(stated('.a { background-color: oklch(62.3% 0.214 259.815); transition: background-color 1s; } .a.on { background-color: white; }'));
+  it('refuses an oklab-mixed colour transition beside two legacy colours on both native targets, android included', () => {
+    const out = createProjectWith({ projectId: 'test', targets: { ios: { minimum: '15.0' }, android: { minSdk: 31 }, web: {} } }, { faults: NO_FAULTS, profiles: 'derive', direction: 'ltr' }).compile(stated3('.a { background-color: oklch(62.3% 0.214 259.815); transition: background-color 1s; } .a.on { background-color: white; } .a.off { background-color: black; }'));
     expect(out.diagnostics.filter((d) => d.message.includes('mixes in oklab')).map((d) => d.target).sort()).toEqual(['android', 'ios']);
   });
 

@@ -48,7 +48,7 @@
       "border-right-color": "oklch(0.372 0.044 257.287)",
       "border-bottom-color": "oklch(0.372 0.044 257.287)",
       "border-left-color": "oklch(0.372 0.044 257.287)",
-      "color": "oklch(0.984 0.003 247.858)",
+      "color": "rgb(248, 250, 252)",
       "background-color": "rgba(0, 0, 0, 0)"
      }
     },
@@ -61,11 +61,11 @@
      "width": 80,
      "height": 10,
      "computed": {
-      "color": "oklch(0.984 0.003 247.858)",
-      "border-top-color": "oklch(0.984 0.003 247.858)",
-      "border-right-color": "oklch(0.984 0.003 247.858)",
-      "border-bottom-color": "oklch(0.984 0.003 247.858)",
-      "border-left-color": "oklch(0.984 0.003 247.858)"
+      "color": "rgb(248, 250, 252)",
+      "border-top-color": "rgb(248, 250, 252)",
+      "border-right-color": "rgb(248, 250, 252)",
+      "border-bottom-color": "rgb(248, 250, 252)",
+      "border-left-color": "rgb(248, 250, 252)"
      }
     },
     {
@@ -127,7 +127,7 @@
       "border-right-color": "oklab(0.372 -0.00968297 -0.0429213)",
       "border-bottom-color": "oklab(0.372 -0.00968297 -0.0429213)",
       "border-left-color": "oklab(0.372 -0.00968297 -0.0429213)",
-      "color": "oklab(0.984 -0.00113071 -0.00277876)",
+      "color": "oklab(0.984146 -0.00124145 -0.00314122)",
       "background-color": "oklab(0 0 0 / 0)"
      }
     },
@@ -140,11 +140,11 @@
      "width": 80,
      "height": 10,
      "computed": {
-      "color": "oklab(0.984 -0.00113071 -0.00277876)",
-      "border-top-color": "oklab(0.984 -0.00113071 -0.00277876)",
-      "border-right-color": "oklab(0.984 -0.00113071 -0.00277876)",
-      "border-bottom-color": "oklab(0.984 -0.00113071 -0.00277876)",
-      "border-left-color": "oklab(0.984 -0.00113071 -0.00277876)"
+      "color": "oklab(0.984146 -0.00124145 -0.00314122)",
+      "border-top-color": "oklab(0.984146 -0.00124145 -0.00314122)",
+      "border-right-color": "oklab(0.984146 -0.00124145 -0.00314122)",
+      "border-bottom-color": "oklab(0.984146 -0.00124145 -0.00314122)",
+      "border-left-color": "oklab(0.984146 -0.00124145 -0.00314122)"
      }
     },
     {
@@ -206,7 +206,7 @@
       "border-right-color": "oklab(0.372465 -0.00973022 -0.0430824)",
       "border-bottom-color": "oklab(0.372465 -0.00973022 -0.0430824)",
       "border-left-color": "oklab(0.372465 -0.00973022 -0.0430824)",
-      "color": "oklab(0.982924 -0.00113345 -0.002833)",
+      "color": "oklab(0.983069 -0.00124404 -0.00319496)",
       "background-color": "oklab(0.623 -0.0378409 -0.210628 / 0.00138696)"
      }
     },
@@ -219,11 +219,11 @@
      "width": 80,
      "height": 10,
      "computed": {
-      "color": "oklab(0.982924 -0.00113345 -0.002833)",
-      "border-top-color": "oklab(0.982924 -0.00113345 -0.002833)",
-      "border-right-color": "oklab(0.982924 -0.00113345 -0.002833)",
-      "border-bottom-color": "oklab(0.982924 -0.00113345 -0.002833)",
-      "border-left-color": "oklab(0.982924 -0.00113345 -0.002833)"
+      "color": "oklab(0.983069 -0.00124404 -0.00319496)",
+      "border-top-color": "oklab(0.983069 -0.00124404 -0.00319496)",
+      "border-right-color": "oklab(0.983069 -0.00124404 -0.00319496)",
+      "border-bottom-color": "oklab(0.983069 -0.00124404 -0.00319496)",
+      "border-left-color": "oklab(0.983069 -0.00124404 -0.00319496)"
      }
     },
     {
@@ -285,7 +285,7 @@
       "border-right-color": "oklab(0.478531 -0.0205165 -0.0798647)",
       "border-bottom-color": "oklab(0.478531 -0.0205165 -0.0798647)",
       "border-left-color": "oklab(0.478531 -0.0205165 -0.0798647)",
-      "color": "oklab(0.737229 -0.00175978 -0.0152146)",
+      "color": "oklab(0.737329 -0.0018353 -0.0154618)",
       "background-color": "oklab(0.623 -0.0378409 -0.210628 / 0.318004)"
      }
     },
@@ -298,11 +298,11 @@
      "width": 80,
      "height": 10,
      "computed": {
-      "color": "oklab(0.737229 -0.00175978 -0.0152146)",
-      "border-top-color": "oklab(0.737229 -0.00175978 -0.0152146)",
-      "border-right-color": "oklab(0.737229 -0.00175978 -0.0152146)",
-      "border-bottom-color": "oklab(0.737229 -0.00175978 -0.0152146)",
-      "border-left-color": "oklab(0.737229 -0.00175978 -0.0152146)"
+      "color": "oklab(0.737329 -0.0018353 -0.0154618)",
+      "border-top-color": "oklab(0.737329 -0.0018353 -0.0154618)",
+      "border-right-color": "oklab(0.737329 -0.0018353 -0.0154618)",
+      "border-bottom-color": "oklab(0.737329 -0.0018353 -0.0154618)",
+      "border-left-color": "oklab(0.737329 -0.0018353 -0.0154618)"
      }
     },
     {
@@ -364,7 +364,7 @@
       "border-right-color": "oklab(0.640805 -0.0370186 -0.136139)",
       "border-bottom-color": "oklab(0.640805 -0.0370186 -0.136139)",
       "border-left-color": "oklab(0.640805 -0.0370186 -0.136139)",
-      "color": "oklab(0.361335 -0.00271801 -0.0341576)",
+      "color": "oklab(0.361364 -0.00273989 -0.0342292)",
       "background-color": "oklab(0.623 -0.0378409 -0.210628 / 0.802403)"
      }
     },
@@ -377,11 +377,11 @@
      "width": 80,
      "height": 10,
      "computed": {
-      "color": "oklab(0.361335 -0.00271801 -0.0341576)",
-      "border-top-color": "oklab(0.361335 -0.00271801 -0.0341576)",
-      "border-right-color": "oklab(0.361335 -0.00271801 -0.0341576)",
-      "border-bottom-color": "oklab(0.361335 -0.00271801 -0.0341576)",
-      "border-left-color": "oklab(0.361335 -0.00271801 -0.0341576)"
+      "color": "oklab(0.361364 -0.00273989 -0.0342292)",
+      "border-top-color": "oklab(0.361364 -0.00273989 -0.0342292)",
+      "border-right-color": "oklab(0.361364 -0.00273989 -0.0342292)",
+      "border-bottom-color": "oklab(0.361364 -0.00273989 -0.0342292)",
+      "border-left-color": "oklab(0.361364 -0.00273989 -0.0342292)"
      }
     },
     {
@@ -838,7 +838,7 @@
       "border-right-color": "oklab(0.706535 -0.0437029 -0.158933)",
       "border-bottom-color": "oklab(0.706535 -0.0437029 -0.158933)",
       "border-left-color": "oklab(0.706535 -0.0437029 -0.158933)",
-      "color": "oklab(0.209076 -0.00310615 -0.0418305)",
+      "color": "oklab(0.209076 -0.0031063 -0.041831)",
       "background-color": "oklab(0.623 -0.0378409 -0.210628 / 0.998613)"
      }
     },
@@ -851,11 +851,11 @@
      "width": 80,
      "height": 10,
      "computed": {
-      "color": "oklab(0.209076 -0.00310615 -0.0418305)",
-      "border-top-color": "oklab(0.209076 -0.00310615 -0.0418305)",
-      "border-right-color": "oklab(0.209076 -0.00310615 -0.0418305)",
-      "border-bottom-color": "oklab(0.209076 -0.00310615 -0.0418305)",
-      "border-left-color": "oklab(0.209076 -0.00310615 -0.0418305)"
+      "color": "oklab(0.209076 -0.0031063 -0.041831)",
+      "border-top-color": "oklab(0.209076 -0.0031063 -0.041831)",
+      "border-right-color": "oklab(0.209076 -0.0031063 -0.041831)",
+      "border-bottom-color": "oklab(0.209076 -0.0031063 -0.041831)",
+      "border-left-color": "oklab(0.209076 -0.0031063 -0.041831)"
      }
     },
     {
@@ -917,7 +917,7 @@
       "border-right-color": "oklab(0.600469 -0.0329167 -0.122151)",
       "border-bottom-color": "oklab(0.600469 -0.0329167 -0.122151)",
       "border-left-color": "oklab(0.600469 -0.0329167 -0.122151)",
-      "color": "oklab(0.454771 -0.00247982 -0.0294489)",
+      "color": "oklab(0.454817 -0.00251504 -0.0295642)",
       "background-color": "oklab(0.623 -0.0378409 -0.210628 / 0.681996)"
      }
     },
@@ -930,11 +930,11 @@
      "width": 80,
      "height": 10,
      "computed": {
-      "color": "oklab(0.454771 -0.00247982 -0.0294489)",
-      "border-top-color": "oklab(0.454771 -0.00247982 -0.0294489)",
-      "border-right-color": "oklab(0.454771 -0.00247982 -0.0294489)",
-      "border-bottom-color": "oklab(0.454771 -0.00247982 -0.0294489)",
-      "border-left-color": "oklab(0.454771 -0.00247982 -0.0294489)"
+      "color": "oklab(0.454817 -0.00251504 -0.0295642)",
+      "border-top-color": "oklab(0.454817 -0.00251504 -0.0295642)",
+      "border-right-color": "oklab(0.454817 -0.00251504 -0.0295642)",
+      "border-bottom-color": "oklab(0.454817 -0.00251504 -0.0295642)",
+      "border-left-color": "oklab(0.454817 -0.00251504 -0.0295642)"
      }
     },
     {
@@ -996,7 +996,7 @@
       "border-right-color": "oklab(0.438195 -0.0164145 -0.0658767)",
       "border-bottom-color": "oklab(0.438195 -0.0164145 -0.0658767)",
       "border-left-color": "oklab(0.438195 -0.0164145 -0.0658767)",
-      "color": "oklab(0.830665 -0.00152159 -0.010506)",
+      "color": "oklab(0.830782 -0.00161045 -0.0107968)",
       "background-color": "oklab(0.623 -0.0378409 -0.210628 / 0.197597)"
      }
     },
@@ -1009,11 +1009,11 @@
      "width": 80,
      "height": 10,
      "computed": {
-      "color": "oklab(0.830665 -0.00152159 -0.010506)",
-      "border-top-color": "oklab(0.830665 -0.00152159 -0.010506)",
-      "border-right-color": "oklab(0.830665 -0.00152159 -0.010506)",
-      "border-bottom-color": "oklab(0.830665 -0.00152159 -0.010506)",
-      "border-left-color": "oklab(0.830665 -0.00152159 -0.010506)"
+      "color": "oklab(0.830782 -0.00161045 -0.0107968)",
+      "border-top-color": "oklab(0.830782 -0.00161045 -0.0107968)",
+      "border-right-color": "oklab(0.830782 -0.00161045 -0.0107968)",
+      "border-bottom-color": "oklab(0.830782 -0.00161045 -0.0107968)",
+      "border-left-color": "oklab(0.830782 -0.00161045 -0.0107968)"
      }
     },
     {
@@ -1075,7 +1075,7 @@
       "border-right-color": "oklch(0.372 0.044 257.287)",
       "border-bottom-color": "oklch(0.372 0.044 257.287)",
       "border-left-color": "oklch(0.372 0.044 257.287)",
-      "color": "oklch(0.984 0.003 247.858)",
+      "color": "rgb(248, 250, 252)",
       "background-color": "rgba(0, 0, 0, 0)"
      }
     },
@@ -1088,11 +1088,11 @@
      "width": 80,
      "height": 10,
      "computed": {
-      "color": "oklch(0.984 0.003 247.858)",
-      "border-top-color": "oklch(0.984 0.003 247.858)",
-      "border-right-color": "oklch(0.984 0.003 247.858)",
-      "border-bottom-color": "oklch(0.984 0.003 247.858)",
-      "border-left-color": "oklch(0.984 0.003 247.858)"
+      "color": "rgb(248, 250, 252)",
+      "border-top-color": "rgb(248, 250, 252)",
+      "border-right-color": "rgb(248, 250, 252)",
+      "border-bottom-color": "rgb(248, 250, 252)",
+      "border-left-color": "rgb(248, 250, 252)"
      }
     },
     {
