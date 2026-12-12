@@ -3,7 +3,7 @@
 // with the shape transcript to packages/layout/vectors/text-latin/dpr-1/ instead. Vectors are regenerated only by this script:
 // pnpm run layout:vectors
 import { mkdirSync, readdirSync, rmSync, writeFileSync } from 'node:fs';
-import { measurerFor, NO_ENGINE_FAULTS } from '@dragon/layout';
+import { layoutInputJson, measurerFor, NO_ENGINE_FAULTS } from '@dragon/layout';
 import { NO_FAULTS } from 'dragon';
 import { launchChrome } from '../chrome.ts';
 import { CHROME_PAGES, inOrder } from '../chrome-pool.ts';
@@ -41,7 +41,7 @@ try {
         shaped++;
         continue;
       }
-      writeFileSync(vectorPath(c.id), `${JSON.stringify({ platform: REFERENCE_PLATFORM, measurer: key, input: c.vector.input, output: c.vector.output }, null, 1)}\n`);
+      writeFileSync(vectorPath(c.id), `${JSON.stringify({ platform: REFERENCE_PLATFORM, measurer: key, input: layoutInputJson(c.vector.input), output: c.vector.output }, null, 1)}\n`);
       written++;
     }
   }

@@ -4,6 +4,7 @@
 import { createProjectWith, nativePrograms, NO_FAULTS, programInput } from 'dragon';
 import type { LayoutInput } from '../../layout/src/input.ts';
 import type { SelectFacts, SelectTable } from '../../layout/src/rt-select.ts';
+import { layoutInputJson } from '../../layout/src/validate.ts';
 import { selectionRefusal, selectionTableOf } from '../../layout/src/rt-select.ts';
 import { fixtureToInput } from './fixture-reader.ts';
 import { ENVIRONMENT } from './fixtures.ts';
@@ -107,7 +108,7 @@ export function selectVectorsJson(): string {
     return {
       id: d.id,
       platform: 'darwin-arm64',
-      input: c.input,
+      input: layoutInputJson(c.input),
       facts: [c.facts.body, c.facts.paragraphs, c.facts.unselectable, c.facts.hidden, c.facts.floats],
       points: p.clicks.flatMap(([x, y]) => [Math.floor(x * 64), Math.floor(y * 64)]),
       drags: p.drags.flatMap((g) => g.map((v) => Math.floor(v * 64))),

@@ -20,6 +20,15 @@ describe('env() profile rows', () => {
       expect(plain?.note, t).toBeUndefined();
     }
   });
+  it('a titlebar-area row is caveat on native and carries the substituted-proof note on every target', () => {
+    const tb = [outcome('env-t', ['padding-left:<env(titlebar-area)>@block/ltr'])];
+    for (const t of ['ios', 'android', 'web'] as const) {
+      const row = deriveRows(t, tb).find((r) => r.feature === 'padding-left:<env(titlebar-area)>');
+      expect(row?.status, t).toBe(t === 'web' ? 'exact' : 'caveat');
+      expect(row?.note, t).toBe(PROFILE_NOTES.substitutedTitlebarArea);
+    }
+    expect(PROFILE_NOTES.substitutedTitlebarArea).toContain('Chrome never reports the titlebar-area values itself');
+  });
   it('stay exact without a note on web, where Chrome applies the insets itself', () => {
     const env = deriveRows('web', cases).find((r) => r.feature === 'padding-top:<env()>');
     expect(env?.status).toBe('exact');

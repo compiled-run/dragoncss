@@ -256,13 +256,13 @@ describe('the generated runtime', () => {
     expect(sw).toMatch(/if moved \{ animator\?\.event\(current\) \}\n {4}onChange\?\(\)/);
     // The inputs are at the current viewport, with the mount's measured safe-area insets (laid).
     expect(sw).toContain('environment_resolveEnvironment(laid(d.variant, 1)');
-    expect(sw).toContain('dragonWithSafeArea(variants[v](dpr, viewport.0, viewport.1), safeArea)');
+    expect(sw).toContain('dragonWithTitlebarArea(dragonWithSafeArea(variants[v](dpr, viewport.0, viewport.1), safeArea), titlebarArea)');
     const kt = emitNativeSupport('android-views', null).map((f) => f.text).join('\n');
     expect(kt).toMatch(/val moved = css != viewport\n {4}viewport = css\n/);
     expect(kt).toContain('if (moved && a != null && m != null) a.stage(animatorInputs(m))');
     expect(kt).toMatch(/if \(moved\) animator\?\.event\(current\)\n {4}onChange\?\.invoke\(\)/);
     expect(kt).toContain('environment_resolveEnvironment(laid(it.variant, 1.0)');
-    expect(kt).toContain('dragonWithSafeArea(variants[v](dpr, viewport.first, viewport.second), safeArea)');
+    expect(kt).toContain('dragonWithTitlebarArea(dragonWithSafeArea(variants[v](dpr, viewport.first, viewport.second), safeArea), titlebarArea)');
   });
 
   it('the web attribute program writes each assignment\'s classes and validates before any mutation', async () => {
@@ -318,7 +318,7 @@ describe('the generated state mount (Macroscope 4157246848)', () => {
     expect(t).toMatch(/let t = DragonTree\(\)\n {4}machine\.build\(t\)\n {4}media\.addSubview\(t\.root\)\n {4}do \{\n {6}try t\.apply\(machine\.input\(scale\)/);
     // css-env-1: the media root's measured insets reach the animator's inputs and every laid-out input, and a change re-renders.
     expect(t).toMatch(/machine\.setSafeArea\(dragonSafeArea\(media\)\)\n(.*\n)? {4}machine\.startAnimator\(measurer\)/);
-    expect(t).toContain('return dragonWithSafeArea(variants[v](dpr, viewport.0, viewport.1), safeArea)');
+    expect(t).toContain('return dragonWithTitlebarArea(dragonWithSafeArea(variants[v](dpr, viewport.0, viewport.1), safeArea), titlebarArea)');
     expect(t).toContain('environment_resolveEnvironment(laid(d.variant, 1)');
     expect(t).toMatch(/guard let self = self, self\.machine\.setSafeArea\(dragonSafeArea\(self\.media\)\) else \{ return \}\n {6}self\.render\(\)/);
     // A resize of the media root alone re-measures its insets before the machine lays out at the new size.
@@ -334,7 +334,7 @@ describe('the generated state mount (Macroscope 4157246848)', () => {
     expect(t).toMatch(/current = to\n {4}\/\/ ANIM-b1 R4: one style change event per setter call\.\n {4}animator\?\.event\(to\)\n {4}onChange\?\.invoke\(\)\n {2}\}/);
     expect(t).toMatch(/machine\.onChange = \{\n {6}render\(\)\n/);
     expect(t).toMatch(/machine\.setSafeArea\(dragonSafeArea\(media, scale\)\)\n(.*\n)* {4}machine\.startAnimator\(measurer\)/);
-    expect(t).toContain('dragonWithSafeArea(variants[v](dpr, viewport.first, viewport.second), safeArea)');
+    expect(t).toContain('dragonWithTitlebarArea(dragonWithSafeArea(variants[v](dpr, viewport.first, viewport.second), safeArea), titlebarArea)');
     expect(t).toContain('environment_resolveEnvironment(laid(it.variant, 1.0)');
     expect(t).toContain('if (m.machine.setSafeArea(dragonSafeArea(m.media, m.scale))) m.render()');
     expect(t).toMatch(/machine\.setSafeArea\(dragonSafeArea\(media, scale\)\)\n {6}machine\.resize\(w, h, css, scale\)/);

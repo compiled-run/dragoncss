@@ -43,7 +43,7 @@ const input = (children: LayoutBox[]): LayoutInput => ({
   viewport: { width: 400, height: 300 },
   devicePixelRatio: 2,
   viewportUnits: { small: VIEW, large: VIEW, dynamic: VIEW },
-  safeArea: { top: 0, right: 0, bottom: 0, left: 0 },
+  safeArea: { top: 0, right: 0, bottom: 0, left: 0 }, titlebarArea: null,
   rootFontSize: 16,
   root: box('html', {}, [box('body', {}, children)]),
 });

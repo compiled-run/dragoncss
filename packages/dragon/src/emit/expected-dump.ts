@@ -107,7 +107,7 @@ export function appliedValue(engine: ExpectedEngine, backend: NativeBackend, w: 
  */
 export function programInput(p: NativeProgram, viewport: { readonly width: number; readonly height: number }, dpr: number): LayoutInput {
   const v = { width: viewport.width, height: viewport.height };
-  return { viewport: v, devicePixelRatio: dpr, viewportUnits: { small: v, large: v, dynamic: v }, safeArea: { top: 0, right: 0, bottom: 0, left: 0 }, rootFontSize: p.rootFontSize, root: p.root };
+  return { viewport: v, devicePixelRatio: dpr, viewportUnits: { small: v, large: v, dynamic: v }, safeArea: { top: 0, right: 0, bottom: 0, left: 0 }, titlebarArea: null, rootFontSize: p.rootFontSize, root: p.root };
 }
 
 /** The computed font size in device px of every text leaf and text marker of the resolved input (environment.ts writes it). */

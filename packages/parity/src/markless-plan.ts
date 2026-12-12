@@ -225,6 +225,7 @@ function readsHeight(e: CalcExpr): boolean {
     case 'number':
     case 'rem':
     case 'env':
+    case 'titlebar-area':
     case 'pixels-and-percent':
       return false;
   }
@@ -383,7 +384,7 @@ export function recordDensity(t: NativeStyleTarget, sp: StateProgram, system: Sy
   const lay = (m: TextMeasurer, vi: number, width: number, h: number, lineEdges: LineEdges): string | null => {
     const v = sp.variants[vi] as StateProgram['variants'][number];
     const viewport = { width, height: h };
-    const input: LayoutInput = { viewport, devicePixelRatio: dpr, viewportUnits: { small: viewport, large: viewport, dynamic: viewport }, safeArea: { top: 0, right: 0, bottom: 0, left: 0 }, rootFontSize: v.rootFontSize, root: v.root };
+    const input: LayoutInput = { viewport, devicePixelRatio: dpr, viewportUnits: { small: viewport, large: viewport, dynamic: viewport }, safeArea: { top: 0, right: 0, bottom: 0, left: 0 }, titlebarArea: null, rootFontSize: v.rootFontSize, root: v.root };
     const r = layoutForPlan(input, m, lineEdges);
     recordingProgress.onLayout();
     if (r.kind !== 'ok') throw new Error(`${t}: the engine refused variant ${vi} at ${width} x ${h} css px and ${dpr}x: ${r.unsupported.code} at ${r.unsupported.nodeId}`);
