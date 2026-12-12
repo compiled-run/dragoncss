@@ -1,7 +1,7 @@
 {
  "schema": "dragon.native-style-export/1",
  "units": "device px; frames relative to the parent box",
- "compiler": "7f2166ccd305390392e84981224e82db8748f9529043e12e1e0b8efff4069672",
+ "compiler": "6a5eed3a79dae7dde003614df4c3a18fab74f3b32d089d2d0caf2ea7ac30120d",
  "component": "Box",
  "source": "packages/parity/fixtures/ms-box",
  "warnings": [],
