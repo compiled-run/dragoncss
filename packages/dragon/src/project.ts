@@ -34,7 +34,7 @@ import { inDomain, validateInput, type ValidInput } from './analysis/input.ts';
 import type { InteractionPartition, InteractionValue } from './analysis/interaction.ts';
 import { checkGeneratedIdentity, generatedRuleRefusals, markerRuleRefusals } from './analysis/generated.ts';
 import { checkStaticEmptyHosts } from './analysis/pseudo-hosts.ts';
-import { emptyPartition, firstInteractionPseudo, stateMembers, hitUnmodelledBox, hitUnmodelledControl, hitUnmodelledFact, interactionCapRefusal, interactionPartition, interactionRefusals, interactionRuleOrigin, focusReachable, forcedOnlyFocus, gateInteractionFeatures, provesPointerRow, ruleIsInteractive } from './analysis/interaction.ts';
+import { emptyPartition, firstInteractionPseudo, stateMembers, hitUnmodelledBox, hitUnmodelledControl, hitUnmodelledFact, svgInStateProgram, interactionCapRefusal, interactionPartition, interactionRefusals, interactionRuleOrigin, focusReachable, forcedOnlyFocus, gateInteractionFeatures, provesPointerRow, ruleIsInteractive } from './analysis/interaction.ts';
 import { isCheckboxType, isTextFieldType } from './analysis/elements/controls.ts';
 import type { Linked, LinkedElement } from './analysis/link.ts';
 import type { InteractionState } from './analysis/match.ts';
@@ -1413,15 +1413,19 @@ function hitModelRefusals(cases: readonly CaseResult[], rules: readonly Rule[], 
       if (c.resolved === null || reachable.length === 0) continue;
       const trees = [c.resolved, ...reachable.map((i) => i.resolved)];
       const reached = new Set(reachable.flatMap((i) => [...i.value.hover, ...i.value.active, ...[i.value.focus, i.value.focusVisible].filter((a) => a !== null)]));
-      const fact = trees.map((r) => hitUnmodelledFact(r, options.ua, compiles, reached)).find((f) => f !== null) ?? null;
-      const control = fact === null ? (trees.map(hitUnmodelledControl).find((g) => g !== null) ?? null) : null;
-      const unmodelled = fact === null && control === null ? (trees.map((r) => hitUnmodelledBox(r, compiles)).find((g) => g !== null) ?? null) : null;
+      const hit = trees.map((r) => hitUnmodelledFact(r, options.ua, compiles, reached)).find((f) => f !== null) ?? null;
+      const control = hit === null ? (trees.map(hitUnmodelledControl).find((g) => g !== null) ?? null) : null;
+      const unmodelled = hit === null && control === null ? (trees.map((r) => hitUnmodelledBox(r, compiles)).find((g) => g !== null) ?? null) : null;
+      const drawn = hit === null && control === null && unmodelled === null ? (trees.map(svgInStateProgram).find((a) => a !== null) ?? null) : null;
+      const fact = drawn !== null ? { property: 'display' as const, address: drawn, svg: 'state program' as const } : hit;
       if (fact === null && control === null && unmodelled === null) continue;
       for (const r of rules) {
         const pseudo = firstInteractionPseudo(r);
         if (pseudo === null) continue;
         const origin = interactionRuleOrigin(r, c.resolved.element.node.origin);
-        const message = fact?.svg !== undefined
+        const message = fact?.svg === 'state program'
+          ? `:${pseudo} puts the <svg> ${fact.address} in a native state program, whose runtime does not draw svg shapes yet (package SVG-a2)`
+          : fact?.svg !== undefined
           ? `:${pseudo} needs Dragon hit testing through the shapes of an <svg> ${fact.svg === 'overflow' ? `that paints past its box (${fact.property}: visible on ${fact.address})` : fact.svg === 'shape state' ? `for a state on ${fact.address} inside it` : fact.svg === 'visibility' ? `that is hidden while ${fact.address} inside it is visible` : `whose pointer-events differs inside it, on ${fact.address}`}, which is not built yet (package SELD-R2b)`
           : fact !== null
           ? `:${pseudo} needs Dragon hit testing through ${fact.property === 'z-index' ? 'the negative z-index' : fact.property} on ${fact.address}, which is not built yet (package SELD-R2b)`
@@ -1431,11 +1435,13 @@ function hitModelRefusals(cases: readonly CaseResult[], rules: readonly Rule[], 
         const id = `${t}|${JSON.stringify(origin)}|${message}`;
         if (seen.has(id)) continue;
         seen.add(id);
-        const manual = fact?.svg !== undefined
+        const manual = fact?.svg === 'state program'
+          ? `Draw ${fact.address} as an <img> in a document with :${pseudo} rules, or keep the :${pseudo} rules out of documents with an inline <svg> until SVG-a2.`
+          : fact?.svg !== undefined
           ? fact.svg === 'overflow'
             ? `Let ${fact.address} clip its content (the UA's overflow: hidden) in a document with :${pseudo} rules, or style the state with a component state until SELD-R2b.`
             : fact.svg === 'shape state'
-              ? `Put the :${pseudo} state on the <svg> or an element around it, not on ${fact.address} inside it, or style the state with a component state until SELD-R2b.`
+              ? `Put the :${pseudo} state on an element around the <svg>, not on ${fact.address} inside it, or style the state with a component state until SELD-R2b.`
               : fact.svg === 'visibility'
                 ? `Give ${fact.address} the visibility of its <svg> in a document with :${pseudo} rules, or style the state with a component state until SELD-R2b.`
                 : `Give ${fact.address} the pointer-events of its <svg> in a document with :${pseudo} rules, or style the state with a component state until SELD-R2b.`

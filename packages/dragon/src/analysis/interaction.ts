@@ -764,7 +764,26 @@ export function hitUnmodelledBox(root: ResolvedElement, compiles: (v: ResolvedVa
 }
 
 /** An unmodelled hit fact; `svg` says why an <svg> or what is inside it needs its shapes' geometry. */
-export type HitUnmodelledFact = { readonly property: Longhand; readonly address: string; readonly svg?: 'overflow' | 'shape state' | 'pointer-events' | 'visibility' };
+export type HitUnmodelledFact = { readonly property: Longhand; readonly address: string; readonly svg?: 'overflow' | 'shape state' | 'pointer-events' | 'visibility' | 'state program' };
+
+/**
+ * The address of the first <svg> a resolved tree draws, in preorder, or null. A native state program holds every node of the page, and
+ * its runtime has no writer for an svg's shapes (emit/runtime/state.ts refuses the svg-shapes write).
+ */
+export function svgInStateProgram(root: ResolvedElement): string | null {
+  const visit = (el: ResolvedElement): string | null => {
+    const d = el.props.get('display');
+    if (d !== undefined && d.value.kind === 'keyword' && d.value.value === 'none') return null;
+    if (el.element.tag === 'svg') return el.element.address;
+    for (const c of el.children) {
+      if (c.kind !== 'element') continue;
+      const found = visit(c);
+      if (found !== null) return found;
+    }
+    return null;
+  };
+  return visit(root);
+}
 
 const keywordOf = (el: ResolvedElement, p: Longhand): string => {
   const v = el.props.get(p);

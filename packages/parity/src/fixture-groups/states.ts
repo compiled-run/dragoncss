@@ -5,10 +5,10 @@
 // covers z-index 0 and positive stacking contexts under :active rules (a grid and flex item with no position, equal-z ties, a
 // positive z kept inside a z-index 0 context and lifted out of a positioned z-index auto box); hit-visibility covers boxes that are
 // not visible under :active rules (a hidden flex item in a row, a hidden block pulled over an earlier one, a hidden box with a
-// visible child, collapse on a block); hit-svg-icon covers block <svg> icons under :active rules on them and around them (a shape
-// spilling past a clipping <svg>, padding, a border and rounded corners, pointer-events none on the <svg> and on a shape in it). The state
-// cases themselves are the tree fixtures with free states (packages/parity/src/state-cases.ts). SVG pointer-events values are
-// refused.
+// visible child, collapse on a block). The state cases themselves are the tree fixtures with free states
+// (packages/parity/src/state-cases.ts). SVG pointer-events values are refused. A drawn <svg> under interaction states has no fixture
+// here: its native refusal (SVG-a2) leaves web compiling, which a reject fixture does not take, so svg-hit-model.test.ts pins it, and
+// svg-hit.test.ts pins Chrome's hit test over an icon.
 import type { FixtureSpec } from '../fixtures.ts';
 import { both, reject } from './define.ts';
 
@@ -19,7 +19,6 @@ export const STATES: readonly FixtureSpec[] = [
   both('hit-pointer-events'),
   both('hit-z-index-positive'),
   both('hit-visibility'),
-  both('hit-svg-icon'),
   reject('reject-pointer-events-visiblePainted', 'DRAGON_UNSUPPORTED_VALUE', 'visiblePainted', 'pointer-events: visiblepainted is unsupported'),
   reject('reject-pointer-events-all', 'DRAGON_UNSUPPORTED_VALUE', 'all', 'pointer-events: all is unsupported'),
   reject('reject-pointer-events-bounding-box', 'DRAGON_UNSUPPORTED_VALUE', 'bounding-box', 'pointer-events: bounding-box is unsupported'),

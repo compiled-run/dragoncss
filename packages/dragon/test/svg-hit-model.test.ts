@@ -1,5 +1,6 @@
 // SELD-R2b: an <svg> in a document with interaction rules. Chrome hits a clipping <svg> anywhere in its border box and nowhere
-// outside it (parity svg-hit.test.ts), so a state on the <svg> or around it compiles on native; what needs the shapes' geometry is refused by name.
+// outside it (parity svg-hit.test.ts), so the hit model takes a state around the <svg>; what needs the shapes' geometry is refused by name, and
+// so is any drawn <svg> under native states, whose state runtime does not draw svg shapes yet.
 import { describe, expect, it } from 'vitest';
 import { createProjectWith, NO_FAULTS } from '../src/internal.ts';
 import type { ElementNode, Origin, TreeNode } from '../src/types.ts';
@@ -20,15 +21,22 @@ const compile = (input: ReturnType<typeof iconIn>) =>
   createProjectWith({ projectId: 'test', targets: { ios: { minimum: '15.0' }, android: { minSdk: 31 }, web: {} } }, { faults: NO_FAULTS, profiles: 'derive', direction: 'ltr', interactionLanes: true }).compile(input);
 const hitErrors = (css: string, opts: { readonly word?: boolean } = {}): string[] =>
   compile(iconIn(css, opts)).diagnostics.filter((d) => d.severity === 'error' && d.message.includes('hit testing')).map((d) => `${d.target} ${d.message}`).sort();
+const stateErrors = (css: string): string[] =>
+  compile(iconIn(css)).diagnostics.filter((d) => d.severity === 'error' && d.message.includes('native state program')).map((d) => `${d.target} ${d.message}`).sort();
 /** The refusal of both rules, :active and :hover, on both native targets. */
 const both = (why: string): string[] => ['android', 'ios'].flatMap((t) => ['active', 'hover'].map((p) => `${t} :${p} needs Dragon hit testing through ${why}`));
 
 describe('the hit model around an <svg> (SELD-R2b)', () => {
   const states = '.k:hover { background-color: #0c0; } .k:active { background-color: #060; } .s { display: block; }';
 
-  it('compiles :hover and :active on a box holding a block <svg> that clips, as the UA sheet makes it', () => {
+  it('hit-tests :hover and :active on a box holding a block <svg> that clips, as the UA sheet makes it, and refuses them on native for the state runtime', () => {
     expect(hitErrors(states)).toEqual([]);
-    expect(hitErrors(`${states} .s:hover { opacity: 0.5; }`)).toEqual([]);
+    expect(stateErrors(states)).toEqual(['android', 'ios'].flatMap((t) => ['active', 'hover'].map((p) => `${t} :${p} puts the <svg> s in a native state program, whose runtime does not draw svg shapes yet (package SVG-a2)`)));
+  });
+
+  it('compiles them when the <svg> is not drawn', () => {
+    expect(hitErrors(`${states} .s { display: none; }`)).toEqual([]);
+    expect(stateErrors(`${states} .s { display: none; }`)).toEqual([]);
   });
 
   it('compiles them when the <svg> and everything in it take pointer-events none, or a shape takes none inside an <svg> that is hit', () => {
