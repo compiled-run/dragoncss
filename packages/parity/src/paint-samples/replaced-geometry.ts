@@ -3,7 +3,7 @@
 import type { ReplacedPaint, SnappedRect } from '@dragon/layout';
 import { hasRoundedCorner, LU_PER_PX, NO_RADIUS_FAULTS, roundedShape, snapEdges } from '@dragon/layout';
 import { borderDevicePx, programInput, replacedGeometries } from 'dragon';
-import { expectedEngine } from '../native-host.ts';
+import { expectedEngine } from '../expected-engine.ts';
 import { inflateSync } from 'node:zlib';
 import { decodePng } from '../../../dragon/src/images/png.ts';
 import type { RgbaImage } from '../native-compare.ts';

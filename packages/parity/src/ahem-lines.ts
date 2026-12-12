@@ -1,5 +1,5 @@
 // Ahem text lines as the device's text pass hands them to the after-text hooks (TXT-FX): per line the code points, the absolute
-// device-px glyph pens, the zoomed size and the baseline, placed as pixel-reference.ts glyphLines places the glyphs. Kept apart from
+// device-px glyph pens, the zoomed size and the baseline, placed as glyph-lines.ts glyphLines places the glyphs. Kept apart from
 // pixel-reference.ts (whose paint-samples registry reads paint-samples/text-shadow.ts, which reads this), so a test can import the
 // text-shadow samples first.
 import type { ControlBox, LayoutBox } from '@dragon/layout';
@@ -7,7 +7,7 @@ import { markerTextId, pieceGlyphs, zoomFontSize } from '@dragon/layout';
 import type { NativeProgram } from 'dragon';
 import { programInput } from 'dragon';
 import { engineTextLines } from './line-breaks.ts';
-import { glyphMeasurer } from './native-host.ts';
+import { glyphMeasurer } from './expected-engine.ts';
 
 /** Each text leaf's and text marker's css font family and size and its text, by text id. */
 export function cssFontSizes(root: LayoutBox): Map<string, { family: string; size: number; text: string }> {

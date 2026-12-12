@@ -9,7 +9,7 @@ import type { NativeProgram } from 'dragon';
 import { programInput } from 'dragon';
 import type { TextDecorationEntry } from '../../../dragon/src/lower/paint/text-decoration.ts';
 import { engineTextLines } from '../line-breaks.ts';
-import { referenceMeasurer } from '../native-host.ts';
+import { referenceMeasurer } from '../expected-engine.ts';
 
 /** One rect the device places, in absolute device px, with its decoration's colour and the skip-ink clips it leaves out. */
 export type PlacedDecoration = td.DecorationRect & {
