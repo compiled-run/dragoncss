@@ -277,6 +277,21 @@ describe('text-shadow', () => {
     expect([...new Set(errorsIn(`.i { display: inline-block; margin: 1px; color: rgba(0, 0, 0, 0.5); ${shadow} }`, pair('a', 'i')))]).toEqual(NATIVE_REFUSED);
   });
 
+  it('marks a shadow colour and an earlier text\'s glyph colour outside sRGB wide, and writes both to the device', () => {
+    const above = (r: SourceRef) => [el(r, 'p', 'p', ['q'], [text(r, 'u', 'XX')]), el(r, 'h', 'div', ['h'], [text(r, 't', 'XX')])];
+    const css = 'body { font-family: Ahem; font-size: 10px; } .h { font-size: 20px; margin: 0 0 10px; text-shadow: 0 2px 4px oklch(62.3% 0.214 259.815), 1px 1px lab(50% 40 -20); } .q { margin: 0; color: oklch(79.5% 0.184 86.047); }';
+    const c = project(NO_FAULTS).compile(inputFor(css, above));
+    expect(c.diagnostics.filter((d) => d.severity === 'error')).toEqual([]);
+    const programs = nativePrograms(c, []);
+    if (programs.kind !== 'ready') throw new Error(programs.reason);
+    const program = programs.programs.uikit;
+    const [id, w] = program.nodes.flatMap((n) => n.writes.filter((x) => x.kind === 'text-shadow').map((x) => [n.id, x] as const))[0] as readonly [string, Parameters<typeof TEXT_SHADOW_EMITTER.lines.uikit>[2]];
+    expect(w.entries.map((e) => [e.shadows.map((s) => s.wide), e.under.map((u) => u.wide)])).toEqual([[[true, false], [true]]]);
+    const node = program.nodes.find((n) => n.id === id) as (typeof program.nodes)[number];
+    const [swift] = TEXT_SHADOW_EMITTER.lines.uikit('v', node, w);
+    expect(swift).toMatch(/ShadowInput\(false, 0\.0, 2\.0, 4\.0, 0\.0, 43\.0, 127\.0, 255\.0, 255\.0, true\), ShadowInput\([^)]*, false\)\], \[DragonTextShadowUnder\("p:[^"]*", 240\.0, 177\.0, 0\.0, true, /);
+  });
+
   it('writes the earlier texts a layer composites over, and refuses animating their glyph colour', () => {
     const above = (r: SourceRef) => [el(r, 'p', 'p', ['q'], [text(r, 'u', 'XX')]), el(r, 'h', 'div', ['h'], [text(r, 't', 'XX')])];
     const css = 'body { font-family: Ahem; font-size: 10px; } .h { font-size: 20px; margin: 0 0 10px; text-shadow: 0 2px 4px rgba(0, 0, 0, 0.5); } .q { margin: 0; color: rgb(10, 20, 30); }';
@@ -288,12 +303,12 @@ describe('text-shadow', () => {
     const writes = program.nodes.flatMap((n) => n.writes.filter((w) => w.kind === 'text-shadow').map((w) => [n.id, w] as const));
     expect(writes).toHaveLength(1);
     const [id, w] = writes[0] as readonly [string, Parameters<typeof TEXT_SHADOW_EMITTER.lines.uikit>[2]];
-    expect(w.entries).toEqual([{ text: expect.stringMatching(/^h:/), shadows: [{ x: 0, y: 2, blur: 4, color: { r: 0, g: 0, b: 0, alpha: 128 } }], under: [{ text: expect.stringMatching(/^p:/), color: { r: 10, g: 20, b: 30, alpha: 255 }, shadows: [] }] }]);
+    expect(w.entries).toEqual([{ text: expect.stringMatching(/^h:/), shadows: [{ x: 0, y: 2, blur: 4, color: { r: 0, g: 0, b: 0, alpha: 128 }, wide: false }], under: [{ text: expect.stringMatching(/^p:/), color: { r: 10, g: 20, b: 30, alpha: 255 }, wide: false, shadows: [] }] }]);
     const node = program.nodes.find((n) => n.id === id) as (typeof program.nodes)[number];
     const [swift] = TEXT_SHADOW_EMITTER.lines.uikit('v', node, w);
-    expect(swift).toMatch(/DragonTextShadowSpec\("h:[^"]*", \[ShadowInput\(false, 0\.0, 2\.0, 4\.0, 0\.0, 0\.0, 0\.0, 0\.0, 128\.0\)\], \[DragonTextShadowUnder\("p:[^"]*", 10\.0, 20\.0, 30\.0, \[\]\)\]\)/);
+    expect(swift).toMatch(/DragonTextShadowSpec\("h:[^"]*", \[ShadowInput\(false, 0\.0, 2\.0, 4\.0, 0\.0, 0\.0, 0\.0, 0\.0, 128\.0, false\)\], \[DragonTextShadowUnder\("p:[^"]*", 10\.0, 20\.0, 30\.0, false, \[\]\)\]\)/);
     const [kotlin] = TEXT_SHADOW_EMITTER.lines['android-views']('v', node, w);
-    expect(kotlin).toMatch(/listOf\(DragonTextShadowUnder\("p:[^"]*", 10\.0, 20\.0, 30\.0, listOf\(\)\)\)\)\)\)$/);
+    expect(kotlin).toMatch(/listOf\(DragonTextShadowUnder\("p:[^"]*", 10\.0, 20\.0, 30\.0, false, listOf\(\)\)\)\)\)\)$/);
     // An earlier text no layer composites over keeps the two-argument spec.
     const apart = nativePrograms(project(NO_FAULTS).compile(inputFor(css.replace('margin: 0;', 'margin: 0 0 60px;'), above)), []);
     if (apart.kind !== 'ready') throw new Error(apart.reason);

@@ -19,9 +19,10 @@ export type ColorParse =
   /**
    * css: Chrome's computed serialization, when it is not the 8-bit rgb() one; web: that colour to nine significant digits, which web
    * output writes so Chrome paints the same bytes. oklab: Chrome animates it in oklab (Color::GetColorInterpolationSpace).
-   * fractional: an hsl() or hwb() colour Chrome interpolates in float sRGB between 8-bit steps.
+   * fractional: an hsl() or hwb() colour Chrome interpolates in float sRGB between 8-bit steps. wide: an opaque colour whose sRGB
+   * lies outside [0, 1], which Skia blits through its raster pipeline rather than the legacy 8-bit blitter (SkBlitter::UseLegacyBlitter).
    */
-  | { readonly ok: true; readonly kind: 'rgba'; readonly value: Rgba8; readonly syntax: ColorSyntax; readonly css?: string; readonly web?: string; readonly oklab?: true; readonly fractional?: true }
+  | { readonly ok: true; readonly kind: 'rgba'; readonly value: Rgba8; readonly syntax: ColorSyntax; readonly css?: string; readonly web?: string; readonly oklab?: true; readonly fractional?: true; readonly wide?: true }
   | { readonly ok: true; readonly kind: 'keyword'; readonly keyword: 'transparent' | 'currentcolor' }
   | { readonly ok: false; readonly reason: string };
 
@@ -635,11 +636,12 @@ export function parseColorValue(node: CssNode): ColorParse {
   // rgb() carries its missing components across, hsl() and hwb() resolve them.
   if ((p.relative || p.mix) && (color.space === 'rgb' || color.space === 'hsl' || color.space === 'hwb')) color.convert('srgb', color.space !== 'rgb');
   if (!color.finite()) return { ok: false, reason: 'the colour has an infinite or NaN channel, which Dragon does not carry (COL4)' };
+  const wide = color.toSrgb().some((v) => f32(v) < 0 || f32(v) > 1);
   // Probed on Chrome 145: a translucent colour outside the sRGB gamut blends before it clamps, so its 8-bit colour paints differently.
-  if (color.alpha < 1 && color.alpha > 0 && color.toSrgb().some((v) => v < 0 || v > 1)) {
+  if (color.alpha < 1 && color.alpha > 0 && wide) {
     return { ok: false, reason: `${color.serialize()} is translucent and outside the sRGB gamut; Chrome blends it before clamping, which an 8-bit colour cannot reproduce (COL4)` };
   }
-  const value = { ok: true, kind: 'rgba', value: color.paintChannels(), syntax: syntaxOf(node, p), css: color.serialize(), web: color.serialize(9) } as const;
+  const value = { ok: true, kind: 'rgba', value: color.paintChannels(), syntax: syntaxOf(node, p), css: color.serialize(), web: color.serialize(9), ...(wide && color.alpha === 1 ? { wide: true as const } : {}) } as const;
   if (!isLegacySpace(color.space) || color.none.some((n) => n) || color.alphaNone) return { ...value, oklab: true };
   return fractionalSrgb(color) ? { ...value, fractional: true } : value;
 }

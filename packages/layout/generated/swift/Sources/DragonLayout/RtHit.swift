@@ -1377,7 +1377,7 @@ public func rtHit_rectOf(_ s: TableState, _ id: JsString) throws -> LayoutRect {
   let r: LayoutRect? = s.abs.get(id)
   // ts: packages/layout/src/rt-hit.ts:835
   if (r == nil) {
-    throw try HitError(jsConcat(S.s1239, id))
+    throw try HitError(jsConcat(S.s1240, id))
   }
   return try jsUnwrap(r)
 }
@@ -2101,12 +2101,12 @@ public func rtHit_atomicInk(_ s: TableState, _ at: Double) throws -> Void {
     // ts: packages/layout/src/rt-hit.ts:1255
     do {
       var d: Double = (at + 1.0)
-      loop32: while (d < jsLength(s.nodes)) {
-        loop32_body: do {
+      loop33: while (d < jsLength(s.nodes)) {
+        loop33_body: do {
           let n: HitNode = try jsUnwrap(jsAt(s.nodes, d))
           // ts: packages/layout/src/rt-hit.ts:1257
           if try ((n.kind == S.s_box) && rtHit_ownLayer(n)) {
-            break loop32_body
+            break loop33_body
           }
           var p: Double = n.parent
           var inked: Bool = true
@@ -2121,7 +2121,7 @@ public func rtHit_atomicInk(_ s: TableState, _ at: Double) throws -> Void {
           }
           // ts: packages/layout/src/rt-hit.ts:1265
           if ((!inked) || (p != at)) {
-            break loop32_body
+            break loop33_body
           }
           // ts: packages/layout/src/rt-hit.ts:1266
           if (n.x < x0) {
@@ -2141,7 +2141,7 @@ public func rtHit_atomicInk(_ s: TableState, _ at: Double) throws -> Void {
           }
           // ts: packages/layout/src/rt-hit.ts:1270
           if (n.kind != S.s_text) {
-            break loop32_body
+            break loop33_body
           }
           // ts: packages/layout/src/rt-hit.ts:1271
           if (n.inkLeft < x0) {
@@ -2406,7 +2406,7 @@ public func rtHit_hitZoomed(_ input: LayoutInput, _ measurer: TextMeasurer) thro
   } catch let e {
     // ts: packages/layout/src/rt-hit.ts:1465
     if (e is UnsupportedSignal) {
-      throw try HitError(jsConcat(S.s1240, (e as! UnsupportedSignal).unsupported.code, S.s21, (e as! UnsupportedSignal).unsupported.nodeId, S.s224))
+      throw try HitError(jsConcat(S.s1241, (e as! UnsupportedSignal).unsupported.code, S.s21, (e as! UnsupportedSignal).unsupported.nodeId, S.s224))
     }
     throw e
   }
@@ -2423,7 +2423,7 @@ public func rtHit_hitTableOf(_ input: LayoutInput, _ measurer: TextMeasurer, _ f
   let out: U_LayoutResult_ok_LayoutResult_unsupported = try layout_layout(input, measurer)
   // ts: packages/layout/src/rt-hit.ts:1478
   if (out.kind != S.s_ok) {
-    throw try HitError(jsConcat(S.s1240, (out as! LayoutResult_unsupported).unsupported.code, S.s21, (out as! LayoutResult_unsupported).unsupported.nodeId, S.s224))
+    throw try HitError(jsConcat(S.s1241, (out as! LayoutResult_unsupported).unsupported.code, S.s21, (out as! LayoutResult_unsupported).unsupported.nodeId, S.s224))
   }
   let zoomed: LayoutInput = try rtHit_hitZoomed(input, measurer)
   let zmap: JsStringMap<LayoutBox> = JsStringMap<LayoutBox>()

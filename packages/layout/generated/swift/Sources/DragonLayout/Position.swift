@@ -105,12 +105,12 @@ public func position_checkOutOfFlowSiblings(_ ctx: Ctx, _ box: LayoutBox) throws
   // ts: packages/layout/src/position.ts:52
   do {
     var i: Double = 0.0
-    loop39: while (i < jsLength(box.children)) {
-      loop39_body: do {
+    loop40: while (i < jsLength(box.children)) {
+      loop40_body: do {
         let oof: U_ControlBox_InlineBox_LayoutBox_LineBreak_ReplacedLeaf_TextLeaf = try jsUnwrap(jsAt(box.children, i))
         // ts: packages/layout/src/position.ts:54
         if try ((oof.kind != S.s_box) || (!position_isOutOfFlow(ctx, (oof as! LayoutBox)))) {
-          break loop39_body
+          break loop40_body
         }
         // ts: packages/layout/src/position.ts:55
         if try (position_inlineRunBeside(ctx, box, i, -1.0) || position_inlineRunBeside(ctx, box, i, 1.0)) {
@@ -127,12 +127,12 @@ public func position_inlineRunBeside(_ ctx: Ctx, _ box: LayoutBox, _ index: Doub
   // ts: packages/layout/src/position.ts:63
   do {
     var i: Double = (index + step)
-    loop48: while ((i >= 0.0) && (i < jsLength(box.children))) {
-      loop48_body: do {
+    loop49: while ((i >= 0.0) && (i < jsLength(box.children))) {
+      loop49_body: do {
         let k: U_ControlBox_InlineBox_LayoutBox_LineBreak_ReplacedLeaf_TextLeaf = try jsUnwrap(jsAt(box.children, i))
         // ts: packages/layout/src/position.ts:65
         if try ((k.kind == S.s_box) && (position_isOutOfFlow(ctx, (k as! LayoutBox)) || ((k as! LayoutBox).style.float != S.s_none))) {
-          break loop48_body
+          break loop49_body
         }
         // ts: packages/layout/src/position.ts:66
         if (((k.kind != S.s_box) && (k.kind != S.s_control)) && (k.kind != S.s_replaced)) {
@@ -193,7 +193,7 @@ public func position_blockInset(_ box: U_ControlBox_LayoutBox_ReplacedLeaf, _ v:
   }
   // ts: packages/layout/src/position.ts:91
   if (basis.kind == S.s_flex_dependent) {
-    try unsupported_unsupported(S.s_percent_height_flex, box.shared_id, S.s734, S.s1084)
+    try unsupported_unsupported(S.s_percent_height_flex, box.shared_id, S.s734, S.s1085)
   }
   return try box_resolveLengthOrNull(v, nil, faults)
 }
