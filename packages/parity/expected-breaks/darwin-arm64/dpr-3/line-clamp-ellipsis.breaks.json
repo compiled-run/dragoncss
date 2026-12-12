@@ -1,0 +1,14 @@
+{
+  "case": "line-clamp-ellipsis",
+  "chrome": "145.0.7632.6",
+  "dpr": 3,
+  "texts": [
+    {"id":"e1:text0","data":"XX XX XX XX XX XX XX XX","lines":4,"units":[0,0,0,0,0,0,1,1,1,1,1,1,2,2,2,2,2,2,3,3,3,3,3],"blank":[5,11,17]},
+    {"id":"e2:text0","data":"XXXXXXXXXX XX XX XX","lines":3,"units":[0,0,0,0,0,0,0,0,0,0,0,1,1,1,1,1,1,2,2],"blank":[10,16]},
+    {"id":"e3:text0","data":"XX XXXXXXXXXX XX XX XX XX","lines":4,"units":[0,0,0,1,1,1,1,1,1,1,1,1,1,1,2,2,2,2,2,2,3,3,3,3,3],"blank":[2,13,19]},
+    {"id":"e4:text0","data":"XX XXXXXXXXXX XX","lines":3,"units":[0,0,0,1,1,1,1,1,1,1,1,1,1,1,2,2],"blank":[2,13]},
+    {"id":"e5:text0","data":"XX XX","lines":1,"units":[0,0,0,0,0],"blank":[]},
+    {"id":"e6:text0","data":"XXXXXXXXXX","lines":1,"units":[0,0,0,0,0,0,0,0,0,0],"blank":[]},
+    {"id":"e8:text0","data":"Truncated text that runs over the box and keeps on going past it","lines":7,"units":[0,0,0,0,0,0,0,0,0,0,1,1,1,1,1,1,1,1,1,1,2,2,2,2,2,2,2,2,2,2,3,3,3,3,3,3,3,3,4,4,4,4,4,4,4,4,4,4,5,5,5,5,5,5,5,5,5,6,6,6,6,6,6,6],"blank":[9,19,29,37,47,56]}
+  ]
+}
