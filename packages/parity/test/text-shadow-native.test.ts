@@ -1,7 +1,7 @@
-// TXT-FX on the host: text-shadow-blur's text shadows against the committed Chrome PNGs at every device DPR. The model is what the
-// device shows (dragon emit/paint/text-shadow.ts): the translated paint-shadow.ts textShadowLayerOver of each shadowed line, over
-// the backdrop its container and the container's ancestors paint (as the device gathers it, dragonShadowBackdrop), composited over
-// the host paint model's page the way the platforms composite a premultiplied layer (round to nearest, as pnt1-shadow measures).
+// TXT-FX on the host: text-shadow-blur's and text-shadow-wide's text shadows against the committed Chrome PNGs at every device DPR.
+// The model is what the device shows (dragon emit/paint/text-shadow.ts): the translated paint-shadow.ts textShadowLayerOver of each
+// shadowed line, over the backdrop its container and the container's ancestors paint (as the device gathers it,
+// dragonShadowBackdrop), composited over the host paint model's page the way the platforms composite a premultiplied layer (round to nearest, as pnt1-shadow measures).
 // At every clean pixel of every shadowed line (paint-samples/text-shadow.ts shadowedLines: the blur reads no glyph edge Core Text
 // dilates, and no glyph, box edge, other box or other line's shadow is near) the largest per-channel difference must be 0, the
 // text-shadow rule's channel delta (GATE_CHANNEL_DELTA). Every line needs clean pixels and sample points at every DPR. The planted
@@ -25,9 +25,9 @@ import type { Box, Rgba } from './paint-model.ts';
 import { boxes, modelAt } from './paint-model.ts';
 
 const CASE = 'text-shadow-blur';
+/** The measured fixtures and their shadowed texts; text-shadow-wide's colours lie outside sRGB but for its lab() control. */
+const MEASURED: readonly { readonly id: string; readonly texts: number }[] = [{ id: CASE, texts: 7 }, { id: 'text-shadow-wide', texts: 4 }];
 const SPEC = FIXTURE_GROUPS.flatMap((g) => g.fixtures).find((f) => f.id === CASE);
-/** The shadowed texts of the fixture, in tree order. */
-const TEXTS = 7;
 
 /** A platform's source-over of a premultiplied layer pixel over an opaque backdrop, rounded to nearest. */
 function platformOver(l: ShadowLayer, x: number, y: number, under: Rgba): number[] {
@@ -56,12 +56,12 @@ function backdropOf(list: readonly Box[], container: string): BackdropFill[] {
 type Measure = { max: number; pixels: number; worst: string; fault: number; plant: number };
 
 /** The difference of one case at one DPR over every clean pixel of every shadowed line, and how many the fault and the plant change. */
-function measure(caseId: string, p: NativeProgram, viewport: { readonly width: number; readonly height: number }, dpr: number, problems: string[]): Measure {
+function measure(caseId: string, texts: number, p: NativeProgram, viewport: { readonly width: number; readonly height: number }, dpr: number, problems: string[]): Measure {
   const chrome = committedPixels(caseId, dpr);
   if (chrome === null) throw new Error(`${caseId}@${dpr}: no committed Chrome PNG`);
   const list = boxes(p, viewport, dpr);
   const lines = shadowedLines(p, viewport, dpr, caseBoxes(p, viewport, dpr));
-  if (lines.length !== TEXTS) problems.push(`${caseId}@${dpr}: ${lines.length} shadowed lines, not ${TEXTS}`);
+  if (lines.length !== texts) problems.push(`${caseId}@${dpr}: ${lines.length} shadowed lines, not ${texts}`);
   const m: Measure = { max: 0, pixels: 0, worst: '', fault: 0, plant: 0 };
   const points = casePoints(p, viewport, dpr).filter((q) => q.rule.startsWith('text-shadow:'));
   for (const l of lines) {
@@ -96,20 +96,24 @@ describe('TXT-FX text-shadow: the TS reference against Chrome at every clean tex
     expect(CHANNEL_DELTA_BY_KIND['text-shadow']).toBe(GATE_CHANNEL_DELTA);
     expect(GATE_CHANNEL_DELTA).toBe(0);
   });
-  if (SPEC === undefined) throw new Error(`no fixture ${CASE}`);
-  for (const c of casesOf(SPEC, fixtureInput(SPEC))) {
-    it(`${c.id} at ${DPRS.join(', ')}: every clean pixel equals Chrome, and the fault and the plant change one`, () => {
-      const programs = nativePrograms(nativeCompile(SPEC, c.environment.direction), c.assignment);
-      if (programs.kind !== 'ready') throw new Error(programs.reason);
-      const problems: string[] = [];
-      for (const dpr of DPRS) {
-        const m = measure(c.id, programs.programs.uikit, c.environment.viewport, dpr, problems);
-        console.log(`text-shadow ${c.id}@${dpr}: ${m.pixels} clean pixels, max channel difference ${m.max}${m.max > 0 ? ` (${m.worst})` : ''}; sigmaHalfBlur changes ${m.fault}, offset-1 ${m.plant}`);
-        if (m.max > GATE_CHANNEL_DELTA) problems.push(`${c.id}@${dpr}: ${m.max} > ${GATE_CHANNEL_DELTA} at ${m.worst}`);
-        if (m.fault === 0) problems.push(`${c.id}@${dpr}: sigmaHalfBlur changes no clean pixel`);
-        if (m.plant === 0) problems.push(`${c.id}@${dpr}: text-shadow-offset-1 changes no clean pixel`);
-      }
-      expect(problems).toEqual([]);
-    }, 600_000);
+  for (const { id, texts } of MEASURED) {
+    const spec = FIXTURE_GROUPS.flatMap((g) => g.fixtures).find((f) => f.id === id);
+    if (spec === undefined) throw new Error(`no fixture ${id}`);
+    const planted = id === CASE;
+    for (const c of casesOf(spec, fixtureInput(spec))) {
+      it(`${c.id} at ${DPRS.join(', ')}: every clean pixel equals Chrome, and the fault${planted ? ' and the plant' : ''} change one`, () => {
+        const programs = nativePrograms(nativeCompile(spec, c.environment.direction), c.assignment);
+        if (programs.kind !== 'ready') throw new Error(programs.reason);
+        const problems: string[] = [];
+        for (const dpr of DPRS) {
+          const m = measure(c.id, texts, programs.programs.uikit, c.environment.viewport, dpr, problems);
+          console.log(`text-shadow ${c.id}@${dpr}: ${m.pixels} clean pixels, max channel difference ${m.max}${m.max > 0 ? ` (${m.worst})` : ''}; sigmaHalfBlur changes ${m.fault}, offset-1 ${m.plant}`);
+          if (m.max > GATE_CHANNEL_DELTA) problems.push(`${c.id}@${dpr}: ${m.max} > ${GATE_CHANNEL_DELTA} at ${m.worst}`);
+          if (m.fault === 0) problems.push(`${c.id}@${dpr}: sigmaHalfBlur changes no clean pixel`);
+          if (planted && m.plant === 0) problems.push(`${c.id}@${dpr}: text-shadow-offset-1 changes no clean pixel`);
+        }
+        expect(problems).toEqual([]);
+      }, 600_000);
+    }
   }
 });

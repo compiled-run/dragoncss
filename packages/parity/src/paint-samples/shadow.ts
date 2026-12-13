@@ -16,7 +16,7 @@ import type { PaintSampleContext, PaintSamples } from './types.ts';
 
 const I = SAMPLE_INSET_DEVICE_PX;
 
-type ShadowFactsShape = { readonly shadows: readonly { readonly inset: boolean; readonly x: number; readonly y: number; readonly blur: number; readonly spread: number; readonly color: { readonly r: number; readonly g: number; readonly b: number; readonly alpha: number } }[] };
+type ShadowFactsShape = { readonly shadows: readonly { readonly inset: boolean; readonly x: number; readonly y: number; readonly blur: number; readonly spread: number; readonly color: { readonly r: number; readonly g: number; readonly b: number; readonly alpha: number }; readonly wide: boolean }[] };
 
 /** The shadow inputs of a node from its shadow facts (lower/paint/shadow.ts ShadowFacts), or null for none. */
 export function shadowInputs(program: NativeProgram, id: string): ShadowInput[] | null {
@@ -25,8 +25,8 @@ export function shadowInputs(program: NativeProgram, id: string): ShadowInput[] 
   if (!Array.isArray(f.shadows) || f.shadows.length === 0) throw new Error(`${id}: shadow facts hold no shadow list`);
   return f.shadows.map((s, i) => {
     const nums = [s.x, s.y, s.blur, s.spread, s.color?.r, s.color?.g, s.color?.b, s.color?.alpha];
-    if (typeof s.inset !== 'boolean' || !nums.every((v) => typeof v === 'number' && Number.isFinite(v)) || !(s.blur >= 0)) throw new Error(`${id}: shadow ${i} of the facts is malformed: ${JSON.stringify(s)}`);
-    return { inset: s.inset, x: s.x, y: s.y, blur: s.blur, spread: s.spread, r: s.color.r, g: s.color.g, b: s.color.b, a: s.color.alpha };
+    if (typeof s.inset !== 'boolean' || typeof s.wide !== 'boolean' || !nums.every((v) => typeof v === 'number' && Number.isFinite(v)) || !(s.blur >= 0)) throw new Error(`${id}: shadow ${i} of the facts is malformed: ${JSON.stringify(s)}`);
+    return { inset: s.inset, x: s.x, y: s.y, blur: s.blur, spread: s.spread, r: s.color.r, g: s.color.g, b: s.color.b, a: s.color.alpha, wide: s.wide };
   });
 }
 

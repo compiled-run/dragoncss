@@ -1,0 +1,26 @@
+<!DOCTYPE html>
+<html data-dragon-id="html">
+<head>
+<style>
+body { margin: 0; }
+.stage { display: flex; flex-wrap: wrap; width: 360px; padding: 20px; column-gap: 34px; row-gap: 34px; background-color: #2b3a4a; }
+.b { width: 70px; height: 44px; background-color: #f0c850; }
+.mix { box-shadow: 0 0 0 4px color-mix(in oklab, oklch(70.8% 0 0) 50%, transparent); }
+.palette { box-shadow: 0 0 0 3px oklch(62.3% 0.214 259.815); }
+.lab { box-shadow: inset 0 2px 6px lab(50% 40 -20); }
+.current { color: oklch(62.3% 0.214 259.815); box-shadow: 4px 4px 6px currentcolor; }
+.drop { box-shadow: 0 6px 10px oklch(20% 0.05 260 / 0.6); }
+.both { box-shadow: 0 0 0 2px #e04040, 5px 5px 0 2px oklch(79.5% 0.184 86.047); }
+</style>
+</head>
+<body data-dragon-id="body">
+<div data-dragon-id="stage" class="stage">
+<div data-dragon-id="mix" class="b mix"></div>
+<div data-dragon-id="palette" class="b palette"></div>
+<div data-dragon-id="lab" class="b lab"></div>
+<div data-dragon-id="current" class="b current"></div>
+<div data-dragon-id="drop" class="b drop"></div>
+<div data-dragon-id="both" class="b both"></div>
+</div>
+</body>
+</html>
