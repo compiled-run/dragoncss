@@ -22,7 +22,7 @@ import { repoPath } from '../src/paths.ts';
 import { enforcedCompile } from '../src/pipeline.ts';
 import { SAMPLE_RULES } from '../src/samples.ts';
 import type { NativeTarget, TargetConfig } from '../src/targets.ts';
-import { corpusSuites, declaredSuites, deviceCaseIds, deviceCheckCaseIds, extendedManifest, hitCaseIds, LANES, layoutCaseIds, loweredVectorCaseIds, m1CaseIds, nativeTargets, p1Manifest, vectorCaseIds } from '../src/targets.ts';
+import { corpusSuites, declaredSuites, deviceCaseIds, deviceCheckCaseIds, EXPECTED_UNLOWERED_VECTOR_CASES, extendedManifest, hitCaseIds, LANES, layoutCaseIds, loweredVectorCaseIds, m1CaseIds, nativeTargets, p1Manifest, vectorCaseIds } from '../src/targets.ts';
 import { forcedDeviceCaseIds } from '../src/forced-device.ts';
 import { shapedCaseIds } from '../src/text-latin-run.ts';
 import { IOS_FACE_REFUSED, iosRefusals } from '../src/ios-face-refused.ts';
@@ -62,7 +62,7 @@ describe('native targets', () => {
         // A plain case native refuses by design has no engine lowering, so layout:vectors writes no vector for it and no lane runs one.
         const plain = loweredVectorCaseIds();
         const unlowered = vectorCaseIds().filter((id) => !plain.includes(id));
-        expect(unlowered).toEqual(['unicode-bidi-blocks-rtl', 'casc-all-rtl']);
+        expect(unlowered).toEqual(EXPECTED_UNLOWERED_VECTOR_CASES);
         expect(v?.sets.map((s) => [s.dpr, s.role, s.extra, s.ids.length])).toEqual([[1, 'top-level', null, plain.length], ...DPRS.map((d) => [d, SHARED_DPRS.includes(d) ? 'shared' : 'extra', EXTRA_DPRS.find((e) => e.dpr === d)?.name ?? null, plain.length])]);
         expect((v?.sets.reduce((n, s) => n + s.ids.length, 0) ?? 0) + (shapedCaseIds().size + unlowered.length) * (1 + DPRS.length)).toBe(declaredLayoutCaseCount() * (1 + DPRS.length));
         expect(v?.corpora).toEqual(corpusSuites());

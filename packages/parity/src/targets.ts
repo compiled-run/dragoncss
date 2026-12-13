@@ -85,6 +85,26 @@ export function vectorCaseIds(): readonly string[] {
   return vectorIds;
 }
 
+/**
+ * The plain layout cases native refuses by design, so they have no engine lowering and no vector: unproven RTL contexts (inline/rtl
+ * display, unicode-bidi in block/rtl). The vectors lanes count only lowered cases, and fail when this list and the analysis disagree.
+ */
+export const EXPECTED_UNLOWERED_VECTOR_CASES: readonly string[] = ['unicode-bidi-blocks-rtl', 'casc-all-rtl'];
+
+/** Every unlowered plain case is on the list and every listed case is still unlowered, so the declared counts never shrink silently. */
+export function unloweredProblems(unlowered: readonly string[], expected: readonly string[] = EXPECTED_UNLOWERED_VECTOR_CASES): string[] {
+  const out: string[] = [];
+  for (const id of unlowered) if (!expected.includes(id)) out.push(`${id} has no engine lowering and is not in EXPECTED_UNLOWERED_VECTOR_CASES`);
+  for (const id of expected) if (!unlowered.includes(id)) out.push(`${id} is in EXPECTED_UNLOWERED_VECTOR_CASES but has an engine lowering`);
+  return out;
+}
+
+/** The plain vector cases whose enforced compile has no engine lowering. */
+export function unloweredVectorCaseIds(): readonly string[] {
+  const lowered = new Set(loweredVectorCaseIds());
+  return vectorCaseIds().filter((id) => !lowered.has(id));
+}
+
 let loweredIds: readonly string[] | null = null;
 /**
  * The plain vector cases that have a vector: those whose enforced compile has an engine lowering. layout:vectors writes a vector

@@ -14,7 +14,7 @@ import { exec as run } from './device-exec.ts';
 import { androidTools, IOS_TARGET, NATIVE_CONFIG, nativeOut } from './native-host.ts';
 import { repoPath } from './paths.ts';
 import type { TargetConfig } from './targets.ts';
-import { declaredSuites, extendedManifest, p1Manifest } from './targets.ts';
+import { declaredSuites, extendedManifest, p1Manifest, unloweredProblems, unloweredVectorCaseIds } from './targets.ts';
 
 type Files = Map<string, string>;
 type Suite = { readonly name: string; readonly mode: string; readonly lines: readonly string[]; readonly expected: readonly string[] };
@@ -218,7 +218,7 @@ export type DeviceSuiteResult = { readonly corpus: 'p1' | 'extended'; readonly n
  * The device vectors verdict: pass only if every declared suite ran whole and byte-equal, both corpus digests are the manifests',
  * and the suite counts and digests equal the target's layout-vectors-host run.
  */
-export function judgeDeviceVectors(target: TargetConfig, results: readonly DeviceSuiteResult[], digests: HostRun['digests'], host: HostRun | null): Omit<HostRun, 'toolchain'> {
+export function judgeDeviceVectors(target: TargetConfig, results: readonly DeviceSuiteResult[], digests: HostRun['digests'], host: HostRun | null, unlowered: readonly string[] = unloweredVectorCaseIds()): Omit<HostRun, 'toolchain'> {
   const lane = target.lanes.find((l) => l.lane === 'layout-vectors-device');
   if (lane === undefined) throw new Error(`${target.target} has no layout-vectors-device lane`);
   const declared = declaredSuites(lane);
@@ -229,6 +229,7 @@ export function judgeDeviceVectors(target: TargetConfig, results: readonly Devic
   });
   const problems: string[] = [];
   for (const s of suites) if (s.total !== s.declared || s.pass !== s.declared) problems.push(`${s.corpus}/${s.suite} ${s.pass ?? '-'}/${s.total ?? '-'}, declared ${s.declared}`);
+  problems.push(...unloweredProblems(unlowered));
   for (const [k, s] of got) {
     if (!declared.some((d) => `${d.corpus}/${d.suite}` === k)) problems.push(`${k} is not a declared suite`);
     if (s.cause !== null) problems.push(`${k}: ${s.cause}`);

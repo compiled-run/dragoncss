@@ -32,7 +32,7 @@ import { deviceEvidence, evidenceProblems } from './device-evidence.ts';
 import type { DeviceRecord } from './device-run.ts';
 import { TRUST_CASES } from './device-run.ts';
 import type { CaseSet, LaneConfig, LaneId, NativeTarget, TargetConfig } from './targets.ts';
-import { declaredLane, declaredSuites, deviceCaseIds, extendedManifest, LANES, layoutCaseIds, loweredVectorCaseIds, m1CaseIds, NATIVE_TARGETS, p1Manifest } from './targets.ts';
+import { declaredLane, declaredSuites, deviceCaseIds, extendedManifest, LANES, layoutCaseIds, loweredVectorCaseIds, m1CaseIds, NATIVE_TARGETS, p1Manifest, unloweredProblems, unloweredVectorCaseIds } from './targets.ts';
 
 export { caseCount, DEVICE_NOT_RUN, LANES_JSON, ranIds, ranOf, readLanesFile, staleCovers, staleLanes } from './lanes-file.ts';
 
@@ -315,6 +315,7 @@ export function judgeHost(t: TargetConfig, parsed: ReturnType<typeof parseNative
   if (ended !== null && !(ended.signal === null && ended.error === null && ended.status === (parsed.status === 'fail' ? 1 : 0))) problems.push(`${t.hostCli} printed status ${parsed.status} but ended with ${hostEnd(ended)}`);
   if (parsed.status.startsWith('blocked') && problems.length === 0) return { state: 'blocked (owner tooling)', reason: `${t.hostCli} reported blocked (owner tooling)`, toolchain: parsed.toolchain, suites: unrun(t), digests: { p1: null, extended: null } };
   if (parsed.status !== 'pass') problems.push(`${t.hostCli} status ${parsed.status}`);
+  problems.push(...unloweredProblems(unloweredVectorCaseIds()));
   for (const s of suites) if (s.total !== s.declared || s.pass !== s.declared) problems.push(`${s.corpus}/${s.suite} ${s.pass ?? '-'}/${s.total ?? '-'}, declared ${s.declared}`);
   for (const s of parsed.suites) if (s.cause !== null) problems.push(`${s.corpus}/${s.suite}: ${s.cause}`);
   // A suite printed twice is judged on neither copy: the first could hide a failing second.
