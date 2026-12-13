@@ -1135,7 +1135,7 @@ public func rtInterpolate_formatCssNumber(_ v: Double, _ unit: JsString) throws 
   }
   // ts: packages/layout/src/rt-interpolate.ts:703
   if (v == rtEasing_INFINITY) {
-    return ((unit == S.s0) ? S.s_infinity : jsConcat(S.s892, unit))
+    return ((unit == S.s0) ? S.s_infinity : jsConcat(S.s893, unit))
   }
   // ts: packages/layout/src/rt-interpolate.ts:704
   if (v == (-rtEasing_INFINITY)) {
@@ -1172,9 +1172,9 @@ public func rtInterpolate_serializeLength(_ l: LengthValue) throws -> JsString {
   let pct: JsString = try rtInterpolate_formatCssNumber(l.percent, S.s220)
   // ts: packages/layout/src/rt-interpolate.ts:725
   if (l.px < 0.0) {
-    return try jsConcat(jsConcat(jsConcat(jsConcat(S.s693, pct), S.s11), rtInterpolate_formatCssNumber((-l.px), S.s_px)), S.s224)
+    return try jsConcat(jsConcat(jsConcat(jsConcat(S.s694, pct), S.s11), rtInterpolate_formatCssNumber((-l.px), S.s_px)), S.s224)
   }
-  return try jsConcat(jsConcat(jsConcat(jsConcat(S.s693, pct), S.s10), rtInterpolate_formatCssNumber(l.px, S.s_px)), S.s224)
+  return try jsConcat(jsConcat(jsConcat(jsConcat(S.s694, pct), S.s10), rtInterpolate_formatCssNumber(l.px, S.s_px)), S.s224)
 }
 
 // ts: packages/layout/src/rt-interpolate.ts:729
@@ -1211,10 +1211,10 @@ public func rtInterpolate_serializeColor(_ c: LegacyColor) throws -> JsString {
   }
   // ts: packages/layout/src/rt-interpolate.ts:757
   if c.oklab {
-    return try jsConcat(jsConcat(jsConcat(jsConcat(jsConcat(jsConcat(jsConcat(S.s1029, rtInterpolate_formatPrecision(c.okL, 6.0)), S.s3), rtInterpolate_formatPrecision(c.okA, 6.0)), S.s3), rtInterpolate_formatPrecision(c.okB, 6.0)), ((c.alpha != 1.0) ? jsConcat(S.s12, rtInterpolate_formatPrecision(c.alpha, 6.0)) : S.s0)), S.s224)
+    return try jsConcat(jsConcat(jsConcat(jsConcat(jsConcat(jsConcat(jsConcat(S.s1030, rtInterpolate_formatPrecision(c.okL, 6.0)), S.s3), rtInterpolate_formatPrecision(c.okA, 6.0)), S.s3), rtInterpolate_formatPrecision(c.okB, 6.0)), ((c.alpha != 1.0) ? jsConcat(S.s12, rtInterpolate_formatPrecision(c.alpha, 6.0)) : S.s0)), S.s224)
   }
   let opaque: Bool = (c.alpha >= 1.0)
-  let head: JsString = try jsConcat(jsConcat(jsConcat(jsConcat(jsConcat((opaque ? S.s1121 : S.s1122), rtInterpolate_channel(c.r)), S.s235), rtInterpolate_channel(c.g)), S.s235), rtInterpolate_channel(c.b))
+  let head: JsString = try jsConcat(jsConcat(jsConcat(jsConcat(jsConcat((opaque ? S.s1122 : S.s1123), rtInterpolate_channel(c.r)), S.s235), rtInterpolate_channel(c.g)), S.s235), rtInterpolate_channel(c.b))
   // ts: packages/layout/src/rt-interpolate.ts:760
   if opaque {
     return jsConcat(head, S.s224)
@@ -1233,7 +1233,7 @@ public func rtInterpolate_serializeColor(_ c: LegacyColor) throws -> JsString {
 
 // ts: packages/layout/src/rt-interpolate.ts:771
 public func rtInterpolate_serializeMatrix(_ m: Matrix2D) throws -> JsString {
-  return try jsConcat(jsConcat(jsConcat(jsConcat(jsConcat(jsConcat(jsConcat(jsConcat(jsConcat(jsConcat(jsConcat(jsConcat(S.s961, rtInterpolate_serializeNumber(m.a)), S.s235), rtInterpolate_serializeNumber(m.b)), S.s235), rtInterpolate_serializeNumber(m.c)), S.s235), rtInterpolate_serializeNumber(m.d)), S.s235), rtInterpolate_serializeNumber(m.e)), S.s235), rtInterpolate_serializeNumber(m.f)), S.s224)
+  return try jsConcat(jsConcat(jsConcat(jsConcat(jsConcat(jsConcat(jsConcat(jsConcat(jsConcat(jsConcat(jsConcat(jsConcat(S.s962, rtInterpolate_serializeNumber(m.a)), S.s235), rtInterpolate_serializeNumber(m.b)), S.s235), rtInterpolate_serializeNumber(m.c)), S.s235), rtInterpolate_serializeNumber(m.d)), S.s235), rtInterpolate_serializeNumber(m.e)), S.s235), rtInterpolate_serializeNumber(m.f)), S.s224)
 }
 
 // ts: packages/layout/src/rt-interpolate.ts:776
