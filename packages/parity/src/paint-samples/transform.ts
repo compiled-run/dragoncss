@@ -7,7 +7,7 @@ import type { Matrix2D, TransformOp, TransformOrigin, Trig } from '@dragon/layou
 import { mapPoint, paintTransformMatrix } from '@dragon/layout';
 import { boxOutlineOps, boxRings, ringPoints } from './outline.ts';
 import type { NativeProgram } from 'dragon';
-import { glyphLines } from '../pixel-reference.ts';
+import { glyphLines } from '../glyph-lines.ts';
 import type { SampleBox, SamplePoint } from '../samples.ts';
 import { CLEAR_SUFFIX, ruleKind, SAMPLE_INSET_DEVICE_PX } from '../samples.ts';
 import type { PaintSampleContext, PaintSamples } from './types.ts';

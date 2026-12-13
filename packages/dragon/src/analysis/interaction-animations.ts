@@ -6,7 +6,7 @@
 import type { Longhand } from '../css/properties.ts';
 import { authored, diagnostic } from '../diagnostics/catalogue.ts';
 import type { Diagnostic, Span } from '../types.ts';
-import { fontMetric, keyframeEndpointOf, translateAlone, type AnimationAnalysis } from './animations.ts';
+import { fontMetric, isIndividualTransform, keyframeEndpointOf, type AnimationAnalysis } from './animations.ts';
 import type { ResolvedValue } from './computed.ts';
 import type { ResolvedElement } from './resolve.ts';
 
@@ -81,8 +81,8 @@ export function refuseInteractionAnimations(bands: readonly { readonly analysis:
           const rootSize = pxSize(root);
           return JSON.stringify(animations.map((a) => (analysis.keyframes.get(a.name)?.blocks ?? []).map((b) => b.values.map((v) => keyframeEndpointOf(v.property, v.value, fontSize, rootSize)))));
         };
-        // The animator writes the element's transform, from all four longhands, for a transform or a riding translate (translateAlone).
-        const writesTransform = (n: Node | undefined): boolean => transitioned.includes('transform') || keyframed.includes('transform') || (transitioned.includes('translate') && n !== undefined && translateAlone(n.el) !== null);
+        // The animator writes the element's transform, from all four longhands, for a transform or a riding translate, rotate or scale.
+        const writesTransform = (n: Node | undefined): boolean => transitioned.includes('transform') || keyframed.includes('transform') || (transitioned.some(isIndividualTransform) && n !== undefined && keywordIs((n.el.props.get('transform') as ResolvedValue).value, 'none'));
         const declaration = ea.declarations[0];
         if (declaration === undefined) continue;
         for (const state of c.interaction) {

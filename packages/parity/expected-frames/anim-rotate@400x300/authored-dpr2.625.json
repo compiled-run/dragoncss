@@ -1,0 +1,1231 @@
+{
+ "schema": "dragon-frames-capture/1",
+ "case": "anim-rotate@400x300",
+ "chrome": "145.0.7632.6",
+ "rendering": "authored",
+ "devicePixelRatio": 2.625,
+ "direction": "ltr",
+ "viewport": {
+  "width": 400,
+  "height": 300
+ },
+ "steps": 37,
+ "samples": [
+  {
+   "at": 0,
+   "settle": false,
+   "nodes": [
+    {
+     "id": "html",
+     "kind": "element",
+     "hasBox": true,
+     "x": 0,
+     "y": 0,
+     "width": 400,
+     "height": 30,
+     "computed": {}
+    },
+    {
+     "id": "body",
+     "kind": "element",
+     "hasBox": true,
+     "x": 0,
+     "y": 0,
+     "width": 400,
+     "height": 30,
+     "computed": {}
+    },
+    {
+     "id": "row",
+     "kind": "element",
+     "hasBox": true,
+     "x": 0,
+     "y": 0,
+     "width": 120,
+     "height": 30,
+     "computed": {}
+    },
+    {
+     "id": "chev",
+     "kind": "element",
+     "hasBox": true,
+     "x": 5,
+     "y": 5,
+     "width": 20,
+     "height": 10,
+     "computed": {
+      "rotate": "none",
+      "translate": "none",
+      "scale": "none"
+     }
+    },
+    {
+     "id": "knob",
+     "kind": "element",
+     "hasBox": true,
+     "x": 64,
+     "y": 5,
+     "width": 40,
+     "height": 20,
+     "computed": {
+      "scale": "none",
+      "translate": "4px",
+      "rotate": "none"
+     }
+    }
+   ]
+  },
+  {
+   "at": 100,
+   "settle": false,
+   "nodes": [
+    {
+     "id": "html",
+     "kind": "element",
+     "hasBox": true,
+     "x": 0,
+     "y": 0,
+     "width": 400,
+     "height": 30,
+     "computed": {}
+    },
+    {
+     "id": "body",
+     "kind": "element",
+     "hasBox": true,
+     "x": 0,
+     "y": 0,
+     "width": 400,
+     "height": 30,
+     "computed": {}
+    },
+    {
+     "id": "row",
+     "kind": "element",
+     "hasBox": true,
+     "x": 0,
+     "y": 0,
+     "width": 120,
+     "height": 30,
+     "computed": {}
+    },
+    {
+     "id": "chev",
+     "kind": "element",
+     "hasBox": true,
+     "x": 5,
+     "y": 5,
+     "width": 20,
+     "height": 10,
+     "computed": {
+      "rotate": "none",
+      "translate": "none",
+      "scale": "none"
+     }
+    },
+    {
+     "id": "knob",
+     "kind": "element",
+     "hasBox": true,
+     "x": 64,
+     "y": 5,
+     "width": 40,
+     "height": 20,
+     "computed": {
+      "scale": "none",
+      "translate": "4px",
+      "rotate": "none"
+     }
+    }
+   ]
+  },
+  {
+   "at": 100,
+   "settle": false,
+   "nodes": [
+    {
+     "id": "html",
+     "kind": "element",
+     "hasBox": true,
+     "x": 0,
+     "y": 0,
+     "width": 400,
+     "height": 30,
+     "computed": {}
+    },
+    {
+     "id": "body",
+     "kind": "element",
+     "hasBox": true,
+     "x": 0,
+     "y": 0,
+     "width": 400,
+     "height": 30,
+     "computed": {}
+    },
+    {
+     "id": "row",
+     "kind": "element",
+     "hasBox": true,
+     "x": 0,
+     "y": 0,
+     "width": 120,
+     "height": 30,
+     "computed": {}
+    },
+    {
+     "id": "chev",
+     "kind": "element",
+     "hasBox": true,
+     "x": 5,
+     "y": 5,
+     "width": 20,
+     "height": 10,
+     "computed": {
+      "rotate": "0deg",
+      "translate": "none",
+      "scale": "none"
+     }
+    },
+    {
+     "id": "knob",
+     "kind": "element",
+     "hasBox": true,
+     "x": 64,
+     "y": 5,
+     "width": 40,
+     "height": 20,
+     "computed": {
+      "scale": "1",
+      "translate": "4px",
+      "rotate": "none"
+     }
+    }
+   ]
+  },
+  {
+   "at": 101,
+   "settle": false,
+   "nodes": [
+    {
+     "id": "html",
+     "kind": "element",
+     "hasBox": true,
+     "x": 0,
+     "y": 0,
+     "width": 400,
+     "height": 30,
+     "computed": {}
+    },
+    {
+     "id": "body",
+     "kind": "element",
+     "hasBox": true,
+     "x": 0,
+     "y": 0,
+     "width": 400,
+     "height": 30,
+     "computed": {}
+    },
+    {
+     "id": "row",
+     "kind": "element",
+     "hasBox": true,
+     "x": 0,
+     "y": 0,
+     "width": 120,
+     "height": 30,
+     "computed": {}
+    },
+    {
+     "id": "chev",
+     "kind": "element",
+     "hasBox": true,
+     "x": 4.999263286590576,
+     "y": 4.998526573181152,
+     "width": 20.00147247314453,
+     "height": 10.002946853637695,
+     "computed": {
+      "rotate": "0.00844281deg",
+      "translate": "none",
+      "scale": "none"
+     }
+    },
+    {
+     "id": "knob",
+     "kind": "element",
+     "hasBox": true,
+     "x": 64.00009155273438,
+     "y": 5.000047206878662,
+     "width": 39.999813079833984,
+     "height": 19.999906539916992,
+     "computed": {
+      "scale": "0.999995",
+      "translate": "4px",
+      "rotate": "none"
+     }
+    }
+   ]
+  },
+  {
+   "at": 145.27298656,
+   "settle": false,
+   "nodes": [
+    {
+     "id": "html",
+     "kind": "element",
+     "hasBox": true,
+     "x": 0,
+     "y": 0,
+     "width": 400,
+     "height": 30,
+     "computed": {}
+    },
+    {
+     "id": "body",
+     "kind": "element",
+     "hasBox": true,
+     "x": 0,
+     "y": 0,
+     "width": 400,
+     "height": 30,
+     "computed": {}
+    },
+    {
+     "id": "row",
+     "kind": "element",
+     "hasBox": true,
+     "x": 0,
+     "y": 0,
+     "width": 120,
+     "height": 30,
+     "computed": {}
+    },
+    {
+     "id": "chev",
+     "kind": "element",
+     "hasBox": true,
+     "x": 3.9015631675720215,
+     "y": 0.310761958360672,
+     "width": 22.196874618530273,
+     "height": 19.378477096557617,
+     "computed": {
+      "rotate": "33.5045deg",
+      "translate": "none",
+      "scale": "none"
+     }
+    },
+    {
+     "id": "knob",
+     "kind": "element",
+     "hasBox": true,
+     "x": 64.37227630615234,
+     "y": 5.186136245727539,
+     "width": 39.25545883178711,
+     "height": 19.627727508544922,
+     "computed": {
+      "scale": "0.981386",
+      "translate": "4px",
+      "rotate": "none"
+     }
+    }
+   ]
+  },
+  {
+   "at": 175,
+   "settle": false,
+   "nodes": [
+    {
+     "id": "html",
+     "kind": "element",
+     "hasBox": true,
+     "x": 0,
+     "y": 0,
+     "width": 400,
+     "height": 30,
+     "computed": {}
+    },
+    {
+     "id": "body",
+     "kind": "element",
+     "hasBox": true,
+     "x": 0,
+     "y": 0,
+     "width": 400,
+     "height": 30,
+     "computed": {}
+    },
+    {
+     "id": "row",
+     "kind": "element",
+     "hasBox": true,
+     "x": 0,
+     "y": 0,
+     "width": 120,
+     "height": 30,
+     "computed": {}
+    },
+    {
+     "id": "chev",
+     "kind": "element",
+     "hasBox": true,
+     "x": 6.8546223640441895,
+     "y": -1.1114100217819214,
+     "width": 16.29075813293457,
+     "height": 22.222820281982422,
+     "computed": {
+      "rotate": "69.8005deg",
+      "translate": "none",
+      "scale": "none"
+     }
+    },
+    {
+     "id": "knob",
+     "kind": "element",
+     "hasBox": true,
+     "x": 64.77555847167969,
+     "y": 5.38778018951416,
+     "width": 38.448875427246094,
+     "height": 19.224441528320312,
+     "computed": {
+      "scale": "0.961222",
+      "translate": "4px",
+      "rotate": "none"
+     }
+    }
+   ]
+  },
+  {
+   "at": 249,
+   "settle": false,
+   "nodes": [
+    {
+     "id": "html",
+     "kind": "element",
+     "hasBox": true,
+     "x": 0,
+     "y": 0,
+     "width": 400,
+     "height": 30,
+     "computed": {}
+    },
+    {
+     "id": "body",
+     "kind": "element",
+     "hasBox": true,
+     "x": 0,
+     "y": 0,
+     "width": 400,
+     "height": 30,
+     "computed": {}
+    },
+    {
+     "id": "row",
+     "kind": "element",
+     "hasBox": true,
+     "x": 0,
+     "y": 0,
+     "width": 120,
+     "height": 30,
+     "computed": {}
+    },
+    {
+     "id": "chev",
+     "kind": "element",
+     "hasBox": true,
+     "x": 9.999634742736816,
+     "y": -0.00018272994202561677,
+     "width": 10.000730514526367,
+     "height": 20.0003662109375,
+     "computed": {
+      "rotate": "89.9979deg",
+      "translate": "none",
+      "scale": "none"
+     }
+    },
+    {
+     "id": "knob",
+     "kind": "element",
+     "hasBox": true,
+     "x": 64.9999771118164,
+     "y": 5.499988555908203,
+     "width": 38.00004577636719,
+     "height": 19.000022888183594,
+     "computed": {
+      "scale": "0.950001",
+      "translate": "4px",
+      "rotate": "none"
+     }
+    }
+   ]
+  },
+  {
+   "at": 250,
+   "settle": false,
+   "nodes": [
+    {
+     "id": "html",
+     "kind": "element",
+     "hasBox": true,
+     "x": 0,
+     "y": 0,
+     "width": 400,
+     "height": 30,
+     "computed": {}
+    },
+    {
+     "id": "body",
+     "kind": "element",
+     "hasBox": true,
+     "x": 0,
+     "y": 0,
+     "width": 400,
+     "height": 30,
+     "computed": {}
+    },
+    {
+     "id": "row",
+     "kind": "element",
+     "hasBox": true,
+     "x": 0,
+     "y": 0,
+     "width": 120,
+     "height": 30,
+     "computed": {}
+    },
+    {
+     "id": "chev",
+     "kind": "element",
+     "hasBox": true,
+     "x": 10,
+     "y": 0,
+     "width": 10,
+     "height": 20,
+     "computed": {
+      "rotate": "90deg",
+      "translate": "none",
+      "scale": "none"
+     }
+    },
+    {
+     "id": "knob",
+     "kind": "element",
+     "hasBox": true,
+     "x": 65,
+     "y": 5.5,
+     "width": 38,
+     "height": 19,
+     "computed": {
+      "scale": "0.95",
+      "translate": "4px",
+      "rotate": "none"
+     }
+    }
+   ]
+  },
+  {
+   "at": 251,
+   "settle": false,
+   "nodes": [
+    {
+     "id": "html",
+     "kind": "element",
+     "hasBox": true,
+     "x": 0,
+     "y": 0,
+     "width": 400,
+     "height": 30,
+     "computed": {}
+    },
+    {
+     "id": "body",
+     "kind": "element",
+     "hasBox": true,
+     "x": 0,
+     "y": 0,
+     "width": 400,
+     "height": 30,
+     "computed": {}
+    },
+    {
+     "id": "row",
+     "kind": "element",
+     "hasBox": true,
+     "x": 0,
+     "y": 0,
+     "width": 120,
+     "height": 30,
+     "computed": {}
+    },
+    {
+     "id": "chev",
+     "kind": "element",
+     "hasBox": true,
+     "x": 10,
+     "y": 0,
+     "width": 10,
+     "height": 20,
+     "computed": {
+      "rotate": "90deg",
+      "translate": "none",
+      "scale": "none"
+     }
+    },
+    {
+     "id": "knob",
+     "kind": "element",
+     "hasBox": true,
+     "x": 65,
+     "y": 5.5,
+     "width": 38,
+     "height": 19,
+     "computed": {
+      "scale": "0.95",
+      "translate": "4px",
+      "rotate": "none"
+     }
+    }
+   ]
+  },
+  {
+   "at": 350,
+   "settle": false,
+   "nodes": [
+    {
+     "id": "html",
+     "kind": "element",
+     "hasBox": true,
+     "x": 0,
+     "y": 0,
+     "width": 400,
+     "height": 30,
+     "computed": {}
+    },
+    {
+     "id": "body",
+     "kind": "element",
+     "hasBox": true,
+     "x": 0,
+     "y": 0,
+     "width": 400,
+     "height": 30,
+     "computed": {}
+    },
+    {
+     "id": "row",
+     "kind": "element",
+     "hasBox": true,
+     "x": 0,
+     "y": 0,
+     "width": 120,
+     "height": 30,
+     "computed": {}
+    },
+    {
+     "id": "chev",
+     "kind": "element",
+     "hasBox": true,
+     "x": 10,
+     "y": 0,
+     "width": 10,
+     "height": 20,
+     "computed": {
+      "rotate": "90deg",
+      "translate": "none",
+      "scale": "none"
+     }
+    },
+    {
+     "id": "knob",
+     "kind": "element",
+     "hasBox": true,
+     "x": 65,
+     "y": 5.5,
+     "width": 38,
+     "height": 19,
+     "computed": {
+      "scale": "0.95",
+      "translate": "4px",
+      "rotate": "none"
+     }
+    }
+   ]
+  },
+  {
+   "at": 350,
+   "settle": false,
+   "nodes": [
+    {
+     "id": "html",
+     "kind": "element",
+     "hasBox": true,
+     "x": 0,
+     "y": 0,
+     "width": 400,
+     "height": 30,
+     "computed": {}
+    },
+    {
+     "id": "body",
+     "kind": "element",
+     "hasBox": true,
+     "x": 0,
+     "y": 0,
+     "width": 400,
+     "height": 30,
+     "computed": {}
+    },
+    {
+     "id": "row",
+     "kind": "element",
+     "hasBox": true,
+     "x": 0,
+     "y": 0,
+     "width": 120,
+     "height": 30,
+     "computed": {}
+    },
+    {
+     "id": "chev",
+     "kind": "element",
+     "hasBox": true,
+     "x": 10,
+     "y": 0,
+     "width": 10,
+     "height": 20,
+     "computed": {
+      "rotate": "90deg",
+      "translate": "none",
+      "scale": "none"
+     }
+    },
+    {
+     "id": "knob",
+     "kind": "element",
+     "hasBox": true,
+     "x": 65,
+     "y": 5.5,
+     "width": 38,
+     "height": 19,
+     "computed": {
+      "scale": "0.95",
+      "translate": "4px",
+      "rotate": "none"
+     }
+    }
+   ]
+  },
+  {
+   "at": 351,
+   "settle": false,
+   "nodes": [
+    {
+     "id": "html",
+     "kind": "element",
+     "hasBox": true,
+     "x": 0,
+     "y": 0,
+     "width": 400,
+     "height": 30,
+     "computed": {}
+    },
+    {
+     "id": "body",
+     "kind": "element",
+     "hasBox": true,
+     "x": 0,
+     "y": 0,
+     "width": 400,
+     "height": 30,
+     "computed": {}
+    },
+    {
+     "id": "row",
+     "kind": "element",
+     "hasBox": true,
+     "x": 0,
+     "y": 0,
+     "width": 120,
+     "height": 30,
+     "computed": {}
+    },
+    {
+     "id": "chev",
+     "kind": "element",
+     "hasBox": true,
+     "x": 9.998526573181152,
+     "y": -0.0007366657955572009,
+     "width": 10.002946853637695,
+     "height": 20.001474380493164,
+     "computed": {
+      "rotate": "89.9916deg",
+      "translate": "none",
+      "scale": "none"
+     }
+    },
+    {
+     "id": "knob",
+     "kind": "element",
+     "hasBox": true,
+     "x": 64.99990844726562,
+     "y": 5.499952793121338,
+     "width": 38.000186920166016,
+     "height": 19.000093460083008,
+     "computed": {
+      "scale": "0.950005",
+      "translate": "4px",
+      "rotate": "none"
+     }
+    }
+   ]
+  },
+  {
+   "at": 395.27298656,
+   "settle": false,
+   "nodes": [
+    {
+     "id": "html",
+     "kind": "element",
+     "hasBox": true,
+     "x": 0,
+     "y": 0,
+     "width": 400,
+     "height": 30,
+     "computed": {}
+    },
+    {
+     "id": "body",
+     "kind": "element",
+     "hasBox": true,
+     "x": 0,
+     "y": 0,
+     "width": 400,
+     "height": 30,
+     "computed": {}
+    },
+    {
+     "id": "row",
+     "kind": "element",
+     "hasBox": true,
+     "x": 0,
+     "y": 0,
+     "width": 120,
+     "height": 30,
+     "computed": {}
+    },
+    {
+     "id": "chev",
+     "kind": "element",
+     "hasBox": true,
+     "x": 5.31076192855835,
+     "y": -1.098436951637268,
+     "width": 19.378477096557617,
+     "height": 22.196874618530273,
+     "computed": {
+      "rotate": "56.4955deg",
+      "translate": "none",
+      "scale": "none"
+     }
+    },
+    {
+     "id": "knob",
+     "kind": "element",
+     "hasBox": true,
+     "x": 64.62772369384766,
+     "y": 5.313863754272461,
+     "width": 38.74454116821289,
+     "height": 19.37227439880371,
+     "computed": {
+      "scale": "0.968614",
+      "translate": "4px",
+      "rotate": "none"
+     }
+    }
+   ]
+  },
+  {
+   "at": 425,
+   "settle": false,
+   "nodes": [
+    {
+     "id": "html",
+     "kind": "element",
+     "hasBox": true,
+     "x": 0,
+     "y": 0,
+     "width": 400,
+     "height": 30,
+     "computed": {}
+    },
+    {
+     "id": "body",
+     "kind": "element",
+     "hasBox": true,
+     "x": 0,
+     "y": 0,
+     "width": 400,
+     "height": 30,
+     "computed": {}
+    },
+    {
+     "id": "row",
+     "kind": "element",
+     "hasBox": true,
+     "x": 0,
+     "y": 0,
+     "width": 120,
+     "height": 30,
+     "computed": {}
+    },
+    {
+     "id": "chev",
+     "kind": "element",
+     "hasBox": true,
+     "x": 3.888590097427368,
+     "y": 1.8546221256256104,
+     "width": 22.222820281982422,
+     "height": 16.29075813293457,
+     "computed": {
+      "rotate": "20.1995deg",
+      "translate": "none",
+      "scale": "none"
+     }
+    },
+    {
+     "id": "knob",
+     "kind": "element",
+     "hasBox": true,
+     "x": 64.22444152832031,
+     "y": 5.11221981048584,
+     "width": 39.551124572753906,
+     "height": 19.77556037902832,
+     "computed": {
+      "scale": "0.988778",
+      "translate": "4px",
+      "rotate": "none"
+     }
+    }
+   ]
+  },
+  {
+   "at": 499,
+   "settle": false,
+   "nodes": [
+    {
+     "id": "html",
+     "kind": "element",
+     "hasBox": true,
+     "x": 0,
+     "y": 0,
+     "width": 400,
+     "height": 30,
+     "computed": {}
+    },
+    {
+     "id": "body",
+     "kind": "element",
+     "hasBox": true,
+     "x": 0,
+     "y": 0,
+     "width": 400,
+     "height": 30,
+     "computed": {}
+    },
+    {
+     "id": "row",
+     "kind": "element",
+     "hasBox": true,
+     "x": 0,
+     "y": 0,
+     "width": 120,
+     "height": 30,
+     "computed": {}
+    },
+    {
+     "id": "chev",
+     "kind": "element",
+     "hasBox": true,
+     "x": 4.999817371368408,
+     "y": 4.999634742736816,
+     "width": 20.0003662109375,
+     "height": 10.000730514526367,
+     "computed": {
+      "rotate": "0.00209401deg",
+      "translate": "none",
+      "scale": "none"
+     }
+    },
+    {
+     "id": "knob",
+     "kind": "element",
+     "hasBox": true,
+     "x": 64.0000228881836,
+     "y": 5.000011920928955,
+     "width": 39.99995422363281,
+     "height": 19.999977111816406,
+     "computed": {
+      "scale": "0.999999",
+      "translate": "4px",
+      "rotate": "none"
+     }
+    }
+   ]
+  },
+  {
+   "at": 500,
+   "settle": false,
+   "nodes": [
+    {
+     "id": "html",
+     "kind": "element",
+     "hasBox": true,
+     "x": 0,
+     "y": 0,
+     "width": 400,
+     "height": 30,
+     "computed": {}
+    },
+    {
+     "id": "body",
+     "kind": "element",
+     "hasBox": true,
+     "x": 0,
+     "y": 0,
+     "width": 400,
+     "height": 30,
+     "computed": {}
+    },
+    {
+     "id": "row",
+     "kind": "element",
+     "hasBox": true,
+     "x": 0,
+     "y": 0,
+     "width": 120,
+     "height": 30,
+     "computed": {}
+    },
+    {
+     "id": "chev",
+     "kind": "element",
+     "hasBox": true,
+     "x": 5,
+     "y": 5,
+     "width": 20,
+     "height": 10,
+     "computed": {
+      "rotate": "none",
+      "translate": "none",
+      "scale": "none"
+     }
+    },
+    {
+     "id": "knob",
+     "kind": "element",
+     "hasBox": true,
+     "x": 64,
+     "y": 5,
+     "width": 40,
+     "height": 20,
+     "computed": {
+      "scale": "none",
+      "translate": "4px",
+      "rotate": "none"
+     }
+    }
+   ]
+  },
+  {
+   "at": 501,
+   "settle": false,
+   "nodes": [
+    {
+     "id": "html",
+     "kind": "element",
+     "hasBox": true,
+     "x": 0,
+     "y": 0,
+     "width": 400,
+     "height": 30,
+     "computed": {}
+    },
+    {
+     "id": "body",
+     "kind": "element",
+     "hasBox": true,
+     "x": 0,
+     "y": 0,
+     "width": 400,
+     "height": 30,
+     "computed": {}
+    },
+    {
+     "id": "row",
+     "kind": "element",
+     "hasBox": true,
+     "x": 0,
+     "y": 0,
+     "width": 120,
+     "height": 30,
+     "computed": {}
+    },
+    {
+     "id": "chev",
+     "kind": "element",
+     "hasBox": true,
+     "x": 5,
+     "y": 5,
+     "width": 20,
+     "height": 10,
+     "computed": {
+      "rotate": "none",
+      "translate": "none",
+      "scale": "none"
+     }
+    },
+    {
+     "id": "knob",
+     "kind": "element",
+     "hasBox": true,
+     "x": 64,
+     "y": 5,
+     "width": 40,
+     "height": 20,
+     "computed": {
+      "scale": "none",
+      "translate": "4px",
+      "rotate": "none"
+     }
+    }
+   ]
+  },
+  {
+   "at": 950,
+   "settle": false,
+   "nodes": [
+    {
+     "id": "html",
+     "kind": "element",
+     "hasBox": true,
+     "x": 0,
+     "y": 0,
+     "width": 400,
+     "height": 30,
+     "computed": {}
+    },
+    {
+     "id": "body",
+     "kind": "element",
+     "hasBox": true,
+     "x": 0,
+     "y": 0,
+     "width": 400,
+     "height": 30,
+     "computed": {}
+    },
+    {
+     "id": "row",
+     "kind": "element",
+     "hasBox": true,
+     "x": 0,
+     "y": 0,
+     "width": 120,
+     "height": 30,
+     "computed": {}
+    },
+    {
+     "id": "chev",
+     "kind": "element",
+     "hasBox": true,
+     "x": 5,
+     "y": 5,
+     "width": 20,
+     "height": 10,
+     "computed": {
+      "rotate": "none",
+      "translate": "none",
+      "scale": "none"
+     }
+    },
+    {
+     "id": "knob",
+     "kind": "element",
+     "hasBox": true,
+     "x": 64,
+     "y": 5,
+     "width": 40,
+     "height": 20,
+     "computed": {
+      "scale": "none",
+      "translate": "4px",
+      "rotate": "none"
+     }
+    }
+   ]
+  },
+  {
+   "at": 951,
+   "settle": true,
+   "nodes": [
+    {
+     "id": "html",
+     "kind": "element",
+     "hasBox": true,
+     "x": 0,
+     "y": 0,
+     "width": 400,
+     "height": 30,
+     "computed": {}
+    },
+    {
+     "id": "body",
+     "kind": "element",
+     "hasBox": true,
+     "x": 0,
+     "y": 0,
+     "width": 400,
+     "height": 30,
+     "computed": {}
+    },
+    {
+     "id": "row",
+     "kind": "element",
+     "hasBox": true,
+     "x": 0,
+     "y": 0,
+     "width": 120,
+     "height": 30,
+     "computed": {}
+    },
+    {
+     "id": "chev",
+     "kind": "element",
+     "hasBox": true,
+     "x": 5,
+     "y": 5,
+     "width": 20,
+     "height": 10,
+     "computed": {
+      "rotate": "none",
+      "translate": "none",
+      "scale": "none"
+     }
+    },
+    {
+     "id": "knob",
+     "kind": "element",
+     "hasBox": true,
+     "x": 64,
+     "y": 5,
+     "width": 40,
+     "height": 20,
+     "computed": {
+      "scale": "none",
+      "translate": "4px",
+      "rotate": "none"
+     }
+    }
+   ]
+  }
+ ]
+}

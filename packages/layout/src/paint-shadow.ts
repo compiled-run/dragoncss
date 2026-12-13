@@ -64,6 +64,8 @@ export type ShadowInput = {
   readonly g: number;
   readonly b: number;
   readonly a: number;
+  /** The colour's sRGB lies outside [0, 1], so Skia blits it through its raster pipeline (SkBlitter::UseLegacyBlitter); opaque only. */
+  readonly wide: boolean;
 };
 
 /**
@@ -590,6 +592,10 @@ function approxMulDiv255(a: number, b: number): number {
  * blit goes onto over (the opaque backdrop, as Chrome's tile holds it) unless over is empty. Only the pixels of region are blitted.
  */
 function compositeOnto(layer: Uint8Array, over: Uint8Array, bounds: IRect, region: IRect, sh: ShadowInput, coverageAt: (x: number, y: number) => number): void {
+  if (sh.wide) {
+    lerpOnto(layer, over, bounds, region, sh, coverageAt);
+    return;
+  }
   const pr = mulDiv255Round(sh.r, sh.a);
   const pg = mulDiv255Round(sh.g, sh.a);
   const pb = mulDiv255Round(sh.b, sh.a);
@@ -612,6 +618,41 @@ function compositeOnto(layer: Uint8Array, over: Uint8Array, bounds: IRect, regio
       setByte(over, i, approxMulDiv255(pr, c) + floorOf((byteAt(over, i) * keep) / 256));
       setByte(over, i + 1, approxMulDiv255(pg, c) + floorOf((byteAt(over, i + 1) * keep) / 256));
       setByte(over, i + 2, approxMulDiv255(pb, c) + floorOf((byteAt(over, i + 2) * keep) / 256));
+    }
+  }
+}
+
+/** Skia's lowp div255 on NEON (vrsraq_n_u16 then vrshrq_n_u16): v / 255 rounded to nearest. */
+function div255Round(v: number): number {
+  const s = v + floorOf((v + 128) / 256);
+  return floorOf((s + 128) / 256);
+}
+
+/**
+ * The raster pipeline's blit of an opaque colour outside sRGB (SkRasterPipelineBlitter, Skia 2ab8add5): the colour clamped to its
+ * bytes (uniform_color), srcover strength-reduced to src since it is opaque, then lerp_u8 by the coverage in lowp:
+ * div255(dst (255 - c) + colour c) per channel, alpha included, rounded where the legacy blit floors.
+ */
+function lerpOnto(layer: Uint8Array, over: Uint8Array, bounds: IRect, region: IRect, sh: ShadowInput, coverageAt: (x: number, y: number) => number): void {
+  if (sh.a !== 255) throw new Error(`paint-shadow: a shadow colour outside sRGB is opaque, not alpha ${sh.a}`);
+  const y0 = maxNum(bounds.top, region.top);
+  const y1 = minNum(bounds.bottom, region.bottom);
+  const x0 = maxNum(bounds.left, region.left);
+  const x1 = minNum(bounds.right, region.right);
+  for (let y = y0; y < y1; y++) {
+    for (let x = x0; x < x1; x++) {
+      const c = coverageAt(x, y);
+      if (c === 0) continue;
+      const i = 4 * ((y - bounds.top) * width(bounds) + (x - bounds.left));
+      const keep = 255 - c;
+      setByte(layer, i, div255Round(byteAt(layer, i) * keep + sh.r * c));
+      setByte(layer, i + 1, div255Round(byteAt(layer, i + 1) * keep + sh.g * c));
+      setByte(layer, i + 2, div255Round(byteAt(layer, i + 2) * keep + sh.b * c));
+      setByte(layer, i + 3, div255Round(byteAt(layer, i + 3) * keep + 255 * c));
+      if (over.length === 0) continue;
+      setByte(over, i, div255Round(byteAt(over, i) * keep + sh.r * c));
+      setByte(over, i + 1, div255Round(byteAt(over, i + 1) * keep + sh.g * c));
+      setByte(over, i + 2, div255Round(byteAt(over, i + 2) * keep + sh.b * c));
     }
   }
 }
@@ -1067,6 +1108,8 @@ export type TextLinePaint = {
   readonly r: number;
   readonly g: number;
   readonly b: number;
+  /** The glyph colour lies outside sRGB (ShadowInput.wide). */
+  readonly wide: boolean;
 };
 
 /** The masks of one shadow of a line of Ahem ink, a glyph each, as Skia's text path blits them (see textShadowLayerOver). */
@@ -1125,7 +1168,7 @@ export function textShadowLayerOverTexts(cps: readonly number[], xs: readonly nu
         compositeOnto(back, new Uint8Array(0), b, m.bounds, sh, (x, y) => maskAt(m, x, y));
       }
     }
-    const glyph: ShadowInput = { inset: false, x: 0, y: 0, blur: 0, spread: 0, r: u.r, g: u.g, b: u.b, a: 255 };
+    const glyph: ShadowInput = { inset: false, x: 0, y: 0, blur: 0, spread: 0, r: u.r, g: u.g, b: u.b, a: 255, wide: u.wide };
     const glyphMasks = lineShadowMasks(uInk, u.baseline, glyph, dpr, faults);
     for (let n = 0; n < glyphMasks.length; n++) {
       const m = glyphMasks[n] as A8Mask;

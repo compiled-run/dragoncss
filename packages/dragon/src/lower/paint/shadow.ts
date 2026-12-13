@@ -14,7 +14,7 @@ import type { PaintLowering } from './types.ts';
 import { ProgramError } from './types.ts';
 
 /** One computed shadow: css px lengths at zoom 1, an sRGB RGBA8 colour and the inset flag. */
-export type ShadowValue = { readonly inset: boolean; readonly x: number; readonly y: number; readonly blur: number; readonly spread: number; readonly color: Rgba8 };
+export type ShadowValue = { readonly inset: boolean; readonly x: number; readonly y: number; readonly blur: number; readonly spread: number; readonly color: Rgba8; readonly wide: boolean };
 
 /** The shadow facts of a node (rt-hit.ts reads them): the computed shadows in list order. */
 export type ShadowFacts = { readonly shadows: readonly ShadowValue[] };
@@ -36,7 +36,7 @@ export function shadowValues(props: ReadonlyMap<string, ResolvedValue>, address:
   if (shadows === null) throw new ProgramError(`${address}: box-shadow is not a shadow list (${v.value.kind})`);
   return shadows.map((s) => {
     if (s.color === 'currentcolor') throw new ProgramError(`${address}: a box-shadow colour did not compute (currentcolor)`);
-    return { inset: s.inset, x: px(s.x, address), y: px(s.y, address), blur: px(s.blur, address), spread: px(s.spread, address), color: s.color };
+    return { inset: s.inset, x: px(s.x, address), y: px(s.y, address), blur: px(s.blur, address), spread: px(s.spread, address), color: s.color, wide: s.wide === true };
   });
 }
 

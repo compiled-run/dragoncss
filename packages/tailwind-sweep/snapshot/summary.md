@@ -4,11 +4,11 @@
 
 | target | supported | refused | invalid | mismatch | not applicable on native |
 |---|---:|---:|---:|---:|---:|
-| web | 6596 (28.3%) | 16685 (71.7%) | 4 | 1 | 0 |
-| ios | 6530 (28.0%) | 16127 (69.3%) | 4 | 1 | 624 |
-| android | 6530 (28.0%) | 16127 (69.3%) | 4 | 1 | 624 |
+| web | 8619 (37.0%) | 14662 (63.0%) | 4 | 1 | 0 |
+| ios | 8553 (36.7%) | 14104 (60.6%) | 4 | 1 | 624 |
+| android | 8553 (36.7%) | 14104 (60.6%) | 4 | 1 | 624 |
 
-As published (before the shell pre-pass), the sheet compiles for web 6564, ios 7120 and android 7120 of 23286 utilities.
+As published (before the shell pre-pass), the sheet compiles for web 8587, ios 9143 and android 9143 of 23286 utilities.
 
 ## By category (supported / refused / invalid / mismatch / not applicable on native)
 
@@ -19,10 +19,10 @@ As published (before the shell pre-pass), the sheet compiles for web 6564, ios 7
 | spacing | 1308 | 1308 / 0 / 0 / 0 / 0 | 1308 / 0 / 0 / 0 / 0 | 1308 / 0 / 0 / 0 / 0 |
 | sizing | 1015 | 936 / 79 / 0 / 0 / 0 | 936 / 79 / 0 / 0 / 0 | 936 / 79 / 0 / 0 / 0 |
 | typography | 261 | 235 / 26 / 0 / 0 / 0 | 235 / 24 / 0 / 0 / 2 | 235 / 24 / 0 / 0 / 2 |
-| colours | 14842 | 1261 / 13581 / 0 / 0 / 0 | 1261 / 12999 / 0 / 0 / 582 | 1261 / 12999 / 0 / 0 / 582 |
+| colours | 14842 | 3277 / 11565 / 0 / 0 / 0 | 3277 / 10983 / 0 / 0 / 582 | 3277 / 10983 / 0 / 0 / 582 |
 | backgrounds | 151 | 83 / 68 / 0 / 0 / 0 | 83 / 68 / 0 / 0 / 0 | 83 / 68 / 0 / 0 / 0 |
 | borders | 250 | 241 / 9 / 0 / 0 / 0 | 241 / 9 / 0 / 0 / 0 | 241 / 9 / 0 / 0 / 0 |
-| effects | 1178 | 68 / 1109 / 1 / 0 / 0 | 68 / 1109 / 1 / 0 / 0 | 68 / 1109 / 1 / 0 / 0 |
+| effects | 1178 | 75 / 1102 / 1 / 0 / 0 | 75 / 1102 / 1 / 0 / 0 | 75 / 1102 / 1 / 0 / 0 |
 | filters | 134 | 115 / 19 / 0 / 0 / 0 | 49 / 85 / 0 / 0 / 0 | 49 / 85 / 0 / 0 / 0 |
 | tables | 111 | 45 / 66 / 0 / 0 / 0 | 45 / 66 / 0 / 0 / 0 | 45 / 66 / 0 / 0 / 0 |
 | transitions-animation | 36 | 31 / 4 / 0 / 1 / 0 | 31 / 4 / 0 / 1 / 0 | 31 / 4 / 0 / 1 / 0 |
@@ -38,20 +38,17 @@ As published (before the shell pre-pass), the sheet compiles for web 6564, ios 7
 | `profile mask-composite:intersect` | 6280 | 6280 | 6280 | 38 |
 | `profile border-top-color:<oklch()>` | 1430 | 1430 | 1430 | 5 |
 | `value background-image: conic-gradient(var(--tw-gradient-stops)) substitutes to "conic` | 937 | 937 | 937 | 4 |
-| `value color-mix()` | 870 | 870 | 870 | 3 |
 | `profile border-right-color:<oklch()>` | 858 | 858 | 858 | 3 |
-| `value oklch()` | 858 | 858 | 858 | 3 |
 | `property scrollbar-color` | 582 | 0 | 0 | 2 |
 | `profile border-bottom-color:<oklch()>` | 572 | 572 | 572 | 2 |
 | `value calc()` | 521 | 521 | 521 | 17 |
-| `value box-shadow: var(--tw-inset-shadow), var(--tw-inset-ring-shadow), var(--tw-ring-o` | 298 | 298 | 298 | 2 |
 | `value filter: blur(40px) on <div> u is unsupported: Dragon draws only lists of the col` | 292 | 292 | 292 | 2 |
 | `profile accent-color:<oklch()>` | 286 | 286 | 286 | 1 |
 | `profile caret-color:<oklch()>` | 286 | 286 | 286 | 1 |
-| `profile color:<oklch()>` | 286 | 286 | 286 | 1 |
 | `profile fill:<oklch()>` | 286 | 286 | 286 | 1 |
 | `profile stroke:<oklch()>` | 286 | 286 | 286 | 1 |
 | `profile text-decoration-color:<oklch()>` | 286 | 286 | 286 | 1 |
+| `value oklch()` | 286 | 286 | 286 | 1 |
 | `profile scroll-margin-top:<calc()>` | 260 | 260 | 260 | 8 |
 | `profile scroll-margin-right:<calc()>` | 195 | 195 | 195 | 6 |
 | `profile scroll-margin-bottom:<calc()>` | 130 | 130 | 130 | 4 |
@@ -75,3 +72,6 @@ As published (before the shell pre-pass), the sheet compiles for web 6564, ios 7
 | `profile scroll-padding-right:<length-rem>` | 3 | 3 | 3 | 3 |
 | `profile width:100dvw` | 3 | 3 | 3 | 3 |
 | `value translate: var(--tw-translate-x) var(--tw-translate-y) var(--tw-translate-z) sub` | 3 | 3 | 3 | 3 |
+| `profile -webkit-border-horizontal-spacing:<length-rem>` | 2 | 2 | 2 | 2 |
+| `profile align-content:baseline` | 2 | 2 | 2 | 2 |
+| `profile grid-row-start:auto` | 2 | 2 | 2 | 2 |

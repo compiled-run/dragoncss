@@ -16,7 +16,7 @@ import { shapingOf } from '../src/text-latin-run.ts';
 // a shaped case, which native refuses until phase R, through its engine projection.
 // SELD-R2 PR 5: every layout case and every forced device case, whose lines the device lines check reads (deviceEngineCases).
 const cases = deviceEngineCases();
-// The shaped cases lay out in their real faces, which the device measurer (native-host.ts referenceMeasurer, Ahem) does not bundle.
+// The shaped cases lay out in their real faces, which the device measurer (expected-engine.ts referenceMeasurer, Ahem) does not bundle.
 const m = referenceShapedMeasurer();
 const inputOf = (n: (typeof cases)[number], dpr: number) => n.inputAt(dpr);
 

@@ -559,7 +559,26 @@ export function groupProduct(x: ExportTarget, declared: (key: string) => readonl
   })));
   const levelsOf = tables.map((t) => t.interaction?.levels);
   if (levelsOf.some((l) => l === undefined) && levelsOf.some((l) => l !== undefined)) throw new Error('some tables of the page have interaction states and others none, so a combined page has no element tables for every element');
-  const interaction = levelsOf[0] === undefined ? undefined : { levels: tuples.map((tuple) => combinedLevel(tuple.map((e, t) => (levelsOf[t] as readonly Level[])[e] as Level), nodeOwner)) };
+  // combinedLevel reads only these fields, so combinations whose levels are alike in them combine once (32,768 combinations, one level, on check-in settings).
+  const contentIds = levelsOf.map((ls) => {
+    const ids = new Map<string, number>();
+    return (ls ?? []).map((l) => {
+      const key = JSON.stringify([l.tables, l.addresses, l.rows ?? null]);
+      return ids.get(key) ?? (ids.set(key, ids.size), ids.size - 1);
+    });
+  });
+  // Planted fault for the product's own tests: the key reads only the page table's level.
+  const keyed = process.env['DRAGON_PRODUCT_LEVEL_FAULT'] === 'page-only' ? 1 : tables.length;
+  const combined = new Map<string, ProductLevel>();
+  const levelOf = (tuple: readonly number[]): ProductLevel => {
+    const key = tuple.slice(0, keyed).map((e, t) => contentIds[t]?.[e]).join();
+    const known = combined.get(key);
+    if (known !== undefined) return known;
+    const made = combinedLevel(tuple.map((e, t) => (levelsOf[t] as readonly Level[])[e] as Level), nodeOwner);
+    combined.set(key, made);
+    return made;
+  };
+  const interaction = levelsOf[0] === undefined ? undefined : { levels: tuples.map(levelOf) };
   return { states, initial, assignments: tuples, next, ...(interaction === undefined ? {} : { interaction }), rootPaint };
 }
 

@@ -17,5 +17,7 @@ export const TEXT_SHADOW: readonly FixtureSpec[] = [
   layout('text-shadow-blur', ['ltr', 'rtl']),
   layout('text-shadow-wrap', ['ltr', 'rtl']),
   layout('text-shadow-composite', ['ltr', 'rtl']),
+  // Shadow colours outside sRGB (Skia's raster pipeline blit), oklch(1 0 0) white among them, and an in-gamut lab() control.
+  layout('text-shadow-wide', ['ltr', 'rtl']),
   reject('reject-text-shadow-list', 'DRAGON_UNSUPPORTED_VALUE', '0 1px 0.2em rgba(0, 0, 0, 0.5)', 'text-shadow: rgba(0, 0, 0, 0.5) 0px 1px 0.2em'),
 ];

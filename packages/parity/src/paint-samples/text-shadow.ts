@@ -29,7 +29,7 @@ export function textShadowEntries(p: NativeProgram): Map<string, { readonly cont
     for (const w of n.writes) {
       if (w.kind !== 'text-shadow') continue;
       for (const e of (w as unknown as { readonly entries: readonly TextShadowEntry[] }).entries) {
-        out.set(e.text, { container: n.id, shadows: e.shadows.map((s) => ({ inset: false, x: s.x, y: s.y, blur: s.blur, spread: 0, r: s.color.r, g: s.color.g, b: s.color.b, a: s.color.alpha })) });
+        out.set(e.text, { container: n.id, shadows: e.shadows.map((s) => ({ inset: false, x: s.x, y: s.y, blur: s.blur, spread: 0, r: s.color.r, g: s.color.g, b: s.color.b, a: s.color.alpha, wide: s.wide })) });
       }
     }
   }
