@@ -2,13 +2,14 @@
 // layout cases, SHARED_DPRS and EXTRA_DPRS, and the committed corpus manifests. Tolerances, sample rules, dump faults and the
 // layout projection are imported, so no target can hold a weaker copy.
 import { readdirSync, readFileSync } from 'node:fs';
-import { NATIVE_DEVICE_DPRS, nativeLayoutProjection } from 'dragon';
+import { engineLayoutProjection, NATIVE_DEVICE_DPRS, nativeLayoutProjection } from 'dragon';
 import { GATE_CHANNEL_DELTA, GATE_DEVICE_PX } from './compare.ts';
 import { DPRS, EXTRA_DPRS, layoutCases, SHARED_DPRS } from './dpr.ts';
 import { animSampleIds } from './anim-samples.ts';
 import { forcedDeviceCaseIds } from './forced-device.ts';
 import { DUMP_FAULTS } from './dump-faults.ts';
 import { repoPath } from './paths.ts';
+import { enforcedCompile } from './pipeline.ts';
 import { SAMPLE_RULES } from './samples.ts';
 import { directionSuffix, environmentsOf, FIXTURES } from './fixtures.ts';
 import { RESIZE_SCRIPTS } from './fixture-groups/media-runtime.ts';
@@ -84,6 +85,19 @@ export function vectorCaseIds(): readonly string[] {
   return vectorIds;
 }
 
+let loweredIds: readonly string[] | null = null;
+/**
+ * The plain vector cases that have a vector: those whose enforced compile has an engine lowering. layout:vectors writes a vector
+ * only from one, so a case native refuses by design (an unproven context) has none, and no vectors lane can run it.
+ */
+export function loweredVectorCaseIds(): readonly string[] {
+  if (loweredIds === null) {
+    const plain = new Set(vectorCaseIds());
+    loweredIds = layoutCases().flatMap((f) => f.cases.filter((c) => plain.has(c.id) && engineLayoutProjection(enforcedCompile(f.spec, c.environment.direction), c.environment, c.assignment).kind === 'ready').map((c) => c.id));
+  }
+  return loweredIds;
+}
+
 /**
  * The layout case ids the device lanes run (device-frames, -applied, -lines and -pixels), in fixture order: every layout case. A
  * shaped case is drawn on the device in its bundled real faces through the shim since TXT1a-2 phase R (native-host.ts nativeCases
@@ -142,11 +156,11 @@ export function corpusSuites(): readonly CorpusSuite[] {
     // (packages/translate/src/corpus.ts jsonCases).
     { corpus: 'p1', suite: 'json', cases: p1.cases['json'] ?? 0 },
     // A shaped case's vectors are the text-latin suite's (TXT1a-2), so engine-dpr counts the plain ones.
-    { corpus: 'extended', suite: 'engine-dpr', cases: vectorCaseIds().length * x.dprSets.length },
+    { corpus: 'extended', suite: 'engine-dpr', cases: loweredVectorCaseIds().length * x.dprSets.length },
     { corpus: 'extended', suite: 'units-m2', cases: x.unitsPerFunction * x.unitsFunctions.length },
     { corpus: 'extended', suite: 'snap', cases: x.snapVectors + x.snapGenerated },
     // V1 value model (notes/T006): the values cases' snap vectors, the calc engine goldens, generated calc trees and calc units.
-    { corpus: 'extended', suite: 'snap-values', cases: vectorCaseIds().filter((id) => id.startsWith('values-')).length * x.dprSets.length },
+    { corpus: 'extended', suite: 'snap-values', cases: loweredVectorCaseIds().filter((id) => id.startsWith('values-')).length * x.dprSets.length },
     { corpus: 'extended', suite: 'calc-goldens', cases: readdirSync(repoPath('packages/layout/vectors/calc')).filter((f) => f.endsWith('.json')).length },
     { corpus: 'extended', suite: 'engine-calc', cases: x.engineCalc },
     { corpus: 'extended', suite: 'units-calc', cases: x.calcUnitsPerFunction * x.calcUnitsFunctions.length },
@@ -206,7 +220,7 @@ export function declaredLane(target: NativeTarget, lane: LaneId): LaneConfig {
   const where = lane === 'layout-vectors-host' ? 'host' : 'device';
   if (lane === 'layout-vectors-host' || lane === 'layout-vectors-device') {
     // A shaped case's vectors are the text-latin suite's (they carry a shape transcript), not a vectors set's.
-    const vectors = vectorCaseIds();
+    const vectors = loweredVectorCaseIds();
     return { lane, kind: 'vectors', where, sets: [{ dpr: 1, role: 'top-level', extra: null, ids: vectors }, ...DPRS.map((d) => dprSet(d, vectors))], corpora: corpusSuites() };
   }
   if (lane === 'device-env') return { lane, kind: 'device', where, sets: deviceDprs(target).map((d) => dprSet(d, envCaseIds(target))), corpora: [] };

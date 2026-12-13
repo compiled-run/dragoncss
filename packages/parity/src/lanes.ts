@@ -32,7 +32,7 @@ import { deviceEvidence, evidenceProblems } from './device-evidence.ts';
 import type { DeviceRecord } from './device-run.ts';
 import { TRUST_CASES } from './device-run.ts';
 import type { CaseSet, LaneConfig, LaneId, NativeTarget, TargetConfig } from './targets.ts';
-import { declaredLane, declaredSuites, deviceCaseIds, extendedManifest, LANES, layoutCaseIds, m1CaseIds, NATIVE_TARGETS, p1Manifest, vectorCaseIds } from './targets.ts';
+import { declaredLane, declaredSuites, deviceCaseIds, extendedManifest, LANES, layoutCaseIds, loweredVectorCaseIds, m1CaseIds, NATIVE_TARGETS, p1Manifest } from './targets.ts';
 
 export { caseCount, DEVICE_NOT_RUN, LANES_JSON, ranIds, ranOf, readLanesFile, staleCovers, staleLanes } from './lanes-file.ts';
 
@@ -149,7 +149,7 @@ function vectorSuites(lane: LaneConfig): (ReturnType<typeof declaredSuites>[numb
     vectors: top.filter((id) => m1.has(id)).length,
     'vectors-m2': top.filter((id) => !m1.has(id)).length,
     'vectors-dpr': lane.sets.filter((s) => s.role !== 'top-level').flatMap((s) => s.ids).filter((id) => pending.has(id)).length,
-    'engine-dpr': vectorCaseIds().filter((id) => pending.has(id)).length * extendedManifest().dprSets.length,
+    'engine-dpr': loweredVectorCaseIds().filter((id) => pending.has(id)).length * extendedManifest().dprSets.length,
     // A pending shaped case has no vector at the DPR sets (layout:dpr-vectors), nor at DPR 1 when its enforced compile has no engine lowering.
     'text-latin': pendingShapedVectors(pending),
   };
