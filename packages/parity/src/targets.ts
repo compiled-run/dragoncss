@@ -2,14 +2,16 @@
 // layout cases, SHARED_DPRS and EXTRA_DPRS, and the committed corpus manifests. Tolerances, sample rules, dump faults and the
 // layout projection are imported, so no target can hold a weaker copy.
 import { readdirSync, readFileSync } from 'node:fs';
-import { engineLayoutProjection, NATIVE_DEVICE_DPRS, nativeLayoutProjection } from 'dragon';
+import type { Compiled } from 'dragon';
+import { engineLayoutProjection, NATIVE_DEVICE_DPRS, nativeLayoutProjection, NO_FAULTS } from 'dragon';
 import { GATE_CHANNEL_DELTA, GATE_DEVICE_PX } from './compare.ts';
 import { DPRS, EXTRA_DPRS, layoutCases, SHARED_DPRS } from './dpr.ts';
 import { animSampleIds } from './anim-samples.ts';
 import { forcedDeviceCaseIds } from './forced-device.ts';
 import { DUMP_FAULTS } from './dump-faults.ts';
 import { repoPath } from './paths.ts';
-import { enforcedCompile } from './pipeline.ts';
+import type { Direction } from './pipeline.ts';
+import { compileFixture } from './pipeline.ts';
 import { SAMPLE_RULES } from './samples.ts';
 import { directionSuffix, environmentsOf, FIXTURES } from './fixtures.ts';
 import { RESIZE_SCRIPTS } from './fixture-groups/media-runtime.ts';
@@ -113,7 +115,19 @@ let loweredIds: readonly string[] | null = null;
 export function loweredVectorCaseIds(): readonly string[] {
   if (loweredIds === null) {
     const plain = new Set(vectorCaseIds());
-    loweredIds = layoutCases().flatMap((f) => f.cases.filter((c) => plain.has(c.id) && engineLayoutProjection(enforcedCompile(f.spec, c.environment.direction), c.environment, c.assignment).kind === 'ready').map((c) => c.id));
+    // Each fixture compiles here outside enforcedCompile's cache and only the ids stay: kept, a whole corpus of enforced compiles
+    // pushed profile:rows (which compiles in derive mode) over the hosted runners' 2 GB heap.
+    loweredIds = layoutCases().flatMap((f) => {
+      const compiles = new Map<Direction, Compiled<'ios' | 'web'>>();
+      const compiled = (d: Direction): Compiled<'ios' | 'web'> => {
+        const hit = compiles.get(d);
+        if (hit !== undefined) return hit;
+        const made = compileFixture(f.spec, NO_FAULTS, 'enforce', d).compiled;
+        compiles.set(d, made);
+        return made;
+      };
+      return f.cases.filter((c) => plain.has(c.id) && engineLayoutProjection(compiled(c.environment.direction), c.environment, c.assignment).kind === 'ready').map((c) => c.id);
+    });
   }
   return loweredIds;
 }
