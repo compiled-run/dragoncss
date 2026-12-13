@@ -14,8 +14,8 @@ import { absoluteRects, backgroundPixelExact, LU_PER_PX, backgroundRow, fromCssP
 import type { NativeProgram } from 'dragon';
 import { programInput } from 'dragon';
 import { REFERENCE_PLATFORM } from '../platform.ts';
-import { referenceMeasurer } from '../native-host.ts';
-import { glyphLines } from '../pixel-reference.ts';
+import { referenceMeasurer } from '../expected-engine.ts';
+import { glyphLines } from '../glyph-lines.ts';
 import type { GlyphBox, SampleBox, SamplePoint } from '../samples.ts';
 import { glyphSpanAt, SAMPLE_INSET_DEVICE_PX } from '../samples.ts';
 import { keepsTiles, tilePoints } from './bg-image.ts';

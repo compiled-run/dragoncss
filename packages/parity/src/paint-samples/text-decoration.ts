@@ -8,7 +8,7 @@
 // points prove the paint order; the rows and the rows beside them prove the snapped rows; a gap proves the skip-ink clip. A base
 // colour point inside a rect or within SAMPLE_INSET_DEVICE_PX of its edge is suppressed, as is a base scanline that comes that near one.
 import { textDecoration as td } from '@dragon/layout';
-import { glyphLines } from '../pixel-reference.ts';
+import { glyphLines } from '../glyph-lines.ts';
 import type { GlyphBox, SamplePoint } from '../samples.ts';
 import { glyphClearance, glyphSpanAt, ruleKind, SAMPLE_INSET_DEVICE_PX } from '../samples.ts';
 import type { PlacedDecoration } from './decoration-rects.ts';
