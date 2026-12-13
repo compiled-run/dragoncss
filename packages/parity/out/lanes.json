@@ -63,25 +63,25 @@
               "dpr": 1,
               "role": "top-level",
               "extra": null,
-              "cases": 1452
+              "cases": 1450
             },
             {
               "dpr": 2,
               "role": "shared",
               "extra": null,
-              "cases": 1452
+              "cases": 1450
             },
             {
               "dpr": 3,
               "role": "shared",
               "extra": null,
-              "cases": 1452
+              "cases": 1450
             },
             {
               "dpr": 2.625,
               "role": "extra",
               "extra": "android-extra-420dpi",
-              "cases": 1452
+              "cases": 1450
             }
           ],
           "corpora": [
@@ -158,7 +158,7 @@
             {
               "corpus": "extended",
               "suite": "engine-dpr",
-              "cases": 4356
+              "cases": 4350
             },
             {
               "corpus": "extended",
@@ -211,8 +211,8 @@
               "cases": 400
             }
           ],
-          "caseListSha256": "bad2b5c1cef25ee4fe50b7312e43d077fd59218df9b2b6fb7d37ad5d89de17a9",
-          "totalCases": 683760,
+          "caseListSha256": "a6afeb6ea4adcdfd38c316818d931aef28dd1209b4832cb1e8a8b99d1d4ea990",
+          "totalCases": 683746,
           "run": {
             "toolchain": "Apple Swift version 6.4.2 (swiftlang-6.4.2.1.9 clang-2100.4.1.1)",
             "suites": [
@@ -431,25 +431,25 @@
               "dpr": 1,
               "role": "top-level",
               "extra": null,
-              "cases": 1452
+              "cases": 1450
             },
             {
               "dpr": 2,
               "role": "shared",
               "extra": null,
-              "cases": 1452
+              "cases": 1450
             },
             {
               "dpr": 3,
               "role": "shared",
               "extra": null,
-              "cases": 1452
+              "cases": 1450
             },
             {
               "dpr": 2.625,
               "role": "extra",
               "extra": "android-extra-420dpi",
-              "cases": 1452
+              "cases": 1450
             }
           ],
           "corpora": [
@@ -526,7 +526,7 @@
             {
               "corpus": "extended",
               "suite": "engine-dpr",
-              "cases": 4356
+              "cases": 4350
             },
             {
               "corpus": "extended",
@@ -579,8 +579,8 @@
               "cases": 400
             }
           ],
-          "caseListSha256": "bad2b5c1cef25ee4fe50b7312e43d077fd59218df9b2b6fb7d37ad5d89de17a9",
-          "totalCases": 683760,
+          "caseListSha256": "a6afeb6ea4adcdfd38c316818d931aef28dd1209b4832cb1e8a8b99d1d4ea990",
+          "totalCases": 683746,
           "run": null,
           "device": null,
           "evidence": null
@@ -2436,25 +2436,25 @@
               "dpr": 1,
               "role": "top-level",
               "extra": null,
-              "cases": 1452
+              "cases": 1450
             },
             {
               "dpr": 2,
               "role": "shared",
               "extra": null,
-              "cases": 1452
+              "cases": 1450
             },
             {
               "dpr": 3,
               "role": "shared",
               "extra": null,
-              "cases": 1452
+              "cases": 1450
             },
             {
               "dpr": 2.625,
               "role": "extra",
               "extra": "android-extra-420dpi",
-              "cases": 1452
+              "cases": 1450
             }
           ],
           "corpora": [
@@ -2531,7 +2531,7 @@
             {
               "corpus": "extended",
               "suite": "engine-dpr",
-              "cases": 4356
+              "cases": 4350
             },
             {
               "corpus": "extended",
@@ -2584,8 +2584,8 @@
               "cases": 400
             }
           ],
-          "caseListSha256": "bad2b5c1cef25ee4fe50b7312e43d077fd59218df9b2b6fb7d37ad5d89de17a9",
-          "totalCases": 683760,
+          "caseListSha256": "a6afeb6ea4adcdfd38c316818d931aef28dd1209b4832cb1e8a8b99d1d4ea990",
+          "totalCases": 683746,
           "run": {
             "toolchain": "kotlinc-jvm 2.4.20 (JRE 17.0.21+0); openjdk version \"17.0.21\" 2026-10-20",
             "suites": [
@@ -2804,25 +2804,25 @@
               "dpr": 1,
               "role": "top-level",
               "extra": null,
-              "cases": 1452
+              "cases": 1450
             },
             {
               "dpr": 2,
               "role": "shared",
               "extra": null,
-              "cases": 1452
+              "cases": 1450
             },
             {
               "dpr": 3,
               "role": "shared",
               "extra": null,
-              "cases": 1452
+              "cases": 1450
             },
             {
               "dpr": 2.625,
               "role": "extra",
               "extra": "android-extra-420dpi",
-              "cases": 1452
+              "cases": 1450
             }
           ],
           "corpora": [
@@ -2899,7 +2899,7 @@
             {
               "corpus": "extended",
               "suite": "engine-dpr",
-              "cases": 4356
+              "cases": 4350
             },
             {
               "corpus": "extended",
@@ -2952,8 +2952,8 @@
               "cases": 400
             }
           ],
-          "caseListSha256": "bad2b5c1cef25ee4fe50b7312e43d077fd59218df9b2b6fb7d37ad5d89de17a9",
-          "totalCases": 683760,
+          "caseListSha256": "a6afeb6ea4adcdfd38c316818d931aef28dd1209b4832cb1e8a8b99d1d4ea990",
+          "totalCases": 683746,
           "run": null,
           "device": null,
           "evidence": null
