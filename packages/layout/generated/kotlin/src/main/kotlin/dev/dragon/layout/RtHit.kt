@@ -1947,12 +1947,12 @@ fun rtHit_atomicInk(s: TableState, at: Double): Unit {
     // ts: packages/layout/src/rt-hit.ts:1255
     run {
       var d: Double = (at + 1.0)
-      loop32@ while ((d < jsLength(s.nodes))) {
-        loop32_body@ do {
+      loop33@ while ((d < jsLength(s.nodes))) {
+        loop33_body@ do {
           val n: HitNode = jsUnwrap(jsAt(s.nodes, d))
           // ts: packages/layout/src/rt-hit.ts:1257
           if ((jsStrEq(n.kind, "box") && rtHit_ownLayer(n))) {
-            break@loop32_body
+            break@loop33_body
           }
           var p: Double = n.parent
           var inked: Boolean = true
@@ -1967,7 +1967,7 @@ fun rtHit_atomicInk(s: TableState, at: Double): Unit {
           }
           // ts: packages/layout/src/rt-hit.ts:1265
           if (((!inked) || (p != at))) {
-            break@loop32_body
+            break@loop33_body
           }
           // ts: packages/layout/src/rt-hit.ts:1266
           if ((n.x < x0)) {
@@ -1987,7 +1987,7 @@ fun rtHit_atomicInk(s: TableState, at: Double): Unit {
           }
           // ts: packages/layout/src/rt-hit.ts:1270
           if (!jsStrEq(n.kind, "text")) {
-            break@loop32_body
+            break@loop33_body
           }
           // ts: packages/layout/src/rt-hit.ts:1271
           if ((n.inkLeft < x0)) {
