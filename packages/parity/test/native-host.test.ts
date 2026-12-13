@@ -3,7 +3,7 @@
 // exist at ios 2 and 3 and android 2, 3 and 2.625 with identical CSS-longhand coverage per node; color-border-sides node long
 // expects its initial borders as 3 device px; the generated sources hold no stylesheet text, selector, class name or JSON decoding.
 import { describe, expect, it } from 'vitest';
-import { cssCoverage, emitAndroidViewsCases, emitNativeSupport, emitUikitCases, expectedDump, hitFacts, interactionPartitionOf, nativeLayoutProjection, svgScenes, webClassMap } from 'dragon';
+import { cssCoverage, emitAndroidViewsCases, emitNativeSupport, emitUikitCases, expectedDump, hitFacts, interactionPartitionOf, nativeLayoutProjection, svgShapeHitFacts, webClassMap } from 'dragon';
 import { interactionCandidates } from '../src/interaction-cases.ts';
 import { declaredLayoutCaseCount, MILESTONE_1_LAYOUT_CASES } from '../src/case-count.ts';
 import { atDpr, layoutCases } from '../src/dpr.ts';
@@ -25,13 +25,13 @@ describe('the native generation compile (derive mode, ios and android)', () => {
     expect(cases.length + shapedCaseIds().size).toBe(declaredLayoutCaseCount());
     expect(cases.length).toBeGreaterThanOrEqual(MILESTONE_1_LAYOUT_CASES);
   });
-  it('keeps with each device case the digest, hit facts, svg addresses and interaction-state count its compile gives, a compile of ios and android kept analysis-only', () => {
+  it('keeps with each device case the digest, hit facts, addresses of svgs whose hit needs their shapes, and interaction-state count its compile gives, a compile of ios and android kept analysis-only', () => {
     const differ = forcedAndPlain().filter((n) => {
       const c = n.compile();
       expect(Object.keys(c.outputs).sort()).toEqual(['android', 'ios']);
       expect(c.outputs.ios.kind).toBe('analysis-only');
       expect(c.outputs.android.kind).toBe('analysis-only');
-      return n.digest !== c.digest || JSON.stringify([...(n.hitFacts() ?? [])]) !== JSON.stringify([...(hitFacts(c, n.case.assignment) ?? [])]) || JSON.stringify(n.svgs()) !== JSON.stringify((svgScenes(c, n.case.assignment) ?? []).map((x) => x.address)) || n.interactionStates() !== (interactionPartitionOf(c, n.case.assignment)?.states.length ?? 0);
+      return n.digest !== c.digest || JSON.stringify([...(n.hitFacts() ?? [])]) !== JSON.stringify([...(hitFacts(c, n.case.assignment) ?? [])]) || JSON.stringify(n.svgs()) !== JSON.stringify((svgShapeHitFacts(c, n.case.assignment) ?? []).map((x) => x.address)) || n.interactionStates() !== (interactionPartitionOf(c, n.case.assignment)?.states.length ?? 0);
     });
     expect(differ.map((n) => n.case.id)).toEqual([]);
   });

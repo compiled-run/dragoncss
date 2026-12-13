@@ -104,7 +104,9 @@ async function elementsAt(browser: Browser, n: NativeCase, grid: readonly (reado
   const page = await openPage(browser, n.case.authoredHtml, { ...n.case.environment, devicePixelRatio: dpr });
   try {
     return await page.evaluate(([pts, unit]) => pts.map(([x, y]) => {
-      const e = document.elementFromPoint(x / unit, y / unit);
+      // The hit table has one box per <svg>, so a hit on a shape inside it names the outermost <svg>.
+      let e: Element | null = document.elementFromPoint(x / unit, y / unit);
+      while (e instanceof SVGElement && e.ownerSVGElement !== null) e = e.ownerSVGElement;
       const el = e === null ? null : e.closest('[data-dragon-id]');
       return el === null ? '#none' : (el.getAttribute('data-dragon-id') as string);
     }), [grid, dpr * 64] as const);
@@ -200,7 +202,7 @@ export function tapTarget(t: HitTable, x: number, y: number, faults: HitFaults =
  * Why the hit lane leaves a layout case out, or null when it covers it. The hit test models box geometry, overflow clips, positioned
  * layers, pointer-events, scale and translate transforms and stacking contexts in the z-index 0 and positive layers (T064 R13); a case whose program
  * writes a rotated transform is refused by name until SELD-R2b (T146) models it; so is a case with a stacking context below the root
- * that rt-hit.ts does not order (a negative z-index, a context its hit facts do not name, PNT1), a case with an <svg> until SVG-a2 models its shapes, and one whose program
+ * that rt-hit.ts does not order (a negative z-index, a context its hit facts do not name, PNT1), a case with an <svg> whose hit needs its shapes until SVG-a2 models them, and one whose program
  * rounds a corner until the hit test models rounded borders (Blink clips a hit to the rounded border box), so none is ever silently
  * mis-hit; one holding an inline box or a <br> (INL1a) or a form control (FORM-a) is refused as rt-hit.ts hitRefusal names it, since
  * the hit table does not model them yet; so is a case with a box its empty clip rect hides, or with a clip-path (MASK-CLIP), and one
@@ -226,7 +228,7 @@ export function hitRefusal(n: NativeCase): string | null {
   const ordered = (id: string, f: Stack): boolean => (f.layer === 'positioned' || f.layer === 'positive') && (facts?.get(id)?.context === true || (f.z !== undefined && f.z !== null));
   const contexts = nodes.filter((x) => x.parent !== null && ((f) => f !== undefined && ((f.createsContext === true && !ordered(x.id, f)) || f.layer === 'normal-flow'))(x.facts['stacking'] as Stack | undefined)).map((x) => x.id);
   if (contexts.length > 0) return `stacking context on ${contexts.join(', ')}: hit testing through negative z-index layers and stacking contexts in the normal flow is not modelled yet (rt-hit.ts orders z-index 0 and positive contexts and positioned boxes)`;
-  // SVG-a1: Chrome hits an svg's painted shapes (pointer-events: visiblePainted), which the hit test models with SVG-a2.
+  // The table hits an <svg> as its border box; one whose hit needs its shapes (interaction.ts svgHitFact) waits for SVG-a2.
   const svgs = n.svgs();
   if (svgs.length > 0) return `<svg> ${svgs.join(', ')}: hit testing an svg's shapes comes with SVG-a2`;
   const input = programInput(n.programs.uikit, n.case.environment.viewport, 1);

@@ -40,7 +40,7 @@ describe('the host hit lane', () => {
 
   it('has a capture of every layout case, on the grid its hit table derives', () => {
     // Derived-count pin: every layout case, including the 10 hit-* cases.
-    expect(cases.filter((n) => n.case.id.startsWith('hit-')).map((n) => n.case.id)).toEqual(['hit-line-strip-a', 'hit-line-strip-a-rtl', 'hit-line-strip-b', 'hit-line-strip-b-rtl', 'hit-order', 'hit-order-rtl', 'hit-pointer-events', 'hit-pointer-events-rtl', 'hit-z-index-positive', 'hit-z-index-positive-rtl', 'hit-visibility', 'hit-visibility-rtl', 'hit-atomic-inline', 'hit-atomic-inline-rtl', 'hit-atomic-inline-context', 'hit-atomic-inline-context-rtl', 'hit-atomic-inline-context-nest', 'hit-atomic-inline-context-nest-rtl', 'hit-atomic-inline-notes', 'hit-atomic-inline-notes-rtl', 'hit-object-fit-rows', 'hit-object-fit-rows-rtl']);
+    expect(cases.filter((n) => n.case.id.startsWith('hit-')).map((n) => n.case.id)).toEqual(['hit-line-strip-a', 'hit-line-strip-a-rtl', 'hit-line-strip-b', 'hit-line-strip-b-rtl', 'hit-order', 'hit-order-rtl', 'hit-pointer-events', 'hit-pointer-events-rtl', 'hit-z-index-positive', 'hit-z-index-positive-rtl', 'hit-visibility', 'hit-visibility-rtl', 'hit-svg-icon', 'hit-svg-icon-rtl', 'hit-atomic-inline', 'hit-atomic-inline-rtl', 'hit-atomic-inline-context', 'hit-atomic-inline-context-rtl', 'hit-atomic-inline-context-nest', 'hit-atomic-inline-context-nest-rtl', 'hit-atomic-inline-notes', 'hit-atomic-inline-notes-rtl', 'hit-object-fit-rows', 'hit-object-fit-rows-rtl']);
     for (const n of cases) {
       const c = committedHits(n.case.id);
       const grid = hitGrid(caseHitTable(n), n.case.environment.viewport);
@@ -192,7 +192,7 @@ describe('planted hit faults (T047 §3.3 item 12, host half)', () => {
   });
   it('visibilityIgnored fails exactly the cases where a box that is not visible covers a point', () => {
     const count = (n: (typeof cases)[number], visibilityIgnored: boolean): number => compareHits(n, committedHits(n.case.id), NO_HIT_FAULTS, NO_HIT_TABLE_FAULTS, { visibilityIgnored }).mismatches.length;
-    expect(cases.filter((n) => count(n, true) > count(n, false)).map((n) => n.case.id)).toEqual(['hit-visibility', 'hit-visibility-rtl', 'visibility-basic', 'visibility-basic-rtl', 'visibility-paint', 'visibility-paint-rtl', 'visibility-flex', 'visibility-flex-rtl', 'visibility-text', 'visibility-text-rtl', 'visibility-root', 'visibility-root-rtl', 'visibility-outline', 'visibility-outline-rtl']);
+    expect(cases.filter((n) => count(n, true) > count(n, false)).map((n) => n.case.id)).toEqual(['hit-visibility', 'hit-visibility-rtl', 'svg-hidden', 'svg-hidden-rtl', 'visibility-basic', 'visibility-basic-rtl', 'visibility-paint', 'visibility-paint-rtl', 'visibility-flex', 'visibility-flex-rtl', 'visibility-text', 'visibility-text-rtl', 'visibility-root', 'visibility-root-rtl', 'visibility-outline', 'visibility-outline-rtl']);
   });
   // Each table plant is judged by the cases it fails beyond those the clean table fails.
   const beyondClean = (tableFaults: Partial<typeof NO_HIT_TABLE_FAULTS>): string[] => {
