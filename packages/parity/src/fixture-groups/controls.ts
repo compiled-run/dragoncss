@@ -24,6 +24,8 @@ export const CONTROLS: readonly FixtureSpec[] = [
   reject('reject-fieldset-display', 'DRAGON_UNSUPPORTED_VALUE', 'flex', 'display: flex on <fieldset> f is not laid out yet'),
   reject('reject-ua-fieldset-groove', 'DRAGON_UNSUPPORTED_VALUE', '<fieldset data-dragon-id="f"></fieldset>', 'border-top-style, border-right-style, border-bottom-style, border-left-style: groove'),
   both('controls-button-flex'),
+  // A flex button in block flow fits its content as a block button does, auto margins and min/max widths included; a floated one shrinks as a float.
+  both('controls-button-flex-block'),
   // GRID-items: block buttons (contents centred in a stretched area) and flex buttons (plain flex boxes) as grid items.
   both('grid-button-block'),
   both('grid-button-flex'),
@@ -35,7 +37,6 @@ export const CONTROLS: readonly FixtureSpec[] = [
   reject('reject-controls-button-inline', 'DRAGON_UNSUPPORTED_VALUE', 'inline-grid', 'display: inline-grid on <button> b makes it an inline-level control'),
   reject('reject-controls-button-font', 'DRAGON_UNSUPPORTED_FONT', '<button data-dragon-id="b">XX</button>', '<button> b uses Chrome\'s user-agent control font'),
   reject('reject-controls-button-abspos', 'DRAGON_UNSUPPORTED_VALUE', 'absolute', 'position: absolute on <button> b is not supported on a form control'),
-  reject('reject-controls-button-flex-width', 'DRAGON_UNSUPPORTED_VALUE', '<button data-dragon-id="b">XX</button>', '<button> b is a flex button with an auto width in block flow'),
   both('controls-range-block'),
   both('controls-range-flex'),
   layout('controls-text-field'),

@@ -900,9 +900,9 @@ function checkPreservedText(el: ResolvedElement, t: ResolvedText, refuse: (at: R
   if (keywordOf(t.props.get('letter-spacing') as ResolvedValue) !== 'normal') refuse(el, 'letter-spacing', `letter-spacing on ${t.node.address}, whose white-space-collapse is ${mode}: spaced preserved white space is not laid out yet`, `Remove the letter-spacing or the white-space declaration that reaches ${t.node.address}.`);
   // Blink adds word spacing to every preserved space, the first included (WordSpacingWhiteSpacePre), which no Chrome case covers yet.
   if (wordSpaced(t.props.get('word-spacing') as ResolvedValue)) refuse(el, 'word-spacing', `word-spacing on ${t.node.address}, whose white-space-collapse is ${mode}: spaced preserved white space is not laid out yet`, `Remove the word-spacing or the white-space declaration that reaches ${t.node.address}.`);
-  // TXT2-a with TXT2-c: how Blink breaks preserved spaces at grapheme boundaries has no Chrome comparison yet (inline.ts buildIfc),
-  // but for overflow-wrap: break-word with word-break: normal over preserve, a textarea's (FORM-b, the controls-textarea fixture).
-  const breakWord = mode === 'preserve' && keywordOf(t.props.get('overflow-wrap') as ResolvedValue) === 'break-word' && keywordOf(t.props.get('word-break') as ResolvedValue) === 'normal';
+  // TXT2-a with TXT2-c: breaking preserved white space is compared with Chrome only for overflow-wrap: break-word or anywhere with
+  // word-break: normal over preserve (inline.ts buildIfc; controls-textarea, text-break-preserved-ahem and -lato).
+  const breakWord = mode === 'preserve' && ['break-word', 'anywhere'].includes(keywordOf(t.props.get('overflow-wrap') as ResolvedValue)) && keywordOf(t.props.get('word-break') as ResolvedValue) === 'normal';
   const breaks = breakWord ? [] : (['overflow-wrap', 'word-break'] as const).filter((p) => keywordOf(t.props.get(p) as ResolvedValue) !== 'normal');
   if (breaks.length > 0) refuse(el, 'preserved-break', `${breaks.map((p) => `${p}: ${keywordOf(t.props.get(p) as ResolvedValue)}`).join(' and ')} on ${t.node.address}, whose white-space-collapse is ${mode}: breaking preserved white space inside words is not laid out yet`, `Remove the ${breaks.join(' and ')} or the white-space declaration that reaches ${t.node.address}.`);
   if (t.text !== '' && /^[ \t\n]*$/.test(t.text)) refuse(el, 'preserved-blank', `${t.node.address} is only white space kept by white-space-collapse: ${mode} (css-text-4 §4.1.1), which Dragon does not lay out yet`, `Remove the white space of ${t.node.address}, or the white-space declaration that reaches it.`);
@@ -1790,7 +1790,7 @@ const BUTTON_RESETS: readonly (readonly [Longhand, (v: CssValue, buttonText: Rgb
  * an empty inline-flex one; any other display; an absolutely positioned one (the engine's control-out-of-flow); and one whose font
  * is Chrome's UA control font (R13).
  */
-function checkButton(el: ResolvedElement, parentDisplay: string | null, targets: readonly string[], diagnostics: Diagnostic[], reported: Set<string>, ua: UaDataset): void {
+function checkButton(el: ResolvedElement, targets: readonly string[], diagnostics: Diagnostic[], reported: Set<string>, ua: UaDataset): void {
   const tag = el.element.tag;
   const address = el.element.address;
   const refuse = (v: ResolvedValue | null, what: string, message: string, manual: string, code: 'DRAGON_UNSUPPORTED_VALUE' | 'DRAGON_UNSUPPORTED_FONT' = 'DRAGON_UNSUPPORTED_VALUE'): void =>
@@ -1813,13 +1813,6 @@ function checkButton(el: ResolvedElement, parentDisplay: string | null, targets:
   }
   const position = el.props.get('position') as ResolvedValue;
   const pos = keywordOf(position);
-  // Chrome sizes a block-level flex button in block flow to its content, as it does a block one (Dragon's button-block), but
-  // the engine lays out a flex button as a plain flex container, which would stretch.
-  const width = el.props.get('width') as ResolvedValue;
-  const inBlockFlow = parentDisplay !== null && parentDisplay !== 'flex' && parentDisplay !== 'inline-flex' && parentDisplay !== 'grid' && parentDisplay !== 'inline-grid';
-  if (d === 'flex' && inBlockFlow && keywordOf(width) === 'auto') {
-    refuse(width, 'flex-width', `<${tag}> ${address} is a flex button with an auto width in block flow, which Chrome sizes to its content; Dragon lays out a flex button as a plain flex container, which would stretch`, `Set a width on <${tag}> ${address}, use display: block, or make it a flex item.`);
-  }
   if (pos === 'absolute' || pos === 'fixed') {
     refuse(position, 'position', `position: ${pos} on <${tag}> ${address} is not supported on a form control yet`, `Position a wrapper element and keep <${tag}> ${address} in its flow.`);
   }
@@ -2751,7 +2744,7 @@ export function checkComputed(root: ResolvedElement, targets: readonly string[],
     if (!here) checkInsideFieldset(el, chain, targets, diagnostics, reported);
     if (!here && isReplacedTag(el.element.tag)) checkReplaced(el, targets, diagnostics, reported);
     else if (!here && el.element.tag === 'button') {
-      checkButton(el, parentDisplay, targets, diagnostics, reported, environmentOf(root).ua);
+      checkButton(el, targets, diagnostics, reported, environmentOf(root).ua);
       checkInline(el, targets, diagnostics, reported, shapedAt, environmentOf(root).ua);
     } else if (!here && el.element.tag === 'select') {
       checkSelect(el, parentDisplay, chain, targets, diagnostics, reported, environmentOf(root).ua);

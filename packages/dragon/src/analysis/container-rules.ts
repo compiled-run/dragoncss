@@ -77,6 +77,23 @@ function widthText(w: ContainerWidth, faults: ScrollContainmentFaults): string {
   return w.hi === Infinity ? `max(${String(w.lo)}px, ${v})` : `clamp(${String(w.lo)}px, ${v}, ${String(w.hi)}px)`;
 }
 
+const UNITLESS = new WeakMap<ReadonlyMap<Longhand, ResolvedValue>, boolean>();
+
+/** Whether no longhand holds a cqw or cqi length; kept for a memo-shared map, which is never written (resolve.ts isShared). */
+function withoutContainerUnits(props: ReadonlyMap<Longhand, ResolvedValue>): boolean {
+  const known = UNITLESS.get(props);
+  if (known !== undefined) return known;
+  let none = true;
+  for (const [, v] of props) {
+    if (hasContainerUnits(v.value)) {
+      none = false;
+      break;
+    }
+  }
+  if (isShared(props)) UNITLESS.set(props, none);
+  return none;
+}
+
 /**
  * css-contain-3 §6.1: each cqw and cqi length of a resolved tree as its query container's width, value * (width / 100) as Blink's
  * ContainerWidthPercent; a px constant where the width is one, else a calculation on the viewport. The query container is the
@@ -96,7 +113,7 @@ function resolveContainerUnits(root: ResolvedElement, found: ReadonlyMap<LinkedE
         own.set(p, v);
       },
     };
-    for (const [p, v] of el.props) {
+    for (const [p, v] of withoutContainerUnits(el.props) ? [] : el.props) {
       if (!hasContainerUnits(v.value)) continue;
       if (v.origin === 'inherited') {
         // An inherited property's unit is refused where it is declared. An explicit inherit takes the parent's computed value, where

@@ -111,7 +111,7 @@ function serialize(root: ResolvedElement): string {
 
 /**
  * The fault-free resolution of each case under each state, serialized: the reference completenessFailures compares against. It
- * does not depend on the faults, so the completeness test and both plants share it rather than resolve every state three times.
+ * does not depend on the faults, so the completeness test and the plants share it rather than resolve every state three times.
  */
 const DIRECT = new Map<string, string>();
 
@@ -208,6 +208,13 @@ describe('interaction states: compile', () => {
     expect(combo.every((f) => !/hover\(none\) active\(none\)/.test(f))).toBe(true);
   });
 
+  it('catches the plant interactionKeyLastDropped: a state that differs from its case in one element is not taken for the case', () => {
+    const merged = completenessFailures({ interactionKeyLastDropped: true });
+    expect(merged.length).toBeGreaterThan(0);
+    // A plain hover on the card is lost.
+    expect(merged).toContain('[["doc","open","false"]] hover(card) active(none) none');
+  });
+
   it('forces what a real pointer and focus give for a reachable state, and one element for a forced state', () => {
     const p = (partitions()[0] as { partition: InteractionPartition }).partition;
     const card = p.states.find((s) => s.kind === 'reachable' && s.hover.join() === 'card' && s.active.length === 0 && s.focus === null);
@@ -244,6 +251,20 @@ describe('interaction states: compile', () => {
     const imgCss = '.a:hover { padding-left: 1px; } .a:hover + .i::after { content: "x"; }';
     expect(refused({}, imgCss, img, 'content: "x" on i::after')).toBe(true);
     expect(refused({ stateRegionSideTablesIgnored: true }, imgCss, img, 'content: "x" on i::after')).toBe(false);
+  });
+
+  it("resolves an element in a state from its case's cascade only where no interactive rule matches it differently and its parent is the case's", () => {
+    type Body = Parameters<Parameters<typeof inputFor>[1]>[0];
+    const refused = (faults: Partial<CompilerFaults>, css: string, body: (r: Body) => ElementNode[], what: string): boolean => errors(compile(faults, `${BODY}${css}`, body).diagnostics).some((m) => m.includes(what));
+    const parent = (r: Body): ElementNode[] => [div(r, 'p', ['p'], [div(r, 'c', ['c'], [text(r, 'ct', 'XX')])])];
+    // A rule testing the parent's hover reaches the child, whose own props and parent stay the case's.
+    const reached = '.p:hover .c { text-align-last: right; }';
+    expect(refused({}, reached, parent, 'text-align-last: right on c,')).toBe(true);
+    expect(refused({ stateCascadeInteractiveIgnored: true }, reached, parent, 'text-align-last: right on c,')).toBe(false);
+    // The child inherits what the parent's hover sets: its own rules match as in the case.
+    const inherited = '.p:hover { text-align-last: right; }';
+    expect(refused({}, inherited, parent, 'text-align-last: right on c,')).toBe(true);
+    expect(refused({ stateCascadeParentIgnored: true }, inherited, parent, 'text-align-last: right on c,')).toBe(false);
   });
 
   it('refuses direction in an interaction rule; :active and :focus-within compile, and :target stays refused', () => {

@@ -126,7 +126,7 @@ fun intrinsic_intrinsicContentInlineSizeOnce(ctx: Ctx, node: U_ControlBox_Layout
 
 // ts: packages/layout/src/intrinsic.ts:91
 fun intrinsic_menuListNaturalInlineSize(ctx: Ctx, node: ControlBox): Double {
-  val c: U_ControlKind_57c5cd1a1bb26daa = node.control
+  val c: U_ControlKind_866aa8f6a2bac4a8 = node.control
   // ts: packages/layout/src/intrinsic.ts:93
   if (!jsStrEq(c.kind, "select-menulist")) {
     throw JsError((node.id + " is not a select"))

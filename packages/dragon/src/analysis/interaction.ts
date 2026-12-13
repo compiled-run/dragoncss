@@ -185,6 +185,35 @@ export function resolvedPrint(root: ResolvedElement): string {
   return out.join('\u0000');
 }
 
+function elementsOf(root: ResolvedElement): ResolvedElement[] {
+  const out: ResolvedElement[] = [];
+  const walk = (el: ResolvedElement): void => {
+    out.push(el);
+    for (const c of el.children) if (c.kind === 'element') walk(c);
+  };
+  walk(root);
+  return out;
+}
+
+/**
+ * R5 without printing whole trees: a state's key among its case's states, against the case's elements in preorder (none) and
+ * their prints. '' where the state prints as the case does; else the elements it prints differently, by position, where it has
+ * the case's elements in order, or its whole print where it does not. Two states share a key exactly when their prints are equal.
+ */
+function stateKey(none: readonly ResolvedElement[], nonePrints: (string | undefined)[], root: ResolvedElement, lastDropped: boolean): string {
+  const els = elementsOf(root);
+  if (els.length !== none.length || els.some((el, i) => el.element.address !== (none[i] as ResolvedElement).element.address)) return `f${resolvedPrint(root)}`;
+  const differs: string[] = [];
+  els.forEach((el, i) => {
+    const was = (none[i] as ResolvedElement).props;
+    if (el.props === was) return;
+    const print = propsPrint(el.props);
+    if (print !== (nonePrints[i] ??= propsPrint(was))) differs.push(`${i}\u0001${print}`);
+  });
+  if (lastDropped) differs.pop();
+  return differs.length === 0 ? '' : `d${differs.join('\u0000')}`;
+}
+
 const PRINTS = new WeakMap<ReadonlyMap<Longhand, ResolvedValue>, string>();
 
 /** One element's longhands in resolvedPrint, made once for shared longhands. */
@@ -217,7 +246,7 @@ type MatchSets = { readonly hover: readonly string[]; readonly active: readonly 
  * are stored once (R5). Plants: interactionRuleDropped loses the last hover candidate; comboStateDropped resolves a combination
  * of two or more dimensions as its first non-none dimension alone.
  */
-export function interactionPartition(root: LinkedElement, resolve: (ix: InteractionState) => ResolvedElement, faults: Pick<CompilerFaults, 'interactionRuleDropped' | 'comboStateDropped'>): InteractionBuild {
+export function interactionPartition(root: LinkedElement, resolve: (ix: InteractionState) => ResolvedElement, faults: Pick<CompilerFaults, 'interactionRuleDropped' | 'comboStateDropped' | 'interactionKeyLastDropped'>): InteractionBuild {
   const nodes = preorder(root);
   const order = new Map(nodes.map((n, i) => [n.el.address, i]));
   const byOrder = (a: string, b: string): number => (order.get(a) ?? -1) - (order.get(b) ?? -1);
@@ -230,17 +259,21 @@ export function interactionPartition(root: LinkedElement, resolve: (ix: Interact
   };
   const focusable = nodes.map((n) => isFocusable(n.el));
   const sizes = (): number => probe.hover.size + probe.active.size + probe.focus.size + probe.focusVisible.size;
-  const cache = new Map<string, { resolved: ResolvedElement; print: string }>();
-  const run = (m: MatchSets): { resolved: ResolvedElement; print: string } => {
+  const cache = new Map<string, { resolved: ResolvedElement; key: string }>();
+  // The case's elements (the none state's), which every other state's key is taken against.
+  let noneElements: ResolvedElement[] | null = null;
+  const nonePrints: (string | undefined)[] = [];
+  const run = (m: MatchSets): { resolved: ResolvedElement; key: string } => {
     const key = JSON.stringify([m.hover, m.active, m.focus, m.focusVisible]);
     const hit = cache.get(key);
     if (hit !== undefined) return hit;
     const resolved = resolve({ hover: new Set(m.hover), active: new Set(m.active), focus: new Set(m.focus), focusVisible: new Set(m.focusVisible), probe });
-    const out = { resolved, print: resolvedPrint(resolved) };
+    const out = { resolved, key: noneElements === null ? '' : stateKey(noneElements, nonePrints, resolved, faults.interactionKeyLastDropped) };
     cache.set(key, out);
     return out;
   };
   const none = run({ hover: [], active: [], focus: [], focusVisible: [] });
+  noneElements = elementsOf(none.resolved);
   // Only tree elements are candidates: the modelled <head> never matches a selector a state can change.
   const inTree = (set: ReadonlySet<string>): string[] => [...set].filter((a) => order.has(a)).sort(byOrder);
   const build = (): InteractionBuild => {
@@ -286,14 +319,14 @@ export function interactionPartition(root: LinkedElement, resolve: (ix: Interact
     const keyboardFocusOf = nodes.map((n, i) => (focusable[i] ? focusValue(n.el.address, true) : -1));
     const states: InteractionValue[] = [];
     const resolved: ResolvedElement[] = [];
-    const byPrint = new Map<string, number>();
-    const store = (v: Omit<InteractionValue, 'key'>, r: { resolved: ResolvedElement; print: string }): number => {
-      if (r.print === none.print) return -1;
-      const known = byPrint.get(r.print);
+    const byKey = new Map<string, number>();
+    const store = (v: Omit<InteractionValue, 'key'>, r: { resolved: ResolvedElement; key: string }): number => {
+      if (r.key === '') return -1;
+      const known = byKey.get(r.key);
       if (known !== undefined) return known;
       states.push({ key: JSON.stringify([v.hover, v.active, v.focus, v.focusVisible]), ...v });
       resolved.push(r.resolved);
-      byPrint.set(r.print, states.length - 1);
+      byKey.set(r.key, states.length - 1);
       return states.length - 1;
     };
     const partition = (combos: number[], forced: { hover: number[]; active: number[]; focus: number[]; focusVisible: number[] }): InteractionPartition => ({

@@ -129,7 +129,6 @@ export function checkLineClamp(el: ResolvedElement, hidden: boolean, targets: re
   if (keywordOf(prop(el, 'height')) !== 'auto' || keywordOf(prop(el, 'max-height')) !== 'none') {
     refuse(targets, 'height', `${at} has a height or max-height, with which Chrome clamps by height as well as by lines`, `Remove height and max-height from ${el.element.address}.`);
   }
-  if (keywordOf(prop(el, 'text-overflow')) === 'ellipsis') refuse(targets, 'text-overflow', `${at} also has text-overflow: ellipsis, which Dragon does not combine with the clamp`, `Remove text-overflow from ${el.element.address}.`);
   // The blocks whose lines the clamp counts: el's own inline content, or its block children one level down (block.ts nestedClamp).
   const blocks: ResolvedElement[] = [el];
   for (const c of el.children) {
@@ -141,6 +140,8 @@ export function checkLineClamp(el: ResolvedElement, hidden: boolean, targets: re
       refuse(targets, 'nested', `${at} holds <${c.element.tag}> ${c.element.address}, which is not a block of inline content in its formatting context; Chrome counts lines through nested blocks, which Dragon does not yet`, `Make <${c.element.tag}> ${c.element.address} a plain block holding only text and inline boxes, or clamp its text on its own.`);
     } else blocks.push(c);
   }
+  // Chrome sizes a block past an ellipsis clamp point other than Dragon does (a 2-line block measured 10px tall, not 20px).
+  if (blocks.length > 1 && keywordOf(prop(el, 'text-overflow')) === 'ellipsis') refuse(targets, 'text-overflow', `${at} also has text-overflow: ellipsis and clamps lines through nested blocks, which Dragon does not combine yet`, `Remove text-overflow from ${el.element.address}, or clamp one block's text on its own.`);
   for (const b of blocks) {
     for (const g of inlineDescendants(b)) {
       // el's own block children are checked above.

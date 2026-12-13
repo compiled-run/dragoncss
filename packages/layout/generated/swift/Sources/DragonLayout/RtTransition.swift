@@ -262,7 +262,7 @@ public func rtTransition_stateAt(_ states: JsArray<TransitionState>, _ i: Double
   let s: TransitionState? = (jsIsInteger(i) ? (jsAt(states, i) as TransitionState?) : (nil as TransitionState?))
   // ts: packages/layout/src/rt-transition.ts:177
   if (s == nil) {
-    throw JsError(message: jsConcat(S.s1270, jsNumberToString(i), S.s144, jsNumberToString(jsLength(states)), S.s195))
+    throw JsError(message: jsConcat(S.s1271, jsNumberToString(i), S.s144, jsNumberToString(jsLength(states)), S.s195))
   }
   return try jsUnwrap(s)
 }
