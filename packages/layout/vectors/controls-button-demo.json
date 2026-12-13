@@ -1757,7 +1757,7 @@
        "marker": null,
        "children": [
         {
-         "kind": "box",
+         "kind": "control",
          "id": "song-1",
          "boxType": "element",
          "style": {
@@ -1900,8 +1900,10 @@
           "anchor": null,
           "zoom": []
          },
+         "control": {
+          "kind": "button-flex"
+         },
          "strut": null,
-         "marker": null,
          "children": [
           {
            "kind": "box",
@@ -2594,7 +2596,7 @@
          ]
         },
         {
-         "kind": "box",
+         "kind": "control",
          "id": "song-2",
          "boxType": "element",
          "style": {
@@ -2737,8 +2739,10 @@
           "anchor": null,
           "zoom": []
          },
+         "control": {
+          "kind": "button-flex"
+         },
          "strut": null,
-         "marker": null,
          "children": [
           {
            "kind": "box",

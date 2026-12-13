@@ -350,7 +350,7 @@ public func box_lengthHeight(_ nodeId: JsString, _ v: U_Auto_FitContent_LengthCa
   }
   // ts: packages/layout/src/box.ts:214
   if (((v.kind == S.s_min_content) || (v.kind == S.s_max_content)) || (v.kind == S.s_fit_content)) {
-    try unsupported_unsupported(S.s_intrinsic_size_keyword, nodeId, S.s749, jsConcat(S.s872, v.kind, S.s173, nodeId, S.s248))
+    try unsupported_unsupported(S.s_intrinsic_size_keyword, nodeId, S.s750, jsConcat(S.s873, v.kind, S.s173, nodeId, S.s248))
   }
   return v
 }
@@ -375,7 +375,7 @@ public func box_lengthMaxHeight(_ nodeId: JsString, _ v: U_LengthCalc_NoneValue_
 
 // ts: packages/layout/src/box.ts:228
 public func box_refuseKeyword(_ nodeId: JsString, _ prop: JsString, _ keyword: JsString) throws -> Never {
-  try unsupported_unsupported(S.s_intrinsic_size_keyword, nodeId, S.s749, jsConcat(prop, S.s285, keyword, S.s176))
+  try unsupported_unsupported(S.s_intrinsic_size_keyword, nodeId, S.s750, jsConcat(prop, S.s285, keyword, S.s176))
 }
 
 // ts: packages/layout/src/box.ts:233
@@ -398,7 +398,7 @@ public func box_percentBlockBasis(_ box: LayoutBox, _ basis: U_HeightBasis_defin
   }
   // ts: packages/layout/src/box.ts:253
   if (basis.kind == S.s_flex_dependent) {
-    try unsupported_unsupported(S.s_percent_height_flex, box.id, S.s734, jsConcat(prop, S.s179))
+    try unsupported_unsupported(S.s_percent_height_flex, box.id, S.s735, jsConcat(prop, S.s179))
   }
   return nil
 }
@@ -431,7 +431,7 @@ public func box_specifiedBlockSizeWith(_ box: LayoutBox, _ basis: U_HeightBasis_
   }
   // ts: packages/layout/src/box.ts:291
   if (((h.kind == S.s_min_content) || (h.kind == S.s_max_content)) || (h.kind == S.s_fit_content)) {
-    try unsupported_unsupported(S.s_intrinsic_size_keyword, box.id, S.s749, jsConcat(S.s872, h.kind, S.s173, box.id, S.s248))
+    try unsupported_unsupported(S.s_intrinsic_size_keyword, box.id, S.s750, jsConcat(S.s873, h.kind, S.s173, box.id, S.s248))
   }
   let v: Double? = try box_resolveLengthOrNull(h, box_blockBasisFor(box, h, basis, S.s_height), faults)
   return try ((v == nil) ? (nil as Double?) : (box_borderBoxFromSpecified(jsUnwrap(v), borderPadding, box.style.boxSizing) as Double?))

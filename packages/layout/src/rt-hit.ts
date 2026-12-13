@@ -1356,13 +1356,13 @@ function controlRefusal(id: string): string {
 
 /** Whether the hit table models a control: a button, a select, a text field, a textarea or a theme leaf (a checkbox or radio); a range (its touch, T064 P7), a fieldset and a legend not yet. */
 function hitModelsControl(c: ControlBox): boolean {
-  return c.control.kind === 'button-block' || c.control.kind === 'select-menulist' || c.control.kind === 'text-field' || c.control.kind === 'text-area' || c.control.kind === 'theme-leaf';
+  return c.control.kind === 'button-block' || c.control.kind === 'button-flex' || c.control.kind === 'select-menulist' || c.control.kind === 'text-field' || c.control.kind === 'text-area' || c.control.kind === 'theme-leaf';
 }
 
 /** A control the hit table models as its box: a button with its children, a select, text field or textarea as one box, since Chrome retargets its UA shadow parts to it. */
 function hitControlBox(c: ControlBox): LayoutBox {
   if (!hitModelsControl(c)) throw new HitError(controlRefusal(c.id));
-  if (c.control.kind === 'button-block') return controlAsBox(c);
+  if (c.control.kind === 'button-block' || c.control.kind === 'button-flex') return controlAsBox(c);
   const none: (LayoutBox | ControlBox | ReplacedLeaf | InlineChild)[] = [];
   return { kind: 'box', id: c.id, boxType: c.boxType, style: c.style, strut: c.strut, marker: null, children: none };
 }
