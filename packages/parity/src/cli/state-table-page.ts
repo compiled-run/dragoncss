@@ -2,7 +2,7 @@
 // Markless style input (markless.native-style-input/0) the size and shape of an agent-chat page, for measuring the state table
 // limit. home (and new thread): 53 elements, 21 texts, 5 two-valued inputs; thread: 84, 31 and 6. The inputs: `disabled` on the send
 // button (cursor, background, colour; at 48rem background and a hover scale), `aria-current` on a sidebar link (at 48rem background
-// and a ring shadow), on thread `aria-expanded` on the fold button (a group selector rotates its chevron), and three binary branch
+// and a ring shadow), on thread `aria-expanded` on the fold button (a group selector darkens its chevron; agent-chat's rotation would also need hit testing through a transform, SELD-R2b, which is not what this measures), and three binary branch
 // sites whose arms are structure, not restyles. The @media conditions are the page's three: (hover: hover) in three blocks,
 // (width >= 40rem) and (width >= 48rem) in one each, so six bands. The rest of each count is plain filler boxes and lines.
 import { writeFileSync } from 'node:fs';
@@ -34,8 +34,11 @@ const element = (id: string, tag: string, parent: string | null, cls: string, ex
 const text = (parent: string, value: string, arm?: Element['arm']): void => {
   nodes.push({ kind: 'text', id: `${parent}:text0`, parent, text: value, ...(arm === undefined ? {} : { arm }) });
 };
-/** An attribute that one two-valued state sets (`on`) or leaves off. */
-const attribute = (cell: string, name: string, on: string): Element['attributesByState'] => ({ [name]: [{ when: { [cell]: true }, value: on }, { when: { [cell]: false }, value: null }] });
+const cells = ['state:disabled', 'state:current', ...(size.fold ? ['state:expanded'] : [])];
+/** Every combination of the states, as the input format takes a by-state value: one entry per combination. */
+const combos: Record<string, boolean>[] = cells.reduce<Record<string, boolean>[]>((acc, cell) => acc.flatMap((c) => [{ ...c, [cell]: false }, { ...c, [cell]: true }]), [{}]);
+/** An attribute that one two-valued state sets (`on`) or leaves off, whatever the other states are. */
+const attribute = (cell: string, name: string, on: string): Element['attributesByState'] => ({ [name]: combos.map((when) => ({ when, value: when[cell] === true ? on : null })) });
 
 element('root', 'main', null, 'page');
 element('nav', 'nav', 'root', 'side');
@@ -76,8 +79,8 @@ const css = [
   '.side { display: none; }',
   '.row-link { display: block; padding: 6px 8px; color: #111; text-decoration-line: none; }',
   '.fold { display: block; padding: 4px 8px; border: 0; background-color: #fafafa; color: #111; font: inherit; }',
-  '.chev { display: inline-block; width: 8px; height: 8px; margin-right: 6px; background-color: #555; }',
-  '.group[aria-expanded="true"] .chev { rotate: 90deg; }',
+  '.chev { display: block; width: 8px; height: 8px; margin-bottom: 4px; background-color: #555; }',
+  '.group[aria-expanded="true"] .chev { background-color: #111; }',
   '.arm { margin: 0 0 6px; }',
   '.arm.alt { margin: 0 0 10px; color: #555; }',
   '.timeline { display: block; }',
@@ -93,7 +96,6 @@ const css = [
   '@media (width >= 48rem) { .side { display: block; width: 240px; } .send:disabled { background-color: #bfdbfe; } .send:disabled:hover { scale: 1.05; } .row-link[aria-current="page"] { background-color: #e4e4e7; box-shadow: 0 0 0 1px #a1a1aa; } }',
 ].join('\n');
 
-const cells = ['state:disabled', 'state:current', ...(size.fold ? ['state:expanded'] : [])];
 const input: MarklessStyleInput = {
   version: MARKLESS_STYLE_INPUT_VERSION,
   component: pageName === 'home' ? 'StateTableHome' : 'StateTableThread',
