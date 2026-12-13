@@ -1,6 +1,6 @@
 // Internal entry for the parity harness, selected by the "dragon-internal" export condition. Not a public API.
 import { parseComputedColor, TRANSPARENT } from './css/color.ts';
-import type { LayoutInput } from '@dragon/layout';
+import type { LayoutBox, LayoutInput } from '@dragon/layout';
 import type { TextContext } from './analysis/context.ts';
 import type { RootFont } from './analysis/resolve.ts';
 import { textContext } from './analysis/context.ts';
@@ -396,6 +396,22 @@ function movingOf(record: NonNullable<ReturnType<typeof internalRecord>>): Reado
 }
 const movingByRecord = new WeakMap<object, ReadonlySet<string>>();
 
+// Each target's output and each table read the same case and state lowerings, and one lowering makes both backends' programs.
+const loweredByTree = new WeakMap<LayoutBox, { readonly record: object; readonly resolved: ResolvedElement; readonly programs: NativePrograms }>();
+function loweredOnce(record: NonNullable<ReturnType<typeof internalRecord>>, tree: LayoutBox, resolved: ResolvedElement): NativePrograms {
+  const known = loweredByTree.get(tree);
+  if (known !== undefined && known.record === record && known.resolved === resolved) return known.programs;
+  let programs: NativePrograms;
+  try {
+    programs = { kind: 'ready', programs: lowerNativePrograms(tree, resolved, record.images, movingOf(record), record.textPlants, record.hostImages) };
+  } catch (e) {
+    if (!(e instanceof ProgramError)) throw e;
+    programs = { kind: 'blocked', reason: e.message };
+  }
+  loweredByTree.set(tree, { record, resolved, programs });
+  return programs;
+}
+
 /**
  * Both native backends' lowered programs of one case (docs/research/native-strategy.md 1.1): from the one nativeLowered tree and
  * the case's resolved paint values. Ready only when the result configures and checks both ios and android.
@@ -406,13 +422,7 @@ export function nativePrograms(compiled: object, assignment: Assignment, state: 
   const targets = (compiled as { targets?: Record<string, string> }).targets ?? {};
   for (const t of ['ios', 'android']) if (targets[t] !== 'checked') return { kind: 'blocked', reason: `the ${t} target is ${targets[t] === undefined ? 'not configured' : targets[t]}` };
   if (c.nativeLowered === null || c.resolved === null) return { kind: 'blocked', reason: 'the case has no native lowering' };
-  try {
-    const record = internalRecord(compiled) as NonNullable<ReturnType<typeof internalRecord>>;
-    return { kind: 'ready', programs: lowerNativePrograms(c.nativeLowered, c.resolved, record.images, movingOf(record), record.textPlants, record.hostImages) };
-  } catch (e) {
-    if (e instanceof ProgramError) return { kind: 'blocked', reason: e.message };
-    throw e;
-  }
+  return loweredOnce(internalRecord(compiled) as NonNullable<ReturnType<typeof internalRecord>>, c.nativeLowered, c.resolved);
 }
 
 /** One native backend's lowered program of one case: ready when the result checks that backend's target, whatever the other's. */
@@ -649,12 +659,7 @@ export function nativeBandPrograms(compiled: object, assignment: Assignment, ban
   for (const t of ['ios', 'android']) if (targets[t] !== 'checked') return { kind: 'blocked', reason: `the ${t} target is ${targets[t] === undefined ? 'not configured' : targets[t]}` };
   const c = bandCaseOf(record, assignment, band);
   if (typeof c === 'string') return { kind: 'blocked', reason: c };
-  try {
-    return { kind: 'ready', programs: lowerNativePrograms(c.nativeLowered, c.resolved, record.images, movingOf(record), record.textPlants, record.hostImages) };
-  } catch (e) {
-    if (e instanceof ProgramError) return { kind: 'blocked', reason: e.message };
-    throw e;
-  }
+  return loweredOnce(record, c.nativeLowered, c.resolved);
 }
 
 /** The used colour scheme of a case's root in a band (the scheme of the UA dataset it was resolved with) and that scheme's Canvas colour. */
@@ -749,12 +754,7 @@ export function interactionLevelInputIn(compiled: object, assignment: Assignment
   if (c === undefined) return `no reachable case for the assignment ${JSON.stringify(assignment)} in band ${band}`;
   const lowered = (tree: import('@dragon/layout').LayoutBox | null, resolved: ResolvedElement | null, what: string): NativePrograms => {
     if (tree === null || resolved === null) return { kind: 'blocked', reason: `${what} has no native lowering in band ${band}` };
-    try {
-      return { kind: 'ready', programs: lowerNativePrograms(tree, resolved, record.images, movingOf(record), record.textPlants, record.hostImages) };
-    } catch (e) {
-      if (e instanceof ProgramError) return { kind: 'blocked', reason: e.message };
-      throw e;
-    }
+    return loweredOnce(record, tree, resolved);
   };
   const lower = (state: string): NativePrograms => {
     const i = c.interaction.find((x) => x.value.key === state);
