@@ -21,6 +21,9 @@ input { display: block; font: inherit; appearance: none; margin: 0 0 2px; color:
 .cap { width: 120px; max-width: 100%; }
 .least { width: 120px; min-width: 50%; }
 .ahem-fit { font-family: Ahem; font-size: 10px; width: fit-content; }
+.pgrow { flex: 1 1 0%; min-width: 0; }
+.lab { display: flex; flex: 1 1 0%; min-width: 0; height: 36px; align-items: center; gap: 8px; padding: 0 6px; background-color: #9cf; }
+.icon { flex: none; width: 16px; height: 16px; background-color: #036; }
 .rigid { flex: none; width: 60px; height: 10px; background-color: #f90; }
 </style>
 </head>
@@ -44,6 +47,14 @@ input { display: block; font: inherit; appearance: none; margin: 0 0 2px; color:
 <div data-dragon-id="row2" class="row">
 <input data-dragon-id="r3" readonly="" class="fill" value="Hello">
 <div data-dragon-id="r4" class="rigid"></div>
+</div>
+<div data-dragon-id="row3" class="row">
+<input data-dragon-id="r5" readonly="" class="pgrow" value="Hello">
+<div data-dragon-id="r6" class="rigid"></div>
+</div>
+<div data-dragon-id="row4" class="row">
+<label data-dragon-id="l1" class="lab"><div data-dragon-id="l1i" class="icon"></div><input data-dragon-id="l1f" readonly="" class="pgrow" placeholder="Search"></label>
+<div data-dragon-id="r7" class="rigid"></div>
 </div>
 <div data-dragon-id="n1" class="narrow"><div data-dragon-id="n1f" class="fl"><input data-dragon-id="k1" readonly="" class="cap" value="Hello"></div></div>
 <div data-dragon-id="n2" class="narrow"><div data-dragon-id="n2i" class="ib"><input data-dragon-id="k2" readonly="" class="cap" value="Hello"></div></div>

@@ -193,7 +193,7 @@ public func position_blockInset(_ box: U_ControlBox_LayoutBox_ReplacedLeaf, _ v:
   }
   // ts: packages/layout/src/position.ts:91
   if (basis.kind == S.s_flex_dependent) {
-    try unsupported_unsupported(S.s_percent_height_flex, box.shared_id, S.s734, S.s1084)
+    try unsupported_unsupported(S.s_percent_height_flex, box.shared_id, S.s734, S.s1085)
   }
   return try box_resolveLengthOrNull(v, nil, faults)
 }

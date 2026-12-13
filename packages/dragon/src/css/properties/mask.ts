@@ -11,7 +11,7 @@
 import type { CssNode } from 'css-tree';
 import { generate } from 'css-tree';
 import type { GradientSpec } from '../../analysis/paint-values/gradient.ts';
-import { imageItem, valueItems } from '../../analysis/paint-values/gradient.ts';
+import { effectiveInterpolation, imageItem, valueItems } from '../../analysis/paint-values/gradient.ts';
 import type { Span } from '../../types.ts';
 import { asciiLower } from '../escapes.ts';
 import type { PropertyAspect } from '../properties.ts';
@@ -83,7 +83,9 @@ function gradientValue(tokens: readonly CssNode[]): CssValue | null {
   const t = tokens[0];
   if (tokens.length !== 1 || t === undefined || t.type !== 'Function') return null;
   const name = asciiLower(String(t['name']));
-  if (!MASK_GRADIENTS.has(name) || needsCompute(t) || !imageItem([t]).ok) return null;
+  const item = imageItem([t]);
+  // A mask's alpha interpolated in a colour space has no Chrome pixel proof yet.
+  if (!MASK_GRADIENTS.has(name) || needsCompute(t) || !item.ok || (item.value.kind === 'gradient' && effectiveInterpolation(item.value.gradient) !== null)) return null;
   return { kind: 'other', type: `${name}()`, text: generate(t) };
 }
 

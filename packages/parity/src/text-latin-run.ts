@@ -6,7 +6,7 @@
 // Chrome's at DPR 1. Its vectors carry the shape transcript (R3) and live in packages/layout/vectors/text-latin/dpr-<d>/.
 import type { Browser, Page } from 'playwright';
 import type { EngineFaults, GlyphShaper, LayoutInput, LayoutRect, TextMeasurer } from '@dragon/layout';
-import { layout, measurerFor, NO_ENGINE_FAULTS, shapedMeasurerFor } from '@dragon/layout';
+import { layout, layoutInputJson, measurerFor, NO_ENGINE_FAULTS, shapedMeasurerFor } from '@dragon/layout';
 import { engineLayoutProjection } from 'dragon';
 import type { CapturedNode, WebCapture } from './capture.ts';
 import type { ParityCase } from './cases.ts';
@@ -213,7 +213,7 @@ export function textLatinVector(input: LayoutInput): TextLatinVector {
   return { platform: REFERENCE_PLATFORM, measurer: m.key, language: REFERENCE_LANGUAGE, faces: faces.map((x) => ({ id: x.id, data: x.data, hanKerning: x.hanKerning })), calls: rec.calls(), input, output: r.boxes };
 }
 
-export const textLatinVectorText = (v: TextLatinVector): string => `${JSON.stringify(v, null, 1)}\n`;
+export const textLatinVectorText = (v: TextLatinVector): string => `${JSON.stringify({ ...v, input: layoutInputJson(v.input) }, null, 1)}\n`;
 
 /** The shape transcript of an input: every call the shaped measurer makes laying it out, over the faces it names. */
 export function shapingOf(input: LayoutInput): Shaping {

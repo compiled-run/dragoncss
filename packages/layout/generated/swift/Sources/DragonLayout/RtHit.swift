@@ -1377,7 +1377,7 @@ public func rtHit_rectOf(_ s: TableState, _ id: JsString) throws -> LayoutRect {
   let r: LayoutRect? = s.abs.get(id)
   // ts: packages/layout/src/rt-hit.ts:835
   if (r == nil) {
-    throw try HitError(jsConcat(S.s1239, id))
+    throw try HitError(jsConcat(S.s1240, id))
   }
   return try jsUnwrap(r)
 }
@@ -2406,7 +2406,7 @@ public func rtHit_hitZoomed(_ input: LayoutInput, _ measurer: TextMeasurer) thro
   } catch let e {
     // ts: packages/layout/src/rt-hit.ts:1465
     if (e is UnsupportedSignal) {
-      throw try HitError(jsConcat(S.s1240, (e as! UnsupportedSignal).unsupported.code, S.s21, (e as! UnsupportedSignal).unsupported.nodeId, S.s224))
+      throw try HitError(jsConcat(S.s1241, (e as! UnsupportedSignal).unsupported.code, S.s21, (e as! UnsupportedSignal).unsupported.nodeId, S.s224))
     }
     throw e
   }
@@ -2423,7 +2423,7 @@ public func rtHit_hitTableOf(_ input: LayoutInput, _ measurer: TextMeasurer, _ f
   let out: U_LayoutResult_ok_LayoutResult_unsupported = try layout_layout(input, measurer)
   // ts: packages/layout/src/rt-hit.ts:1478
   if (out.kind != S.s_ok) {
-    throw try HitError(jsConcat(S.s1240, (out as! LayoutResult_unsupported).unsupported.code, S.s21, (out as! LayoutResult_unsupported).unsupported.nodeId, S.s224))
+    throw try HitError(jsConcat(S.s1241, (out as! LayoutResult_unsupported).unsupported.code, S.s21, (out as! LayoutResult_unsupported).unsupported.nodeId, S.s224))
   }
   let zoomed: LayoutInput = try rtHit_hitZoomed(input, measurer)
   let zmap: JsStringMap<LayoutBox> = JsStringMap<LayoutBox>()

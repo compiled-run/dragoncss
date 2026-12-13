@@ -290,7 +290,7 @@ export function webAnimationsOf(analysis: AnimationAnalysis, valueText: (v: CssV
 // ---------------------------------------------------------------- the runtime tables (T065 R16, 3b)
 
 const NO_EASING: EasingCode = { kind: 'linear', x1: 0, y1: 0, x2: 0, y2: 0, steps: 1, position: 'end' };
-const NO_VALUE: ValueCode = { kind: 'none', r: 0, g: 0, b: 0, alpha: 0, px: 0, percent: 0, calc: false, ops: [] };
+const NO_VALUE: ValueCode = { kind: 'none', r: 0, g: 0, b: 0, alpha: 0, oklab: false, okL: 0, okA: 0, okB: 0, css: '', px: 0, percent: 0, calc: false, ops: [] };
 const ORIGIN_CENTRE: TransformOrigin = { x: { kind: 'percent', px: 0, percent: 50 }, y: { kind: 'percent', px: 0, percent: 50 } };
 const DIRECTIONS: readonly string[] = ['normal', 'reverse', 'alternate', 'alternate-reverse'];
 const FILLS: readonly string[] = ['none', 'forwards', 'backwards', 'both', 'auto'];
@@ -306,7 +306,7 @@ export function easingCode(e: EasingValue): EasingCode {
 /** An endpoint as the runtime tables hold it: transparent is a colour; any other keyword, an env() and an absent node are none. */
 export function valueCode(v: AnimValue | null): ValueCode {
   if (v === null) return NO_VALUE;
-  if (v.kind === 'color') return { ...NO_VALUE, kind: 'color', r: v.r, g: v.g, b: v.b, alpha: v.alpha };
+  if (v.kind === 'color') return { ...NO_VALUE, kind: 'color', r: v.r, g: v.g, b: v.b, alpha: v.alpha, oklab: v.oklab, okL: v.okL, okA: v.okA, okB: v.okB, css: v.css };
   if (v.kind === 'length') return { ...NO_VALUE, kind: 'length', px: v.px, percent: v.percent, calc: v.calc };
   // ANIM-b2: the functions as the static writer lowers them (lower/paint/transform.ts); matrix() pairs are refused (ANIM-m).
   if (v.kind === 'transform') return { ...NO_VALUE, kind: 'transform', ops: v.fns.flatMap((f) => engineOps(f, 'an animated transform')) };

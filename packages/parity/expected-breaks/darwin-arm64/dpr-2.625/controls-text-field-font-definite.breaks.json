@@ -13,6 +13,8 @@
     {"id":"c2::editor:text0","data":"Hello","lines":1,"units":[0,0,0,0,0],"blank":[]},
     {"id":"r1::editor:text0","data":"Hello","lines":1,"units":[0,0,0,0,0],"blank":[]},
     {"id":"r3::editor:text0","data":"Hello","lines":1,"units":[0,0,0,0,0],"blank":[]},
+    {"id":"r5::editor:text0","data":"Hello","lines":1,"units":[0,0,0,0,0],"blank":[]},
+    {"id":"l1f::placeholder:text0","data":"Search","lines":1,"units":[0,0,0,0,0,0],"blank":[]},
     {"id":"k1::editor:text0","data":"Hello","lines":1,"units":[0,0,0,0,0],"blank":[]},
     {"id":"k2::editor:text0","data":"Hello","lines":1,"units":[0,0,0,0,0],"blank":[]},
     {"id":"k3::editor:text0","data":"Hello","lines":1,"units":[0,0,0,0,0],"blank":[]}

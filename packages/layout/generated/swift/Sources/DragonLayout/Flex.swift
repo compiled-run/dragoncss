@@ -473,7 +473,7 @@ public func flex_gapValue(_ box: LayoutBox, _ v: U_LengthCalc_NormalValue_Percen
   }
   // ts: packages/layout/src/flex.ts:395
   if try box_hasPercent(v) {
-    try unsupported_unsupported(S.s_percent_gap, box.id, S.s725, S.s1081)
+    try unsupported_unsupported(S.s_percent_gap, box.id, S.s725, S.s1082)
   }
   return try box_resolveLength(v, units_ZERO, faults)
 }
@@ -608,7 +608,7 @@ public func flex_buildItem(_ ctx: Ctx, _ container: LayoutBox, _ box: U_ControlB
     let resolved: Double? = try box_resolveLengthOrNull(basis, mainInner, ctx.faults)
     // ts: packages/layout/src/flex.ts:552
     if (resolved == nil) {
-      try unsupported_unsupported(S.s_flex_basis_content, box.shared_id, S.s732, S.s1080)
+      try unsupported_unsupported(S.s_flex_basis_content, box.shared_id, S.s732, S.s1081)
     }
     try base = box_contentBox(box_borderBoxFromSpecified(jsUnwrap(resolved), mainBp, s.boxSizing), mainBp)
   } else {
@@ -666,7 +666,7 @@ public func flex_columnIntrinsicBlockSize(_ ctx: Ctx, _ box: U_ControlBox_Layout
       let ks: LayoutStyle = k.shared_style
       // ts: packages/layout/src/flex.ts:624
       if try (((pct(ks.height) || pct(ks.minHeight)) || pct(ks.maxHeight)) || (columnFlex && pct(ks.flexBasis))) {
-        try unsupported_unsupported(S.s_percent_height_flex, k.shared_id, S.s731, S.s1083)
+        try unsupported_unsupported(S.s_percent_height_flex, k.shared_id, S.s731, S.s1084)
       }
     }
   }

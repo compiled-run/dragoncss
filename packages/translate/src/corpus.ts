@@ -336,10 +336,10 @@ function randomInput(r: Rng): LayoutInput {
 
 /**
  * The environment inputs of the reference environment, drawing nothing from the generator so the P1 inputs keep their shape:
- * every viewport unit reads the viewport, no safe area, a 16px root font size (V2 of the value model).
+ * every viewport unit reads the viewport, no safe area or titlebar area, a 16px root font size (V2 of the value model).
  */
-export function referenceEnvironment(viewport: { readonly width: number; readonly height: number }): Pick<LayoutInput, 'viewportUnits' | 'safeArea' | 'rootFontSize'> {
-  return { viewportUnits: { small: viewport, large: viewport, dynamic: viewport }, safeArea: { top: 0, right: 0, bottom: 0, left: 0 }, rootFontSize: 16 };
+export function referenceEnvironment(viewport: { readonly width: number; readonly height: number }): Pick<LayoutInput, 'viewportUnits' | 'safeArea' | 'titlebarArea' | 'rootFontSize'> {
+  return { viewportUnits: { small: viewport, large: viewport, dynamic: viewport }, safeArea: { top: 0, right: 0, bottom: 0, left: 0 }, titlebarArea: null, rootFontSize: 16 };
 }
 
 // ---------------------------------------------------------------- library corpus
@@ -566,7 +566,7 @@ type RtEasingJson = { readonly kind: string; readonly x1: number; readonly y1: n
 type RtComboJson = { readonly delayMs: number; readonly endDelayMs: number; readonly durationMs: number; readonly iterations: number | 'Infinity'; readonly iterationStart: number; readonly direction: string; readonly fill: string; readonly easing: RtEasingJson };
 type RtLengthJson = { readonly kind: string; readonly px: number; readonly percent: number };
 type RtOpJson = { readonly fn: string; readonly x: RtLengthJson; readonly y: RtLengthJson; readonly angle: number; readonly sx: number; readonly sy: number };
-type RtValueJson = { readonly kind: string; readonly number: number; readonly length: RtLengthJson; readonly color: { readonly r: number; readonly g: number; readonly b: number; readonly alpha: number }; readonly ops: readonly RtOpJson[] };
+type RtValueJson = { readonly kind: string; readonly number: number; readonly length: RtLengthJson; readonly color: { readonly r: number; readonly g: number; readonly b: number; readonly alpha: number; readonly oklab?: boolean; readonly known?: boolean; readonly okL?: number; readonly okA?: number; readonly okB?: number }; readonly ops: readonly RtOpJson[] };
 type RtCaseJson = { readonly from: RtValueJson; readonly to: RtValueJson; readonly effectEasing: RtEasingJson; readonly keyframeEasing: RtEasingJson };
 
 type RtSecondsJson = { readonly delay: number; readonly duration: number; readonly iterations: number | 'Infinity'; readonly direction: string; readonly fill: string; readonly easing: RtEasingJson };
@@ -589,7 +589,9 @@ const rtComboLine = (c: RtComboJson): unknown[] => [
 ];
 const rtLengthLine = (l: RtLengthJson): unknown[] => [l.kind, bitsHex(l.px), bitsHex(l.percent)];
 const rtValueLine = (v: RtValueJson): unknown[] => [
-  v.kind, bitsHex(v.number), rtLengthLine(v.length), [bitsHex(v.color.r), bitsHex(v.color.g), bitsHex(v.color.b), bitsHex(v.color.alpha)],
+  v.kind, bitsHex(v.number), rtLengthLine(v.length),
+  // A colour with oklab parameters (an endpoint the compiler resolved) carries them, and whether Chrome interpolates it in oklab.
+  [bitsHex(v.color.r), bitsHex(v.color.g), bitsHex(v.color.b), bitsHex(v.color.alpha), ...(v.color.known === true ? [bitsHex(v.color.oklab === true ? 1 : 0), bitsHex(v.color.okL ?? 0), bitsHex(v.color.okA ?? 0), bitsHex(v.color.okB ?? 0)] : [])],
   v.ops.map((o) => [o.fn, rtLengthLine(o.x), rtLengthLine(o.y), bitsHex(o.angle), bitsHex(o.sx), bitsHex(o.sy)]),
 ];
 

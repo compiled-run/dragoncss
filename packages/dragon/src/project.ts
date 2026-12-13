@@ -1853,12 +1853,12 @@ function analyze<K extends string>(config: { projectId: string; targets: object;
       const videos = compileVideos(roots, NATIVE_TARGETS.filter((t) => targets.includes(t)), diagnostics);
       images = { ...read, naturals: new Map([...read.naturals, ...videos.naturals]), bytes: new Map([...read.bytes, ...videos.bytes]) };
       // T065 ANIM-b1: transitions and animations over the native band's cases, gated per target like every other value.
-      animation = analyzeAnimations({ cases, rules: [...(bandRules[nativeBand] as Set<Rule>)], allRules: rules, keyframes: keyframesRules, faults: options.faults, knownProperty: isKnownProperty }, diagnostics);
+      animation = analyzeAnimations({ cases, rules: [...(bandRules[nativeBand] as Set<Rule>)], allRules: rules, keyframes: keyframesRules, faults: options.faults, knownProperty: isKnownProperty, nativeTargets: NATIVE_TARGETS.filter((t) => targets.includes(t)) }, diagnostics);
       // MQ-R1: native runs every band, so every other band's analysis reports too (each diagnostic once).
       const bandAnimations: AnimationAnalysis[] = bandCases.map((r, k) => {
         if (k === nativeBand) return animation as AnimationAnalysis;
         const own: Diagnostic[] = [];
-        const a = analyzeAnimations({ cases: r.cases, rules: [...(bandRules[k] as Set<Rule>)], allRules: rules, keyframes: keyframesRules, faults: options.faults, knownProperty: isKnownProperty }, own);
+        const a = analyzeAnimations({ cases: r.cases, rules: [...(bandRules[k] as Set<Rule>)], allRules: rules, keyframes: keyframesRules, faults: options.faults, knownProperty: isKnownProperty, nativeTargets: NATIVE_TARGETS.filter((t) => targets.includes(t)) }, own);
         const seen = new Set(diagnostics.map((d) => JSON.stringify(d)));
         for (const d of own) if (!seen.has(JSON.stringify(d))) diagnostics.push(d);
         return a;

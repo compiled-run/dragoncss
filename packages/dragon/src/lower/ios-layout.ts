@@ -58,7 +58,7 @@ import { NORMAL_VARIANT_NUMERIC } from '../css/properties/font-variant.ts';
 import type { Longhand, TextLonghand } from '../css/properties.ts';
 import { INHERITED, LONGHANDS } from '../css/properties.ts';
 import type { CssValue } from '../css/stylesheet.ts';
-import { familyListText, MATH_VALUE_FUNCTIONS } from '../css/values.ts';
+import { familyListText, isMathValueType } from '../css/values.ts';
 import { parseFamilyList } from '../fonts/family-list.ts';
 import { FONT_METRIC_LAYOUT_UNITS, viewportOf } from '../css/units.ts';
 import type { ResolvedElement, ResolvedText, ResolvedValue } from '../analysis/resolve.ts';
@@ -143,7 +143,7 @@ function zoomedGet<P extends Longhand>(id: string, get: (p: P) => CssValue, zoom
   if (zoom.length === 0) return get;
   return (p) => {
     const v = get(p);
-    if (ZOOM_SCALED.has(p) && v.kind === 'other' && MATH_VALUE_FUNCTIONS.has(v.type.replace('()', '')) && holdsLength(v)) throw new LoweringError(id, p, `${p}: ${valueToString(v)} on ${id} is a calculation at zoom ${zoomProduct(zoom)}, which native does not zoom yet (ZOOM)`);
+    if (ZOOM_SCALED.has(p) && v.kind === 'other' && isMathValueType(v.type) && holdsLength(v)) throw new LoweringError(id, p, `${p}: ${valueToString(v)} on ${id} is a calculation at zoom ${zoomProduct(zoom)}, which native does not zoom yet (ZOOM)`);
     return v;
   };
 }
@@ -173,7 +173,7 @@ function lengthPercentage(id: string, get: Get, p: Longhand, range: LengthCalc['
     if (l.faults.fontMetricAsEm) return { kind: 'calc', expr: { kind: 'em', value: v.value, fontSize: font.specifiedSize }, range };
     return { kind: 'calc', expr: { kind: 'font-metric', value: v.value, metric: v.unit as 'ex' | 'ch' | 'cap', font }, range };
   }
-  if (v.kind !== 'other' || !MATH_VALUE_FUNCTIONS.has(v.type.replace('()', ''))) return null;
+  if (v.kind !== 'other' || !isMathValueType(v.type)) return null;
   const context = mathContextFor(p);
   const parsed = 'refused' in context ? null : parseMath(v.text, context);
   if (parsed === null || !parsed.ok) return fail(id, p, v, `a calculation V1 supports${parsed === null ? '' : ` (${parsed.reason})`}`);
@@ -339,7 +339,7 @@ function fontPx(v: CssValue): number | null {
 export function viewportFontSize(v: CssValue): CalcExpr | null {
   const viewport = v.kind === 'length' ? viewportOf(v.unit) : null;
   if (v.kind === 'length' && viewport !== null) return { kind: 'viewport', value: v.value, ...viewport };
-  if (v.kind !== 'other' || !MATH_VALUE_FUNCTIONS.has(v.type.replace('()', ''))) return null;
+  if (v.kind !== 'other' || !isMathValueType(v.type)) return null;
   const context = mathContextFor('font-size');
   const parsed = 'refused' in context ? null : parseMath(v.text, context);
   if (parsed === null || !parsed.ok || !mathHasViewport(parsed.node)) return null;
@@ -357,7 +357,7 @@ function followingLineHeight(id: string, lh: CssValue, size: CalcExpr): LineHeig
   if (lh.kind === 'percentage') return { kind: 'percent', value: lh.value };
   if (lh.kind === 'length' && lh.unit === 'em') return { kind: 'calc', expr: { kind: 'em', value: lh.value, fontSize: size }, range: 'non-negative' };
   const context = mathContextFor('line-height');
-  const parsed = lh.kind === 'other' && MATH_VALUE_FUNCTIONS.has(lh.type.replace('()', '')) && !('refused' in context) ? parseMath(lh.text, context) : null;
+  const parsed = lh.kind === 'other' && isMathValueType(lh.type) && !('refused' in context) ? parseMath(lh.text, context) : null;
   if (parsed === null || !parsed.ok || fontUnitsIn(parsed.node).rem) return fail(id, 'line-height', lh, 'normal | <number> | px | % | em | a calculation of them');
   return { kind: 'calc', expr: lowerMathNode(parsed.node, { em: 0, rem: 0, emSize: size }), range: 'non-negative' };
 }
@@ -376,7 +376,7 @@ export function fontLoweringGap(fs: CssValue, lh: CssValue, inheritedOverOwnSize
   if (follows === null || inheritedOverOwnSize) return { property: 'line-height', reason: 'it inherits an em or % an ancestor took of a font-size that follows the viewport' };
   if (lh.kind === 'percentage' || (lh.kind === 'length' && lh.unit === 'em')) return null;
   const context = mathContextFor('line-height');
-  const parsed = lh.kind === 'other' && MATH_VALUE_FUNCTIONS.has(lh.type.replace('()', '')) && !('refused' in context) ? parseMath(lh.text, context) : null;
+  const parsed = lh.kind === 'other' && isMathValueType(lh.type) && !('refused' in context) ? parseMath(lh.text, context) : null;
   return parsed !== null && parsed.ok && !fontUnitsIn(parsed.node).rem ? null : { property: 'line-height', reason: 'a rem in it under a font-size that follows the viewport' };
 }
 

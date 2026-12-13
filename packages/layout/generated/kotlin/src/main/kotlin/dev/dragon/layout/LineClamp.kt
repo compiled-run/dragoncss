@@ -89,5 +89,5 @@ fun lineClamp_clampedInput(input: LayoutInput, boxes: JsArray<LayoutRect>, measu
     return (if (changed) LayoutBox(b.kind, b.id, b.boxType, b.style, b.strut, b.marker, children) else b)
   }
   val root: LayoutBox = walk(input.root, units_fromCssPx(input.viewport.width))
-  return (if ((root === input.root)) input else LayoutInput(input.viewport, input.devicePixelRatio, input.viewportUnits, input.safeArea, input.rootFontSize, root))
+  return (if ((root === input.root)) input else LayoutInput(input.viewport, input.devicePixelRatio, input.viewportUnits, input.safeArea, input.titlebarArea, input.rootFontSize, root))
 }

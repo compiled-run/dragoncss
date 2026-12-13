@@ -147,7 +147,7 @@ describe('GEN-c: a text marker on the native programs', () => {
   it('is the engine\'s text fragment in the marker box: x 0, the marker\'s width, its top the baseline less the ascent, one line', () => {
     for (const [css, top, height] of [['', 0, 16], ['li { line-height: 40px; }', 12, 40]] as const) {
       const p = decimal(css).uikit;
-      const input = { viewport: VIEW, devicePixelRatio: 1, viewportUnits: { small: VIEW, large: VIEW, dynamic: VIEW }, safeArea: { top: 0, right: 0, bottom: 0, left: 0 }, rootFontSize: p.rootFontSize, root: p.root };
+      const input = { viewport: VIEW, devicePixelRatio: 1, viewportUnits: { small: VIEW, large: VIEW, dynamic: VIEW }, safeArea: { top: 0, right: 0, bottom: 0, left: 0 }, titlebarArea: null, rootFontSize: p.rootFontSize, root: p.root };
       const r = layout(input, m.measurer);
       if (r.kind !== 'ok') throw new Error('refused');
       const rect = (id: string) => r.boxes.find((b) => b.id === id);

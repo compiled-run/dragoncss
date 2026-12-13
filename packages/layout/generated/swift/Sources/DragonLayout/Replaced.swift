@@ -507,7 +507,7 @@ public func replaced_replacedBlockBasis(_ leaf: ReplacedLeaf, _ basis: U_HeightB
   }
   // ts: packages/layout/src/replaced.ts:361
   if try ((basis.kind == S.s_flex_dependent) && replaced_blockLengthsHavePercent(leaf.style)) {
-    try unsupported_unsupported(S.s_percent_height_flex, leaf.id, S.s734, S.s1082)
+    try unsupported_unsupported(S.s_percent_height_flex, leaf.id, S.s734, S.s1083)
   }
   return nil
 }

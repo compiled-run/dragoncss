@@ -91,5 +91,5 @@ public func lineClamp_clampedInput(_ input: LayoutInput, _ boxes: JsArray<Layout
     return (changed ? LayoutBox(b.kind, b.id, b.boxType, b.style, b.strut, b.marker, children) : b)
   }
   let root: LayoutBox = try walk(input.root, units_fromCssPx(input.viewport.width))
-  return ((root === input.root) ? input : LayoutInput(input.viewport, input.devicePixelRatio, input.viewportUnits, input.safeArea, input.rootFontSize, root))
+  return ((root === input.root) ? input : LayoutInput(input.viewport, input.devicePixelRatio, input.viewportUnits, input.safeArea, input.titlebarArea, input.rootFontSize, root))
 }

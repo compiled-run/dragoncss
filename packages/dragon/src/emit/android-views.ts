@@ -56,7 +56,7 @@ function caseSource(c: EmitCase, k: number): string {
     `private fun case${k}Build(t: DragonTree) {`,
     ...parts.map((_, j) => `  case${k}Build${j}(t)`),
     '}',
-    `private fun case${k}Input(dpr: Double): LayoutInput = LayoutInput(Viewport(${doubleLit(c.viewport.width)}, ${doubleLit(c.viewport.height)}), dpr, ${environmentArgs(c.viewport, c.program.rootFontSize)}, ${input.root})`,
+    `private fun case${k}Input(dpr: Double): LayoutInput = LayoutInput(Viewport(${doubleLit(c.viewport.width)}, ${doubleLit(c.viewport.height)}), dpr, ${environmentArgs('kotlin', c.viewport, c.program.rootFontSize)}, ${input.root})`,
     `val dragonCase${k} = DragonCase(${q(c.id)}, ${q(c.fixture)}, ${q(c.direction)}, ${q(c.compilerDigest)}, ${doubleLit(c.viewport.width)}, ${doubleLit(c.viewport.height)}, mapOf(${digests}), ::case${k}Input, ::case${k}Build)`,
   ].join('\n');
 }

@@ -31,6 +31,11 @@ async function shoot(browser: Browser, c: ParityCase, dpr: number): Promise<Buff
   try {
     if (c.authoredPrepare !== null) await c.authoredPrepare(page);
     const cdp = await page.context().newCDPSession(page);
+    // The first raster takes each image decoded in the raster task or from the decode cache, whichever is ready, and the two
+    // sample a clipped pixelated image's edge differently (replaced-pixelated); LayerTree.enable rasters the page again, and two
+    // frames later every image draws from the cache (120 of 120 captures alike, against 1 to 8 in 20 differing).
+    await cdp.send('LayerTree.enable');
+    await page.evaluate(() => new Promise<void>((r) => requestAnimationFrame(() => requestAnimationFrame(() => r()))));
     const r = (await cdp.send('Page.captureScreenshot', { format: 'png' })) as { data: string };
     const png = Buffer.from(r.data, 'base64');
     const img = decodePng(png);

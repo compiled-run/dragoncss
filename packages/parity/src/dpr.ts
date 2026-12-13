@@ -4,7 +4,7 @@
 import { readFileSync } from 'node:fs';
 import type { Browser } from 'playwright';
 import type { DprChromeDeviation, EngineFaults, LayoutInput, LayoutRect } from '@dragon/layout';
-import { absoluteRects, dprChromeDeviations, layoutWithFaults, measurerFor, NO_ENGINE_FAULTS, snapEdges, validateLayoutInput } from '@dragon/layout';
+import { absoluteRects, dprChromeDeviations, layoutInputJson, layoutWithFaults, measurerFor, NO_ENGINE_FAULTS, snapEdges, validateLayoutInput } from '@dragon/layout';
 import { isShapedInput, joinHyphenRects } from './text-latin-run.ts';
 import { referenceShapedMeasurer } from './text-shaper-host.ts';
 import type { Compiled, Environment } from 'dragon';
@@ -137,7 +137,7 @@ export function runDprCase(c: ParityCase, compiled: Compiled<'ios' | 'web'>, dpr
 
 /** The vector file text of a passing DPR case: the four milestone-1 keys (vectors/README.md). */
 export function dprVectorText(v: { readonly input: LayoutInput; readonly output: readonly LayoutRect[] }): string {
-  return `${JSON.stringify({ platform: REFERENCE_PLATFORM, measurer: referenceMeasurer().key, input: v.input, output: v.output }, null, 1)}\n`;
+  return `${JSON.stringify({ platform: REFERENCE_PLATFORM, measurer: referenceMeasurer().key, input: layoutInputJson(v.input), output: v.output }, null, 1)}\n`;
 }
 
 /** The snap vector text of a passing DPR case: the engine rects and their snapped device-px edges (vectors/README.md). */

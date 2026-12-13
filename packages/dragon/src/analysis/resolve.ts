@@ -5,7 +5,7 @@ import type { VariantNumeric } from '@dragon/layout';
 import { variantNumericOf } from '../css/properties/font-variant.ts';
 import { perturbColor } from '../css/color.ts';
 import { envAsZero } from '../css/env.ts';
-import { ENV_VALUE_TYPE } from '../css/values.ts';
+import { readsEnvironment } from '../css/values.ts';
 import type { Longhand, TextLonghand } from '../css/properties.ts';
 import { INHERITED, LONGHANDS, TEXT_LONGHANDS } from '../css/properties.ts';
 import type { CssValue, Declaration, Rule } from '../css/stylesheet.ts';
@@ -548,7 +548,7 @@ function resolveTreeWith(root: LinkedElement, rules: readonly Rule[], faults: Co
       if (faults.colourOnly && set.origin !== 'inherited' && set.value.kind === 'color') {
         props.set(p, { ...set, value: { ...set.value, value: perturbColor(set.value.value) } });
       }
-      if (faults.envResolvedToZero && set.value.kind === 'other' && set.value.type === ENV_VALUE_TYPE) {
+      if (faults.envResolvedToZero && set.value.kind === 'other' && readsEnvironment(set.value)) {
         props.set(p, { ...set, value: { ...set.value, text: envAsZero(set.value.text) } });
       }
     }

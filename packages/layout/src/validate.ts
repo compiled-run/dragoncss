@@ -345,6 +345,7 @@ const CALC_FIELDS: { readonly [kind: string]: readonly string[] } = {
   'font-metric': ['value', 'metric', 'font'],
   lh: ['value', 'font', 'lineHeight'],
   env: ['value', 'side'],
+  'titlebar-area': ['value', 'name', 'fallback'],
   'font-percent': ['value', 'parent'],
   'font-calc': ['expr', 'parent'],
   sum: ['terms'],
@@ -387,6 +388,8 @@ function checkCalc(value: unknown, path: string, errors: ValidationError[], font
     else if (key === 'size') checkRule(v, lit('small', 'large', 'dynamic'), at, errors);
     else if (key === 'metric') checkRule(v, lit('ex', 'ch', 'cap'), at, errors);
     else if (key === 'side') checkRule(v, lit('top', 'right', 'bottom', 'left'), at, errors);
+    else if (key === 'name') checkRule(v, lit('x', 'y', 'width', 'height'), at, errors);
+    else if (key === 'fallback') checkRule(v, num(0), at, errors);
     else if (key === 'font') checkRule(v, fontSpecSchema, at, errors);
     else if (key === 'lineHeight') checkRule(v, lineHeightSchema, at, errors);
     else if (key === 'explicitPixels' || key === 'explicitPercent') {
@@ -428,6 +431,7 @@ function calcCategory(e: CalcExpr, path: string, errors: ValidationError[]): Cal
     case 'font-metric':
     case 'lh':
     case 'env':
+    case 'titlebar-area':
       return 'length';
     case 'font-percent':
       return calcCategory(e.parent, `${path}.parent`, errors) === 'length' ? 'length' : bad('a parent font size must be a length without a percentage');
@@ -1157,6 +1161,16 @@ function checkInlineContent(box: Record<string, unknown>, children: readonly unk
   }
 }
 
+/**
+ * An input as a committed vector writes it: titlebarArea is left out when the input has none, which validateLayoutInput reads back
+ * as null, so an input without an area keeps the form written before the field existed.
+ */
+export function layoutInputJson(input: LayoutInput): Omit<LayoutInput, 'titlebarArea'> | LayoutInput {
+  if (input.titlebarArea !== null) return input;
+  const { titlebarArea: _none, ...rest } = input;
+  return rest;
+}
+
 /** Rejects missing keys, extra keys, wrong tags, out-of-range numbers and duplicate ids. */
 export function validateLayoutInput(json: unknown): ValidationResult {
   const errors: ValidationError[] = [];
@@ -1175,8 +1189,11 @@ export function validateLayoutInput(json: unknown): ValidationResult {
     },
     '$',
     errors,
-    ['root'],
+    ['root', 'titlebarArea'],
   );
+  // An input without titlebarArea (written before it existed) has none, as null says.
+  const titlebar = Object.prototype.hasOwnProperty.call(json, 'titlebarArea') ? json['titlebarArea'] : null;
+  if (titlebar !== null) checkRule(titlebar, obj({ x: num(0), y: num(0), width: num(0), height: num(0) }), '$.titlebarArea', errors);
   if (!Object.prototype.hasOwnProperty.call(json, 'root')) {
     errors.push({ path: '$.root', code: 'missing-key', message: 'missing required key "root"' });
   } else {
@@ -1199,7 +1216,7 @@ export function validateLayoutInput(json: unknown): ValidationResult {
     }
   }
   if (errors.length > 0) return { ok: false, errors };
-  return { ok: true, input: json as LayoutInput };
+  return { ok: true, input: Object.prototype.hasOwnProperty.call(json, 'titlebarArea') ? (json as LayoutInput) : { ...(json as LayoutInput), titlebarArea: null } };
 }
 
 export type { LayoutBox };

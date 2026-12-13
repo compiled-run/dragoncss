@@ -587,15 +587,15 @@ fun inline_fontOf(f: FontSpec): TextFont {
 
 // ts: packages/layout/src/inline.ts:342
 fun inline_leafFontOf(t: TextLeaf): TextFont {
-  val ls: U_4133948d6cf9737b = t.letterSpacing
+  val ls: U_9401aca002e22fe7 = t.letterSpacing
   // ts: packages/layout/src/inline.ts:344
   if (!jsStrEq(ls.kind, "px")) {
-    throw JsError((t.id + ": a " + (ls as U_CalcClamp_CalcInvert_CalcMax_CalcMin_CalcProduct_CalcSum_EmLength_EnvLength_FontCalc_FontMetricLength_FontPercent_LineHeightLength_NumberValue_Percent_PixelsAndPercent_RootFontLength_ViewportLength).kind + " letter-spacing reached layout; the environment pass resolves it"))
+    throw JsError((t.id + ": a " + (ls as U_eeb7321a74abb71e).kind + " letter-spacing reached layout; the environment pass resolves it"))
   }
-  val ws: U_4133948d6cf9737b = t.wordSpacing
+  val ws: U_9401aca002e22fe7 = t.wordSpacing
   // ts: packages/layout/src/inline.ts:346
   if (!jsStrEq(ws.kind, "px")) {
-    throw JsError((t.id + ": a " + (ws as U_CalcClamp_CalcInvert_CalcMax_CalcMin_CalcProduct_CalcSum_EmLength_EnvLength_FontCalc_FontMetricLength_FontPercent_LineHeightLength_NumberValue_Percent_PixelsAndPercent_RootFontLength_ViewportLength).kind + " word-spacing reached layout; the environment pass resolves it"))
+    throw JsError((t.id + ": a " + (ws as U_eeb7321a74abb71e).kind + " word-spacing reached layout; the environment pass resolves it"))
   }
   return TextFont(t.font.family, t.font.size, (ls as Px).value, (ws as Px).value, t.smallCaps, t.variantNumeric)
 }
@@ -3227,7 +3227,7 @@ fun inline_wrapStyleContext(ctx: Ctx, box: LayoutBox, ifc: Ifc, indent: Double, 
 }
 
 // ts: packages/layout/src/inline.ts:1948
-fun inline_zeroSpacing(e: U_4133948d6cf9737b): Boolean {
+fun inline_zeroSpacing(e: U_9401aca002e22fe7): Boolean {
   return (jsStrEq(e.kind, "px") && ((e as Px).value == 0.0))
 }
 

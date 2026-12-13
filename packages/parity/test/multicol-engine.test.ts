@@ -137,7 +137,7 @@ function engine(c: Case, dpr: number, direction: 'ltr' | 'rtl'): Seen {
     },
   };
   const input: LayoutInput = {
-    viewport: VIEWPORT, devicePixelRatio: dpr, viewportUnits: { small: VIEWPORT, large: VIEWPORT, dynamic: VIEWPORT }, safeArea: { top: 0, right: 0, bottom: 0, left: 0 }, rootFontSize: 16,
+    viewport: VIEWPORT, devicePixelRatio: dpr, viewportUnits: { small: VIEWPORT, large: VIEWPORT, dynamic: VIEWPORT }, safeArea: { top: 0, right: 0, bottom: 0, left: 0 }, titlebarArea: null, rootFontSize: 16,
     root: { kind: 'box', id: 'root', boxType: 'element', style: STYLE, strut: null, marker: null, children: [block] },
   };
   const m = measurerFor(REFERENCE_PLATFORM);

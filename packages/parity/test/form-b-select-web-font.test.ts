@@ -45,7 +45,7 @@ function exported(css: string, nodes?: readonly Node[]) {
 function planInput(plan: MarklessPlan, k: number, viewport: { width: number; height: number }, dpr: number): LayoutInput {
   const a = plan.assignments[k] as unknown as { variant: number };
   const v = plan.variants[a.variant] as unknown as { rootFontSize: number; root: LayoutBox };
-  return { viewport, devicePixelRatio: dpr, viewportUnits: { small: viewport, large: viewport, dynamic: viewport }, safeArea: { top: 0, right: 0, bottom: 0, left: 0 }, rootFontSize: v.rootFontSize, root: v.root };
+  return { viewport, devicePixelRatio: dpr, viewportUnits: { small: viewport, large: viewport, dynamic: viewport }, safeArea: { top: 0, right: 0, bottom: 0, left: 0 }, titlebarArea: null, rootFontSize: v.rootFontSize, root: v.root };
 }
 
 function find(b: LayoutBox | ControlBox, id: string): LayoutBox | ControlBox | null {

@@ -11,7 +11,7 @@ export type { LayoutUnsupported, UnsupportedCode } from './unsupported.ts';
 export type { FontMetrics, MeasureResult, TextMeasure, TextMeasurer } from './text.ts';
 export { ahemMeasurer } from './text.ts';
 export type { ValidationError, ValidationErrorCode, ValidationResult } from './validate.ts';
-export { validateLayoutInput } from './validate.ts';
+export { layoutInputJson, validateLayoutInput } from './validate.ts';
 export type { ChromeDeviation } from './chrome-deviations.ts';
 export { chromeDeviations } from './chrome-deviations.ts';
 export type { PlatformRule } from './platform-rules.ts';
@@ -56,7 +56,7 @@ export { IDENTITY_SHADOW_TRANSFORM, insetShadowLayer, insetShadowLayerOver, NO_S
 export { boxBlurMargin, hasNoBlur, NO_BLUR_FAULTS, shadowSigma } from './paint-blur.ts';
 export type { BorderOp, BorderOpKind, DashFaults } from './paint-dash.ts';
 export { borderNeedsSidePainter, borderPaintOps, NO_DASH_FAULTS, outlineNeedsSidePainter, outlinePaintOps, selectBestDashGap } from './paint-dash.ts';
-export type { EnvLength, FontCalc, FontMetricLength, FontPercent, FontSpec, LineHeightCalc, LineHeightLength, RootFontLength, SafeAreaInsets, SafeAreaSide, TextFont, VariantNumeric, ViewportSize, ViewportUnitSizes } from './input.ts';
+export type { EnvLength, FontCalc, FontMetricLength, FontPercent, FontSpec, LineHeightCalc, LineHeightLength, RootFontLength, SafeAreaInsets, SafeAreaSide, TextFont, TitlebarArea, TitlebarAreaLength, TitlebarAreaName, VariantNumeric, ViewportSize, ViewportUnitSizes } from './input.ts';
 export type { EnvironmentDependencies } from './environment.ts';
 export { environmentDependencies, resolveEnvironment } from './environment.ts';
 export type { FontLengths } from './text.ts';

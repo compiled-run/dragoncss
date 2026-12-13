@@ -1,0 +1,16 @@
+<!DOCTYPE html>
+<html data-dragon-id="html">
+<head>
+<style>
+:root { --bar-x: env(titlebar-area-x, 12px); }
+body { margin: 0; font-family: Ahem; font-size: 10px; }
+.bar { height: env(titlebar-area-height, 30px); padding-left: var(--bar-x); margin-top: env(titlebar-area-y, 0.25in); }
+.title { width: calc(env(titlebar-area-width, 400px) / 4 - 10px); height: 10px; }
+.side { width: min(50%, env(titlebar-area-width, 200px)); height: clamp(4px, calc(env(titlebar-area-height, 30px) / 3), 40px); margin-left: max(env(titlebar-area-x, 5px), 20px); }
+.c { height: 5px; margin-left: calc(env(titlebar-area-x, 6px) * 2 + env(titlebar-area-y, 3px)); border-top: env(titlebar-area-y, 2px) solid #000; }
+</style>
+</head>
+<body data-dragon-id="body">
+<div data-dragon-id="bar" class="bar"><div data-dragon-id="title" class="title"></div></div><div data-dragon-id="side" class="side"></div><div data-dragon-id="c" class="c"></div>
+</body>
+</html>

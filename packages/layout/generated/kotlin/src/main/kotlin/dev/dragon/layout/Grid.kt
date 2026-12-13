@@ -483,7 +483,7 @@ fun grid_breadthEqual(a: U_Auto_Fr_LengthCalc_MaxContent_MinContent_Percent_Px, 
 }
 
 // ts: packages/layout/src/grid.ts:429
-fun grid_calcEqual(a: U_4133948d6cf9737b, b: U_4133948d6cf9737b): Boolean {
+fun grid_calcEqual(a: U_9401aca002e22fe7, b: U_9401aca002e22fe7): Boolean {
   // ts: packages/layout/src/grid.ts:430
   if ((jsStrEq(a.kind, "pixels-and-percent") && jsStrEq(b.kind, "pixels-and-percent"))) {
     return (((a as PixelsAndPercent).pixels == (b as PixelsAndPercent).pixels) && ((a as PixelsAndPercent).percent == (b as PixelsAndPercent).percent))

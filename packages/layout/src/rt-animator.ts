@@ -10,7 +10,7 @@ import type { CalcExpr, ControlBox, GapValue, InlineChild, InlineSizeValue, Inse
 import type { Easing, RtFaults, StepPosition } from './rt-easing.ts';
 import { cubicBezierEasing, froundOf, LINEAR, stepsEasing } from './rt-easing.ts';
 import type { AnimatedValue, LegacyColor, LengthValue, Rgba8Value, TransformOp, ValueRange } from './rt-interpolate.ts';
-import { colorRgba8, intToString, legacyColor, lengthPercent, lengthPx, TRANSPARENT, ZERO_PX } from './rt-interpolate.ts';
+import { colorRgba8, endpointColor, intToString, lengthPercent, lengthPx, TRANSPARENT, ZERO_PX } from './rt-interpolate.ts';
 import type { AnimationEntry, KeyframesRule, RunningAnimation } from './rt-animations.ts';
 import { advanceAnimation, animationFinished, composeAnimations, findRunning, updateAnimations } from './rt-animations.ts';
 import type { RuleKeyframe } from './rt-keyframes.ts';
@@ -55,6 +55,13 @@ export type ValueCode = {
   readonly g: number;
   readonly b: number;
   readonly alpha: number;
+  /** A colour Chrome interpolates in oklab, and every colour's oklab parameters (resolved by the compiler, unpremultiplied). */
+  readonly oklab: boolean;
+  readonly okL: number;
+  readonly okA: number;
+  readonly okB: number;
+  /** A COL4 colour's computed serialization (shown while it is not mixed), or ''. */
+  readonly css: string;
   readonly px: number;
   readonly percent: number;
   readonly calc: boolean;
@@ -192,7 +199,7 @@ export function easingOf(e: EasingCode): Easing {
 
 /** An endpoint as the rt interpolates it; none is not interpolable (null). */
 export function valueOf(v: ValueCode): AnimatedValue | null {
-  if (v.kind === 'color') return { kind: 'color', number: 0, length: ZERO_PX, color: legacyColor(v.r, v.g, v.b, v.alpha), ops: [] };
+  if (v.kind === 'color') return { kind: 'color', number: 0, length: ZERO_PX, color: endpointColor(v.r, v.g, v.b, v.alpha, v.oklab, v.okL, v.okA, v.okB, v.css), ops: [] };
   if (v.kind === 'length') {
     const l: LengthValue = v.calc ? { kind: 'calc', px: froundOf(v.px), percent: froundOf(v.percent) } : v.percent !== 0 ? lengthPercent(v.percent) : lengthPx(v.px);
     return { kind: 'length', number: 0, length: l, color: TRANSPARENT, ops: [] };

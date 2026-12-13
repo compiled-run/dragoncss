@@ -219,8 +219,10 @@ describe.sequential('S5 parity: Chrome 145 vs Dragon, every case of every fixtur
       for (const c of cases) {
         expect(c.reason, c.id).toBeNull();
         expect(c.lanes, c.id).toEqual({ 'linux-dragon-layout': 'pass', 'chrome-dual': 'pass' });
-        expect(c.features.ios.some((k) => k.includes(':<env()>@')), c.id).toBe(true);
-        expect(c.features.web.some((k) => k.includes(':<env()>@')), c.id).toBe(true);
+        // A titlebar fixture's values are keyed apart from the safe-area insets (css/values.ts TITLEBAR_VALUE_TYPE).
+        const key = f.spec.id.startsWith('env-titlebar-area-') ? ':<env(titlebar-area)>@' : ':<env()>@';
+        expect(c.features.ios.some((k) => k.includes(key)), c.id).toBe(true);
+        expect(c.features.web.some((k) => k.includes(key)), c.id).toBe(true);
       }
       for (const d of ['ltr', 'rtl'] as const) {
         const web = compileFixture(f.spec, NO_FAULTS, 'enforce', d).compiled.outputs.web;

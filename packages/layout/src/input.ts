@@ -36,6 +36,12 @@ export type SafeAreaSide = 'top' | 'right' | 'bottom' | 'left';
  * before parsing, so the leaf is a px literal at resolution; value is 1, or the number the compiler folded into it.
  */
 export type EnvLength = { readonly kind: 'env'; readonly value: number; readonly side: SafeAreaSide };
+export type TitlebarAreaName = 'x' | 'y' | 'width' | 'height';
+/**
+ * env(titlebar-area-<name>, <fallback>) (Window Controls Overlay): value * the input's titlebar area field in CSS px, or value *
+ * fallback (px, folded at build time) when the input has no titlebar area, as Chrome substitutes the fallback for an undefined name.
+ */
+export type TitlebarAreaLength = { readonly kind: 'titlebar-area'; readonly value: number; readonly name: TitlebarAreaName; readonly fallback: number };
 /** font-size: <percentage> (Blink StyleBuilderConverterBase::ConvertFontSize): float(value * parent / 100) of the parent's specified size. */
 export type FontPercent = { readonly kind: 'font-percent'; readonly value: number; readonly parent: CalcExpr };
 /**
@@ -74,6 +80,7 @@ export type CalcExpr =
   | FontMetricLength
   | LineHeightLength
   | EnvLength
+  | TitlebarAreaLength
   | FontPercent
   | FontCalc
   | CalcSum
@@ -742,12 +749,17 @@ export type ViewportUnitSizes = { readonly small: Viewport; readonly large: View
 /** The safe-area insets env(safe-area-inset-*) reads (css-env-1 §3), in CSS px. */
 export type SafeAreaInsets = { readonly top: number; readonly right: number; readonly bottom: number; readonly left: number };
 
+/** The area env(titlebar-area-*) reads beside the window controls, in CSS px from the viewport's top left. */
+export type TitlebarArea = { readonly x: number; readonly y: number; readonly width: number; readonly height: number };
+
 export type LayoutInput = {
   readonly viewport: Viewport;
   /** Device pixels per CSS px in the target environment; border widths snap to whole device px (css-values-4 §6.1). */
   readonly devicePixelRatio: number;
   readonly viewportUnits: ViewportUnitSizes;
   readonly safeArea: SafeAreaInsets;
+  /** The host's titlebar area, or null when it has none (a browser tab, a phone, full screen), where each name takes its fallback. */
+  readonly titlebarArea: TitlebarArea | null;
   /** The root element's specified font size in CSS px, after the host's text scale; rem leaves read it. */
   readonly rootFontSize: number;
   readonly root: LayoutBox;

@@ -344,6 +344,9 @@ export const hasChromaSecond = (s: ColorSpace): boolean => CHROMA_SECOND.has(s);
 /** AngleToUnitCircleDegrees. */
 const unitCircle = (deg: number): number => f32(f32(f32(deg % 360) + 360) % 360);
 
+/** A BlinkColor's parts as plain data. */
+export type ColorModel = { readonly space: ColorSpace; readonly p: readonly [number, number, number]; readonly none: readonly [boolean, boolean, boolean]; readonly alpha: number; readonly alphaNone: boolean };
+
 /** A Blink colour: float32 parameters in a colour space, each of which (and the alpha) may be none. */
 export class BlinkColor {
   space: ColorSpace;
@@ -362,6 +365,35 @@ export class BlinkColor {
 
   copy(): BlinkColor {
     return new BlinkColor(this.space, [...this.p], [...this.none], this.alpha, this.alphaNone);
+  }
+
+  /**
+   * The oklab parameters InterpolableColor interpolates this colour with: a colour Chrome interpolates in oklab converted there
+   * (Create); a legacy one premultiplied in legacy sRGB and taken back through GetColor before SetupColorInterpolationSpaces
+   * converts it to oklab, as when it pairs with an oklab colour. Transparent is all zeros.
+   */
+  interpolationOklab(oklab: boolean): Vec {
+    if (oklab) {
+      const c = this.copy();
+      c.convert('oklab');
+      return [c.p[0], c.p[1], c.p[2]];
+    }
+    const legacy = this.copy();
+    legacy.convert('rgb');
+    const a = legacy.alpha;
+    if (a === 0) return [0, 0, 0];
+    const back = BlinkColor.of('rgb', f32(f32(legacy.p[0] * a) / a), f32(f32(legacy.p[1] * a) / a), f32(f32(legacy.p[2] * a) / a), a);
+    back.convert('oklab');
+    return [back.p[0], back.p[1], back.p[2]];
+  }
+
+  /** The colour's exact parts, which a later stage rebuilds with fromModel instead of parsing its serialization again. */
+  model(): ColorModel {
+    return { space: this.space, p: [this.p[0], this.p[1], this.p[2]], none: [this.none[0], this.none[1], this.none[2]], alpha: this.alpha, alphaNone: this.alphaNone };
+  }
+
+  static fromModel(m: ColorModel): BlinkColor {
+    return new BlinkColor(m.space, [m.p[0], m.p[1], m.p[2]], [m.none[0], m.none[1], m.none[2]], m.alpha, m.alphaNone);
   }
 
   /** Color::FromColorSpace: null is none; alpha clamps to [0, 1], lightness to its range and chroma to non-negative. */
@@ -613,6 +645,14 @@ export class BlinkColor {
       [r, g, b] = srgbToLegacy(srgb.map((v) => f32(v + KEPSILON)));
     }
     return [r, g, b].map((v) => Math.round(Math.min(255, Math.max(0, v)))) as Vec;
+  }
+
+  /** gradient.cc FillSkiaStops: the stop converted to the interpolation space, then ToGradientStopSkColor4f (sRGB, unclamped). */
+  gradientStop(space: ColorSpace): { readonly r: number; readonly g: number; readonly b: number; readonly a: number } {
+    const c = new BlinkColor(this.space, [this.p[0], this.p[1], this.p[2]], [this.none[0], this.none[1], this.none[2]], this.alpha, this.alphaNone);
+    c.convertForInterpolation(space);
+    const [r, g, b] = c.toSrgb().map(f32) as Vec;
+    return { r, g, b, a: c.alpha };
   }
 
   /**

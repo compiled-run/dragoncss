@@ -2006,7 +2006,7 @@ function checkTextAreaChrome(el: ResolvedElement, targets: readonly string[], re
  * FIELD-font-width FW1: Chrome sizes a field's intrinsic inline size from its primary face's average character width (on macOS
  * the advance of x, plus the ascent's excess), which the engine measures only for Ahem. So a field in another face is accepted
  * natively only where its used width never reads that size: a length or percentage width (or, on a row flex item, a definite
- * length basis with min-width set and no intrinsic max-width), no intrinsic min-width or max-width, no row flex item with
+ * length or percentage basis with min-width set and no intrinsic max-width), no intrinsic min-width or max-width, no row flex item with
  * min-width: auto, no grid item with min-width: auto unless a percentage width in a singleStretchColumn grid, no content-sized row
  * flex basis, and no percentage width or basis under a content-sized ancestor.
  */
@@ -2023,7 +2023,8 @@ function checkFieldWidth(el: ResolvedElement, parentDisplay: string | null, chai
   const rowItem = (parentDisplay === 'flex' || parentDisplay === 'inline-flex') && !keywordOf((chain.filter((a) => !isContents(a)).at(-1) as ResolvedElement).props.get('flex-direction') as ResolvedValue).startsWith('column');
   const sized = contentSizedAncestor(chain);
   // A row item's main size is its definite basis, clamped by a min-width and max-width that read no content, so its width is never used.
-  const basisSized = rowItem && b === '' && !hasPercentage(basis) && keywordOf(minWidth) !== 'auto' && ['', 'none'].includes(keywordOf(maxWidth)) && sized === null;
+  // A percentage basis is as definite as a length when no ancestor takes its width from its content (sized is null).
+  const basisSized = rowItem && b === '' && keywordOf(minWidth) !== 'auto' && ['', 'none'].includes(keywordOf(maxWidth)) && sized === null;
   if (width.value.kind === 'keyword' && !basisSized) refuse(width, 'width-font', `width: ${valueToString(width.value)} on <${tag}> ${address} is not supported here: ${why}`, `Give <${tag}> ${address} a width (a length or percentage), or draw it in Ahem.`);
   for (const [p, v] of [['min-width', minWidth], ['max-width', maxWidth]] as const) {
     if (INTRINSIC_SIZES.has(keywordOf(v))) refuse(v, `${p}-font`, `${p}: ${keywordOf(v)} on <${tag}> ${address} is not supported here: ${why}`, `Give <${tag}> ${address} a ${p} in px or %, or remove it.`);

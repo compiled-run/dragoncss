@@ -11,7 +11,7 @@ import { legacyColor, serializeColor, serializeValue } from '../src/rt-interpola
 import { box, control, divStyle, neutralEnvironment, pct, px } from './helpers.ts';
 
 const LINEAR: EasingCode = { kind: 'linear', x1: 0, y1: 0, x2: 0, y2: 0, steps: 1, position: 'end' };
-const NONE: ValueCode = { kind: 'none', r: 0, g: 0, b: 0, alpha: 0, px: 0, percent: 0, calc: false, ops: [] };
+const NONE: ValueCode = { kind: 'none', r: 0, g: 0, b: 0, alpha: 0, oklab: false, okL: 0, okA: 0, okB: 0, css: '', px: 0, percent: 0, calc: false, ops: [] };
 const rgb = (r: number, g: number, b: number): ValueCode => ({ ...NONE, kind: 'color', r, g, b, alpha: 1 });
 const listed = (duration: number): ListingCode => ({ present: true, mode: 'listed', delay: 0, duration, easing: LINEAR });
 const viewport = { width: 400, height: 300 };
@@ -62,7 +62,7 @@ describe('rt-animator', () => {
     const withImg = (width: number): LayoutInput => ({ viewport, devicePixelRatio: 1, ...neutralEnvironment(viewport), root: box('root', {}, [box('p', {}, [leaf(width) as never])]) });
     expect(show(lengthBase(withImg(40), 'i', 'width') as never)).toBe('40px');
     expect(show(lengthBase(withImg(40), 'i', 'margin-left') as never)).toBe('10%');
-    const v = { kind: 'length' as const, number: 0, length: { kind: 'px' as const, px: 25, percent: 0 }, color: { r: 0, g: 0, b: 0, alpha: 0 }, ops: [] };
+    const v = { kind: 'length' as const, number: 0, length: { kind: 'px' as const, px: 25, percent: 0 }, color: { r: 0, g: 0, b: 0, alpha: 0, oklab: false, known: false, okL: 0, okA: 0, okB: 0, css: '' }, ops: [] };
     const tables: AnimTables = { ...TABLES, slots: [{ ...(TABLES.slots[0] as AnimTables['slots'][number]), node: 'i' }] };
     const patched = patchInput(withImg(40), [{ node: 'i', property: 'width', value: v }], tables);
     const img = (patched.root.children[0] as ReturnType<typeof box>).children[0] as ReturnType<typeof leaf>;
@@ -89,7 +89,7 @@ describe('rt-animator', () => {
     expect(lengthBase(INPUTS[1] as LayoutInput, 'a', 'height')).toBeNull();
     expect(lengthBase(INPUTS[2] as LayoutInput, 'a', 'width')).toBeNull();
     expect(() => lengthBase(INPUTS[1] as LayoutInput, 'a', 'flex-grow')).toThrow(/no length field for flex-grow/);
-    const v = (length: { kind: 'px' | 'percent' | 'calc'; px: number; percent: number }) => ({ kind: 'length' as const, number: 0, length, color: { r: 0, g: 0, b: 0, alpha: 0 }, ops: [] });
+    const v = (length: { kind: 'px' | 'percent' | 'calc'; px: number; percent: number }) => ({ kind: 'length' as const, number: 0, length, color: { r: 0, g: 0, b: 0, alpha: 0, oklab: false, known: false, okL: 0, okA: 0, okB: 0, css: '' }, ops: [] });
     const patched = patchInput(INPUTS[0] as LayoutInput, [{ node: 'a', property: 'width', value: v({ kind: 'calc', px: 4, percent: 50 }) }, { node: 'a', property: 'margin-left', value: v({ kind: 'px', px: 7, percent: 0 }) }], { ...TABLES, bases: [{ node: 'a', property: 'margin-left', kind: 'length', range: 'all', values: [NONE, NONE, NONE] }] });
     const a = (patched.root.children[0] as ReturnType<typeof box>).style;
     expect(a.width).toEqual({ kind: 'calc', expr: { kind: 'sum', terms: [{ kind: 'percent', value: 50 }, { kind: 'px', value: 4 }] }, range: 'non-negative' });
@@ -104,7 +104,7 @@ describe('rt-animator', () => {
     const withControl: LayoutInput = { viewport, devicePixelRatio: 1, ...neutralEnvironment(viewport), root: { ...box('root', {}), children: [button] } };
     expect(show(lengthBase(withControl, 'btn', 'width') as never)).toBe('40px');
     expect(show(lengthBase(withControl, 'in', 'padding-left') as never)).toBe('3px');
-    const v = (n: number) => ({ kind: 'length' as const, number: 0, length: { kind: 'px' as const, px: n, percent: 0 }, color: { r: 0, g: 0, b: 0, alpha: 0 }, ops: [] });
+    const v = (n: number) => ({ kind: 'length' as const, number: 0, length: { kind: 'px' as const, px: n, percent: 0 }, color: { r: 0, g: 0, b: 0, alpha: 0, oklab: false, known: false, okL: 0, okA: 0, okB: 0, css: '' }, ops: [] });
     const tables: AnimTables = { ...TABLES, slots: [], bases: [{ node: 'btn', property: 'width', kind: 'length', range: 'non-negative', values: [NONE, NONE, NONE] }, { node: 'in', property: 'padding-left', kind: 'length', range: 'non-negative', values: [NONE, NONE, NONE] }] };
     const patched = patchInput(withControl, [{ node: 'btn', property: 'width', value: v(55) }, { node: 'in', property: 'padding-left', value: v(9) }], tables);
     const c = patched.root.children[0] as ControlBox;

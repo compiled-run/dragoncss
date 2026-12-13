@@ -4,11 +4,11 @@
 
 | target | supported | refused | invalid | mismatch | not applicable on native |
 |---|---:|---:|---:|---:|---:|
-| web | 6564 (28.2%) | 16717 (71.8%) | 4 | 1 | 0 |
-| ios | 6498 (27.9%) | 16159 (69.4%) | 4 | 1 | 624 |
-| android | 6498 (27.9%) | 16159 (69.4%) | 4 | 1 | 624 |
+| web | 6596 (28.3%) | 16685 (71.7%) | 4 | 1 | 0 |
+| ios | 6530 (28.0%) | 16127 (69.3%) | 4 | 1 | 624 |
+| android | 6530 (28.0%) | 16127 (69.3%) | 4 | 1 | 624 |
 
-As published (before the shell pre-pass), the sheet compiles for web 6532, ios 7088 and android 7088 of 23286 utilities.
+As published (before the shell pre-pass), the sheet compiles for web 6564, ios 7120 and android 7120 of 23286 utilities.
 
 ## By category (supported / refused / invalid / mismatch / not applicable on native)
 
@@ -20,7 +20,7 @@ As published (before the shell pre-pass), the sheet compiles for web 6532, ios 7
 | sizing | 1015 | 936 / 79 / 0 / 0 / 0 | 936 / 79 / 0 / 0 / 0 | 936 / 79 / 0 / 0 / 0 |
 | typography | 261 | 235 / 26 / 0 / 0 / 0 | 235 / 24 / 0 / 0 / 2 | 235 / 24 / 0 / 0 / 2 |
 | colours | 14842 | 1261 / 13581 / 0 / 0 / 0 | 1261 / 12999 / 0 / 0 / 582 | 1261 / 12999 / 0 / 0 / 582 |
-| backgrounds | 151 | 51 / 100 / 0 / 0 / 0 | 51 / 100 / 0 / 0 / 0 | 51 / 100 / 0 / 0 / 0 |
+| backgrounds | 151 | 83 / 68 / 0 / 0 / 0 | 83 / 68 / 0 / 0 / 0 | 83 / 68 / 0 / 0 / 0 |
 | borders | 250 | 241 / 9 / 0 / 0 / 0 | 241 / 9 / 0 / 0 / 0 | 241 / 9 / 0 / 0 / 0 |
 | effects | 1178 | 68 / 1109 / 1 / 0 / 0 | 68 / 1109 / 1 / 0 / 0 | 68 / 1109 / 1 / 0 / 0 |
 | filters | 134 | 115 / 19 / 0 / 0 / 0 | 49 / 85 / 0 / 0 / 0 | 49 / 85 / 0 / 0 / 0 |
@@ -61,7 +61,6 @@ As published (before the shell pre-pass), the sheet compiles for web 6532, ios 7
 | `profile -webkit-border-vertical-spacing:<calc()>` | 64 | 64 | 64 | 2 |
 | `profile scroll-padding-bottom:<calc()>` | 64 | 64 | 64 | 2 |
 | `property cursor` | 36 | 0 | 0 | 36 |
-| `at-rule @supports` | 32 | 32 | 32 | 2 |
 | `profile column-width:<non-initial-value>` | 13 | 13 | 13 | 1 |
 | `unproven context grid-column-start:<span-integer>` | 12 | 12 | 12 | 1 |
 | `unproven context grid-row-end:<span-integer>` | 12 | 12 | 12 | 1 |
@@ -75,3 +74,4 @@ As published (before the shell pre-pass), the sheet compiles for web 6532, ios 7
 | `profile height:min-content` | 3 | 3 | 3 | 3 |
 | `profile scroll-padding-right:<length-rem>` | 3 | 3 | 3 | 3 |
 | `profile width:100dvw` | 3 | 3 | 3 | 3 |
+| `value translate: var(--tw-translate-x) var(--tw-translate-y) var(--tw-translate-z) sub` | 3 | 3 | 3 | 3 |

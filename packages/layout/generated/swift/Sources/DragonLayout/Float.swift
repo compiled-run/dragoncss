@@ -182,7 +182,7 @@ public func float_floatsBottom(_ ctx: Ctx, _ box: LayoutBox, _ placed: JsArray<B
         if (inner != nil) {
           // ts: packages/layout/src/float.ts:148
           if (kb.style.position != S.s_static) {
-            try unsupported_unsupported(S.s_float, kb.id, S.s365, jsConcat(S.s1231, kb.style.position, S.s29, kb.id, S.s79))
+            try unsupported_unsupported(S.s_float, kb.id, S.s365, jsConcat(S.s1232, kb.style.position, S.s29, kb.id, S.s79))
           }
           try b = units_add(jsUnwrap(p).y, jsUnwrap(inner))
         }

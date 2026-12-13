@@ -3,10 +3,10 @@
 // MaybeDistributeArithmeticOperation, MaybeSimplifySumOrProductNode, CreateComparisonFunction), then lowered to the engine's
 // CSS-level CalcExpr (packages/layout/src/input.ts). Blink's tree is binary; the engine's sums and products fold left to right,
 // so a left-deep chain becomes one sum and every other shape keeps its nesting. What V1 does not support is refused with a reason.
-import type { CalcExpr, LengthCalc } from '@dragon/layout';
+import type { CalcExpr, LengthCalc, TitlebarAreaName } from '@dragon/layout';
 import { LAYOUT_CONTAINER_UNITS, mathFunctionRefusal, unitEntry, UNITS, viewportOf } from './units.ts';
 import type { SafeAreaSide } from './env.ts';
-import { SAFE_AREA_NAMES } from './env.ts';
+import { SAFE_AREA_NAMES, TITLEBAR_AREA_NAMES } from './env.ts';
 
 export type Category = 'number' | 'length' | 'percent' | 'length-percent';
 
@@ -56,13 +56,29 @@ const V1_RELATIVE: ReadonlySet<string> = new Set(['em', 'rem', ...UNITS.filter((
  * The unit of an env() leaf: a length of its own family with no double value, so no simplification folds it into a px literal
  * (its value is known only on the device) and products by a number keep it as a leaf.
  */
-const ENV_UNIT_PREFIX = 'env:';
-const envUnit = (side: SafeAreaSide): string => `${ENV_UNIT_PREFIX}${side}`;
-const envSideOf = (unit: string): SafeAreaSide | null => (unit.startsWith(ENV_UNIT_PREFIX) ? (unit.slice(ENV_UNIT_PREFIX.length) as SafeAreaSide) : null);
+type EnvLeaf = { readonly kind: 'safe-area'; readonly side: SafeAreaSide } | { readonly kind: 'titlebar-area'; readonly name: TitlebarAreaName; readonly fallback: number };
+/** Each env() unit made so far and the leaf it stands for; a titlebar-area unit names its fallback too, so only equal leaves combine. */
+const ENV_UNITS = new Map<string, EnvLeaf>();
+const envUnit = (side: SafeAreaSide): string => {
+  const unit = `env:${side}`;
+  if (!ENV_UNITS.has(unit)) ENV_UNITS.set(unit, { kind: 'safe-area', side });
+  return unit;
+};
+const titlebarUnit = (name: TitlebarAreaName, fallback: number): string => {
+  const unit = `env:titlebar-area-${name}:${String(fallback)}`;
+  if (!ENV_UNITS.has(unit)) ENV_UNITS.set(unit, { kind: 'titlebar-area', name, fallback });
+  return unit;
+};
+const envLeafOf = (unit: string): EnvLeaf | null => ENV_UNITS.get(unit) ?? null;
 
-/** Whether a calculation reads a safe-area inset. */
+/** Whether a calculation reads a titlebar-area value. */
+export function mathHasTitlebarArea(n: MathNode): boolean {
+  return isLit(n) ? envLeafOf(n.unit)?.kind === 'titlebar-area' : n.args.some(mathHasTitlebarArea);
+}
+
+/** Whether a calculation reads a safe-area inset or a titlebar-area value. */
 export function mathHasEnv(n: MathNode): boolean {
-  return isLit(n) ? envSideOf(n.unit) !== null : n.args.some(mathHasEnv);
+  return isLit(n) ? envLeafOf(n.unit) !== null : n.args.some(mathHasEnv);
 }
 /** Blink HasDoubleValue: the unit types a literal may be combined in (vi and vb are not among them). */
 const DOUBLE_VALUED = new Set(['', '%', 'px', 'cm', 'mm', 'q', 'in', 'pt', 'pc', 'em', 'rem', 'vw', 'vh', 'vmin', 'vmax']);
@@ -497,12 +513,15 @@ class Parser {
   /**
    * css-env-1: env(<safe-area name>[, <fallback>]) is a length leaf whose value the engine reads from its environment (a px token
    * in Blink, substituted before the calculation is parsed). A safe-area name is always defined, so its fallback is skipped.
+   * env(<titlebar-area name>, <absolute length>) is a leaf that reads the host's titlebar area, or the fallback without one.
    */
   private env(): MathNode {
     this.skipWs();
     const t = this.peek();
+    const titlebar = t?.k === 'ident' ? TITLEBAR_AREA_NAMES.get(t.name) : undefined;
+    if (titlebar !== undefined) return this.titlebarEnv(titlebar);
     const side = t?.k === 'ident' ? SAFE_AREA_NAMES.get(t.name) : undefined;
-    if (side === undefined) return refuse(`env(${t?.k === 'ident' ? t.name : ''}) is not a safe-area inset`, 'Write env(safe-area-inset-top), env(safe-area-inset-right), env(safe-area-inset-bottom) or env(safe-area-inset-left).');
+    if (side === undefined) return refuse(`env(${t?.k === 'ident' ? t.name : ''}) is not a safe-area inset or titlebar-area value`, 'Write env(safe-area-inset-top), env(safe-area-inset-right), env(safe-area-inset-bottom) or env(safe-area-inset-left), or env(titlebar-area-x, 0px) and the other titlebar-area names with a px fallback.');
     this.i++;
     this.skipWs();
     const next = this.peek();
@@ -518,6 +537,23 @@ class Parser {
     } else if (next?.k === 'close') this.i++;
     else return this.invalid();
     return lit(1, envUnit(side));
+  }
+  /** The rest of env(<titlebar-area name>, <fallback>): one non-negative absolute length (css/env.ts titlebarFallbackPx). */
+  private titlebarEnv(name: TitlebarAreaName): MathNode {
+    this.i++;
+    this.skipWs();
+    const fix = `Write env(titlebar-area-${name}, 0px), with one non-negative absolute length as the fallback.`;
+    if (this.peek()?.k !== 'comma') return refuse(`env(titlebar-area-${name}) needs a fallback, which Chrome uses outside an installed app's Window Controls Overlay`, fix);
+    this.i++;
+    this.skipWs();
+    const f = this.peek();
+    const per = f?.k === 'num' ? pxPer(f.unit) : null;
+    if (f?.k !== 'num' || per === null || !(f.value >= 0)) return refuse(`the fallback of env(titlebar-area-${name}) is not one non-negative absolute length`, fix);
+    this.i++;
+    this.skipWs();
+    if (this.peek()?.k !== 'close') return refuse(`the fallback of env(titlebar-area-${name}) is not one non-negative absolute length`, fix);
+    this.i++;
+    return lit(1, titlebarUnit(name, f.value * per));
   }
   /** One term: a nested calculation, a function or a value; ws reports whether whitespace follows it. */
   private term(depth: number): { node: MathNode; ws: boolean } {
@@ -1146,8 +1182,9 @@ export function fontUnitsIn(n: MathNode): { readonly em: boolean; readonly rem: 
 const OPPOSITE: { readonly [S in SafeAreaSide]: SafeAreaSide } = { top: 'bottom', bottom: 'top', left: 'right', right: 'left' };
 
 function lowerLeaf(n: MathLiteral, fonts: MathFonts, faults: MathFaults): CalcExpr {
-  const side = envSideOf(n.unit);
-  if (side !== null) return { kind: 'env', value: n.value, side: faults.envSideSwapped ? OPPOSITE[side] : side };
+  const leaf = envLeafOf(n.unit);
+  if (leaf !== null && leaf.kind === 'safe-area') return { kind: 'env', value: n.value, side: faults.envSideSwapped ? OPPOSITE[leaf.side] : leaf.side };
+  if (leaf !== null && leaf.kind === 'titlebar-area') return { kind: 'titlebar-area', value: n.value, name: leaf.name, fallback: leaf.fallback };
   if (n.unit === '') return n.inverseOf === null ? { kind: 'number', value: n.value } : { kind: 'invert', term: { kind: 'number', value: n.inverseOf } };
   if (n.unit === '%') return { kind: 'percent', value: n.value };
   if (n.unit === 'em') return { kind: 'em', value: n.value, fontSize: fonts.emSize ?? { kind: 'px', value: fonts.em } };
@@ -1167,6 +1204,7 @@ function negate(e: CalcExpr): CalcExpr {
     case 'number':
     case 'viewport':
     case 'env':
+    case 'titlebar-area':
       return { ...e, value: -e.value };
     case 'em':
       return { kind: 'em', value: -e.value, fontSize: e.fontSize };
@@ -1394,6 +1432,7 @@ export function computedMathNode(e: CalcExpr): MathNode {
     case 'font-metric':
     case 'lh':
     case 'env':
+    case 'titlebar-area':
     case 'font-percent':
     case 'font-calc':
       return refuse(`a ${e.kind} leaf has no computed form`);
