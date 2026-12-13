@@ -221,7 +221,8 @@ export const NO_PIXEL_FAULTS: PixelFaults = { edgeMs: 1, settle: true };
 
 /** At most this many pixel samples per device DPR over every frame case (R18). */
 // 410 from 400 for anim-color-oklab's 9 samples: at most 1.3 to 3.2 s per device anim job against 14 to 75 min jobs (measured, #642).
-export const FRAME_PIXEL_CAP = 410;
+// 418 from 410 for anim-rotate's 10 samples: anim-capture 85.5 s -> 88.0 s, 30 more frame PNGs, +2.1% frame bytes (measured, #949).
+export const FRAME_PIXEL_CAP = 418;
 
 /** R18's pixel offsets (ms from now), each an expression interestingOffsets also pushes: keyframe offsets + 1 ms, midpoints, active ends + 1 ms. */
 export function pixelOffsets(records: ReturnType<Animator['records']>, faults: PixelFaults = NO_PIXEL_FAULTS): number[] {
@@ -340,6 +341,8 @@ export function runFrameScript(c: AnimCase, steps: readonly FrameStep[], faults:
 export function trackedProperties(ap: AnimProgram): readonly { readonly node: string; readonly property: string }[] {
   const out = new Map<string, { node: string; property: string }>();
   for (const s of ap.slots) out.set(`${s.node}|${s.authored ?? s.property}`, { node: s.node, property: s.authored ?? s.property });
+  // ANIM-b2: a riding translate, rotate or scale is compared as the one transform of all three (frame-capture individualMatrix).
+  for (const s of ap.slots) if (s.authored !== undefined) for (const q of ['translate', 'rotate', 'scale']) out.set(`${s.node}|${q}`, { node: s.node, property: q });
   for (const b of ap.bases) out.set(`${b.node}|${b.property}`, { node: b.node, property: b.property });
   // R9: the colours an animated colour reaches (inheriting descendants, currentcolor borders), compared as Chrome computes them.
   for (const c of ap.closure) for (const w of c.writes) out.set(`${w.node}|${w.property}`, { node: w.node, property: w.property });

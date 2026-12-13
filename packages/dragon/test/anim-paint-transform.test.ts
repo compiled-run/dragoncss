@@ -161,12 +161,42 @@ describe('ANIM-b2: transform animations', () => {
     expect(a.matrix(200, 10)).toBe('matrix(1, 0, 0, 1, 100, 0)');
   });
 
-  it('admits a translate transition only where its element has no other transform, rotate or scale in any state', () => {
+  it('a rotate or scale transition rides the transform writer frame for frame as the transform transition of the same functions, a constant translate before it', () => {
+    const box = '.a { width: 40px; height: 20px; }';
+    const pairs: readonly (readonly [string, string])[] = [
+      ['.a { transition: rotate 0.5s ease; } .a.on { rotate: 90deg; }', '.a { transition: transform 0.5s ease; } .a.on { transform: rotate(90deg); }'],
+      ['.a { transition: scale 0.5s ease; } .a.on { scale: 0.95; }', '.a { transition: transform 0.5s ease; } .a.on { transform: scale(0.95); }'],
+      ['.a { translate: 5px 0; transition: rotate 0.5s ease; } .a.on { rotate: 90deg; }', '.a { transform: translate(5px, 0) rotate(0deg); transition: transform 0.5s ease; } .a.on { transform: translate(5px, 0) rotate(90deg); }'],
+      ['.a { rotate: 45deg; transition: scale 0.5s linear; } .a.on { scale: 2; }', '.a { transform: rotate(45deg) scale(1); transition: transform 0.5s linear; } .a.on { transform: rotate(45deg) scale(2); }'],
+    ];
+    for (const [individual, transform] of pairs) {
+      const a = animate(`${box} ${individual}`);
+      const b = animate(`${box} ${transform}`);
+      expect(a.ap.slots.map((x) => [x.node, x.property, x.authored])).toEqual([['a', 'transform', individual.includes('transition: rotate') ? 'rotate' : 'scale']]);
+      a.open();
+      b.open();
+      for (const ms of [0, 100, 150, 300]) {
+        a.advance(ms);
+        b.advance(ms);
+        expect(a.matrix(40, 20), `${individual} +${ms} ms`).toBe(b.matrix(40, 20));
+      }
+    }
+  });
+
+  it('refuses a rotate or scale transition where its element has a transform, or where another individual transform changes too', () => {
+    const rotate = "rotate cannot be animated yet on a: its transform is not none, or another of translate, rotate and scale changes, in a reachable state, and Dragon animates rotate only as the one function of its element's transform that moves (package ANIM-b2)";
+    expect(refusals('.a { transform: translateX(1px); transition: rotate 1s; } .a.on { rotate: 90deg; }')).toContain(rotate);
+    expect(refusals('.a { transition: rotate 1s, scale 1s; } .a.on { rotate: 90deg; scale: 2; }')).toContain(rotate);
+    expect(compile('.a { transition: rotate 1s; } .a.on { rotate: 90deg; }')).toEqual([]);
+  });
+
+  it('admits a translate transition only where its element has no transform and no other individual transform that changes', () => {
     expect(compile('.a { transition: translate 1s; } .a.on { translate: 20px 0; }')).toEqual([]);
     expect(compile('.a { translate: 10% 5px; transition: translate 1s; } .a.on { translate: 50% 0; }')).toEqual([]);
-    const refused = "translate cannot be animated yet on a: its transform, rotate or scale is not none in a reachable state, and Dragon animates translate only as an element's one transform (package ANIM-b2)";
+    expect(compile('.a { rotate: 10deg; scale: 2; transition: translate 1s; } .a.on { translate: 20px 0; }')).toEqual([]);
+    const refused = "translate cannot be animated yet on a: its transform is not none, or another of translate, rotate and scale changes, in a reachable state, and Dragon animates translate only as the one function of its element's transform that moves (package ANIM-b2)";
     for (const other of ['transform: rotate(10deg)', 'rotate: 10deg', 'scale: 2']) {
-      expect(refusals(`.a { ${other}; transition: translate 1s; } .a.on { translate: 20px 0; }`), other).toContain(refused);
+      if (other.startsWith('transform')) expect(refusals(`.a { ${other}; transition: translate 1s; } .a.on { translate: 20px 0; }`), other).toContain(refused);
       expect(refusals(`.a { transition: translate 1s; } .a.on { translate: 20px 0; ${other}; }`), other).toContain(refused);
     }
     expect(refusals('.a { transition: translate 1s; animation: k 1s infinite; } .a.on { translate: 20px 0; } @keyframes k { to { transform: translateX(5px) } }')).toContain('translate on a is transitioned while an animation of its transform runs: both write its one transform, which is not built yet (package ANIM-b2)');

@@ -54,7 +54,9 @@
      "width": 20,
      "height": 20,
      "computed": {
-      "translate": "none"
+      "translate": "none",
+      "rotate": "none",
+      "scale": "none"
      }
     }
    ]
@@ -102,7 +104,9 @@
      "width": 20,
      "height": 20,
      "computed": {
-      "translate": "none"
+      "translate": "none",
+      "rotate": "none",
+      "scale": "none"
      }
     }
    ]
@@ -150,7 +154,9 @@
      "width": 20,
      "height": 20,
      "computed": {
-      "translate": "0px"
+      "translate": "0px",
+      "rotate": "none",
+      "scale": "none"
      }
     }
    ]
@@ -198,7 +204,9 @@
      "width": 20,
      "height": 20,
      "computed": {
-      "translate": "0px"
+      "translate": "0px",
+      "rotate": "none",
+      "scale": "none"
      }
     }
    ]
@@ -246,7 +254,9 @@
      "width": 20,
      "height": 20,
      "computed": {
-      "translate": "0.4235px"
+      "translate": "0.4235px",
+      "rotate": "none",
+      "scale": "none"
      }
     }
    ]
@@ -294,7 +304,9 @@
      "width": 20,
      "height": 20,
      "computed": {
-      "translate": "20.5393px"
+      "translate": "20.5393px",
+      "rotate": "none",
+      "scale": "none"
      }
     }
    ]
@@ -342,7 +354,9 @@
      "width": 20,
      "height": 20,
      "computed": {
-      "translate": "29.9961px"
+      "translate": "29.9961px",
+      "rotate": "none",
+      "scale": "none"
      }
     }
    ]
@@ -390,7 +404,9 @@
      "width": 20,
      "height": 20,
      "computed": {
-      "translate": "30px"
+      "translate": "30px",
+      "rotate": "none",
+      "scale": "none"
      }
     }
    ]
@@ -438,7 +454,9 @@
      "width": 20,
      "height": 20,
      "computed": {
-      "translate": "30px"
+      "translate": "30px",
+      "rotate": "none",
+      "scale": "none"
      }
     }
    ]
@@ -486,7 +504,9 @@
      "width": 20,
      "height": 20,
      "computed": {
-      "translate": "30px"
+      "translate": "30px",
+      "rotate": "none",
+      "scale": "none"
      }
     }
    ]
@@ -534,7 +554,9 @@
      "width": 20,
      "height": 20,
      "computed": {
-      "translate": "30px"
+      "translate": "30px",
+      "rotate": "none",
+      "scale": "none"
      }
     }
    ]
@@ -582,7 +604,9 @@
      "width": 20,
      "height": 20,
      "computed": {
-      "translate": "30px"
+      "translate": "30px",
+      "rotate": "none",
+      "scale": "none"
      }
     }
    ]
@@ -630,7 +654,9 @@
      "width": 19.999998092651367,
      "height": 20,
      "computed": {
-      "translate": "29.5765px"
+      "translate": "29.5765px",
+      "rotate": "none",
+      "scale": "none"
      }
     }
    ]
@@ -678,7 +704,9 @@
      "width": 20,
      "height": 20,
      "computed": {
-      "translate": "9.4607px"
+      "translate": "9.4607px",
+      "rotate": "none",
+      "scale": "none"
      }
     }
    ]
@@ -726,7 +754,9 @@
      "width": 20,
      "height": 20,
      "computed": {
-      "translate": "0.00390003px"
+      "translate": "0.00390003px",
+      "rotate": "none",
+      "scale": "none"
      }
     }
    ]
@@ -774,7 +804,9 @@
      "width": 20,
      "height": 20,
      "computed": {
-      "translate": "none"
+      "translate": "none",
+      "rotate": "none",
+      "scale": "none"
      }
     }
    ]
@@ -822,7 +854,9 @@
      "width": 20,
      "height": 20,
      "computed": {
-      "translate": "none"
+      "translate": "none",
+      "rotate": "none",
+      "scale": "none"
      }
     }
    ]
@@ -870,7 +904,9 @@
      "width": 20,
      "height": 20,
      "computed": {
-      "translate": "none"
+      "translate": "none",
+      "rotate": "none",
+      "scale": "none"
      }
     }
    ]
@@ -918,7 +954,9 @@
      "width": 20,
      "height": 20,
      "computed": {
-      "translate": "none"
+      "translate": "none",
+      "rotate": "none",
+      "scale": "none"
      }
     }
    ]
