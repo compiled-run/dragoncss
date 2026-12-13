@@ -17,6 +17,8 @@ describe('::-webkit-search-decoration { -webkit-appearance: none } in Chrome 145
         const shot = async (rule: string, focus: boolean): Promise<string> => {
           await p.setContent(page(rule));
           if (focus) await p.focus('#v');
+          // A shot taken before the focus has painted caught the focus ring's outer edge unpainted in about 1 of 15 shots at DPR 2.625 and 3.
+          await p.evaluate(() => new Promise<void>((done) => requestAnimationFrame(() => requestAnimationFrame(() => done()))));
           return (await p.screenshot()).toString('base64');
         };
         for (const focus of [false, true]) {
