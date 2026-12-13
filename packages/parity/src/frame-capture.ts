@@ -440,15 +440,32 @@ const STRING_COMPARED = (p: string): boolean => p === 'color' || p.endsWith('-co
 const multiply = (m1: Matrix2D, m2: Matrix2D): Matrix2D => ({ full: true, a: m1.a * m2.a + m1.c * m2.b, b: m1.b * m2.a + m1.d * m2.b, c: m1.a * m2.c + m1.c * m2.d, d: m1.b * m2.c + m1.d * m2.d, e: m1.a * m2.e + m1.c * m2.f + m1.e, f: m1.b * m2.e + m1.d * m2.f + m1.f });
 const shift = (x: number, y: number): Matrix2D => ({ full: true, a: 1, b: 0, c: 0, d: 1, e: x, f: y });
 
-/** Chrome's computed translate, in px, as the matrix of the one transform it rides (ANIM-b2); a percentage or 3D value throws. */
-function translateMatrix(computed: string | undefined): string {
-  if (computed === undefined || computed === 'none') return 'none';
-  const xy = computed.split(' ').map((part) => {
-    if (!part.endsWith('px') || !Number.isFinite(Number(part.slice(0, -2)))) throw new Error(`translate ${computed} is not one or two px lengths`);
-    return Number(part.slice(0, -2));
+const INDIVIDUAL = ['translate', 'rotate', 'scale'] as const;
+const IDENTITY_TEXT: { readonly [P in (typeof INDIVIDUAL)[number]]: string } = { translate: '0px', rotate: '0deg', scale: '1' };
+
+/**
+ * The translate, rotate and scale a riding transform write holds (ANIM-b2: one function each, in that order), serialized as Chrome
+ * computes them; Chrome's 6 significant digits are compared as text, since a matrix rebuilt from them differs past that precision.
+ */
+function individualTexts(ops: readonly TransformOp[]): { readonly [P in (typeof INDIVIDUAL)[number]]: string } {
+  const out = { translate: 'none', rotate: 'none', scale: 'none' };
+  for (const op of ops) {
+    if (op.fn === 'translate') out.translate = rtInterpolate.serializeLength(op.x) + (op.y.kind === 'px' && op.y.px === 0 ? '' : ' ' + rtInterpolate.serializeLength(op.y));
+    else if (op.fn === 'rotate') out.rotate = rtInterpolate.serializeAngle(op.angle);
+    else if (op.fn === 'scale') out.scale = rtInterpolate.serializeNumber(op.sx) + (op.sy === op.sx ? '' : ' ' + rtInterpolate.serializeNumber(op.sy));
+    else throw new Error(`a riding transform write holds ${op.fn}, which is no individual transform`);
+  }
+  return out;
+}
+
+/** Chrome's computed translate, rotate and scale against the write's, where none equals the identity function the write pairs it with. */
+function individualMismatch(computed: Readonly<Record<string, string>>, ops: readonly TransformOp[]): string | null {
+  const mine = individualTexts(ops);
+  const off = INDIVIDUAL.filter((p) => {
+    const chrome = computed[p] ?? 'none';
+    return chrome !== mine[p] && !(chrome === 'none' && mine[p] === IDENTITY_TEXT[p]);
   });
-  if (xy.length > 2) throw new Error(`translate ${computed} is not one or two px lengths`);
-  return rtInterpolate.serializeMatrix({ ...rtInterpolate.IDENTITY_MATRIX, e: xy[0] as number, f: xy[1] ?? 0 });
+  return off.length === 0 ? null : off.map((p) => `${p} chrome ${computed[p] ?? 'none'}, dragon ${mine[p]}`).join('; ');
 }
 
 /** The transform of each node of a dump as the views write it: the animated ones, then every other node's static transform. */
@@ -521,15 +538,21 @@ export function animCaseReport(c: AnimCase, dprs: readonly number[] = [1, 2, 2.6
         if ((t.property === 'transform' || t.property === 'translate') && dpr !== 1) continue;
         const node = s.nodes.find((n) => n.id === t.node);
         if (node === undefined || !node.hasBox) continue;
-        const computed = (node.computed ?? {})[t.property];
-        const want = t.property === 'translate' ? translateMatrix(computed) : computed;
-        if (t.property === 'transform' || t.property === 'translate') {
+        const want = (node.computed ?? {})[t.property];
+        if (t.property === 'translate') {
+          // A riding rotate or scale is tracked with translate (trackedProperties), so the three compare once, under translate.
+          values++;
+          const off = rects.get(t.node) === undefined ? 'no box' : individualMismatch(node.computed ?? {}, transforms.get(t.node)?.ops ?? []);
+          if (off !== null) failures.push(`${c.id} DPR ${dpr} t=${s.at} ${t.node} ${off}`);
+          continue;
+        }
+        if (t.property === 'transform') {
           // The functions' matrix at the engine's border box of this frame (the views resolve percentages against it at use).
           const r = rects.get(t.node);
           const w = transforms.get(t.node);
           values++;
           const got = r === undefined ? 'no box' : w === undefined || w.ops.length === 0 ? 'none' : rtInterpolate.serializeMatrix(transformFunctionsMatrix(w.ops, r.width / scale, r.height / scale, trig));
-          if (got !== want) failures.push(`${c.id} DPR ${dpr} t=${s.at} ${t.node} ${t.property}: chrome ${String(computed)}, dragon ${got}`);
+          if (got !== want) failures.push(`${c.id} DPR ${dpr} t=${s.at} ${t.node} ${t.property}: chrome ${String(want)}, dragon ${got}`);
           continue;
         }
         const mine = shown.get(trackKey(t.node, t.property)) ?? staticValue(c, d, t.node, t.property);
