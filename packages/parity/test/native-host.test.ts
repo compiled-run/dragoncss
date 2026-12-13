@@ -99,7 +99,9 @@ describe('the generated sources', () => {
   const stylesheetOf = (f: (ReturnType<typeof layoutCases>)[number]): { readonly rules: readonly string[]; readonly classes: readonly string[] } => {
     if (f.spec.format !== 'html') return { rules: [], classes: [] };
     const css = /<style>([\s\S]*?)<\/style>/.exec(readHtmlFixture(f.spec.id).html)?.[1] ?? '';
-    return { rules: css.split('}').map((r) => r.trim()).filter((r) => r.length > 0), classes: [...new Set([...css.matchAll(/\.([A-Za-z_][\w-]*)/g)].map((x) => x[1] as string))] };
+    // A comment's text is not a selector (syntax-preserved-comments' tailwindcss.com would read as a class com).
+    const selectors = css.replace(/\/\*[\s\S]*?\*\//g, '');
+    return { rules: css.split('}').map((r) => r.trim()).filter((r) => r.length > 0), classes: [...new Set([...selectors.matchAll(/\.([A-Za-z_][\w-]*)/g)].map((x) => x[1] as string))] };
   };
   // Every rule of the corpus looked up in one pass over the 25 MB of sources, and every '.name' in them read once.
   let index: { readonly rules: ReadonlySet<string>; readonly dotted: ReadonlySet<string> } | null = null;

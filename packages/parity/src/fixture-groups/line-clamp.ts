@@ -11,6 +11,7 @@ import { layout, reject } from './define.ts';
 export const LINE_CLAMP: readonly FixtureSpec[] = [
   layout('line-clamp-lines'),
   layout('line-clamp-nested'),
+  layout('line-clamp-ellipsis'),
   reject('reject-line-clamp-overflow', 'DRAGON_UNSUPPORTED_VALUE', '-webkit-box', '-webkit-line-clamp on c needs overflow: hidden'),
   reject('reject-line-clamp-nested', 'DRAGON_UNSUPPORTED_VALUE', '-webkit-box', '-webkit-line-clamp on c holds <div> b'),
   reject('reject-line-clamp-br', 'DRAGON_UNSUPPORTED_VALUE', '-webkit-box', '-webkit-line-clamp on c holds the forced line break <br> b1'),

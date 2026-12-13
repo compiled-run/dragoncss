@@ -103,12 +103,12 @@ describe('placeLines is exactly placeIfcLines(buildIfc(...)) (T058J2 (F))', () =
     }
     expect(n).toBeGreaterThan(1000);
     // The text-latin vectors (vectors/text-latin/dpr-<d>, TXT1a-2's 11 shaped cases, INL1a-tags' 2, TXT-W1's 12 text-weight cases and TXT-W2's 4 real-face font-shorthand cases, faces and synthesis in ltr and rtl, TXT2-b's 2 text-spacing-lato cases, TXT2-c's white-space-lato case
-    // TXT2's 2 text-justify-latin cases, TXT2-b's 3 word-spacing cases, TXT2-h's 2 text-indent-latin cases, TXT2-a's text-break-lato and TXT-BREAK-2's text-break-all-lato and text-break-hyphen-lato, at DPR 1, 2, 3 and 2.625) are the shaped ones.
+    // TXT2's 2 text-justify-latin cases, TXT2-b's 3 word-spacing cases, TXT2-h's 2 text-indent-latin cases, TXT2-a's text-break-lato and text-break-preserved-lato, TXT-BREAK-2's text-break-all-lato and text-break-hyphen-lato, at DPR 1, 2, 3 and 2.625) are the shaped ones.
     expect(shaped).toBe(files.filter((f) => f.slice(VECTORS.length).startsWith('text-latin/')).length);
     // Batch 4c: TXT1a-2 phase R maps the real faces, so their font-family refusals became profile refusals and
     // profilePendingCaseIds holds the shaped cases back at the DPR sets; only text-ahem-fractional (shaped since 4c) writes there.
     // text-latin-declared and -rtl are shaped at DPR 1 since 4c. Batch 5 stops holding them back: all shaped cases at every DPR, 46 with
-    // FIELD-font-width FW1's controls-text-field-font-definite and FORM-text-font's controls-text-font, 48 with its column-flex and grid pages, 49 with TXT-FONTFEAT's text-font-variant-numeric.
-    expect(shaped).toBe(49 * 4);
+    // FIELD-font-width FW1's controls-text-field-font-definite and FORM-text-font's controls-text-font, 48 with its column-flex and grid pages, 49 with TXT-FONTFEAT's text-font-variant-numeric, 50 with TXT2-a's text-break-preserved-lato.
+    expect(shaped).toBe(50 * 4);
   });
 });

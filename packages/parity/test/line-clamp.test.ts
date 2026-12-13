@@ -25,8 +25,8 @@ const failing = (faults: EngineFaults): string[] => outcomes(faults).filter((o) 
 
 describe('TXT2-g: -webkit-line-clamp against Chrome 145', () => {
   it('covers the two layout fixtures, ltr only, each case compiled with no error', () => {
-    expect([...own].sort()).toEqual(['line-clamp-lines', 'line-clamp-nested']);
-    expect(corpus.map((f) => f.cases.length)).toEqual([1, 1]);
+    expect([...own].sort()).toEqual(['line-clamp-ellipsis', 'line-clamp-lines', 'line-clamp-nested']);
+    expect(corpus.map((f) => f.cases.length)).toEqual([1, 1, 1]);
     for (const [id, c] of compiled) expect(c.diagnostics.filter((d) => d.severity === 'error').map((d) => d.message), id).toEqual([]);
   });
 

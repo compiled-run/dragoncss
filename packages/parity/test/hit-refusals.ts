@@ -66,7 +66,7 @@ export const MARKER_OUT: readonly string[] = ['list-markers-text', 'list-markers
 export const MARKER_REASON = /^outside text marker on .+: Chrome hits a list item through its outside ::marker box, which rt-hit\.ts does not model yet \(GEN-c\)$/;
 // TXT2-g: every line-clamp case holds a -webkit-line-clamp container (rt-hit.ts clampRefusal; line-clamp-lines' first box l1 is one,
 // before its inline box l9s).
-export const CLAMP_OUT: readonly string[] = ['line-clamp-lines', 'line-clamp-nested'];
+export const CLAMP_OUT: readonly string[] = ['line-clamp-lines', 'line-clamp-nested', 'line-clamp-ellipsis'];
 export const CLAMP_REASON = /^.+ clamps its lines \(-webkit-line-clamp\), and Chrome hit tests the content past the clamp point by rules the hit table does not model yet \(TXT2-g\)$/;
 export const INLINE_REASON = /is (an inline box|a <br>|an atomic inline), which the hit table does not model yet| is an atomic inline that .+ makes a stacking context, which no Chrome hit capture orders against its line yet \(INL2c\)/;
 // ALIAS-2's alias-paint writes a rotating -webkit-transform and backface-values rotates its boxes, so the hit lane refuses them with the

@@ -109,11 +109,13 @@ describe('TXT2-g: what the engine does not clamp is refused with the reason', ()
   const all = (what: string): string[] => ['android', 'ios', 'web'].map((t) => `${t} ${what}`);
   const at = '-webkit-line-clamp on a';
 
-  it('overflow visible, rtl, a height, text-overflow, preserved white space, letter-spacing and a <br>', () => {
+  it('overflow visible, rtl, a height, preserved white space, letter-spacing and a <br>, but not text-overflow', () => {
     expect(refused(`.a { ${CLAMP} overflow: visible; }`)).toEqual(all(`${at} needs overflow`));
     expect(refused(`.a { ${CLAMP} direction: rtl; }`)).toEqual(all(`${at} clamps rtl lines, which Dragon truncates left to right only`));
     expect(refused(`.a { ${CLAMP} max-height: 20px; }`)).toEqual(all(`${at} has a height or max-height, with which Chrome clamps by height as well as by lines`));
-    expect(refused(`.a { ${CLAMP} text-overflow: ellipsis; }`)).toEqual(all(`${at} also has text-overflow`));
+    // text-overflow: ellipsis beside the clamp truncates an overflowing line before line N as well (line-clamp-ellipsis).
+    expect(refused(`.a { ${CLAMP} text-overflow: ellipsis; }`)).toEqual([]);
+    expect(refused(`.a { ${CLAMP} text-overflow: ellipsis; direction: rtl; }`)).toContain('web text-overflow');
     expect(refused(`.a { ${CLAMP} white-space: pre-wrap; }`)).toEqual(all(`${at} holds preserved white space`));
     expect(refused(`.a { ${CLAMP} letter-spacing: 1px; }`)).toEqual(all(`${at} holds letter-spaced text`));
     expect(refused(`.a { ${CLAMP} word-spacing: 2px; }`)).toEqual(all(`${at} holds word-spaced text`));
@@ -128,6 +130,7 @@ describe('TXT2-g: what the engine does not clamp is refused with the reason', ()
     expect(refused(`.a { ${CLAMP} }`, deep)).toEqual(all(`${at} holds <div> b, which is not a block of inline content in its formatting context; Chrome counts lines through nested blocks, which Dragon does not yet`));
     const nestedRtl: Body = (r) => [div(r, 'a', ['a'], [div(r, 'b', ['b'], [text(r, 't', 'XX XX XX')])])];
     expect(refused(`.a { ${CLAMP} } .b { direction: rtl; }`, nestedRtl)).toEqual(all(`${at} holds the rtl block <div> b, whose lines Dragon truncates left to right only`));
+    expect(refused(`.a { ${CLAMP} text-overflow: ellipsis; }`, nestedRtl)).toEqual(all(`${at} also has text-overflow`));
     expect(refused('.a { display: -webkit-box; -webkit-line-clamp: 2; overflow: hidden; }')).toContain("* display");
     expect(refused('.a { display: -webkit-box; -webkit-box-orient: vertical; overflow: hidden; }')).toContain("* display");
     expect(refused('.a { display: -webkit-inline-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; }')).toEqual(all(`${at}`));
