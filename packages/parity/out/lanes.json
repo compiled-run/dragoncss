@@ -128,7 +128,7 @@
             {
               "corpus": "p1",
               "suite": "animator",
-              "cases": 33
+              "cases": 34
             },
             {
               "corpus": "p1",
@@ -211,8 +211,8 @@
               "cases": 400
             }
           ],
-          "caseListSha256": "f6831217fa8faf0c6f3fb45c7eb2196a0f15d66126fead3a3a9058d06cababf1",
-          "totalCases": 683712,
+          "caseListSha256": "754339f34c8f0044f874b013db3fa133847b9a54f717fca54e35524ed3340bf1",
+          "totalCases": 683713,
           "run": {
             "toolchain": "Apple Swift version 6.4.2 (swiftlang-6.4.2.1.9 clang-2100.4.1.1)",
             "suites": [
@@ -282,9 +282,9 @@
               {
                 "corpus": "p1",
                 "suite": "animator",
-                "declared": 33,
-                "total": 33,
-                "pass": 33
+                "declared": 34,
+                "total": 34,
+                "pass": 34
               },
               {
                 "corpus": "p1",
@@ -414,7 +414,7 @@
               }
             ],
             "digests": {
-              "p1": "7bc81b86e7e2d9b68d549d1b06400874bc10bd97a1a234d7f8663299394a38af",
+              "p1": "102f1ef426bdc1e632afafc772a2821594f3e6afd7c772405463d09608602527",
               "extended": "007feb1baabd14e07ed041a282248437def9163c91b0be1e329183243772ab32"
             }
           },
@@ -496,7 +496,7 @@
             {
               "corpus": "p1",
               "suite": "animator",
-              "cases": 33
+              "cases": 34
             },
             {
               "corpus": "p1",
@@ -579,8 +579,8 @@
               "cases": 400
             }
           ],
-          "caseListSha256": "f6831217fa8faf0c6f3fb45c7eb2196a0f15d66126fead3a3a9058d06cababf1",
-          "totalCases": 683712,
+          "caseListSha256": "754339f34c8f0044f874b013db3fa133847b9a54f717fca54e35524ed3340bf1",
+          "totalCases": 683713,
           "run": null,
           "device": null,
           "evidence": null
@@ -2501,7 +2501,7 @@
             {
               "corpus": "p1",
               "suite": "animator",
-              "cases": 33
+              "cases": 34
             },
             {
               "corpus": "p1",
@@ -2584,8 +2584,8 @@
               "cases": 400
             }
           ],
-          "caseListSha256": "f6831217fa8faf0c6f3fb45c7eb2196a0f15d66126fead3a3a9058d06cababf1",
-          "totalCases": 683712,
+          "caseListSha256": "754339f34c8f0044f874b013db3fa133847b9a54f717fca54e35524ed3340bf1",
+          "totalCases": 683713,
           "run": {
             "toolchain": "kotlinc-jvm 2.4.20 (JRE 17.0.21+0); openjdk version \"17.0.21\" 2026-10-20",
             "suites": [
@@ -2655,9 +2655,9 @@
               {
                 "corpus": "p1",
                 "suite": "animator",
-                "declared": 33,
-                "total": 33,
-                "pass": 33
+                "declared": 34,
+                "total": 34,
+                "pass": 34
               },
               {
                 "corpus": "p1",
@@ -2787,7 +2787,7 @@
               }
             ],
             "digests": {
-              "p1": "7bc81b86e7e2d9b68d549d1b06400874bc10bd97a1a234d7f8663299394a38af",
+              "p1": "102f1ef426bdc1e632afafc772a2821594f3e6afd7c772405463d09608602527",
               "extended": "007feb1baabd14e07ed041a282248437def9163c91b0be1e329183243772ab32"
             }
           },
@@ -2869,7 +2869,7 @@
             {
               "corpus": "p1",
               "suite": "animator",
-              "cases": 33
+              "cases": 34
             },
             {
               "corpus": "p1",
@@ -2952,8 +2952,8 @@
               "cases": 400
             }
           ],
-          "caseListSha256": "f6831217fa8faf0c6f3fb45c7eb2196a0f15d66126fead3a3a9058d06cababf1",
-          "totalCases": 683712,
+          "caseListSha256": "754339f34c8f0044f874b013db3fa133847b9a54f717fca54e35524ed3340bf1",
+          "totalCases": 683713,
           "run": null,
           "device": null,
           "evidence": null
