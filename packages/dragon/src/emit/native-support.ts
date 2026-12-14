@@ -1698,6 +1698,7 @@ ${boxMembers('android-views')}  val dragonContainer: ViewGroup get() = dragonCli
   override fun invalidate() {
     super.invalidate()
     dragonGroupsChanged()
+    dragonOwnLayersInvalidated(this)
   }
   override fun dragonApplied(): List<Pair<String, DumpJson>> = dragonPaintApplied(this)
 }
@@ -1729,6 +1730,7 @@ class DragonTextView(ctx: Context, override val dragonId: String, override val d
   override fun invalidate() {
     super.invalidate()
     dragonGroupsChanged()
+    dragonOwnLayersInvalidated(this)
   }
   val paint = TextPaint(Paint.ANTI_ALIAS_FLAG or Paint.LINEAR_TEXT_FLAG or Paint.SUBPIXEL_TEXT_FLAG)
   var dragonText = ""
