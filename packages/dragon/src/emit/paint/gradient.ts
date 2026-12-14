@@ -301,7 +301,6 @@ import android.graphics.PorterDuff
 import android.graphics.PorterDuffXfermode
 import android.view.View
 import android.view.ViewGroup
-import android.view.ViewTreeObserver
 import dev.dragon.dump.DumpJson
 import dev.dragon.layout.BackgroundBox
 import dev.dragon.layout.BackgroundLayer
@@ -468,6 +467,8 @@ fun dragonPaintGradientStage(v: DragonBoxView, canvas: Canvas, shape: DragonBoxS
   val r = v.dragonGradientRaster ?: return
   if (r.strips.isEmpty()) return
   val own = DragonOwnLayers.all[v]
+  // On the frame's own draw every view painted before the box has its scroll and paint for this frame; a capture's draw keeps the last composite.
+  if (own != null && own.dirty && canvas.isHardwareAccelerated && DragonOwnLayers.computing == 0) own.compute()
   val save = canvas.save()
   val path = dragonRoundedPath(v, shape, false)
   if (path != null) canvas.clipPath(path)
@@ -481,7 +482,7 @@ fun dragonPaintGradientStage(v: DragonBoxView, canvas: Canvas, shape: DragonBoxS
  * A position: fixed box's own layer (an ownLayer write): Chrome composites its translucent raster over the page under it and rounds each
  * channel to nearest, which the platform's blender does not. Only these boxes run this: the page under the layer's rect is drawn in
  * software (the box and every view painted after it skipped), composited byte by byte, and the box draws the opaque result. It recomputes
- * only when the content under it can have changed: a scroll, a layout, its raster, or a Dragon view over its rect invalidating.
+ * only when the content under it can have changed (a scroll, a layout, its raster, or a Dragon view over its rect invalidating), in its own draw.
  */
 class DragonOwnLayerComposite(val box: DragonBoxView, val root: View) {
   var dirty = true
@@ -530,6 +531,11 @@ class DragonOwnLayerComposite(val box: DragonBoxView, val root: View) {
     val u = under ?: return
     val c = underCanvas ?: return
     val q = composite ?: return
+    DragonOwnLayers.computing++
+    try { composite(u, c, q) } finally { DragonOwnLayers.computing-- }
+  }
+
+  private fun composite(u: Bitmap, c: Canvas, q: Bitmap) {
     val o = dragonLayoutOffset(box, root)
     rect[0] = o[0] + dx; rect[1] = o[1] + dy; rect[2] = rect[0] + w; rect[3] = rect[1] + h
     // What Chrome composites the layer over: every view painted before the box, so the box and every later sibling up the tree are skipped.
@@ -557,8 +563,6 @@ class DragonOwnLayerComposite(val box: DragonBoxView, val root: View) {
     }
     outBuffer.rewind()
     q.copyPixelsFromBuffer(outBuffer)
-    DragonOwnLayers.computing++
-    try { box.invalidate() } finally { DragonOwnLayers.computing-- }
   }
 }
 
@@ -579,20 +583,11 @@ fun dragonOwnLayerRaster(v: DragonBoxView, shape: DragonBoxShape) {
   own.setRaster(r, shape)
   if (DragonOwnLayers.roots[root] == true) return
   DragonOwnLayers.roots[root] = true
-  val t = root.viewTreeObserver
-  t.addOnScrollChangedListener { dragonOwnLayersStale(root) }
-  t.addOnGlobalLayoutListener { dragonOwnLayersStale(root) }
-  t.addOnPreDrawListener(object : ViewTreeObserver.OnPreDrawListener {
-    override fun onPreDraw(): Boolean {
-      var computed = false
-      for (o in DragonOwnLayers.all.values) if (o.root === root && o.dirty) { o.compute(); computed = true }
-      return !computed
-    }
-  })
+  root.viewTreeObserver.addOnGlobalLayoutListener { dragonOwnLayersStale(root) }
 }
 
 private fun dragonOwnLayersStale(root: View) {
-  for (o in DragonOwnLayers.all.values) if (o.root === root) o.dirty = true
+  for (o in DragonOwnLayers.all.values) if (o.root === root && !o.dirty) { o.dirty = true; o.box.invalidate() }
 }
 
 private val dragonOwnLayerAt = IntArray(2)
