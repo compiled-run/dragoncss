@@ -1,0 +1,28 @@
+{
+  "case": "gradient-fixed-fade-scroll",
+  "dpr": 2.625,
+  "texts": [
+    {"id":"a1:text0","lines":[[0,20]]},
+    {"id":"a2:text0","lines":[[0,20]]},
+    {"id":"a3:text0","lines":[[0,20]]},
+    {"id":"a4:text0","lines":[[0,20]]},
+    {"id":"a5:text0","lines":[[0,20]]},
+    {"id":"a6:text0","lines":[[0,20]]},
+    {"id":"a7:text0","lines":[[0,20]]},
+    {"id":"l8:text0","lines":[[0,32]]},
+    {"id":"l9:text0","lines":[[0,35]]},
+    {"id":"l10:text0","lines":[[0,35]]},
+    {"id":"l11:text0","lines":[[0,33]]},
+    {"id":"a12:text0","lines":[[0,20]]},
+    {"id":"a13:text0","lines":[[0,20]]},
+    {"id":"l14:text0","lines":[[0,32]]},
+    {"id":"l15:text0","lines":[[0,35]]},
+    {"id":"a16:text0","lines":[[0,20]]},
+    {"id":"a17:text0","lines":[[0,20]]},
+    {"id":"l18:text0","lines":[[0,30]]},
+    {"id":"l19:text0","lines":[[0,31]]},
+    {"id":"a20:text0","lines":[[0,20]]},
+    {"id":"a21:text0","lines":[[0,20]]},
+    {"id":"a22:text0","lines":[[0,20]]}
+  ]
+}
