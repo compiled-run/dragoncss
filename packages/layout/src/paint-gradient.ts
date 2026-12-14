@@ -1487,6 +1487,16 @@ function imageSrcOver(src: readonly number[], dst: readonly number[]): readonly 
   return [toUnorm(r), toUnorm(g), toUnorm(b), toUnorm(al)];
 }
 
+/**
+ * The origin on one axis, in device px, of the layer Chrome composites a position: fixed box in, from the box's edge and the
+ * viewport's extent: the edge floored, or for a box placed from the viewport's far side (bottom or right, the near inset auto)
+ * the viewport's ceiling plus the floor of the edge's offset from it. Measured against Chrome 145 on #642.
+ */
+export function compositedLayerOrigin(edge: number, viewport: number, fromEnd: boolean): number {
+  if (!fromEnd) return floorOf(edge);
+  return -floorOf(-viewport) + floorOf(edge - viewport);
+}
+
 /** The cc raster tile size Chrome 145 uses on the capture host (macOS, device scale factor 2 or more): ccTileSize. */
 export function referenceTileSize(zoom: number): number {
   return ccTileSize(true, zoom);

@@ -26,10 +26,13 @@ export const TEXT_LATIN: readonly FixtureSpec[] = [
   layout('controls-text-font-column-flex', ['ltr']),
   // FORM-text-font grid: notes' form grid > label grid > title field and textarea, at 362px and at a 60px width its captions widen.
   layout('controls-text-font-grid', ['ltr']),
+  // A position: fixed translucent fade over a scroller of Ahem and Lato rows: the own-layer composite over real text and after a scroll.
+  layout('gradient-fixed-fade-scroll', ['ltr']),
 ];
 
 /** data-dragon-id to postScriptName: the face Chrome must draw each listed element's text with, in both documents. */
 export const TEXT_LATIN_FACES: ReadonlyMap<string, { readonly [id: string]: string }> = new Map([
+  ['gradient-fixed-fade-scroll', { ...Object.fromEntries(['a1', 'a2', 'a3', 'a4', 'a5', 'a6', 'a7', 'a12', 'a13', 'a16', 'a17', 'a20', 'a21', 'a22'].map((id) => [id, 'Ahem'])), l8: LATO, l9: LATO, l10: LATO, l11: LATO, l14: LATO, l15: LATO, l18: LATO, l19: LATO }],
   ['text-latin-lato', { prose: LATO, kern: LATO, small: LATO, label: LATO, title: LATO, big: LATO, sum: LATO }],
   ['text-latin-punct', { punct: LATO, hyphen: LATO, shy: LATO, nbsp: LATO, numbers: LATO }],
   ['text-latin-faces', {

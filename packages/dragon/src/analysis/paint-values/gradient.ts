@@ -783,6 +783,27 @@ export function textClipFillOf(el: ResolvedElement): Rgba8 | null {
  * propagated is the element whose overflow the viewport takes (css-overflow-3 §3.3): it is not a scroll container itself, and the
  * viewport is the root scroller R4 models.
  */
+/**
+ * Whether Chrome composites a box in a layer of its own whose origin is the box's corner (paint-gradient.ts
+ * compositedLayerOrigin): position: fixed, with or without a scrolling page (measured on dragoncss #642).
+ */
+export function ownsLayer(el: ResolvedElement): boolean {
+  const v = (el.props.get('position') as ResolvedValue | undefined)?.value;
+  return v !== undefined && v.kind === 'keyword' && v.value === 'fixed';
+}
+
+const insetAuto = (el: ResolvedElement, p: 'top' | 'right' | 'bottom' | 'left'): boolean => {
+  const v = (el.props.get(p) as ResolvedValue).value;
+  return v.kind === 'keyword' && v.value === 'auto';
+};
+
+/** The sides of the viewport a fixed box is placed from, or null on an axis whose two insets are auto (its static position). */
+export function ownLayerAnchors(el: ResolvedElement): { readonly fromRight: boolean; readonly fromBottom: boolean } | null {
+  if (insetAuto(el, 'left') && insetAuto(el, 'right')) return null;
+  if (insetAuto(el, 'top') && insetAuto(el, 'bottom')) return null;
+  return { fromRight: insetAuto(el, 'left'), fromBottom: insetAuto(el, 'top') };
+}
+
 export function compositesSubtree(el: ResolvedElement, propagated: ResolvedElement | null = null): boolean {
   if (elementWillChange(el).some((f) => f === 'transform' || f === 'opacity')) return true;
   if (el === propagated) return false;
@@ -797,7 +818,7 @@ export function compositesSubtree(el: ResolvedElement, propagated: ResolvedEleme
 function refuseComposited(el: ResolvedElement, root: ResolvedElement, native: readonly string[], diagnostics: Diagnostic[], reported: Set<string>): void {
   const image = el.props.get('background-image') as ResolvedValue | undefined;
   if (image !== undefined && paintsGradient(el)) {
-    refuse(el, image, native, 'background-layers-layer', `background-image on ${el.element.address}: the box rasters in the composited layer of ${root.element.address} (will-change, or a scroll container), which Dragon does not model (${BG2C})`, 'Remove will-change: transform and opacity, and overflow auto and scroll, from the gradient box and its ancestors.', diagnostics, reported);
+    refuse(el, image, native, 'background-layers-layer', `background-image on ${el.element.address}: the box rasters in the composited layer of ${root.element.address} (will-change, a scroll container or position: fixed), which Dragon does not model (${BG2C})`, 'Remove will-change: transform and opacity, overflow auto and scroll, and position: fixed from the gradient box\'s ancestors.', diagnostics, reported);
   }
   for (const c of el.children) if (c.kind === 'element') refuseComposited(c, root, native, diagnostics, reported);
 }
@@ -856,6 +877,8 @@ const checkBackgroundLayers: PaintCheck = (el, targets, diagnostics, reported, p
   const native = targets.filter((t) => t !== 'web');
   if (transformsSubtree(el)) refuseTransformed(el, el, native, diagnostics, reported);
   if (compositesSubtree(el, propagated)) refuseComposited(el, el, native, diagnostics, reported);
+  // A fixed box's own layers raster from its corner (lower/paint/gradient.ts ownLayer); a box inside it rasters in its layer too.
+  else if (ownsLayer(el)) for (const c of el.children) if (c.kind === 'element') refuseComposited(c, el, native, diagnostics, reported);
   for (const p of BACKGROUND_LAYERS_LONGHANDS) {
     const v = el.props.get(p as Longhand);
     const length = v === undefined ? null : unfoldedLength(v.value);
@@ -924,8 +947,13 @@ const checkBackgroundLayers: PaintCheck = (el, targets, diagnostics, reported, p
     refuse(el, image, native, 'background-layers-bleed-layer', `background-image on ${el.element.address}: Chrome paints the background of this rounded box into a bleed-avoidance layer (kBackgroundBleedClipLayer: a border radius with a border not every side of which is opaque and solid, or with a background colour or more than one layer), whose origin in each cc tile is the anti-aliased clip's coverage bounds; that origin starts the dither and the shader matrix, and the native targets do not model it (${BG2C})`, 'On a rounded box, give the gradient one layer over a transparent background-color, or a border whose every side is opaque and neither dotted, dashed nor hidden.', diagnostics, reported, 'DRAGON_UNPROVEN_CONTEXT');
     return;
   }
+  if (ownsLayer(el) && ownLayerAnchors(el) === null) {
+    refuse(el, image, native, 'background-layers-own-static', `background-image on ${el.element.address}: the position: fixed box has both insets auto on an axis, so it sits at its static position, from which Chrome's composited layer origin is not measured (${BG2C})`, 'Give the fixed box a left or right, and a top or bottom.', diagnostics, reported);
+    return;
+  }
   const colors = usedColors(el);
-  const translucent = translucencyRefusal(layers, colors['background-color'], colors.color, boxWidths(el));
+  // A box in a layer of its own is composited over its backdrop by the platform as Chrome composites the layer (measured on #642).
+  const translucent = ownsLayer(el) ? null : translucencyRefusal(layers, colors['background-color'], colors.color, boxWidths(el));
   if (translucent !== null) {
     refuse(el, image, native, 'background-layers-translucent', `background-image on ${el.element.address}: ${translucent}`, 'Give the box an opaque background-color or an opaque repeating gradient layer beneath.', diagnostics, reported);
     return;

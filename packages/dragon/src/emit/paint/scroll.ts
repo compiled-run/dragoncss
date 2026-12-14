@@ -242,7 +242,10 @@ class DragonScrollView(ctx: Context, val scrollsX: Boolean, val scrollsY: Boolea
   }
 
   override fun scrollTo(x: Int, y: Int) {
+    val ox = scrollX
+    val oy = scrollY
     super.scrollTo(x.coerceIn(dragonRange[0], dragonRange[1]), y.coerceIn(dragonRange[2], dragonRange[3]))
+    if (scrollX != ox || scrollY != oy) dragonOwnLayersInvalidated(this)
   }
 
   override fun computeHorizontalScrollRange(): Int = width + dragonRange[1] - dragonRange[0]

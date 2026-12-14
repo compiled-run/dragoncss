@@ -418,7 +418,7 @@ describe('the gradient module: lowering and emission (BG2-a3)', () => {
     const swift = paintWriteLines('uikit', 'v', p.programs.uikit.nodes.find((n) => n.id === 'a') as never, w);
     expect(swift[0]).toBe('  dragonSetBackgroundLayers(v, DragonGradientLayers(color: StopColor(255.0, 255.0, 255.0, 255.0), colorClip: "padding-box", obscures: ["always", "always", "always", "always"], layers: [');
     expect(swift.join('\n')).toContain(`JsString("angle"), 35.0, ${linearSlope(35)}, JsString("none")`);
-    expect(swift.at(-1)).toBe('  ], lastIsBottom: true, layerX: 0.0, layerY: 0.0))');
+    expect(swift.at(-1)).toBe('  ], lastIsBottom: true, layerX: 0.0, layerY: 0.0, ownLayer: nil))');
     const kotlin = paintWriteLines('android-views', 'v', p.programs['android-views'].nodes.find((n) => n.id === 'a') as never, w);
     expect(kotlin.join('\n')).toContain('jsArrayOf<CssStop>(CssStop(StopColor(0.0, 170.0, 136.0, 255.0), "px", 0.0)');
     expect(GRADIENT_EMITTER.applied({} as never, 'uikit', w as never, 2, {} as never)).toEqual({ layers: 2, kinds: ['radial', 'linear'], slopes: ['00000000', slopeBits(linearSlope(35) as number)], origin: [0, 0], modelled: true });
@@ -434,6 +434,25 @@ describe('the gradient module: lowering and emission (BG2-a3)', () => {
     expect(lower('border-radius: 6px; border: 2px solid #123; background: linear-gradient(red, blue) white;')?.lastIsBottom).toBe(false);
     expect(lower('border: 2px solid #123; background: linear-gradient(red, blue) white;')?.lastIsBottom).toBe(true);
     expect(lower('border-radius: 6px; background: linear-gradient(red, blue);')?.lastIsBottom).toBe(true);
+  });
+  it('gives a position: fixed box its own layer, placed from the viewport sides its insets name, translucent stack and all; refuses its static position and a gradient inside it', () => {
+    const compile = (css: string, inner = false) => createProjectWith({ projectId: 'test', targets: { ios: { minimum: '15.0' }, android: { minSdk: 31 } } }, { faults: NO_FAULTS, profiles: 'derive', direction: 'ltr' }).compile(inputFor(`body { margin: 0; } .b { width: 20px; height: 10px; background: linear-gradient(red, blue); } ${css}`, (r) => [div(r, 'a', ['a'], inner ? [div(r, 'b', ['b'])] : [])]));
+    const fade = 'background-image: linear-gradient(color-mix(in oklab, #fcfcfc 0%, transparent), color-mix(in oklab, #fcfcfc 90%, transparent));';
+    const own = (css: string) => {
+      const c = compile(css);
+      expect(c.diagnostics.filter((d) => d.severity === 'error').map((d) => d.message)).toEqual([]);
+      const p = nativePrograms(c, []);
+      if (p.kind !== 'ready') throw new Error(p.reason);
+      return (p.programs.uikit.nodes.find((n) => n.id === 'a')?.writes.find((x) => x.kind === 'background-layers') as { ownLayer: unknown } | undefined)?.ownLayer;
+    };
+    expect(own(`.a { position: fixed; left: 0; right: 0; bottom: 0; height: 40px; ${fade} }`)).toEqual({ fromRight: false, fromBottom: true });
+    expect(own(`.a { position: fixed; right: 3px; top: 2px; width: 50px; height: 40px; ${fade} }`)).toEqual({ fromRight: true, fromBottom: false });
+    expect(own('.a { position: absolute; width: 50px; height: 40px; background: linear-gradient(red, blue); }')).toBeNull();
+    const refusals = (css: string, inner = false) => compile(css, inner).diagnostics.filter((d) => d.severity === 'error').map((d) => `${d.target}: ${d.message.split(':').slice(1, 3).join(':').trim().slice(0, 60)}`);
+    expect(refusals(`.a { position: fixed; top: 0; width: 50px; height: 40px; ${fade} }`).map((m) => m.trim()).sort()).toEqual(['android: the position: fixed box has both insets auto on an axis, so', 'ios: the position: fixed box has both insets auto on an axis, so']);
+    expect(refusals('.a { position: fixed; left: 0; top: 0; width: 50px; height: 40px; }', true).every((m) => m.includes('the box rasters in the composited layer of a'))).toBe(true);
+    expect(refusals('.a { position: fixed; left: 0; top: 0; width: 50px; height: 40px; }', true)).toHaveLength(2);
+    expect(refusals(`.a { position: absolute; left: 0; top: 0; width: 50px; height: 40px; ${fade} }`).every((m) => m.includes('the gradient layers are not opaque'))).toBe(true);
   });
   it('registers the writer, the after-layout raster, the background-layers stage, the readback and the two plants; uploads never convert', () => {
     for (const [b, ext] of [['uikit', 'swift'], ['android-views', 'kt']] as const) {

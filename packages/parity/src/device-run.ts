@@ -109,8 +109,8 @@ export const PLANT_CASES: { readonly [P in PaintPlant]: readonly string[] } = {
   'translate-percent-of-parent': ['transform-translate'],
   // gradient-linear's gradient points (rule gradient:<id>) see a 1 device px shift of every raster.
   'gradient-offset-1': ['gradient-linear'],
-  // Dormant (DORMANT_PLANTS): gradient-backdrop's stacks are the ones a translucent raster would come from once R6(b) or R6(c) returns.
-  'gradient-unpremultiplied-upload': ['gradient-backdrop'],
+  // gradient-fixed-fade's fixed boxes raster translucent stacks, whose alpha an unpremultiplied upload misreads.
+  'gradient-unpremultiplied-upload': ['gradient-fixed-fade'],
   'image-offset-1': ['replaced-block', 'replaced-fit'],
   // BG2-u: bg-image-web's tile edges (rule edge:<id>:tile-*) move with the tiles, shifted 2 device px (past GATE_DEVICE_PX; the name is the registry's).
   'bg-image-offset-1': ['bg-image-web'],
@@ -199,9 +199,7 @@ export const PLANT_RULES: { readonly [P in PaintPlant]: RegExp } = {
  * (the plant's output equals the unplanted output on every case) and fails once the refusals that make it true are lifted while
  * the plant is still listed here, so a dormant plant cannot stay dormant silently.
  */
-export const DORMANT_PLANTS: { readonly [P in PaintPlant]?: string } = {
-  'gradient-unpremultiplied-upload': 'unobservable while R6(b) and R6(c) are refused: every supported raster pixel has alpha 0 or 255',
-};
+export const DORMANT_PLANTS: { readonly [P in PaintPlant]?: string } = {};
 
 /** The devices of the raster plant runs (section 4 item 5). */
 export const PLANT_DEVICES: { readonly [T in NativeTarget]: string } = { ios: 'iPhone 17', android: 'dragon-smoke' };

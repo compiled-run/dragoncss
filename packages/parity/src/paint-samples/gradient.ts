@@ -9,12 +9,13 @@
 // inside each masked box that holds no text, with rule gradient:<box>:mask, each two device px clear of every box edge and rounded
 // corner. Chrome's pixel there is the box's paint times the raster's alpha byte over the canvas, which the native mask keeps exactly
 // over a canvas whose every channel is 0 or 255 (dragon analysis/mask.ts; packages/parity/test/mask-gradient.test.ts).
-import type { BackgroundLayer, BackgroundPaint, BackgroundPlan, GradientFaults, GradientImage, LayoutBox, LayoutRect } from '@dragon/layout';
-import { absoluteRects, backgroundPixelExact, LU_PER_PX, backgroundRow, fromCssPx, layout, measurerFor, NO_ENGINE_FAULTS, NO_GRADIENT_FAULTS, planBackground, referenceTileSize, resolveBorder, resolvePadding, snapEdges, zoomInput } from '@dragon/layout';
+import type { BackgroundLayer, BackgroundPaint, BackgroundPlan, GradientFaults, GradientImage, LayoutBox, LayoutInput, LayoutRect, TextMeasurer } from '@dragon/layout';
+import { absoluteRects, backgroundPixelExact, compositedLayerOrigin, LU_PER_PX, backgroundRow, fromCssPx, layout, measurerFor, NO_ENGINE_FAULTS, NO_GRADIENT_FAULTS, planBackground, referenceTileSize, resolveBorder, resolvePadding, snapEdges, zoomInput } from '@dragon/layout';
 import type { NativeProgram } from 'dragon';
 import { programInput } from 'dragon';
 import { REFERENCE_PLATFORM } from '../platform.ts';
 import { referenceMeasurer } from '../expected-engine.ts';
+import { isShapedInput } from '../text-latin-run.ts';
 import { glyphLines } from '../glyph-lines.ts';
 import type { GlyphBox, SampleBox, SamplePoint } from '../samples.ts';
 import { glyphSpanAt, SAMPLE_INSET_DEVICE_PX } from '../samples.ts';
@@ -28,7 +29,7 @@ type LoweredLayer = {
   readonly gradient: Omit<GradientImage, 'stops'> & { readonly stops: readonly { readonly color: Rgba; readonly unit: 'auto' | 'percent' | 'px'; readonly value: number }[] };
 };
 /** The gradient module's write, as the program holds it (dragon lower/paint/gradient.ts GradientWrite). */
-type GradientWrite = { readonly kind: 'background-layers'; readonly color: Rgba; readonly colorClip: BackgroundPaint['colorClip']; readonly obscures: readonly string[]; readonly layers: readonly LoweredLayer[]; readonly lastIsBottom: boolean; readonly layerOrigin: readonly [number, number] };
+type GradientWrite = { readonly kind: 'background-layers'; readonly color: Rgba; readonly colorClip: BackgroundPaint['colorClip']; readonly obscures: readonly string[]; readonly layers: readonly LoweredLayer[]; readonly lastIsBottom: boolean; readonly layerOrigin: readonly [number, number]; readonly ownLayer: { readonly fromRight: boolean; readonly fromBottom: boolean } | null };
 /** The gradient module's mask write (dragon lower/paint/gradient.ts MaskLayerWrite). */
 type MaskWrite = { readonly kind: 'mask-layer'; readonly layer: LoweredLayer; readonly layerOrigin: readonly [number, number] };
 
@@ -97,12 +98,18 @@ function programRootX(p: NativeProgram, boxes: readonly LayoutRect[], abs: Reado
   return Math.ceil(rootScrollX(boxes, abs, (id) => clipping.has(id), rtl) / LU_PER_PX) + 0;
 }
 
-/** The root scroller's contents origin of a program at a DPR, in page device px on the x axis (rootScrollX), as the device has it. */
-export function caseRootX(p: NativeProgram, viewport: { readonly width: number; readonly height: number }, dpr: number): number {
+/** The measurer a program lays out with: a real face's text shaped, with the device's measurer (the engine projection's); Ahem-only text with the platform one. */
+function layoutMeasurer(input: LayoutInput): TextMeasurer {
+  if (isShapedInput(input)) return referenceMeasurer();
   const m = measurerFor(REFERENCE_PLATFORM);
   if (m.kind !== 'ok') throw new Error(`${m.code}: ${m.detail}`);
+  return m.measurer;
+}
+
+/** The root scroller's contents origin of a program at a DPR, in page device px on the x axis (rootScrollX), as the device has it. */
+export function caseRootX(p: NativeProgram, viewport: { readonly width: number; readonly height: number }, dpr: number): number {
   const input = programInput(p, viewport, dpr);
-  const out = layout(input, m.measurer);
+  const out = layout(input, layoutMeasurer(input));
   if (out.kind !== 'ok') throw new Error(`the engine refused the program at ${dpr}`);
   return programRootX(p, out.boxes, absoluteRects(out.boxes), zoomInput(input, NO_ENGINE_FAULTS).root.style.direction === 'rtl');
 }
@@ -127,8 +134,8 @@ export function backgroundPlans(p: NativeProgram, viewport: { readonly width: nu
       lastIsBottom: w.lastIsBottom,
       zoom: dpr,
       tileSize: referenceTileSize(dpr),
-      layerX: w.layerOrigin[0] + g.rootX,
-      layerY: w.layerOrigin[1],
+      layerX: w.ownLayer === null ? w.layerOrigin[0] + g.rootX : compositedLayerOrigin(box.x / LU_PER_PX, viewport.width * dpr, w.ownLayer.fromRight),
+      layerY: w.ownLayer === null ? w.layerOrigin[1] : compositedLayerOrigin(box.y / LU_PER_PX, viewport.height * dpr, w.ownLayer.fromBottom),
     };
     const plan = planBackground(paint, faults);
     // The checks refuse every background the plan does not model, so one here is a compiler fault, never an empty draw (a
@@ -153,10 +160,8 @@ export function maskPlans(p: NativeProgram, viewport: { readonly width: number; 
 
 /** The engine geometry fill-layer plans take: each box's unsnapped border box, device-px borders as LU and paddings, and the root scroll origin. */
 function engineGeometry(p: NativeProgram, viewport: { readonly width: number; readonly height: number }, dpr: number): { readonly rootX: number; readonly box: (id: string, borders: ReadonlyMap<string, readonly [number, number, number, number]>) => { readonly box: Omit<BackgroundPaint['box'], 'obscures'>; readonly b: readonly number[] } } {
-  const m = measurerFor(REFERENCE_PLATFORM);
-  if (m.kind !== 'ok') throw new Error(`${m.code}: ${m.detail}`);
   const input = programInput(p, viewport, dpr);
-  const out = layout(input, m.measurer);
+  const out = layout(input, layoutMeasurer(input));
   if (out.kind !== 'ok') throw new Error(`the engine refused the program at ${dpr}`);
   const abs = absoluteRects(out.boxes);
   const rects = new Map(out.boxes.map((r) => [r.id, r] as const));
@@ -255,6 +260,11 @@ export function gradientPoints(ctx: PaintSampleContext): SamplePoint[] {
   const borders = new Map(ctx.boxes.map((b) => [b.id, [b.border.top, b.border.right, b.border.bottom, b.border.left] as [number, number, number, number]]));
   const out: SamplePoint[] = [];
   const only = backgroundOnly(ctx.program, ctx.viewport, ctx.boxes, ctx.dpr);
+  // A fixed box's own layer is translucent over a backdrop the device composites it over as Chrome composites the layer: a point
+  // there needs that backdrop flat over its neighbourhood, no other box's edge within it.
+  const own = new Set(ctx.program.nodes.filter((n) => n.writes.some((w) => w.kind === 'background-layers' && (w as unknown as GradientWrite).ownLayer !== null)).map((n) => n.id));
+  const reach = INSET + 1.5;
+  const edgeNear = (id: string, x: number, y: number): boolean => ctx.boxes.some((b) => b.id !== id && (([b.left, b.right].some((e) => Math.abs(e - (x + 0.5)) < reach) && y + 0.5 > b.top - reach && y + 0.5 < b.bottom + reach) || ([b.top, b.bottom].some((e) => Math.abs(e - (y + 0.5)) < reach) && x + 0.5 > b.left - reach && x + 0.5 < b.right + reach)));
   for (const { id, plan } of backgroundPlans(ctx.program, ctx.viewport, ctx.dpr, borders)) {
     const rows = new Map<number, readonly number[]>();
     const row = (y: number): readonly number[] => {
@@ -264,7 +274,7 @@ export function gradientPoints(ctx: PaintSampleContext): SamplePoint[] {
       rows.set(y, r);
       return r;
     };
-    const painted = (x: number, y: number): boolean => x >= plan.left && x < plan.right && y >= plan.top && y < plan.bottom && row(y)[(x - plan.left) * 4 + 3] === 255 && backgroundPixelExact(plan, x, y) && only(id, x, y);
+    const painted = (x: number, y: number): boolean => x >= plan.left && x < plan.right && y >= plan.top && y < plan.bottom && (own.has(id) ? !edgeNear(id, x, y) : row(y)[(x - plan.left) * 4 + 3] === 255) && backgroundPixelExact(plan, x, y) && only(id, x, y);
     const [cols, rowsN] = GRID;
     for (let j = 0; j < rowsN; j++) {
       for (let i = 0; i < cols; i++) {
