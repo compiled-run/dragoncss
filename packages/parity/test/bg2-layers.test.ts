@@ -10,11 +10,13 @@ import type { CDPSession, Page } from 'playwright';
 import { describe, expect, it } from 'vitest';
 import { launchChrome, openPage } from '../src/chrome.ts';
 import { atDpr } from '../src/dpr.ts';
-import { BACKEND_OF, nativeCases } from '../src/native-host.ts';
-import { caseRootX } from '../src/paint-samples/gradient.ts';
+import { borderDevicePx, programInput } from 'dragon';
+import { BACKEND_OF, expectedEngine, nativeCases } from '../src/native-host.ts';
+import { backgroundPlans, caseRootX } from '../src/paint-samples/gradient.ts';
 
-type Layer = { readonly layerId: string; readonly parentLayerId?: string; readonly backendNodeId?: number; readonly offsetX: number; readonly offsetY: number; readonly width?: number; readonly drawsContent: boolean };
-type Prediction = { readonly id: string; readonly origin: readonly [number, number] };
+type Layer = { readonly layerId: string; readonly parentLayerId?: string; readonly backendNodeId?: number; readonly offsetX: number; readonly offsetY: number; readonly width?: number; readonly drawsContent: boolean; readonly transform?: readonly number[] };
+/** own: the write's ownLayer, so Chrome composites the box in a layer of its own at origin (compositedLayerOrigin). */
+type Prediction = { readonly id: string; readonly origin: readonly [number, number]; readonly own: boolean };
 
 /** The composited layers of the page once LayerTree has reported them; two frames make Chrome commit, and 20 s without a report fails. */
 async function layers(cdp: CDPSession, page: Page): Promise<readonly Layer[]> {
@@ -34,6 +36,15 @@ async function layers(cdp: CDPSession, page: Page): Promise<readonly Layer[]> {
   }
 }
 
+/** A layer's origin in its parent: its offset plus its transform's translation (a fixed box's layer is placed by the transform), or null for any other transform. */
+function layerOrigin(l: Layer): readonly [number, number] | null {
+  const t = l.transform;
+  if (t === undefined) return [l.offsetX, l.offsetY];
+  const identity = [1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0];
+  if (t.length !== 16 || identity.some((v, k) => t[k] !== v) || t[14] !== 0 || t[15] !== 1) return null;
+  return [l.offsetX + (t[12] as number), l.offsetY + (t[13] as number)];
+}
+
 /** The problems of a page's layers against the predictions: a gradient box in a layer of its own, or a root layer off the origin. */
 export function layerProblems(found: readonly Layer[], nodeOf: ReadonlyMap<string, number>, predictions: readonly Prediction[]): string[] {
   const problems: string[] = [];
@@ -46,9 +57,10 @@ export function layerProblems(found: readonly Layer[], nodeOf: ReadonlyMap<strin
       continue;
     }
     const own = found.find((l) => l.backendNodeId === node && l.drawsContent);
-    if (p.origin[0] === 0 && p.origin[1] === 0) {
-      if (own !== undefined) problems.push(`${p.id}: Chrome gives it a layer of its own at ${own.offsetX}, ${own.offsetY}; the compiler predicts the root layer`);
-    } else if (own === undefined || own.offsetX !== p.origin[0] || own.offsetY !== p.origin[1]) problems.push(`${p.id}: the compiler predicts a layer at ${p.origin.join(', ')}, Chrome has ${own === undefined ? 'none' : `${own.offsetX}, ${own.offsetY}`}`);
+    const at = own === undefined ? null : layerOrigin(own);
+    if (!p.own && p.origin[0] === 0 && p.origin[1] === 0) {
+      if (own !== undefined) problems.push(`${p.id}: Chrome gives it a layer of its own at ${at === null ? 'a non-translation transform' : at.join(', ')}; the compiler predicts the root layer`);
+    } else if (at === null || at[0] !== p.origin[0] || at[1] !== p.origin[1]) problems.push(`${p.id}: the compiler predicts a layer at ${p.origin.join(', ')}, Chrome has ${own === undefined ? 'none' : at === null ? 'a non-translation transform' : at.join(', ')}`);
   }
   if (root.offsetX !== 0 || root.offsetY !== 0) problems.push(`the root layer starts at ${root.offsetX}, ${root.offsetY}`);
   return problems;
@@ -59,6 +71,7 @@ describe('BG2 R4: each gradient box rasters in the layer the compiler predicts (
   it('opens every gradient case and finds no gradient box composited apart from the root layer', async () => {
     expect(cases.length).toBeGreaterThanOrEqual(10);
     const browser = await launchChrome(2);
+    const engine = expectedEngine();
     let boxes = 0;
     let overflowing = 0;
     try {
@@ -67,7 +80,16 @@ describe('BG2 R4: each gradient box rasters in the layer the compiler predicts (
         try {
           const cdp = await page.context().newCDPSession(page);
           const found = await layers(cdp, page);
-          const predictions = n.programs[BACKEND_OF.android].nodes.flatMap((node) => node.writes.filter((w) => w.kind === 'background-layers').map((w) => ({ id: node.id, origin: (w as unknown as { layerOrigin: readonly [number, number] }).layerOrigin })));
+          const program = n.programs[BACKEND_OF.android];
+          const viewport = n.case.environment.viewport;
+          const ownPlans = new Map(backgroundPlans(program, viewport, 2, borderDevicePx(engine, programInput(program, viewport, 2), engine.measurer)).map(({ id, plan }) => [id, [plan.originX, plan.originY] as const]));
+          const predictions: Prediction[] = program.nodes.flatMap((node) => node.writes.filter((w) => w.kind === 'background-layers').map((w) => {
+            const write = w as unknown as { layerOrigin: readonly [number, number]; ownLayer: unknown };
+            const own = write.ownLayer !== null;
+            const origin = own ? ownPlans.get(node.id) : write.layerOrigin;
+            if (origin === undefined) throw new Error(`${n.case.id}: ${node.id} has no background plan`);
+            return { id: node.id, origin, own };
+          }));
           const nodeOf = new Map<string, number>();
           const doc = (await cdp.send('DOM.getDocument', { depth: -1 })) as { root: { nodeId: number } };
           for (const p of predictions) {
@@ -96,15 +118,20 @@ describe('BG2 R4: each gradient box rasters in the layer the compiler predicts (
     } finally {
       await browser.close();
     }
-    console.log(`bg2-layers: ${cases.length} cases, ${boxes} gradient boxes, all in the root layer as predicted; ${overflowing} rtl cases scrolled to their origin`);
+    console.log(`bg2-layers: ${cases.length} cases, ${boxes} gradient boxes, each in the layer predicted (own layers by compositedLayerOrigin); ${overflowing} rtl cases scrolled to their origin`);
     expect(boxes).toBeGreaterThan(50);
     // The plant: the origin 0 on a case that overflows to the left must differ from Chrome's (gradient-rounded-rtl).
     expect(overflowing).toBeGreaterThan(0);
   }, 1_800_000);
   it('reports a box Chrome composites apart from a root prediction', () => {
     const found: Layer[] = [{ layerId: 'r', offsetX: 0, offsetY: 0, drawsContent: true }, { layerId: 'a', parentLayerId: 'r', backendNodeId: 7, offsetX: 10, offsetY: 4, drawsContent: true }];
-    expect(layerProblems(found, new Map([['box', 7]]), [{ id: 'box', origin: [0, 0] }])).toEqual(['box: Chrome gives it a layer of its own at 10, 4; the compiler predicts the root layer']);
-    expect(layerProblems(found, new Map([['box', 7]]), [{ id: 'box', origin: [10, 4] }])).toEqual([]);
-    expect(layerProblems(found, new Map([['other', 8]]), [{ id: 'other', origin: [0, 0] }])).toEqual([]);
+    expect(layerProblems(found, new Map([['box', 7]]), [{ id: 'box', origin: [0, 0], own: false }])).toEqual(['box: Chrome gives it a layer of its own at 10, 4; the compiler predicts the root layer']);
+    expect(layerProblems(found, new Map([['box', 7]]), [{ id: 'box', origin: [10, 4], own: false }])).toEqual([]);
+    expect(layerProblems(found, new Map([['other', 8]]), [{ id: 'other', origin: [0, 0], own: false }])).toEqual([]);
+    expect(layerProblems(found, new Map([['box', 7]]), [{ id: 'box', origin: [0, 0], own: true }])).toEqual(['box: the compiler predicts a layer at 0, 0, Chrome has 10, 4']);
+    expect(layerProblems([found[0] as Layer], new Map([['box', 7]]), [{ id: 'box', origin: [0, 0], own: true }])).toEqual(['box: the compiler predicts a layer at 0, 0, Chrome has none']);
+    const fixed: Layer[] = [found[0] as Layer, { layerId: 'f', parentLayerId: 'r', backendNodeId: 7, offsetX: 0, offsetY: 0, drawsContent: true, transform: [1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 477, 0, 1] }];
+    expect(layerProblems(fixed, new Map([['box', 7]]), [{ id: 'box', origin: [0, 477], own: true }])).toEqual([]);
+    expect(layerProblems(fixed, new Map([['box', 7]]), [{ id: 'box', origin: [0, 478], own: true }])).toEqual(['box: the compiler predicts a layer at 0, 478, Chrome has 0, 477']);
   });
 });

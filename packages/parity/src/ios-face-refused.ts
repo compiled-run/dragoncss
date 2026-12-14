@@ -11,6 +11,7 @@ export const IOS_FACE_REFUSED: ReadonlyMap<string, readonly FaceRefusal[]> = new
   ['text-font-variant-numeric', [{ code: 'DRAGON_UNSUPPORTED_VALUE', feature: 'font-family:<pinned>' }, { code: 'DRAGON_UNSUPPORTED_VALUE', feature: 'font-family:<pinned>' }]],
   ['text-break-preserved-lato', [{ code: 'DRAGON_UNSUPPORTED_VALUE', feature: 'font-family:<pinned>' }]],
   ['controls-text-font-grid', [{ code: 'DRAGON_UNSUPPORTED_VALUE', feature: 'font-family:<declared>' }, { code: 'DRAGON_UNSUPPORTED_VALUE', feature: 'font-family:<declared>' }]],
+  ['gradient-fixed-fade-scroll', [{ code: 'DRAGON_UNSUPPORTED_VALUE', feature: 'font-family:<pinned>' }]],
 ]);
 
 /** A compile's iOS errors as code and support-profile feature, in diagnostic order. */
