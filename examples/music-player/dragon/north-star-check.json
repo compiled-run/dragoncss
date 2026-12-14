@@ -7004,7 +7004,7 @@
    ]
   },
   {
-   "key": "DRAGON_UNSUPPORTED_VALUE|android|css@2514-2678|background-image on page/song-call/record: the box rasters in the composited layer of body (will-change, or a scroll container), which Dragon does not model (BG2c)",
+   "key": "DRAGON_UNSUPPORTED_VALUE|android|css@2514-2678|background-image on page/song-call/record: the box rasters in the composited layer of body (will-change, a scroll container or position: fixed), which Dragon does not model (BG2c)",
    "code": "DRAGON_UNSUPPORTED_VALUE",
    "severity": "error",
    "target": "android",
@@ -7016,14 +7016,14 @@
     "column": 3,
     "text": "radial-gradient(circle at center, #343b47 0 8%, #0b0d12 8.5% 12%, transparent 12.5%),\n\t\trepeating-radial-gradient(circle at center, #141820 0 7px, #080a0e 8px 12px)"
    },
-   "message": "background-image on page/song-call/record: the box rasters in the composited layer of body (will-change, or a scroll container), which Dragon does not model (BG2c)",
+   "message": "background-image on page/song-call/record: the box rasters in the composited layer of body (will-change, a scroll container or position: fixed), which Dragon does not model (BG2c)",
    "viaRelated": false,
    "passes": [
     "C-context"
    ]
   },
   {
-   "key": "DRAGON_UNSUPPORTED_VALUE|ios|css@2514-2678|background-image on page/song-call/record: the box rasters in the composited layer of body (will-change, or a scroll container), which Dragon does not model (BG2c)",
+   "key": "DRAGON_UNSUPPORTED_VALUE|ios|css@2514-2678|background-image on page/song-call/record: the box rasters in the composited layer of body (will-change, a scroll container or position: fixed), which Dragon does not model (BG2c)",
    "code": "DRAGON_UNSUPPORTED_VALUE",
    "severity": "error",
    "target": "ios",
@@ -7035,7 +7035,7 @@
     "column": 3,
     "text": "radial-gradient(circle at center, #343b47 0 8%, #0b0d12 8.5% 12%, transparent 12.5%),\n\t\trepeating-radial-gradient(circle at center, #141820 0 7px, #080a0e 8px 12px)"
    },
-   "message": "background-image on page/song-call/record: the box rasters in the composited layer of body (will-change, or a scroll container), which Dragon does not model (BG2c)",
+   "message": "background-image on page/song-call/record: the box rasters in the composited layer of body (will-change, a scroll container or position: fixed), which Dragon does not model (BG2c)",
    "viaRelated": false,
    "passes": [
     "C-context"
@@ -7156,7 +7156,7 @@
    ]
   },
   {
-   "key": "DRAGON_UNSUPPORTED_VALUE|android|css@3470-3603|background-image on page/song-call/record-shine: the box rasters in the composited layer of body (will-change, or a scroll container), which Dragon does not model (BG2c)",
+   "key": "DRAGON_UNSUPPORTED_VALUE|android|css@3470-3603|background-image on page/song-call/record-shine: the box rasters in the composited layer of body (will-change, a scroll container or position: fixed), which Dragon does not model (BG2c)",
    "code": "DRAGON_UNSUPPORTED_VALUE",
    "severity": "error",
    "target": "android",
@@ -7168,7 +7168,7 @@
     "column": 14,
     "text": "linear-gradient(\n\t\t110deg,\n\t\ttransparent 0 34%,\n\t\trgba(255, 255, 255, 0.2) 42%,\n\t\trgba(255, 255, 255, 0.04) 52%,\n\t\ttransparent 64%\n\t)"
    },
-   "message": "background-image on page/song-call/record-shine: the box rasters in the composited layer of body (will-change, or a scroll container), which Dragon does not model (BG2c)",
+   "message": "background-image on page/song-call/record-shine: the box rasters in the composited layer of body (will-change, a scroll container or position: fixed), which Dragon does not model (BG2c)",
    "viaRelated": false,
    "passes": [
     "C-context"
@@ -7194,7 +7194,7 @@
    ]
   },
   {
-   "key": "DRAGON_UNSUPPORTED_VALUE|ios|css@3470-3603|background-image on page/song-call/record-shine: the box rasters in the composited layer of body (will-change, or a scroll container), which Dragon does not model (BG2c)",
+   "key": "DRAGON_UNSUPPORTED_VALUE|ios|css@3470-3603|background-image on page/song-call/record-shine: the box rasters in the composited layer of body (will-change, a scroll container or position: fixed), which Dragon does not model (BG2c)",
    "code": "DRAGON_UNSUPPORTED_VALUE",
    "severity": "error",
    "target": "ios",
@@ -7206,7 +7206,7 @@
     "column": 14,
     "text": "linear-gradient(\n\t\t110deg,\n\t\ttransparent 0 34%,\n\t\trgba(255, 255, 255, 0.2) 42%,\n\t\trgba(255, 255, 255, 0.04) 52%,\n\t\ttransparent 64%\n\t)"
    },
-   "message": "background-image on page/song-call/record-shine: the box rasters in the composited layer of body (will-change, or a scroll container), which Dragon does not model (BG2c)",
+   "message": "background-image on page/song-call/record-shine: the box rasters in the composited layer of body (will-change, a scroll container or position: fixed), which Dragon does not model (BG2c)",
    "viaRelated": false,
    "passes": [
     "C-context"
@@ -7384,7 +7384,7 @@
    ]
   },
   {
-   "key": "DRAGON_UNSUPPORTED_VALUE|android|css@5017-5060|background-image on page/player-call/track: the box rasters in the composited layer of body (will-change, or a scroll container), which Dragon does not model (BG2c)",
+   "key": "DRAGON_UNSUPPORTED_VALUE|android|css@5017-5060|background-image on page/player-call/track: the box rasters in the composited layer of body (will-change, a scroll container or position: fixed), which Dragon does not model (BG2c)",
    "code": "DRAGON_UNSUPPORTED_VALUE",
    "severity": "error",
    "target": "android",
@@ -7396,14 +7396,14 @@
     "column": 14,
     "text": "linear-gradient(to right, #2f4f66, #a57c5b)"
    },
-   "message": "background-image on page/player-call/track: the box rasters in the composited layer of body (will-change, or a scroll container), which Dragon does not model (BG2c)",
+   "message": "background-image on page/player-call/track: the box rasters in the composited layer of body (will-change, a scroll container or position: fixed), which Dragon does not model (BG2c)",
    "viaRelated": false,
    "passes": [
     "C-context"
    ]
   },
   {
-   "key": "DRAGON_UNSUPPORTED_VALUE|ios|css@5017-5060|background-image on page/player-call/track: the box rasters in the composited layer of body (will-change, or a scroll container), which Dragon does not model (BG2c)",
+   "key": "DRAGON_UNSUPPORTED_VALUE|ios|css@5017-5060|background-image on page/player-call/track: the box rasters in the composited layer of body (will-change, a scroll container or position: fixed), which Dragon does not model (BG2c)",
    "code": "DRAGON_UNSUPPORTED_VALUE",
    "severity": "error",
    "target": "ios",
@@ -7415,7 +7415,7 @@
     "column": 14,
     "text": "linear-gradient(to right, #2f4f66, #a57c5b)"
    },
-   "message": "background-image on page/player-call/track: the box rasters in the composited layer of body (will-change, or a scroll container), which Dragon does not model (BG2c)",
+   "message": "background-image on page/player-call/track: the box rasters in the composited layer of body (will-change, a scroll container or position: fixed), which Dragon does not model (BG2c)",
    "viaRelated": false,
    "passes": [
     "C-context"

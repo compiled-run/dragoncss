@@ -63,25 +63,25 @@
               "dpr": 1,
               "role": "top-level",
               "extra": null,
-              "cases": 1456
+              "cases": 1458
             },
             {
               "dpr": 2,
               "role": "shared",
               "extra": null,
-              "cases": 1456
+              "cases": 1458
             },
             {
               "dpr": 3,
               "role": "shared",
               "extra": null,
-              "cases": 1456
+              "cases": 1458
             },
             {
               "dpr": 2.625,
               "role": "extra",
               "extra": "android-extra-420dpi",
-              "cases": 1456
+              "cases": 1458
             }
           ],
           "corpora": [
@@ -108,22 +108,22 @@
             {
               "corpus": "p1",
               "suite": "hit-dpr-1",
-              "cases": 1218
+              "cases": 1220
             },
             {
               "corpus": "p1",
               "suite": "hit-dpr-2",
-              "cases": 1218
+              "cases": 1220
             },
             {
               "corpus": "p1",
               "suite": "hit-dpr-3",
-              "cases": 1218
+              "cases": 1220
             },
             {
               "corpus": "p1",
               "suite": "hit-dpr-2.625",
-              "cases": 1218
+              "cases": 1220
             },
             {
               "corpus": "p1",
@@ -158,7 +158,7 @@
             {
               "corpus": "extended",
               "suite": "engine-dpr",
-              "cases": 4368
+              "cases": 4374
             },
             {
               "corpus": "extended",
@@ -168,7 +168,7 @@
             {
               "corpus": "extended",
               "suite": "snap",
-              "cases": 24146
+              "cases": 24152
             },
             {
               "corpus": "extended",
@@ -203,7 +203,7 @@
             {
               "corpus": "extended",
               "suite": "text-latin",
-              "cases": 200
+              "cases": 204
             },
             {
               "corpus": "extended",
@@ -211,8 +211,8 @@
               "cases": 400
             }
           ],
-          "caseListSha256": "d73fe314548c629e33b5c92f29fbc5935ed3e3ee7c3e619bb5d82a193f9d943b",
-          "totalCases": 683831,
+          "caseListSha256": "bbd200d71b486b87b3d181f7ee18297928eb8bdb047551d55708b0441b89afcd",
+          "totalCases": 683863,
           "run": {
             "toolchain": "Apple Swift version 6.4.2 (swiftlang-6.4.2.1.9 clang-2100.4.1.1)",
             "suites": [
@@ -254,30 +254,30 @@
               {
                 "corpus": "p1",
                 "suite": "hit-dpr-1",
-                "declared": 1218,
-                "total": 1218,
-                "pass": 1218
+                "declared": 1220,
+                "total": 1220,
+                "pass": 1220
               },
               {
                 "corpus": "p1",
                 "suite": "hit-dpr-2",
-                "declared": 1218,
-                "total": 1218,
-                "pass": 1218
+                "declared": 1220,
+                "total": 1220,
+                "pass": 1220
               },
               {
                 "corpus": "p1",
                 "suite": "hit-dpr-3",
-                "declared": 1218,
-                "total": 1218,
-                "pass": 1218
+                "declared": 1220,
+                "total": 1220,
+                "pass": 1220
               },
               {
                 "corpus": "p1",
                 "suite": "hit-dpr-2.625",
-                "declared": 1218,
-                "total": 1218,
-                "pass": 1218
+                "declared": 1220,
+                "total": 1220,
+                "pass": 1220
               },
               {
                 "corpus": "p1",
@@ -324,23 +324,23 @@
               {
                 "corpus": "extended",
                 "suite": "vectors-m2",
-                "declared": 1198,
-                "total": 1198,
-                "pass": 1198
+                "declared": 1200,
+                "total": 1200,
+                "pass": 1200
               },
               {
                 "corpus": "extended",
                 "suite": "vectors-dpr",
-                "declared": 4368,
-                "total": 4368,
-                "pass": 4368
+                "declared": 4374,
+                "total": 4374,
+                "pass": 4374
               },
               {
                 "corpus": "extended",
                 "suite": "engine-dpr",
-                "declared": 4368,
-                "total": 4368,
-                "pass": 4368
+                "declared": 4374,
+                "total": 4374,
+                "pass": 4374
               },
               {
                 "corpus": "extended",
@@ -352,9 +352,9 @@
               {
                 "corpus": "extended",
                 "suite": "snap",
-                "declared": 24146,
-                "total": 24146,
-                "pass": 24146
+                "declared": 24152,
+                "total": 24152,
+                "pass": 24152
               },
               {
                 "corpus": "extended",
@@ -401,9 +401,9 @@
               {
                 "corpus": "extended",
                 "suite": "text-latin",
-                "declared": 200,
-                "total": 200,
-                "pass": 200
+                "declared": 204,
+                "total": 204,
+                "pass": 204
               },
               {
                 "corpus": "extended",
@@ -414,8 +414,8 @@
               }
             ],
             "digests": {
-              "p1": "f3a253b3db1cd68402b4e0fc265a5b0978c1e9a4fbff97942557349037c90077",
-              "extended": "bb763653fb8e23f11f76a8da7042c71158cf0ddc62e97e2838fdc60ef5b62434"
+              "p1": "c73bf24b429a59a115701677659bba152b9bfd0ba1167702317b0bae67e1d70c",
+              "extended": "90c6aeaf79046d6349b19267fa62d216663526f8d7ceff350e5a5e5703457401"
             }
           },
           "device": null,
@@ -431,25 +431,25 @@
               "dpr": 1,
               "role": "top-level",
               "extra": null,
-              "cases": 1456
+              "cases": 1458
             },
             {
               "dpr": 2,
               "role": "shared",
               "extra": null,
-              "cases": 1456
+              "cases": 1458
             },
             {
               "dpr": 3,
               "role": "shared",
               "extra": null,
-              "cases": 1456
+              "cases": 1458
             },
             {
               "dpr": 2.625,
               "role": "extra",
               "extra": "android-extra-420dpi",
-              "cases": 1456
+              "cases": 1458
             }
           ],
           "corpora": [
@@ -476,22 +476,22 @@
             {
               "corpus": "p1",
               "suite": "hit-dpr-1",
-              "cases": 1218
+              "cases": 1220
             },
             {
               "corpus": "p1",
               "suite": "hit-dpr-2",
-              "cases": 1218
+              "cases": 1220
             },
             {
               "corpus": "p1",
               "suite": "hit-dpr-3",
-              "cases": 1218
+              "cases": 1220
             },
             {
               "corpus": "p1",
               "suite": "hit-dpr-2.625",
-              "cases": 1218
+              "cases": 1220
             },
             {
               "corpus": "p1",
@@ -526,7 +526,7 @@
             {
               "corpus": "extended",
               "suite": "engine-dpr",
-              "cases": 4368
+              "cases": 4374
             },
             {
               "corpus": "extended",
@@ -536,7 +536,7 @@
             {
               "corpus": "extended",
               "suite": "snap",
-              "cases": 24146
+              "cases": 24152
             },
             {
               "corpus": "extended",
@@ -571,7 +571,7 @@
             {
               "corpus": "extended",
               "suite": "text-latin",
-              "cases": 200
+              "cases": 204
             },
             {
               "corpus": "extended",
@@ -579,8 +579,8 @@
               "cases": 400
             }
           ],
-          "caseListSha256": "d73fe314548c629e33b5c92f29fbc5935ed3e3ee7c3e619bb5d82a193f9d943b",
-          "totalCases": 683831,
+          "caseListSha256": "bbd200d71b486b87b3d181f7ee18297928eb8bdb047551d55708b0441b89afcd",
+          "totalCases": 683863,
           "run": null,
           "device": null,
           "evidence": null
@@ -2274,22 +2274,22 @@
         {
           "dpr": 2,
           "role": "shared",
-          "cases": 1508,
-          "valid": 1457,
-          "chrome": 1457,
-          "engine": 1457,
-          "chromeCompared": 41560,
-          "engineCompared": 41848
+          "cases": 1511,
+          "valid": 1459,
+          "chrome": 1459,
+          "engine": 1459,
+          "chromeCompared": 41642,
+          "engineCompared": 41930
         },
         {
           "dpr": 3,
           "role": "shared",
-          "cases": 1508,
-          "valid": 1457,
-          "chrome": 1457,
-          "engine": 1457,
-          "chromeCompared": 41560,
-          "engineCompared": 41848
+          "cases": 1511,
+          "valid": 1459,
+          "chrome": 1459,
+          "engine": 1459,
+          "chromeCompared": 41642,
+          "engineCompared": 41930
         }
       ],
       "dumpFaults": [
@@ -2436,25 +2436,25 @@
               "dpr": 1,
               "role": "top-level",
               "extra": null,
-              "cases": 1456
+              "cases": 1458
             },
             {
               "dpr": 2,
               "role": "shared",
               "extra": null,
-              "cases": 1456
+              "cases": 1458
             },
             {
               "dpr": 3,
               "role": "shared",
               "extra": null,
-              "cases": 1456
+              "cases": 1458
             },
             {
               "dpr": 2.625,
               "role": "extra",
               "extra": "android-extra-420dpi",
-              "cases": 1456
+              "cases": 1458
             }
           ],
           "corpora": [
@@ -2481,22 +2481,22 @@
             {
               "corpus": "p1",
               "suite": "hit-dpr-1",
-              "cases": 1218
+              "cases": 1220
             },
             {
               "corpus": "p1",
               "suite": "hit-dpr-2",
-              "cases": 1218
+              "cases": 1220
             },
             {
               "corpus": "p1",
               "suite": "hit-dpr-3",
-              "cases": 1218
+              "cases": 1220
             },
             {
               "corpus": "p1",
               "suite": "hit-dpr-2.625",
-              "cases": 1218
+              "cases": 1220
             },
             {
               "corpus": "p1",
@@ -2531,7 +2531,7 @@
             {
               "corpus": "extended",
               "suite": "engine-dpr",
-              "cases": 4368
+              "cases": 4374
             },
             {
               "corpus": "extended",
@@ -2541,7 +2541,7 @@
             {
               "corpus": "extended",
               "suite": "snap",
-              "cases": 24146
+              "cases": 24152
             },
             {
               "corpus": "extended",
@@ -2576,7 +2576,7 @@
             {
               "corpus": "extended",
               "suite": "text-latin",
-              "cases": 200
+              "cases": 204
             },
             {
               "corpus": "extended",
@@ -2584,8 +2584,8 @@
               "cases": 400
             }
           ],
-          "caseListSha256": "d73fe314548c629e33b5c92f29fbc5935ed3e3ee7c3e619bb5d82a193f9d943b",
-          "totalCases": 683831,
+          "caseListSha256": "bbd200d71b486b87b3d181f7ee18297928eb8bdb047551d55708b0441b89afcd",
+          "totalCases": 683863,
           "run": {
             "toolchain": "kotlinc-jvm 2.4.20 (JRE 17.0.21+0); openjdk version \"17.0.21\" 2026-10-20",
             "suites": [
@@ -2627,30 +2627,30 @@
               {
                 "corpus": "p1",
                 "suite": "hit-dpr-1",
-                "declared": 1218,
-                "total": 1218,
-                "pass": 1218
+                "declared": 1220,
+                "total": 1220,
+                "pass": 1220
               },
               {
                 "corpus": "p1",
                 "suite": "hit-dpr-2",
-                "declared": 1218,
-                "total": 1218,
-                "pass": 1218
+                "declared": 1220,
+                "total": 1220,
+                "pass": 1220
               },
               {
                 "corpus": "p1",
                 "suite": "hit-dpr-3",
-                "declared": 1218,
-                "total": 1218,
-                "pass": 1218
+                "declared": 1220,
+                "total": 1220,
+                "pass": 1220
               },
               {
                 "corpus": "p1",
                 "suite": "hit-dpr-2.625",
-                "declared": 1218,
-                "total": 1218,
-                "pass": 1218
+                "declared": 1220,
+                "total": 1220,
+                "pass": 1220
               },
               {
                 "corpus": "p1",
@@ -2697,23 +2697,23 @@
               {
                 "corpus": "extended",
                 "suite": "vectors-m2",
-                "declared": 1198,
-                "total": 1198,
-                "pass": 1198
+                "declared": 1200,
+                "total": 1200,
+                "pass": 1200
               },
               {
                 "corpus": "extended",
                 "suite": "vectors-dpr",
-                "declared": 4368,
-                "total": 4368,
-                "pass": 4368
+                "declared": 4374,
+                "total": 4374,
+                "pass": 4374
               },
               {
                 "corpus": "extended",
                 "suite": "engine-dpr",
-                "declared": 4368,
-                "total": 4368,
-                "pass": 4368
+                "declared": 4374,
+                "total": 4374,
+                "pass": 4374
               },
               {
                 "corpus": "extended",
@@ -2725,9 +2725,9 @@
               {
                 "corpus": "extended",
                 "suite": "snap",
-                "declared": 24146,
-                "total": 24146,
-                "pass": 24146
+                "declared": 24152,
+                "total": 24152,
+                "pass": 24152
               },
               {
                 "corpus": "extended",
@@ -2774,9 +2774,9 @@
               {
                 "corpus": "extended",
                 "suite": "text-latin",
-                "declared": 200,
-                "total": 200,
-                "pass": 200
+                "declared": 204,
+                "total": 204,
+                "pass": 204
               },
               {
                 "corpus": "extended",
@@ -2787,8 +2787,8 @@
               }
             ],
             "digests": {
-              "p1": "f3a253b3db1cd68402b4e0fc265a5b0978c1e9a4fbff97942557349037c90077",
-              "extended": "bb763653fb8e23f11f76a8da7042c71158cf0ddc62e97e2838fdc60ef5b62434"
+              "p1": "c73bf24b429a59a115701677659bba152b9bfd0ba1167702317b0bae67e1d70c",
+              "extended": "90c6aeaf79046d6349b19267fa62d216663526f8d7ceff350e5a5e5703457401"
             }
           },
           "device": null,
@@ -2804,25 +2804,25 @@
               "dpr": 1,
               "role": "top-level",
               "extra": null,
-              "cases": 1456
+              "cases": 1458
             },
             {
               "dpr": 2,
               "role": "shared",
               "extra": null,
-              "cases": 1456
+              "cases": 1458
             },
             {
               "dpr": 3,
               "role": "shared",
               "extra": null,
-              "cases": 1456
+              "cases": 1458
             },
             {
               "dpr": 2.625,
               "role": "extra",
               "extra": "android-extra-420dpi",
-              "cases": 1456
+              "cases": 1458
             }
           ],
           "corpora": [
@@ -2849,22 +2849,22 @@
             {
               "corpus": "p1",
               "suite": "hit-dpr-1",
-              "cases": 1218
+              "cases": 1220
             },
             {
               "corpus": "p1",
               "suite": "hit-dpr-2",
-              "cases": 1218
+              "cases": 1220
             },
             {
               "corpus": "p1",
               "suite": "hit-dpr-3",
-              "cases": 1218
+              "cases": 1220
             },
             {
               "corpus": "p1",
               "suite": "hit-dpr-2.625",
-              "cases": 1218
+              "cases": 1220
             },
             {
               "corpus": "p1",
@@ -2899,7 +2899,7 @@
             {
               "corpus": "extended",
               "suite": "engine-dpr",
-              "cases": 4368
+              "cases": 4374
             },
             {
               "corpus": "extended",
@@ -2909,7 +2909,7 @@
             {
               "corpus": "extended",
               "suite": "snap",
-              "cases": 24146
+              "cases": 24152
             },
             {
               "corpus": "extended",
@@ -2944,7 +2944,7 @@
             {
               "corpus": "extended",
               "suite": "text-latin",
-              "cases": 200
+              "cases": 204
             },
             {
               "corpus": "extended",
@@ -2952,8 +2952,8 @@
               "cases": 400
             }
           ],
-          "caseListSha256": "d73fe314548c629e33b5c92f29fbc5935ed3e3ee7c3e619bb5d82a193f9d943b",
-          "totalCases": 683831,
+          "caseListSha256": "bbd200d71b486b87b3d181f7ee18297928eb8bdb047551d55708b0441b89afcd",
+          "totalCases": 683863,
           "run": null,
           "device": null,
           "evidence": null
@@ -5149,32 +5149,32 @@
         {
           "dpr": 2,
           "role": "shared",
-          "cases": 1508,
-          "valid": 1457,
-          "chrome": 1457,
-          "engine": 1457,
-          "chromeCompared": 41560,
-          "engineCompared": 41848
+          "cases": 1511,
+          "valid": 1459,
+          "chrome": 1459,
+          "engine": 1459,
+          "chromeCompared": 41642,
+          "engineCompared": 41930
         },
         {
           "dpr": 3,
           "role": "shared",
-          "cases": 1508,
-          "valid": 1457,
-          "chrome": 1457,
-          "engine": 1457,
-          "chromeCompared": 41560,
-          "engineCompared": 41848
+          "cases": 1511,
+          "valid": 1459,
+          "chrome": 1459,
+          "engine": 1459,
+          "chromeCompared": 41642,
+          "engineCompared": 41930
         },
         {
           "dpr": 2.625,
           "role": "extra",
-          "cases": 1508,
-          "valid": 1457,
-          "chrome": 1457,
-          "engine": 1457,
-          "chromeCompared": 41560,
-          "engineCompared": 41848
+          "cases": 1511,
+          "valid": 1459,
+          "chrome": 1459,
+          "engine": 1459,
+          "chromeCompared": 41642,
+          "engineCompared": 41930
         }
       ],
       "dumpFaults": [
