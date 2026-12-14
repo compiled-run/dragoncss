@@ -1627,6 +1627,15 @@ open class DragonGroup(ctx: Context) : ViewGroup(ctx) {
   }
   override fun drawChild(canvas: Canvas, child: View, drawingTime: Long): Boolean {
     if (DragonGroups.backdropSkip.contains(child)) return false
+    if (child is DragonClipView && !canvas.isHardwareAccelerated && (child.scrollX != 0 || child.scrollY != 0) && child.visibility == View.VISIBLE && child.alpha == 1f && child.matrix.isIdentity) {
+      // A software draw applies clipBounds without the scroll offset (View.draw: "clip bounds ignore scroll"), hiding what scrolled in.
+      val s = canvas.save()
+      canvas.translate((child.left - child.scrollX).toFloat(), (child.top - child.scrollY).toFloat())
+      canvas.clipRect(child.scrollX, child.scrollY, child.scrollX + child.width, child.scrollY + child.height)
+      child.draw(canvas)
+      canvas.restoreToCount(s)
+      return false
+    }
     return super.drawChild(canvas, child, drawingTime)
   }
   override fun onMeasure(widthMeasureSpec: Int, heightMeasureSpec: Int) {
