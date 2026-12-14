@@ -110,7 +110,7 @@ export const PLANT_CASES: { readonly [P in PaintPlant]: readonly string[] } = {
   // gradient-linear's gradient points (rule gradient:<id>) see a 1 device px shift of every raster.
   'gradient-offset-1': ['gradient-linear'],
   // gradient-fixed-fade's fixed boxes raster translucent stacks, whose alpha an unpremultiplied upload misreads.
-  'gradient-unpremultiplied-upload': ['gradient-fixed-fade'],
+  'gradient-unpremultiplied-upload': ['gradient-fixed-fade', 'gradient-fixed-fade-scroll'],
   'image-offset-1': ['replaced-block', 'replaced-fit'],
   // BG2-u: bg-image-web's tile edges (rule edge:<id>:tile-*) move with the tiles, shifted 2 device px (past GATE_DEVICE_PX; the name is the registry's).
   'bg-image-offset-1': ['bg-image-web'],
