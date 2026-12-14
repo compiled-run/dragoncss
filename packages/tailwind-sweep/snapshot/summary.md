@@ -4,11 +4,11 @@
 
 | target | supported | refused | invalid | mismatch | not applicable on native |
 |---|---:|---:|---:|---:|---:|
-| web | 6564 (28.2%) | 16717 (71.8%) | 4 | 1 | 0 |
-| ios | 6498 (27.9%) | 16159 (69.4%) | 4 | 1 | 624 |
-| android | 6498 (27.9%) | 16159 (69.4%) | 4 | 1 | 624 |
+| web | 6850 (29.4%) | 16431 (70.6%) | 4 | 1 | 0 |
+| ios | 6784 (29.1%) | 15873 (68.2%) | 4 | 1 | 624 |
+| android | 6784 (29.1%) | 15873 (68.2%) | 4 | 1 | 624 |
 
-As published (before the shell pre-pass), the sheet compiles for web 6532, ios 7088 and android 7088 of 23286 utilities.
+As published (before the shell pre-pass), the sheet compiles for web 6818, ios 7374 and android 7374 of 23286 utilities.
 
 ## By category (supported / refused / invalid / mismatch / not applicable on native)
 
@@ -19,7 +19,7 @@ As published (before the shell pre-pass), the sheet compiles for web 6532, ios 7
 | spacing | 1308 | 1308 / 0 / 0 / 0 / 0 | 1308 / 0 / 0 / 0 / 0 | 1308 / 0 / 0 / 0 / 0 |
 | sizing | 1015 | 936 / 79 / 0 / 0 / 0 | 936 / 79 / 0 / 0 / 0 | 936 / 79 / 0 / 0 / 0 |
 | typography | 261 | 235 / 26 / 0 / 0 / 0 | 235 / 24 / 0 / 0 / 2 | 235 / 24 / 0 / 0 / 2 |
-| colours | 14842 | 1261 / 13581 / 0 / 0 / 0 | 1261 / 12999 / 0 / 0 / 582 | 1261 / 12999 / 0 / 0 / 582 |
+| colours | 14842 | 1547 / 13295 / 0 / 0 / 0 | 1547 / 12713 / 0 / 0 / 582 | 1547 / 12713 / 0 / 0 / 582 |
 | backgrounds | 151 | 51 / 100 / 0 / 0 / 0 | 51 / 100 / 0 / 0 / 0 | 51 / 100 / 0 / 0 / 0 |
 | borders | 250 | 241 / 9 / 0 / 0 / 0 | 241 / 9 / 0 / 0 / 0 | 241 / 9 / 0 / 0 / 0 |
 | effects | 1178 | 68 / 1109 / 1 / 0 / 0 | 68 / 1109 / 1 / 0 / 0 | 68 / 1109 / 1 / 0 / 0 |
@@ -40,9 +40,9 @@ As published (before the shell pre-pass), the sheet compiles for web 6532, ios 7
 | `value background-image: conic-gradient(var(--tw-gradient-stops)) substitutes to "conic` | 937 | 937 | 937 | 4 |
 | `value color-mix()` | 870 | 870 | 870 | 3 |
 | `profile border-right-color:<oklch()>` | 858 | 858 | 858 | 3 |
-| `value oklch()` | 858 | 858 | 858 | 3 |
 | `property scrollbar-color` | 582 | 0 | 0 | 2 |
 | `profile border-bottom-color:<oklch()>` | 572 | 572 | 572 | 2 |
+| `value oklch()` | 572 | 572 | 572 | 2 |
 | `value calc()` | 521 | 521 | 521 | 17 |
 | `value box-shadow: var(--tw-inset-shadow), var(--tw-inset-ring-shadow), var(--tw-ring-o` | 298 | 298 | 298 | 2 |
 | `value filter: blur(40px) on <div> u is unsupported: Dragon draws only lists of the col` | 292 | 292 | 292 | 2 |
