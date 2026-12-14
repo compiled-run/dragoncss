@@ -1,0 +1,25 @@
+{
+  "case": "gradient-fixed-fade-scroll",
+  "chrome": "145.0.7632.6",
+  "version": "dragon.hit-capture/2",
+  "viewport": {
+    "width": 400,
+    "height": 300
+  },
+  "direction": "ltr",
+  "points": 1775,
+  "gridSha256": "4dff39bcde212c20e27112cd82be8b3b4a9984d609efd6b10287c961a002abc0",
+  "ids": [
+    "a1",
+    "a2",
+    "a3",
+    "a4",
+    "a5",
+    "a6",
+    "a7",
+    "a8",
+    "a9",
+    "fade"
+  ],
+  "runs": [[0,135],[1,163],[2,163],[3,163],[4,163],[5,165],[6,163],[7,163],[8,155],[9,342]]
+}

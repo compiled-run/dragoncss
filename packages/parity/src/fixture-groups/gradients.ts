@@ -30,6 +30,8 @@ export const GRADIENTS: readonly FixtureSpec[] = [
   layout('gradient-oklab-stops'),
   // Translucent gradients on fixed boxes, which Chrome composites in layers of their own from the box's rounded corner.
   both('gradient-fixed-fade'),
+  // The same fade fixed over a scroller of Ahem rows: the own-layer composite after a scroll.
+  layout('gradient-fixed-fade-scroll', ['ltr']),
   reject('reject-gradient-hint', 'DRAGON_UNSUPPORTED_VALUE', '30%', 'background: "30%" is unsupported: colour hints'),
   reject('reject-gradient-fixed', 'DRAGON_UNSUPPORTED_VALUE', 'fixed', 'background: "fixed" is unsupported: background-attachment: fixed'),
   reject('reject-gradient-root', 'DRAGON_UNSUPPORTED_VALUE', 'linear-gradient(#fff, #ccc)', 'background-image on '),
