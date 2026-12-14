@@ -109,13 +109,23 @@ public final class JsObjectMap<K, V> {
 public final class JsStringMap<V> {
   var keys: [JsString] = []
   var values: [V] = []
-  var index: [JsString: Int] = [:]
+  // Up to 8 keys are compared in order: a hash table per small map was 11 of 15 samples of building a plan's trees on iOS.
+  var index: [JsString: Int]? = nil
   public init() {}
   public init(_ entries: [(JsString, V)]) { for (k, v) in entries { set(k, v) } }
-  public func get(_ k: JsString) -> V? { if let i = index[k] { return values[i] }; return nil }
-  public func has(_ k: JsString) -> Bool { index[k] != nil }
+  @inline(__always) func at(_ k: JsString) -> Int? {
+    if let index { return index[k] }
+    for i in keys.indices where keys[i] == k { return i }
+    return nil
+  }
+  public func get(_ k: JsString) -> V? { if let i = at(k) { return values[i] }; return nil }
+  public func has(_ k: JsString) -> Bool { at(k) != nil }
   @discardableResult public func set(_ k: JsString, _ v: V) -> JsStringMap<V> {
-    if let i = index[k] { values[i] = v } else { index[k] = keys.count; keys.append(k); values.append(v) }
+    if let i = at(k) { values[i] = v; return self }
+    keys.append(k)
+    values.append(v)
+    if index != nil { index![k] = keys.count - 1 }
+    else if keys.count > 8 { index = Dictionary(uniqueKeysWithValues: keys.enumerated().map { ($1, $0) }) }
     return self
   }
   public var entries: [(JsString, V)] { Array(zip(keys, values)) }
