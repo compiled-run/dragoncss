@@ -1,0 +1,144 @@
+{
+ "platform": "darwin-arm64",
+ "devicePixelRatio": 3,
+ "input": [
+  {
+   "id": "html",
+   "parent": null,
+   "x": 0,
+   "y": 0,
+   "width": 76800,
+   "height": 12288
+  },
+  {
+   "id": "body",
+   "parent": "html",
+   "x": 0,
+   "y": 0,
+   "width": 76800,
+   "height": 12288
+  },
+  {
+   "id": "stage",
+   "parent": "body",
+   "x": 0,
+   "y": 0,
+   "width": 76800,
+   "height": 12288
+  },
+  {
+   "id": "ring",
+   "parent": "stage",
+   "x": 65280,
+   "y": 3072,
+   "width": 8448,
+   "height": 6144
+  },
+  {
+   "id": "palette",
+   "parent": "stage",
+   "x": 51456,
+   "y": 3072,
+   "width": 8448,
+   "height": 6144
+  },
+  {
+   "id": "half",
+   "parent": "stage",
+   "x": 37632,
+   "y": 3072,
+   "width": 8448,
+   "height": 6144
+  },
+  {
+   "id": "srgb",
+   "parent": "stage",
+   "x": 23808,
+   "y": 3072,
+   "width": 8448,
+   "height": 6144
+  },
+  {
+   "id": "lab",
+   "parent": "stage",
+   "x": 9984,
+   "y": 3072,
+   "width": 8448,
+   "height": 6144
+  }
+ ],
+ "output": [
+  {
+   "id": "html",
+   "left": 0,
+   "top": 0,
+   "right": 1200,
+   "bottom": 192,
+   "width": 1200,
+   "height": 192
+  },
+  {
+   "id": "body",
+   "left": 0,
+   "top": 0,
+   "right": 1200,
+   "bottom": 192,
+   "width": 1200,
+   "height": 192
+  },
+  {
+   "id": "stage",
+   "left": 0,
+   "top": 0,
+   "right": 1200,
+   "bottom": 192,
+   "width": 1200,
+   "height": 192
+  },
+  {
+   "id": "ring",
+   "left": 1020,
+   "top": 48,
+   "right": 1152,
+   "bottom": 144,
+   "width": 132,
+   "height": 96
+  },
+  {
+   "id": "palette",
+   "left": 804,
+   "top": 48,
+   "right": 936,
+   "bottom": 144,
+   "width": 132,
+   "height": 96
+  },
+  {
+   "id": "half",
+   "left": 588,
+   "top": 48,
+   "right": 720,
+   "bottom": 144,
+   "width": 132,
+   "height": 96
+  },
+  {
+   "id": "srgb",
+   "left": 372,
+   "top": 48,
+   "right": 504,
+   "bottom": 144,
+   "width": 132,
+   "height": 96
+  },
+  {
+   "id": "lab",
+   "left": 156,
+   "top": 48,
+   "right": 288,
+   "bottom": 144,
+   "width": 132,
+   "height": 96
+  }
+ ]
+}

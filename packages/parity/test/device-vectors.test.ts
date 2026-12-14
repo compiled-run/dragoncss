@@ -6,7 +6,7 @@ import type { DeviceSuiteResult } from '../src/device-vectors.ts';
 import { judgeDeviceVectors, suiteSecondsLine } from '../src/device-vectors.ts';
 import type { HostRun } from '../src/lanes.ts';
 import type { TargetConfig } from '../src/targets.ts';
-import { declaredSuites, extendedManifest, nativeTargets, p1Manifest } from '../src/targets.ts';
+import { declaredSuites, EXPECTED_UNLOWERED_VECTOR_CASES, extendedManifest, nativeTargets, p1Manifest, unloweredProblems, unloweredVectorCaseIds } from '../src/targets.ts';
 
 const targets = nativeTargets();
 
@@ -21,6 +21,15 @@ describe.each(['ios', 'android'] as const)('the %s device vectors verdict', (nam
   it('the device lane declares the host lane suites', () => {
     const h = t.lanes.find((l) => l.lane === 'layout-vectors-host');
     expect(h === undefined ? null : declaredSuites(h)).toEqual(declared);
+  });
+  it('fails when a plain case loses its engine lowering without being in EXPECTED_UNLOWERED_VECTOR_CASES, so the declared count cannot shrink silently', () => {
+    expect(unloweredVectorCaseIds()).toEqual(EXPECTED_UNLOWERED_VECTOR_CASES);
+    const dropped = judgeDeviceVectors(t, whole, digests, host, [...EXPECTED_UNLOWERED_VECTOR_CASES, 'flex-order']);
+    expect(dropped.state).toBe('fail');
+    expect(dropped.reason).toContain('flex-order has no engine lowering and is not in EXPECTED_UNLOWERED_VECTOR_CASES');
+    const stale = judgeDeviceVectors(t, whole, digests, host, ['casc-all-rtl']);
+    expect(stale.reason).toContain('unicode-bidi-blocks-rtl is in EXPECTED_UNLOWERED_VECTOR_CASES but has an engine lowering');
+    expect(unloweredProblems(['a', 'b'], ['a'])).toEqual(['b has no engine lowering and is not in EXPECTED_UNLOWERED_VECTOR_CASES']);
   });
   it('passes with every suite whole and the host run equal', () => {
     expect(judgeDeviceVectors(t, whole, digests, host)).toMatchObject({ state: 'pass', reason: null });

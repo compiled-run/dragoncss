@@ -1,7 +1,7 @@
 // Declared values: the CssValue model, token-to-value conversion, and the support-profile feature key of a value.
 import { generate } from 'css-tree';
 import type { CssNode } from 'css-tree';
-import type { ColorSyntax, Rgba8 } from './color.ts';
+import type { ColorParse, ColorSyntax, Rgba8 } from './color.ts';
 import { parseColorValue } from './color.ts';
 import type { ColorModel } from './color-space.ts';
 import { asciiLower, decodeName, serializeString } from './escapes.ts';
@@ -114,6 +114,11 @@ export function tokenValue(node: CssNode, property: string): CssValue | string {
   }
   const c = parseColorValue(node);
   if (!c.ok) return c.reason;
+  return colorCssValue(c);
+}
+
+/** A parsed <color> as a CssValue: a keyword, or the colour with Chrome's serialization and how Chrome interpolates it. */
+export function colorCssValue(c: Extract<ColorParse, { ok: true }>): CssValue {
   if (c.kind === 'keyword') return { kind: 'keyword', value: c.keyword };
   return { kind: 'color', value: c.value, syntax: c.syntax, ...(c.css === undefined ? {} : { css: c.css }), ...(c.web === undefined ? {} : { web: c.web }), ...(c.oklab === undefined ? {} : { oklab: c.oklab }), ...(c.fractional === undefined ? {} : { fractional: c.fractional }), ...(c.model === undefined ? {} : { model: c.model }), ...(c.wide === undefined ? {} : { wide: c.wide }) };
 }

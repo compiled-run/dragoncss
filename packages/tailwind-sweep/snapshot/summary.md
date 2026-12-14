@@ -4,11 +4,11 @@
 
 | target | supported | refused | invalid | mismatch | not applicable on native |
 |---|---:|---:|---:|---:|---:|
-| web | 8619 (37.0%) | 14662 (63.0%) | 4 | 1 | 0 |
-| ios | 8553 (36.7%) | 14104 (60.6%) | 4 | 1 | 624 |
-| android | 8553 (36.7%) | 14104 (60.6%) | 4 | 1 | 624 |
+| web | 8905 (38.2%) | 14376 (61.7%) | 4 | 1 | 0 |
+| ios | 8839 (38.0%) | 13818 (59.3%) | 4 | 1 | 624 |
+| android | 8839 (38.0%) | 13818 (59.3%) | 4 | 1 | 624 |
 
-As published (before the shell pre-pass), the sheet compiles for web 8587, ios 9143 and android 9143 of 23286 utilities.
+As published (before the shell pre-pass), the sheet compiles for web 8873, ios 9429 and android 9429 of 23286 utilities.
 
 ## By category (supported / refused / invalid / mismatch / not applicable on native)
 
@@ -19,7 +19,7 @@ As published (before the shell pre-pass), the sheet compiles for web 8587, ios 9
 | spacing | 1308 | 1308 / 0 / 0 / 0 / 0 | 1308 / 0 / 0 / 0 / 0 | 1308 / 0 / 0 / 0 / 0 |
 | sizing | 1015 | 936 / 79 / 0 / 0 / 0 | 936 / 79 / 0 / 0 / 0 | 936 / 79 / 0 / 0 / 0 |
 | typography | 261 | 235 / 26 / 0 / 0 / 0 | 235 / 24 / 0 / 0 / 2 | 235 / 24 / 0 / 0 / 2 |
-| colours | 14842 | 3277 / 11565 / 0 / 0 / 0 | 3277 / 10983 / 0 / 0 / 582 | 3277 / 10983 / 0 / 0 / 582 |
+| colours | 14842 | 3563 / 11279 / 0 / 0 / 0 | 3563 / 10697 / 0 / 0 / 582 | 3563 / 10697 / 0 / 0 / 582 |
 | backgrounds | 151 | 83 / 68 / 0 / 0 / 0 | 83 / 68 / 0 / 0 / 0 | 83 / 68 / 0 / 0 / 0 |
 | borders | 250 | 241 / 9 / 0 / 0 / 0 | 241 / 9 / 0 / 0 / 0 | 241 / 9 / 0 / 0 / 0 |
 | effects | 1178 | 75 / 1102 / 1 / 0 / 0 | 75 / 1102 / 1 / 0 / 0 | 75 / 1102 / 1 / 0 / 0 |
@@ -48,7 +48,6 @@ As published (before the shell pre-pass), the sheet compiles for web 8587, ios 9
 | `profile fill:<oklch()>` | 286 | 286 | 286 | 1 |
 | `profile stroke:<oklch()>` | 286 | 286 | 286 | 1 |
 | `profile text-decoration-color:<oklch()>` | 286 | 286 | 286 | 1 |
-| `value oklch()` | 286 | 286 | 286 | 1 |
 | `profile scroll-margin-top:<calc()>` | 260 | 260 | 260 | 8 |
 | `profile scroll-margin-right:<calc()>` | 195 | 195 | 195 | 6 |
 | `profile scroll-margin-bottom:<calc()>` | 130 | 130 | 130 | 4 |
@@ -75,3 +74,4 @@ As published (before the shell pre-pass), the sheet compiles for web 8587, ios 9
 | `profile -webkit-border-horizontal-spacing:<length-rem>` | 2 | 2 | 2 | 2 |
 | `profile align-content:baseline` | 2 | 2 | 2 | 2 |
 | `profile grid-row-start:auto` | 2 | 2 | 2 | 2 |
+| `profile height:100lvw` | 2 | 2 | 2 | 2 |

@@ -1,7 +1,7 @@
 {
  "schema": "dragon.native-style-export/1",
  "units": "device px; frames relative to the parent box",
- "compiler": "a929a4b886b7f583eaa1516beea7bf0f68e2a7ab3754c21e232a631b0b712f62",
+ "compiler": "f2892561d8d08322c9f5738670f466d9927329a241dac24783532f81b4e98f37",
  "component": "Toggle",
  "source": "packages/parity/fixtures/ms-toggle",
  "warnings": [],
