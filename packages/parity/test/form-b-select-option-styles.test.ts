@@ -48,6 +48,11 @@ describe("an option's box-sizing", () => {
     expect(errors(page('option { margin: 10px 20px; padding: 12px 30px; border: 4px solid #f00; }')).filter((m) => m.includes('<option>'))).toEqual([]);
   });
 
+  it("compiles an option's outline, as Tailwind's preflight sets its colour, which changes no pixel (option-box.test.ts)", () => {
+    expect(errors(page('*, ::after, ::before { outline-color: rgb(51 102 204 / 50%); }')).filter((m) => m.includes('<option>'))).toEqual([]);
+    expect(errors(page('option { outline: 4px solid #f00; outline-offset: 2px; }')).filter((m) => m.includes('<option>'))).toEqual([]);
+  });
+
   it('keeps every other option style refused', () => {
     expect(errors(page('option { color: #c00; }'))).toContainEqual(expect.stringMatching(/^color on <option> o1 is not supported/));
   });
