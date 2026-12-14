@@ -218,7 +218,7 @@ describe('the gradient-unpremultiplied-upload plant is live on the fixed boxes, 
     expect(PLANT_CASES['gradient-unpremultiplied-upload']).toEqual(['gradient-fixed-fade']);
     expect(translucencyRefusal([layer('linear-gradient(red, transparent)')], { r: 0, g: 0, b: 0, alpha: 0 }, { r: 255, g: 0, b: 0, alpha: 255 }, { borders: [0, 0, 0, 0], padding: [0, 0, 0, 0], obscures: [false, false, false, false] })).not.toBeNull();
   });
-  it('rasters alpha strictly between 0 and 255 on gradient-fixed-fade at every DPR, and only 0 or 255 on every other gradient case', () => {
+  it('rasters alpha strictly between 0 and 255 on the fixed fades (gradient-fixed-fade, gradient-fixed-fade-scroll) at every DPR, and only 0 or 255 on every other gradient case', () => {
     // CGImage premultipliedLast vs an unpremultiplied upload, and copyPixelsFromBuffer vs setPixels, read a pixel differently only
     // when its alpha is strictly between 0 and 255: an unpremultiplied reading of (r, g, b, a) composites r * a / 255.
     const engine = expectedEngine();
@@ -236,14 +236,14 @@ describe('the gradient-unpremultiplied-upload plant is live on the fixed boxes, 
               const a = row[k] as number;
               if (a === 0 || a === 255) continue;
               const at = `${n.case.id}@${dpr}`;
-              if (n.spec.id === 'gradient-fixed-fade') partialOn.set(at, (partialOn.get(at) ?? 0) + 1);
+              if (n.spec.id === 'gradient-fixed-fade' || n.spec.id === 'gradient-fixed-fade-scroll') partialOn.set(at, (partialOn.get(at) ?? 0) + 1);
               else if (elsewhere.length < 5) elsewhere.push(`${at} ${id} (${plan.left + (k - 3) / 4},${y}) alpha ${a}`);
             }
           }
         }
       }
     }
-    expect([...partialOn.keys()].sort()).toEqual(DPRS.flatMap((d) => [`gradient-fixed-fade-rtl@${d}`, `gradient-fixed-fade@${d}`]).sort());
+    expect([...partialOn.keys()].sort()).toEqual(DPRS.flatMap((d) => [`gradient-fixed-fade-rtl@${d}`, `gradient-fixed-fade-scroll@${d}`, `gradient-fixed-fade@${d}`]).sort());
     expect(elsewhere).toEqual([]);
   }, 600_000);
 });

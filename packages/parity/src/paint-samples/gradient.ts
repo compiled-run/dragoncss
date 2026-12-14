@@ -9,12 +9,13 @@
 // inside each masked box that holds no text, with rule gradient:<box>:mask, each two device px clear of every box edge and rounded
 // corner. Chrome's pixel there is the box's paint times the raster's alpha byte over the canvas, which the native mask keeps exactly
 // over a canvas whose every channel is 0 or 255 (dragon analysis/mask.ts; packages/parity/test/mask-gradient.test.ts).
-import type { BackgroundLayer, BackgroundPaint, BackgroundPlan, GradientFaults, GradientImage, LayoutBox, LayoutRect } from '@dragon/layout';
+import type { BackgroundLayer, BackgroundPaint, BackgroundPlan, GradientFaults, GradientImage, LayoutBox, LayoutInput, LayoutRect, TextMeasurer } from '@dragon/layout';
 import { absoluteRects, backgroundPixelExact, compositedLayerOrigin, LU_PER_PX, backgroundRow, fromCssPx, layout, measurerFor, NO_ENGINE_FAULTS, NO_GRADIENT_FAULTS, planBackground, referenceTileSize, resolveBorder, resolvePadding, snapEdges, zoomInput } from '@dragon/layout';
 import type { NativeProgram } from 'dragon';
 import { programInput } from 'dragon';
 import { REFERENCE_PLATFORM } from '../platform.ts';
 import { referenceMeasurer } from '../expected-engine.ts';
+import { isShapedInput } from '../text-latin-run.ts';
 import { glyphLines } from '../glyph-lines.ts';
 import type { GlyphBox, SampleBox, SamplePoint } from '../samples.ts';
 import { glyphSpanAt, SAMPLE_INSET_DEVICE_PX } from '../samples.ts';
@@ -97,12 +98,18 @@ function programRootX(p: NativeProgram, boxes: readonly LayoutRect[], abs: Reado
   return Math.ceil(rootScrollX(boxes, abs, (id) => clipping.has(id), rtl) / LU_PER_PX) + 0;
 }
 
-/** The root scroller's contents origin of a program at a DPR, in page device px on the x axis (rootScrollX), as the device has it. */
-export function caseRootX(p: NativeProgram, viewport: { readonly width: number; readonly height: number }, dpr: number): number {
+/** The measurer a program lays out with: a real face's text shaped, with the device's measurer (the engine projection's); Ahem-only text with the platform one. */
+function layoutMeasurer(input: LayoutInput): TextMeasurer {
+  if (isShapedInput(input)) return referenceMeasurer();
   const m = measurerFor(REFERENCE_PLATFORM);
   if (m.kind !== 'ok') throw new Error(`${m.code}: ${m.detail}`);
+  return m.measurer;
+}
+
+/** The root scroller's contents origin of a program at a DPR, in page device px on the x axis (rootScrollX), as the device has it. */
+export function caseRootX(p: NativeProgram, viewport: { readonly width: number; readonly height: number }, dpr: number): number {
   const input = programInput(p, viewport, dpr);
-  const out = layout(input, m.measurer);
+  const out = layout(input, layoutMeasurer(input));
   if (out.kind !== 'ok') throw new Error(`the engine refused the program at ${dpr}`);
   return programRootX(p, out.boxes, absoluteRects(out.boxes), zoomInput(input, NO_ENGINE_FAULTS).root.style.direction === 'rtl');
 }
@@ -153,10 +160,8 @@ export function maskPlans(p: NativeProgram, viewport: { readonly width: number; 
 
 /** The engine geometry fill-layer plans take: each box's unsnapped border box, device-px borders as LU and paddings, and the root scroll origin. */
 function engineGeometry(p: NativeProgram, viewport: { readonly width: number; readonly height: number }, dpr: number): { readonly rootX: number; readonly box: (id: string, borders: ReadonlyMap<string, readonly [number, number, number, number]>) => { readonly box: Omit<BackgroundPaint['box'], 'obscures'>; readonly b: readonly number[] } } {
-  const m = measurerFor(REFERENCE_PLATFORM);
-  if (m.kind !== 'ok') throw new Error(`${m.code}: ${m.detail}`);
   const input = programInput(p, viewport, dpr);
-  const out = layout(input, m.measurer);
+  const out = layout(input, layoutMeasurer(input));
   if (out.kind !== 'ok') throw new Error(`the engine refused the program at ${dpr}`);
   const abs = absoluteRects(out.boxes);
   const rects = new Map(out.boxes.map((r) => [r.id, r] as const));
