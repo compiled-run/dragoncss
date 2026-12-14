@@ -1444,6 +1444,7 @@
     "controls-text-font-column-flex": "shaped text (text-latin-run.ts isShapedInput): the hit lane runs the plain cases until TXT1a-2 proves real-face hit points",
     "controls-text-font-grid": "shaped text (text-latin-run.ts isShapedInput): the hit lane runs the plain cases until TXT1a-2 proves real-face hit points",
     "gradient-fixed-fade-scroll": "shaped text (text-latin-run.ts isShapedInput): the hit lane runs the plain cases until TXT1a-2 proves real-face hit points",
+    "gradient-fixed-fade-scroll-nofade": "shaped text (text-latin-run.ts isShapedInput): the hit lane runs the plain cases until TXT1a-2 proves real-face hit points",
     "text-line-break-ahem": "e1 is an inline box, which the hit table does not model yet (INL1a; no Chrome hit capture)",
     "text-line-break-ahem-rtl": "e1 is an inline box, which the hit table does not model yet (INL1a; no Chrome hit capture)",
     "text-line-break-webkit-ahem": "e1 is an inline box, which the hit table does not model yet (INL1a; no Chrome hit capture)",
