@@ -1,7 +1,8 @@
 #!/bin/zsh
 # Probe (not for landing), #942: scroll frame time of gradient-fixed-fade-scroll with and without the fade on the reference host.
 # usage: zsh scripts/probe/fade-timing.sh [rounds=3] [port=5590]   (run from the repository root; needs ANDROID_HOME and Java 21)
-# Per variant and round: show the case, reset gfxinfo, swipe the scroller up and down for 12 s, then read framestats. Prints per-frame
+# Per variant and round: show the case, reset gfxinfo, swipe the scroller up and down for 12 s, reading framestats (its last 120
+# frames) after each swipe pair; frames are de-duplicated by IntendedVsync. Prints per-frame
 # UI-thread ms (SYNC_QUEUED - HANDLE_INPUT_START: input, the pre-draw composite, layout and draw recording) and total frame ms
 # (FRAME_COMPLETED - INTENDED_VSYNC), p50 / p90 / p99 / mean over all rounds.
 set -u
@@ -30,8 +31,11 @@ for round in $(seq 1 $ROUNDS); do
     sleep 8
     $A -s $S shell dumpsys gfxinfo $B reset > /dev/null
     end=$((SECONDS + 12))
-    while (( SECONDS < end )); do $A -s $S shell input swipe 400 700 400 450 300; $A -s $S shell input swipe 400 450 400 700 300; done
-    $A -s $S shell dumpsys gfxinfo $B framestats > $OUT/$c.$round.txt
+    : > $OUT/$c.$round.txt
+    while (( SECONDS < end )); do
+      $A -s $S shell input swipe 400 700 400 450 300; $A -s $S shell input swipe 400 450 400 700 300
+      $A -s $S shell dumpsys gfxinfo $B framestats >> $OUT/$c.$round.txt
+    done
     echo "round $round $c done"
   done
 done
@@ -39,15 +43,17 @@ python3 - $OUT <<'PY'
 import sys, glob, statistics as st
 out = sys.argv[1]
 for c in ['gradient-fixed-fade-scroll-nofade', 'gradient-fixed-fade-scroll']:
-    ui, tot = [], []
+    ui, tot, seen = [], [], set()
     for f in sorted(glob.glob(f'{out}/{c}.*.txt')):
         lines = open(f).read().split('\n'); hdr = None
         for l in lines:
             if l.startswith('Flags,'): hdr = l.rstrip(',').split(','); continue
-            if hdr and l and l[0].isdigit():
-                v = dict(zip(hdr, map(int, l.rstrip(',').split(','))))
-                if v['Flags'] != 0: continue
-                start = next((v[k] for k in ('HANDLE_INPUT_START', 'ANIMATION_START', 'PERFORM_TRAVERSALS_START') if v[k] > 0), v['VSYNC']); ui.append((v['SYNC_QUEUED'] - start) / 1e6); tot.append((v['FRAME_COMPLETED'] - v['INTENDED_VSYNC']) / 1e6)
+            f = l.rstrip(',').split(',')
+            if hdr and len(f) == len(hdr) and all(x.lstrip('-').isdigit() for x in f):
+                v = dict(zip(hdr, map(int, f)))
+                if v['Flags'] != 0 or v['FrameCompleted'] <= v['IntendedVsync'] or v['IntendedVsync'] in seen: continue
+                seen.add(v['IntendedVsync'])
+                start = next((v[k] for k in ('HandleInputStart', 'AnimationStart', 'PerformTraversalsStart') if v[k] > 0), v['Vsync']); ui.append((v['SyncQueued'] - start) / 1e6); tot.append((v['FrameCompleted'] - v['IntendedVsync']) / 1e6)
             elif l.startswith('---PROFILEDATA---') and hdr: pass
     q = lambda xs, p: sorted(xs)[min(len(xs) - 1, int(p * len(xs)))] if xs else float('nan')
     for name, xs in (('UI-thread ms', ui), ('frame ms', tot)):
