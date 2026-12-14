@@ -54,7 +54,7 @@
     "units-calc": 50000,
     "engine-inline": 4500,
     "engine-overflow": 3000,
-    "text-latin": 203,
+    "text-latin": 204,
     "engine-wrap-style": 400
   },
   "engineSplit": {
@@ -76,8 +76,8 @@
     "units-calc": "eda8617b15bc8097b620707fe9becfaae88afe16ad7c35c3916cb5fbdf7e5c50",
     "engine-inline": "97266af4f66cf1c0d2a2ee87a97e91bd3156fbbfbea3e14959c030d6d446f549",
     "engine-overflow": "ab56a6454eddf06b1bcedba5668fe3f8665ae4bd74ddd5ab2c1070e4a7bd301d",
-    "text-latin": "1641678d044276911043766ffc159bb61f99fee6cbd82a3854a4522b25f35b5b",
+    "text-latin": "0685b0298bae74b48b4b79c4aabc56c4fcb3dc904451759b684f2163675df373",
     "engine-wrap-style": "532a776ffe06c7ff81a43b163f8e094d5d7b20109e739bf88e8da4ac0a1aae55"
   },
-  "digest": "f1919ad7b0794d7c29051cc3c1a496493711f693edca3d41273fe1018d52f1ab"
+  "digest": "90c6aeaf79046d6349b19267fa62d216663526f8d7ceff350e5a5e5703457401"
 }
