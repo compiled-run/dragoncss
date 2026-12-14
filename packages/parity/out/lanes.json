@@ -108,22 +108,22 @@
             {
               "corpus": "p1",
               "suite": "hit-dpr-1",
-              "cases": 1216
+              "cases": 1218
             },
             {
               "corpus": "p1",
               "suite": "hit-dpr-2",
-              "cases": 1216
+              "cases": 1218
             },
             {
               "corpus": "p1",
               "suite": "hit-dpr-3",
-              "cases": 1216
+              "cases": 1218
             },
             {
               "corpus": "p1",
               "suite": "hit-dpr-2.625",
-              "cases": 1216
+              "cases": 1218
             },
             {
               "corpus": "p1",
@@ -168,7 +168,7 @@
             {
               "corpus": "extended",
               "suite": "snap",
-              "cases": 24140
+              "cases": 24146
             },
             {
               "corpus": "extended",
@@ -211,8 +211,8 @@
               "cases": 400
             }
           ],
-          "caseListSha256": "0feb501e23df7b176dad7173944157cc157c719f16b560880087119f785a7129",
-          "totalCases": 683817,
+          "caseListSha256": "d73fe314548c629e33b5c92f29fbc5935ed3e3ee7c3e619bb5d82a193f9d943b",
+          "totalCases": 683831,
           "run": {
             "toolchain": "Apple Swift version 6.4.2 (swiftlang-6.4.2.1.9 clang-2100.4.1.1)",
             "suites": [
@@ -254,30 +254,30 @@
               {
                 "corpus": "p1",
                 "suite": "hit-dpr-1",
-                "declared": 1216,
-                "total": 1216,
-                "pass": 1216
+                "declared": 1218,
+                "total": 1218,
+                "pass": 1218
               },
               {
                 "corpus": "p1",
                 "suite": "hit-dpr-2",
-                "declared": 1216,
-                "total": 1216,
-                "pass": 1216
+                "declared": 1218,
+                "total": 1218,
+                "pass": 1218
               },
               {
                 "corpus": "p1",
                 "suite": "hit-dpr-3",
-                "declared": 1216,
-                "total": 1216,
-                "pass": 1216
+                "declared": 1218,
+                "total": 1218,
+                "pass": 1218
               },
               {
                 "corpus": "p1",
                 "suite": "hit-dpr-2.625",
-                "declared": 1216,
-                "total": 1216,
-                "pass": 1216
+                "declared": 1218,
+                "total": 1218,
+                "pass": 1218
               },
               {
                 "corpus": "p1",
@@ -324,23 +324,23 @@
               {
                 "corpus": "extended",
                 "suite": "vectors-m2",
-                "declared": 1196,
-                "total": 1196,
-                "pass": 1196
+                "declared": 1198,
+                "total": 1198,
+                "pass": 1198
               },
               {
                 "corpus": "extended",
                 "suite": "vectors-dpr",
-                "declared": 4362,
-                "total": 4362,
-                "pass": 4362
+                "declared": 4368,
+                "total": 4368,
+                "pass": 4368
               },
               {
                 "corpus": "extended",
                 "suite": "engine-dpr",
-                "declared": 4362,
-                "total": 4362,
-                "pass": 4362
+                "declared": 4368,
+                "total": 4368,
+                "pass": 4368
               },
               {
                 "corpus": "extended",
@@ -352,9 +352,9 @@
               {
                 "corpus": "extended",
                 "suite": "snap",
-                "declared": 24140,
-                "total": 24140,
-                "pass": 24140
+                "declared": 24146,
+                "total": 24146,
+                "pass": 24146
               },
               {
                 "corpus": "extended",
@@ -414,8 +414,8 @@
               }
             ],
             "digests": {
-              "p1": "172bbbe21724dc23ffede0e6cd9ee5a98111f73bd1abe331fbc315cfda22eb6f",
-              "extended": "fb73ff63f7eb8f7ce22760011c5b62e69549ef1ec4ccdb37a55e74bbbd52d637"
+              "p1": "f3a253b3db1cd68402b4e0fc265a5b0978c1e9a4fbff97942557349037c90077",
+              "extended": "bb763653fb8e23f11f76a8da7042c71158cf0ddc62e97e2838fdc60ef5b62434"
             }
           },
           "device": null,
@@ -476,22 +476,22 @@
             {
               "corpus": "p1",
               "suite": "hit-dpr-1",
-              "cases": 1216
+              "cases": 1218
             },
             {
               "corpus": "p1",
               "suite": "hit-dpr-2",
-              "cases": 1216
+              "cases": 1218
             },
             {
               "corpus": "p1",
               "suite": "hit-dpr-3",
-              "cases": 1216
+              "cases": 1218
             },
             {
               "corpus": "p1",
               "suite": "hit-dpr-2.625",
-              "cases": 1216
+              "cases": 1218
             },
             {
               "corpus": "p1",
@@ -536,7 +536,7 @@
             {
               "corpus": "extended",
               "suite": "snap",
-              "cases": 24140
+              "cases": 24146
             },
             {
               "corpus": "extended",
@@ -579,8 +579,8 @@
               "cases": 400
             }
           ],
-          "caseListSha256": "0feb501e23df7b176dad7173944157cc157c719f16b560880087119f785a7129",
-          "totalCases": 683817,
+          "caseListSha256": "d73fe314548c629e33b5c92f29fbc5935ed3e3ee7c3e619bb5d82a193f9d943b",
+          "totalCases": 683831,
           "run": null,
           "device": null,
           "evidence": null
@@ -2274,22 +2274,22 @@
         {
           "dpr": 2,
           "role": "shared",
-          "cases": 1506,
-          "valid": 1455,
-          "chrome": 1455,
-          "engine": 1455,
-          "chromeCompared": 41544,
-          "engineCompared": 41832
+          "cases": 1508,
+          "valid": 1457,
+          "chrome": 1457,
+          "engine": 1457,
+          "chromeCompared": 41560,
+          "engineCompared": 41848
         },
         {
           "dpr": 3,
           "role": "shared",
-          "cases": 1506,
-          "valid": 1455,
-          "chrome": 1455,
-          "engine": 1455,
-          "chromeCompared": 41544,
-          "engineCompared": 41832
+          "cases": 1508,
+          "valid": 1457,
+          "chrome": 1457,
+          "engine": 1457,
+          "chromeCompared": 41560,
+          "engineCompared": 41848
         }
       ],
       "dumpFaults": [
@@ -2481,22 +2481,22 @@
             {
               "corpus": "p1",
               "suite": "hit-dpr-1",
-              "cases": 1216
+              "cases": 1218
             },
             {
               "corpus": "p1",
               "suite": "hit-dpr-2",
-              "cases": 1216
+              "cases": 1218
             },
             {
               "corpus": "p1",
               "suite": "hit-dpr-3",
-              "cases": 1216
+              "cases": 1218
             },
             {
               "corpus": "p1",
               "suite": "hit-dpr-2.625",
-              "cases": 1216
+              "cases": 1218
             },
             {
               "corpus": "p1",
@@ -2541,7 +2541,7 @@
             {
               "corpus": "extended",
               "suite": "snap",
-              "cases": 24140
+              "cases": 24146
             },
             {
               "corpus": "extended",
@@ -2584,8 +2584,8 @@
               "cases": 400
             }
           ],
-          "caseListSha256": "0feb501e23df7b176dad7173944157cc157c719f16b560880087119f785a7129",
-          "totalCases": 683817,
+          "caseListSha256": "d73fe314548c629e33b5c92f29fbc5935ed3e3ee7c3e619bb5d82a193f9d943b",
+          "totalCases": 683831,
           "run": {
             "toolchain": "kotlinc-jvm 2.4.20 (JRE 17.0.21+0); openjdk version \"17.0.21\" 2026-10-20",
             "suites": [
@@ -2627,30 +2627,30 @@
               {
                 "corpus": "p1",
                 "suite": "hit-dpr-1",
-                "declared": 1216,
-                "total": 1216,
-                "pass": 1216
+                "declared": 1218,
+                "total": 1218,
+                "pass": 1218
               },
               {
                 "corpus": "p1",
                 "suite": "hit-dpr-2",
-                "declared": 1216,
-                "total": 1216,
-                "pass": 1216
+                "declared": 1218,
+                "total": 1218,
+                "pass": 1218
               },
               {
                 "corpus": "p1",
                 "suite": "hit-dpr-3",
-                "declared": 1216,
-                "total": 1216,
-                "pass": 1216
+                "declared": 1218,
+                "total": 1218,
+                "pass": 1218
               },
               {
                 "corpus": "p1",
                 "suite": "hit-dpr-2.625",
-                "declared": 1216,
-                "total": 1216,
-                "pass": 1216
+                "declared": 1218,
+                "total": 1218,
+                "pass": 1218
               },
               {
                 "corpus": "p1",
@@ -2697,23 +2697,23 @@
               {
                 "corpus": "extended",
                 "suite": "vectors-m2",
-                "declared": 1196,
-                "total": 1196,
-                "pass": 1196
+                "declared": 1198,
+                "total": 1198,
+                "pass": 1198
               },
               {
                 "corpus": "extended",
                 "suite": "vectors-dpr",
-                "declared": 4362,
-                "total": 4362,
-                "pass": 4362
+                "declared": 4368,
+                "total": 4368,
+                "pass": 4368
               },
               {
                 "corpus": "extended",
                 "suite": "engine-dpr",
-                "declared": 4362,
-                "total": 4362,
-                "pass": 4362
+                "declared": 4368,
+                "total": 4368,
+                "pass": 4368
               },
               {
                 "corpus": "extended",
@@ -2725,9 +2725,9 @@
               {
                 "corpus": "extended",
                 "suite": "snap",
-                "declared": 24140,
-                "total": 24140,
-                "pass": 24140
+                "declared": 24146,
+                "total": 24146,
+                "pass": 24146
               },
               {
                 "corpus": "extended",
@@ -2787,8 +2787,8 @@
               }
             ],
             "digests": {
-              "p1": "172bbbe21724dc23ffede0e6cd9ee5a98111f73bd1abe331fbc315cfda22eb6f",
-              "extended": "fb73ff63f7eb8f7ce22760011c5b62e69549ef1ec4ccdb37a55e74bbbd52d637"
+              "p1": "f3a253b3db1cd68402b4e0fc265a5b0978c1e9a4fbff97942557349037c90077",
+              "extended": "bb763653fb8e23f11f76a8da7042c71158cf0ddc62e97e2838fdc60ef5b62434"
             }
           },
           "device": null,
@@ -2849,22 +2849,22 @@
             {
               "corpus": "p1",
               "suite": "hit-dpr-1",
-              "cases": 1216
+              "cases": 1218
             },
             {
               "corpus": "p1",
               "suite": "hit-dpr-2",
-              "cases": 1216
+              "cases": 1218
             },
             {
               "corpus": "p1",
               "suite": "hit-dpr-3",
-              "cases": 1216
+              "cases": 1218
             },
             {
               "corpus": "p1",
               "suite": "hit-dpr-2.625",
-              "cases": 1216
+              "cases": 1218
             },
             {
               "corpus": "p1",
@@ -2909,7 +2909,7 @@
             {
               "corpus": "extended",
               "suite": "snap",
-              "cases": 24140
+              "cases": 24146
             },
             {
               "corpus": "extended",
@@ -2952,8 +2952,8 @@
               "cases": 400
             }
           ],
-          "caseListSha256": "0feb501e23df7b176dad7173944157cc157c719f16b560880087119f785a7129",
-          "totalCases": 683817,
+          "caseListSha256": "d73fe314548c629e33b5c92f29fbc5935ed3e3ee7c3e619bb5d82a193f9d943b",
+          "totalCases": 683831,
           "run": null,
           "device": null,
           "evidence": null
@@ -5149,32 +5149,32 @@
         {
           "dpr": 2,
           "role": "shared",
-          "cases": 1506,
-          "valid": 1455,
-          "chrome": 1455,
-          "engine": 1455,
-          "chromeCompared": 41544,
-          "engineCompared": 41832
+          "cases": 1508,
+          "valid": 1457,
+          "chrome": 1457,
+          "engine": 1457,
+          "chromeCompared": 41560,
+          "engineCompared": 41848
         },
         {
           "dpr": 3,
           "role": "shared",
-          "cases": 1506,
-          "valid": 1455,
-          "chrome": 1455,
-          "engine": 1455,
-          "chromeCompared": 41544,
-          "engineCompared": 41832
+          "cases": 1508,
+          "valid": 1457,
+          "chrome": 1457,
+          "engine": 1457,
+          "chromeCompared": 41560,
+          "engineCompared": 41848
         },
         {
           "dpr": 2.625,
           "role": "extra",
-          "cases": 1506,
-          "valid": 1455,
-          "chrome": 1455,
-          "engine": 1455,
-          "chromeCompared": 41544,
-          "engineCompared": 41832
+          "cases": 1508,
+          "valid": 1457,
+          "chrome": 1457,
+          "engine": 1457,
+          "chromeCompared": 41560,
+          "engineCompared": 41848
         }
       ],
       "dumpFaults": [
