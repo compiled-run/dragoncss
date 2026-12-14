@@ -566,4 +566,6 @@ jobs:
         env:
           JAVA_HOME: /opt/homebrew/opt/openjdk@17
           ANDROID_HOME: /opt/homebrew/share/android-commandlinetools
+          # The regen round's host heap (regen-on-ci-round.yml): lanes-host ran out of Node's default 2 GB heap on 2026-12-13.
+          NODE_OPTIONS: --max-old-space-size=5120
         run: pnpm regen --check --only lanes-host
