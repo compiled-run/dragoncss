@@ -51,19 +51,25 @@ function shadowInCurrentColor(address: string, tree: ReadonlyMap<string, Node>):
   return false;
 }
 
+/** Whether a colour longhand reads currentcolor: the keyword, or a colour function holding it (resolve.ts currentColorSource). */
+function readsCurrentColor(el: ResolvedElement, p: Longhand): boolean {
+  const v = el.props.get(p) as ResolvedValue | undefined;
+  return v !== undefined && (isKeyword(v.value, 'currentcolor') || v.currentColorSource !== undefined);
+}
+
 /** What an element paints in currentcolor that the native animator does not repaint, in one reachable state. */
 function currentColorPaints(address: string, tree: ReadonlyMap<string, Node>): Paint[] {
   const el = (tree.get(address) as Node).el;
   if (!paintsOwn(visibilityOf(valueOf(el, 'visibility')))) return [];
   const out: Paint[] = [];
   const style = paintedOutlineStyle(el);
-  if (style !== null && isKeyword(valueOf(el, 'outline-color'), 'currentcolor')) out.push({ what: `a ${style} outline`, repaint: 'outlines or box shadows', own: true, alpha: false });
+  if (style !== null && readsCurrentColor(el, 'outline-color')) out.push({ what: `a ${style} outline`, repaint: 'outlines or box shadows', own: true, alpha: false });
   // TXT-FX: a text stroke is set once from the resting colour (native-program.ts text-stroke); the animator fills text only.
   const width = valueOf(el, '-webkit-text-stroke-width');
-  if (width.kind === 'length' && width.value > 0 && isKeyword(valueOf(el, '-webkit-text-stroke-color'), 'currentcolor') && el.children.some((c) => c.kind === 'text')) out.push({ what: 'a -webkit-text-stroke', repaint: 'text strokes', own: true, alpha: false });
+  if (width.kind === 'length' && width.value > 0 && readsCurrentColor(el, '-webkit-text-stroke-color') && el.children.some((c) => c.kind === 'text')) out.push({ what: 'a -webkit-text-stroke', repaint: 'text strokes', own: true, alpha: false });
   if (isKeyword(valueOf(el, 'display'), 'contents')) return out;
   if (shadowInCurrentColor(address, tree)) out.push({ what: 'a box-shadow', repaint: 'outlines or box shadows', own: true, alpha: false });
-  const background = isKeyword(valueOf(el, 'background-color'), 'currentcolor');
+  const background = readsCurrentColor(el, 'background-color');
   if (!paintsGradient(el)) {
     if (background) out.push({ what: 'a background-color', repaint: 'background colours', own: true, alpha: false });
     return out;
@@ -71,7 +77,7 @@ function currentColorPaints(address: string, tree: ReadonlyMap<string, Node>): P
   const stops = resolvedLayers(el).some((l) => l.image.kind === 'gradient' && l.image.gradient.stops.some((s) => s.color.kind === 'currentcolor'));
   if (stops || background) out.push({ what: 'a gradient background', repaint: 'a gradient raster', own: false, alpha: false });
   // dotted, dashed and hidden sides never hide the background (obscuresOf); none has no width.
-  else if (SIDES.some((s) => isKeyword(valueOf(el, `border-${s}-color` as Longhand), 'currentcolor') && !['none', 'hidden', 'dotted', 'dashed'].some((k) => isKeyword(valueOf(el, `border-${s}-style` as Longhand), k)))) {
+  else if (SIDES.some((s) => readsCurrentColor(el, `border-${s}-color` as Longhand) && !['none', 'hidden', 'dotted', 'dashed'].some((k) => isKeyword(valueOf(el, `border-${s}-style` as Longhand), k)))) {
     out.push({ what: 'a gradient background under a currentcolor border', repaint: 'a gradient raster', own: false, alpha: true });
   }
   return out;

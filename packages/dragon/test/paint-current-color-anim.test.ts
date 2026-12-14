@@ -46,6 +46,9 @@ describe('an animated color under a currentcolor outline or box-shadow (PNT1)', 
       ['box-shadow on a descendant', '.b { box-shadow: 2px 2px 0; } .a { color: blue; transition: color 1s; } .a.on { color: red; }', 'color 1s', both('a transition of color on a: a box-shadow on b')],
       ['box-shadow inherited by keyword', `.a { color: blue; box-shadow: 1px 1px 0; } .b { color: green; box-shadow: inherit; ${anim}`, 'k 1s infinite', both('an animation of color on b: a box-shadow on b')],
       ['outline and box-shadow', `.a { color: blue; outline: 1px solid; box-shadow: 1px 1px 0; ${anim}`, 'k 1s infinite', both('an animation of color on a: a solid outline and a box-shadow on a')],
+      // A colour function holding currentcolor resolves against color too (resolve.ts currentColorSource).
+      ['outline colour mixing currentcolor', '.a { color: blue; outline: 2px solid color-mix(in srgb, currentcolor 50%, transparent); transition: color 1s; } .a.on { color: red; }', 'color 1s', both('a transition of color on a: a solid outline on a')],
+      ['outline colour mixing currentcolor on a descendant', `.b { outline: 2px solid color-mix(in oklab, currentcolor 50%, white); } .a { color: blue; ${anim}`, 'k 1s infinite', both('an animation of color on a: a solid outline on b')],
     ];
     for (const [name, css, span, expected] of cases) {
       const { input, refused } = run(css);
@@ -60,6 +63,11 @@ describe('an animated color under a currentcolor outline or box-shadow (PNT1)', 
     expect(run(`.a { color: blue; outline: 4px solid; ${anim}`).refused.find((d) => d.target === 'ios')?.message).toBe(
       'an animation of color on a: a solid outline on a paints in currentcolor, which ios resolves to the resting color once, and the native animator does not repaint outlines or box shadows per frame, so mid-animation ios would keep the resting colour where Chrome follows color (PNT1)',
     );
+  });
+
+  it('is refused for a background colour mixing currentcolor, as for the keyword', () => {
+    const { c } = run('.a { color: blue; background-color: color-mix(in srgb, currentcolor 50%, white); transition: color 1s; } .a.on { color: red; }');
+    expect(c.diagnostics.filter((d) => d.message.includes('the native animator does not repaint background colours')).map((d) => d.target).sort()).toEqual(['android', 'ios']);
   });
 
   it('is refused in every @media band, since native switches bands at run time', () => {

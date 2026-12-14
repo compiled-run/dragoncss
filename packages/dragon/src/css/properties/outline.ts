@@ -6,14 +6,14 @@ import type { CssNode } from 'css-tree';
 import { authored, diagnostic } from '../../diagnostics/catalogue.ts';
 import type { Span } from '../../types.ts';
 import { spanOf } from '../ast.ts';
-import { parseColorNode } from '../color.ts';
+import { parseColorValue } from '../color.ts';
 import { asciiLower } from '../escapes.ts';
 import { V1_MATH_FUNCTIONS } from '../math.ts';
 import type { PropertyAspect } from '../properties.ts';
 import type { LonghandValue, ParsedValue } from '../stylesheet.ts';
 import { normalizeUnit, unitEntry } from '../units.ts';
 import type { CssValue } from '../values.ts';
-import { COLOR_FIX } from '../values.ts';
+import { COLOR_FIX, colorCssValue } from '../values.ts';
 
 export const OUTLINE_LONGHANDS = ['outline-color', 'outline-style', 'outline-width', 'outline-offset'] as const;
 export const OUTLINE_SHORTHANDS = ['outline'] as const;
@@ -76,10 +76,10 @@ function styleToken(t: CssNode): Read | null {
 function colorToken(t: CssNode, base: Span): Read | null {
   if (t.type === 'Identifier' && ['auto', 'invert'].includes(asciiLower(String(t['name'])))) return { invalid: `${asciiLower(String(t['name']))} is not an outline colour in Chrome 145` };
   if (t.type !== 'Identifier' && t.type !== 'Hash' && t.type !== 'Function') return null;
-  const c = parseColorNode(t);
-  // The grammar check has run, so a colour that does not parse is one outside the subset (a system colour, lab()), not a typo.
+  const c = parseColorValue(t);
+  // The grammar check has run, so a colour that does not parse is one outside the subset (a system colour), not a typo.
   if (!c.ok) return refused('outline-color', t, base, c.reason, COLOR_FIX);
-  return { ok: c.kind === 'keyword' ? { kind: 'keyword', value: c.keyword } : { kind: 'color', value: c.value, syntax: c.syntax } };
+  return { ok: colorCssValue(c) };
 }
 
 function one(property: OutlineLonghand, tokens: readonly CssNode[], read: (t: CssNode) => Read | null): ParsedValue {
